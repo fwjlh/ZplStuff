@@ -75,23 +75,23 @@ public static partial class ZplTemplateRenderer
 
         foreach (Match match in PlaceholderPattern().Matches(template))
         {
-            AppendBounded(output, template.Substring(cursor, match.Index - cursor));
+            AppendBounded(output, template.AsSpan(cursor, match.Index - cursor));
             var variableName = match.Groups[1].Value;
             if (availableValues.TryGetValue(variableName, out var value))
             {
                 usedVariables.Add(variableName);
-                AppendBounded(output, value);
+                AppendBounded(output, value.AsSpan());
             }
             else
             {
                 missingVariables.Add(variableName);
-                AppendBounded(output, match.Value);
+                AppendBounded(output, match.Value.AsSpan());
             }
 
             cursor = match.Index + match.Length;
         }
 
-        AppendBounded(output, template[cursor..]);
+        AppendBounded(output, template.AsSpan(cursor));
         var unusedVariables = availableValues.Keys
             .Where(name => !usedVariables.Contains(name))
             .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
@@ -103,7 +103,7 @@ public static partial class ZplTemplateRenderer
             unusedVariables);
     }
 
-    private static void AppendBounded(StringBuilder output, string value)
+    private static void AppendBounded(StringBuilder output, ReadOnlySpan<char> value)
     {
         if (output.Length + value.Length > MaximumOutputCharacters)
             throw new ArgumentException("The substituted ZPL exceeds the 5 MB output limit.");
