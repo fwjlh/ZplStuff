@@ -307,3 +307,11 @@
 - Corrected a pre-existing test defect: the missing-template deletion test used a non-GUID ID even though the store correctly rejects malformed IDs. It now uses a valid but absent GUID and tests the intended not-found behaviour.
 - Added a pre-deserialization 3 MB bound for persisted template JSON and a test for an oversized file.
 - Added portable publish scripts and launchers for the three documented runtimes. The launchers and publish outputs are still unexecuted.
+
+## Portable launchers and host boundary review — 2026-11-27
+
+- Reviewed the existing self-contained publish scripts and Windows/Linux/macOS launchers. They publish to per-runtime folders, bind to `127.0.0.1:5080`, wait for `/health`, open a browser where supported and stop the process on launcher exit.
+- Replaced the macOS/Linux launcher dependency on `seq` with a Bash arithmetic loop.
+- Ran `bash -n` against `publish.sh`, `Start-ZplStuff.sh` and `verify.sh`; all passed shell syntax checks.
+- Reviewed loopback middleware and made missing remote IP fail closed. Middleware tests cover loopback, non-loopback host/client and missing client address.
+- Cross-platform publish execution and Windows PowerShell syntax remain unverified here; .NET SDK is not installed in this environment.
