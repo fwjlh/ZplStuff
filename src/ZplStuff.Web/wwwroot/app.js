@@ -288,6 +288,8 @@ async function restoreTemplateVersion(){
 }
 function startNewTemplate(){
  currentTemplateId=null;
+ document.querySelector("#saved-template").value="";
+ document.querySelector("#template-version").replaceChildren();
  document.querySelector("#template-name").value="New label template";
  document.querySelector("#template-status").textContent="New unsaved template. Saving creates version 1.";
 }
