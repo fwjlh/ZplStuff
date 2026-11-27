@@ -20,3 +20,15 @@ The application keeps this renderer local. Labelary is a separate external servi
 - Purpose: SQLite ADO.NET provider.
 - Package: https://www.nuget.org/packages/Microsoft.Data.Sqlite/10.0.15
 - License: MIT (see the package and upstream repository license).
+
+## ExcelDataReader 3.9.0
+
+- Purpose: read legacy XLS and modern XLSX workbooks.
+- Package: https://www.nuget.org/packages/ExcelDataReader/3.9.0
+- License: MIT (see upstream repository).
+
+## NPOI 2.8.1 (test fixtures only)
+
+- Purpose: create XLS and XLSX test workbooks.
+- Package: https://www.nuget.org/packages/NPOI/2.8.1
+- License: Apache-2.0 (see upstream repository).
