@@ -19,7 +19,8 @@
 ## Templates and data
 - [x] `{{Variable}}` substitution with missing/unused diagnostics.
 - [x] JSON sample data preview and batch generation.
-- [x] Saved template definitions, version history and restore.
+- [x] Saved template definitions, version history, restore and deletion.
+- [x] Portable template JSON import/export.
 - [x] Placeholder detection and variable catalogue with occurrence counts; auto-populate missing sample values.
 - [ ] Typed variable catalogue, formatting rules and template validation.
 - [x] SQL Server and SQLite read-only query adapters with parameterized values.
