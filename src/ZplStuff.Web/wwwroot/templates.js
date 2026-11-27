@@ -15,6 +15,60 @@ let currentTemplateId=null;
 let previewRequest=null;
 let previewSequence=0;
 
+
+async function detectTemplateVariables(){
+ const status=document.querySelector("#variable-catalogue-status");
+ let values;
+ try{
+  values=JSON.parse(document.querySelector("#template-data").value);
+  if(values===null||Array.isArray(values)||typeof values!=="object")
+   throw new Error("Template data must be a JSON object.");
+  if(Object.values(values).some(value=>value!==null&&typeof value!=="string"))
+   throw new Error("Every template value must be a string or null.");
+  const existingNames=new Set();
+  for(const name of Object.keys(values)){
+   const normalized=name.toLocaleLowerCase("en-US");
+   if(existingNames.has(normalized))
+    throw new Error("Template data contains duplicate variable names ignoring case: "+name);
+   existingNames.add(normalized);
+  }
+ }catch(error){
+  status.textContent=error.message;
+  return;
+ }
+
+ const button=document.querySelector("#detect-variables-button");
+ button.disabled=true;
+ button.textContent="Detecting…";
+ try{
+  const response=await fetch("/api/templates/variables",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({zpl:editor.value})
+  });
+  const variables=await response.json();
+  if(!response.ok)throw new Error(variables.error||"Could not inspect the ZPL variables.");
+  let added=0;
+  for(const variable of variables){
+   const normalized=variable.name.toLocaleLowerCase("en-US");
+   if(existingNames.has(normalized))continue;
+   values[variable.name]="";
+   existingNames.add(normalized);
+   added++;
+  }
+  document.querySelector("#template-data").value=JSON.stringify(values,null,2);
+  const summary=variables.length===0
+   ?"No valid {{placeholders}} found in the current ZPL."
+   :variables.map(variable=>variable.name+" ("+variable.occurrences+")").join(", ");
+  status.textContent=variables.length+" variable(s) found; "+added+" empty value(s) added. "+summary;
+ }catch(error){
+  status.textContent=error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Detect variables";
+ }
+}
+
 async function previewWithData(){
  clearVerification();
  const renderGeneration=invalidateRender();
@@ -307,6 +361,7 @@ function startNewTemplate(){
  document.querySelector("#template-status").textContent="New unsaved template. Saving creates version 1.";
 }
 
+document.querySelector("#detect-variables-button").addEventListener("click",detectTemplateVariables);
 document.querySelector("#data-preview-button").addEventListener("click",previewWithData);
 document.querySelector("#save-template-button").addEventListener("click",saveTemplateVersion);
 document.querySelector("#export-template-button").addEventListener("click",exportTemplateDefinition);
