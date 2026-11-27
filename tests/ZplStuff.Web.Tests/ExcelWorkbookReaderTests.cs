@@ -1,4 +1,3 @@
-using System.Globalization;
 using NPOI.HSSF.UserModel;
 using NPOI.XSSF.UserModel;
 using Xunit;
@@ -103,7 +102,7 @@ public sealed class ExcelWorkbookReaderTests
     [Fact]
     public void Read_UnsupportedExtension_RejectsFile()
     {
-        using var stream = new MemoryStream([1, 2, 3]);
+        using var stream = new MemoryStream(new byte[] { 1, 2, 3 });
 
         Assert.Throws<ArgumentException>(() => new ExcelWorkbookReader().Read(stream, "data.csv"));
     }
