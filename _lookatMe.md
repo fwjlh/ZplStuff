@@ -21,6 +21,9 @@ Portable .NET web application: ZPL editor and preview, dimensions/DPI, open/save
 - SQL must use provider parameters and read-only defaults; never interpolate values.
 - Credentials stay out of templates, logs and source control.
 - XLS and XLSX need separate tests.
+- Keep browser JavaScript split into small ES modules; check imports and DOM IDs when changing the UI.
+- Saved templates are plain JSON under App_Data; never store credentials or sensitive customer data there.
+- Database, template and printer endpoints are for localhost use until authentication/authorization is implemented.
 - Printing is a separate confirmed action; preview never prints.
 
 ## Git/activity
