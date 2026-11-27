@@ -84,10 +84,48 @@ async function verifyWithLabelary(){
   if(requestId===verificationId){verifyButton.disabled=false;verifyButton.textContent="Verify with Labelary";}
  }
 }
+async function previewWithData(){
+ clearVerification();
+ if(activeRequest)activeRequest.abort();
+ const requestId=++latestRequest;
+ let values;
+ try{
+  values=JSON.parse(document.querySelector("#template-data").value);
+  if(values===null||Array.isArray(values)||typeof values!=="object")throw new Error("Template data must be a JSON object.");
+  if(Object.values(values).some(value=>value!==null&&typeof value!=="string"))throw new Error("Every template value must be a string or null.");
+ }catch(error){
+  document.querySelector("#inspection").textContent=error.message;
+  return;
+ }
+ document.querySelector("#inspection").textContent="Substituting variables and rendering locally…";
+ try{
+  const request={template:editor.value,values,widthInches:Number(widthInput.value),heightInches:Number(heightInput.value),dpi:Number(dpiInput.value)};
+  const response=await fetch("/api/templates/preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
+  const result=await response.json();
+  if(requestId!==latestRequest)return;
+  if(!response.ok)throw new Error(result.error||"Template preview failed.");
+  if(!result.imagesBase64.length)throw new Error(result.warnings.join(" ")||"No complete label was produced.");
+  renderedImages=result.imagesBase64;
+  currentLabelIndex=0;
+  displayRenderedLabel("Locally rendered ZPL template with sample data");
+  const diagnostics=[
+   ...result.missingVariables.map(name=>"Missing variable: "+name),
+   ...result.unusedVariables.map(name=>"Unused variable: "+name),
+   ...result.warnings,
+   ...result.unsupportedCommands.map(command=>"Unsupported: "+command)
+  ];
+  document.querySelector("#inspection").textContent=diagnostics.length?diagnostics.length+" template/render warning(s)":"Template data preview rendered locally";
+  document.querySelector("#inspection").title=diagnostics.join("\n");
+ }catch(error){
+  if(requestId===latestRequest)document.querySelector("#inspection").textContent=error.message;
+ }
+}
+
 editor.value=sample;
 editor.addEventListener("input",render);
 [widthInput,heightInput,dpiInput].forEach(control=>control.addEventListener("change",render));
 document.querySelector("#save-button").addEventListener("click",save);
+document.querySelector("#data-preview-button").addEventListener("click",previewWithData);
 document.querySelector("#open-button").addEventListener("click",()=>document.querySelector("#file-input").click());
 document.querySelector("#file-input").addEventListener("change",openFile);
 document.querySelector("#sample-button").addEventListener("click",()=>{editor.value=sample;render();});
