@@ -71,6 +71,7 @@ The **Generate labels from database** action runs the query and substitutes each
 - Command timeout: 30 seconds.
 - Duplicate result column names are rejected; use unique aliases.
 - Binary values are represented as Base64; date/time values use invariant round-trip format.
+- SQL Server text and binary fields are read with bounded field reads. Microsoft.Data.Sqlite does not support streaming through `GetChars`/`GetBytes`; SQLite cells are materialized by its provider before the aggregate result limit is checked, so avoid selecting unbounded BLOB/TEXT columns.
 - Connection strings and SQL parameter values are not written to application logs.
 
 Run this application on localhost for desktop use. Do not expose database query endpoints to an untrusted network without adding authentication and authorization.
