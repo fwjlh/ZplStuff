@@ -122,6 +122,48 @@ public sealed class DatabaseQueryServiceTests
         }
     }
 
+    [Fact]
+    public async Task QueryAsync_RejectsInvalidParameterName()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+
+            await Assert.ThrowsAsync<ArgumentException>(() => service.QueryAsync(
+                new DatabaseQueryRequest("Test", "SELECT 1", new Dictionary<string, string?> { ["Id;DROP"] = "1" }),
+                CancellationToken.None));
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
+    [Fact]
+    public async Task QueryAsync_RejectsDuplicateParameterNamesIgnoringPrefixAndCase()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+
+            await Assert.ThrowsAsync<ArgumentException>(() => service.QueryAsync(
+                new DatabaseQueryRequest("Test", "SELECT 1", new Dictionary<string, string?>
+                {
+                    ["Id"] = "1",
+                    ["@id"] = "2"
+                }),
+                CancellationToken.None));
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
     private static DatabaseQueryService CreateService(string databasePath)
     {
         var settings = new Dictionary<string, string?>
