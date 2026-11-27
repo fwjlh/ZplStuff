@@ -134,6 +134,27 @@ public sealed class DatabaseQueryServiceTests
     }
 
     [Fact]
+    public async Task QueryAsync_RejectsMoreThanOneHundredColumns()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+            var columns = string.Join(", ", Enumerable.Range(0, 101).Select(index => "1 AS C" + index));
+            var query = "SELECT " + columns;
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.QueryAsync(
+                new DatabaseQueryRequest("Test", query, new Dictionary<string, string?>()),
+                CancellationToken.None));
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
+    [Fact]
     public async Task QueryAsync_RejectsMoreThanFiveHundredRows()
     {
         var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
