@@ -178,6 +178,10 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         ArgumentNullException.ThrowIfNull(request.SampleData);
         if (request.SampleData.Count > MaximumSampleValues)
             throw new ArgumentException("A maximum of 500 sample variables is supported.");
+        if (request.SampleData.Keys.Any(key => string.IsNullOrWhiteSpace(key) || key.Length > 128))
+            throw new ArgumentException("Sample variable names must contain 1–128 characters.");
+        if (request.SampleData.Keys.Distinct(StringComparer.OrdinalIgnoreCase).Count() != request.SampleData.Count)
+            throw new ArgumentException("Sample variable names must be unique, ignoring case.");
         var totalCharacters = request.SampleData.Sum(entry => entry.Key.Length + (entry.Value?.Length ?? 0));
         if (totalCharacters > MaximumSampleCharacters)
             throw new ArgumentException("Template sample data exceeds the 1 MB limit.");
