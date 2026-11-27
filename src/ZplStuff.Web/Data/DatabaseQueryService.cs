@@ -11,6 +11,7 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
 {
     private const int MaximumQueryCharacters = 100_000;
     private const int MaximumRows = 500;
+    private const int MaximumColumns = 100;
     private const int MaximumResultCharacters = 5_000_000;
     private const int CommandTimeoutSeconds = 30;
 
@@ -49,6 +50,8 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
 
         await using var reader = await command.ExecuteReaderAsync(
             CommandBehavior.SingleResult | CommandBehavior.SequentialAccess, cancellationToken);
+        if (reader.FieldCount > MaximumColumns)
+            throw new InvalidOperationException("The query returned more than 100 columns. Select only the fields needed for the label.");
         var rows = new List<IReadOnlyDictionary<string, string?>>();
         var resultCharacters = 0;
 
