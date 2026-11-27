@@ -25,6 +25,7 @@ Environment-provided connection strings are outside the encrypted vault. Supply 
 - SQL Server connections request read-only application intent. SQLite connections are opened in read-only mode.
 - Use a database account that has only the minimum required SELECT permissions. A lexical SQL guard is not a replacement for database permissions or a full SQL parser.
 - Query time, row count, column count, parameter count and returned character volume are bounded.
+- Template substitution rejects `^` and `~` in data values, preventing values from introducing ZPL format/control commands. This applies equally to database, Excel and manually entered sample data.
 
 ## Labels and external services
 
