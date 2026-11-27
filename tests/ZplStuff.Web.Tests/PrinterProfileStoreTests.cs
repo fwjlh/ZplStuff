@@ -114,6 +114,26 @@ public sealed class PrinterProfileStoreTests
     }
 
     [Fact]
+    public async Task ListAsync_RejectsMalformedProfileFile()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var profileDirectory = Path.Combine(directory, "Printers");
+            Directory.CreateDirectory(profileDirectory);
+            await File.WriteAllTextAsync(Path.Combine(profileDirectory, "profiles.json"), "{ invalid");
+
+            using var store = new PrinterProfileStore(directory);
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => store.ListAsync(CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task SaveAsync_RejectsMoreThanFiftyProfiles()
     {
         var directory = CreateTemporaryDirectory();
