@@ -19,7 +19,8 @@ Excel is read in-process; the workbook is not saved on the server. Formulas are 
 - First worksheet only.
 - Header row required; headers must be unique, non-empty and at most 128 characters.
 - Maximum 100 columns.
-- Maximum 500 non-empty data rows.
+- Maximum 500 non-empty data rows and 5,000 physical rows.
+- Data outside named header columns is rejected.
 - Maximum 32,000 characters per cell.
 - Maximum 5 MB combined imported cell/header text.
 - Entire HTTP request: 11 MB.
