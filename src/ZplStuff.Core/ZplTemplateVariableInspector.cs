@@ -7,6 +7,7 @@ public sealed record TemplateVariable(string Name, int Occurrences);
 public static class ZplTemplateVariableInspector
 {
     private const int MaximumTemplateCharacters = 1_000_000;
+    private const int MaximumVariableCount = 500;
 
     public static IReadOnlyList<TemplateVariable> Inspect(string template)
     {
@@ -24,6 +25,9 @@ public static class ZplTemplateVariableInspector
                 occurrences[name]++;
                 continue;
             }
+
+            if (names.Count == MaximumVariableCount)
+                throw new ArgumentException("A maximum of 500 variables is supported.", nameof(template));
 
             names.Add(name);
         }
