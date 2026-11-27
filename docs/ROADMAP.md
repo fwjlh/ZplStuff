@@ -22,7 +22,8 @@
 - [x] Basic `{{Variable}}` substitution, missing/unused variable diagnostics and JSON sample data preview.
 - [ ] Typed variable catalogue, formatting rules and saved template definitions.
 - [x] JSON batch generation with row diagnostics and bounded output.
-- [ ] Database and spreadsheet data-source adapters.
+- [x] SQL Server and SQLite read-only query adapters with parameterized values.
+- [ ] XLS and XLSX data-source adapters.
 - [ ] Parameterised read-only SQL and encrypted connection profiles.
 - [ ] XLS and XLSX import with data preview.
 
