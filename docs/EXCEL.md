@@ -27,7 +27,7 @@ Excel is read in-process; the workbook is not saved on the server. Formulas are 
 
 Legacy XLS files use the registered Windows-1252 fallback encoding when the file does not declare a usable code page.
 
-The importer does not extract ZIP entries to disk. XLSX archive entry count and declared expanded size are checked before parsing. The parser is bounded by row, column, cell and aggregate-data limits.
+The importer uses ExcelDataReader single-pass mode so it does not scan the entire worksheet up front. It does not extract ZIP entries to disk. XLSX archive entry count and declared expanded size are checked before parsing. The parser is bounded by row, column, cell and aggregate-data limits.
 
 ## Library
 
