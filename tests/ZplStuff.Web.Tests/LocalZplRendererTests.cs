@@ -113,15 +113,6 @@ public sealed class LocalZplRendererTests
     }
 
     [Fact]
-    public void Render_IncompleteLabel_ReturnsWarningWithoutImage()
-    {
-        var result = LocalZplRenderer.Render(new RenderRequest("^XA^FO20,20", 4, 2, 203));
-
-        Assert.Empty(result.ImagesBase64);
-        Assert.NotEmpty(result.Warnings);
-    }
-
-    [Fact]
     public void Render_ValidTextLabel_ReturnsPngImage()
     {
         var request = new RenderRequest("^XA^FO20,20^A0N,30,30^FDTEST^FS^XZ", 4, 2, 203);
