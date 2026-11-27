@@ -1,0 +1,28 @@
+# Roadmap
+
+## Foundation
+- [x] .NET 10 ASP.NET Core host and solution.
+- [x] Split-pane editor and approximate local preview.
+- [x] Width, height and DPI controls.
+- [x] Open local ZPL and save .zpl.
+- [x] Health endpoint and initial inspection API.
+- [x] Initial pure inspection tests.
+- [ ] Verify build/test on .NET 10.
+- [ ] Accurate local renderer and fixture tests.
+
+## ZPL correctness
+- [ ] Tokenise commands, validate parameters and report source diagnostics.
+- [ ] Common text, graphic, barcode, QR and image support via real renderer.
+- [ ] Explicit Labelary verification with timeouts and clear errors.
+- [ ] Multi-label output and render diagnostics.
+
+## Templates and data
+- [ ] Placeholder catalogue, missing/unused variable warnings and sample data.
+- [ ] Batch generation.
+- [ ] Parameterised read-only SQL and encrypted connection profiles.
+- [ ] XLS and XLSX import with data preview.
+
+## Printing and packaging
+- [ ] Printer profiles and capability settings.
+- [ ] Explicitly confirmed test print.
+- [ ] Diagnostics and portable deployment documentation.
