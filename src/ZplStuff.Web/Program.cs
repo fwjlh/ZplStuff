@@ -145,7 +145,7 @@ app.MapPost("/api/data/excel", (IFormFile file, ExcelWorkbookReader reader) =>
         app.Logger.LogWarning("Excel import failed ({ExceptionType}).", exception.GetType().Name);
         return Results.BadRequest(new { error = "The workbook could not be read. Check that it is a valid, unencrypted .xls or .xlsx file." });
     }
-});
+}).DisableAntiforgery();
 
 app.MapGet("/api/printers", (PrinterService printers) =>
     Results.Ok(printers.GetProfiles()));
