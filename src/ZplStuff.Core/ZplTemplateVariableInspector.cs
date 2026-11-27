@@ -4,12 +4,9 @@ namespace ZplStuff.Core;
 
 public sealed record TemplateVariable(string Name, int Occurrences);
 
-public static partial class ZplTemplateVariableInspector
+public static class ZplTemplateVariableInspector
 {
     private const int MaximumTemplateCharacters = 1_000_000;
-
-    [GeneratedRegex(@"\{\{\s*([A-Za-z_][A-Za-z0-9_.-]*)\s*\}\}", RegexOptions.CultureInvariant)]
-    private static partial Regex PlaceholderPattern();
 
     public static IReadOnlyList<TemplateVariable> Inspect(string template)
     {
@@ -19,7 +16,7 @@ public static partial class ZplTemplateVariableInspector
 
         var occurrences = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var names = new List<string>();
-        foreach (Match match in PlaceholderPattern().Matches(template))
+        foreach (Match match in TemplatePlaceholderPattern.GetRegex().Matches(template))
         {
             var name = match.Groups[1].Value;
             if (!occurrences.TryAdd(name, 1))
