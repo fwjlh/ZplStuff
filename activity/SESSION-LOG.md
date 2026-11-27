@@ -34,3 +34,11 @@
 - Build/test commands are documented but have NOT been executed in this environment. The PNG smoke test is present but unverified until run with .NET 10 and the package's native graphics dependencies.
 - Latest code commit before this log update: `a604ed758e39e01245bd078892566a5428e48834`.
 - Next: run `dotnet restore`, `dotnet build`, `dotnet test`; fix all failures; then add golden image fixtures and improve multi-label navigation.
+
+## Labelary verification — 2026-11-27
+
+- Added an explicit **Verify with Labelary** button and separate `/api/verification/labelary` endpoint. Live preview never calls this endpoint.
+- Implemented the documented Labelary POST flow using raw ZPL, PNG response and the correct 8/12/24 dots-per-millimetre mapping for 203/300/600 DPI.
+- Added a 30-second timeout, input bounds, response MIME validation and a 20 MB streaming response cap. Remote response bodies are not written to logs.
+- Added HTTP-client tests using a stub handler for request path, raw ZPL body, content type, returned PNG and multi-label count, plus invalid-height rejection. Tests are present but NOT RUN.
+- Official API reference: https://labelary.com/service.html. Remote verification transmits the current label to Labelary only after the user presses the button.
