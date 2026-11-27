@@ -1,0 +1,35 @@
+# Saved templates and version history
+
+The **Saved templates** panel stores complete label definitions on the machine running ZplStuff. A definition contains its name, ZPL source, width, height, DPI and sample variable values.
+
+## Storage
+
+By default, templates are stored under:
+
+```text
+App_Data/Templates/
+```
+
+Set `ZplStuff__DataDirectory` to use another location. The application creates a `Templates` directory inside that location. Runtime template data is ignored by Git.
+
+## Workflow
+
+- **New** starts a separate unsaved definition.
+- **Save template version** creates a new template or increments the current template's version.
+- **Load** loads a saved definition into the editor and restores its dimensions and sample data.
+- Select a previous version and choose **Restore version** to make that historical content the new current version. Existing versions remain available.
+
+Every save writes a version snapshot and updates the current definition using temporary files followed by an atomic file move.
+
+## Limits
+
+- Maximum 500 templates.
+- Maximum 1,000 versions per template.
+- Template name: 1–100 characters.
+- ZPL source: 1 MB.
+- Sample variables: 500, with 1 MB combined key/value text.
+- Variable names must use the same identifier syntax as `{{placeholders}}`.
+
+Sample data is stored as readable JSON alongside the template. Do not store passwords, API keys or sensitive customer records in saved samples. Database credentials belong in server-side secret configuration.
+
+The store is intended for a local desktop-style instance. The template API has no user authentication or per-user access control; do not expose it to an untrusted network.
