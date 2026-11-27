@@ -263,3 +263,9 @@
 - Fixed optional whitespace in placeholder substitution and corrected the saved-template version-limit message.
 - All changes are committed directly to `main`; no workflows have been added.
 - .NET restore/build/test/coverage remain NOT RUN because this environment has no .NET SDK. Static review is not a substitute for running the suite.
+
+## Local verification scripts — 2026-11-27
+
+- Added `scripts/verify.ps1` for Windows PowerShell and `scripts/verify.sh` for Linux/macOS. Both require .NET 10, restore, build, run all tests and collect Coverlet coverage.
+- Documented the scripts in `docs/TESTING.md`. No CI workflow was created.
+- Ran `bash -n` against the shell script contents; shell syntax is valid. PowerShell and .NET execution remain untested in this environment.
