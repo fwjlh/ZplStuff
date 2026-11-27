@@ -23,7 +23,7 @@ stop_application() {
 trap stop_application EXIT INT TERM
 
 ready=false
-for attempt in $(seq 1 30); do
+for ((attempt = 0; attempt < 30; attempt++)); do
     if ! kill -0 "$application_pid" 2>/dev/null; then
         echo "ZplStuff stopped before its web server became ready." >&2
         exit 1
