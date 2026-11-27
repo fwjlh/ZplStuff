@@ -252,3 +252,14 @@
 - Updated deployment, printer, security and template documentation. Runtime App_Data paths are now documented for templates, encrypted database profiles and plain printer network profiles.
 - Browser modules were rechecked after the UI changes: syntax/import/DOM checks passed and CSS braces balance.
 - .NET build, tests and coverage remain unverified pending a .NET 10 SDK environment.
+
+## Template variable catalogue and loopback hardening — 2026-11-27
+
+- Added a reusable Core inspector that discovers valid ZPL placeholders, returns unique names in first-seen order and reports occurrence counts case-insensitively.
+- Added `POST /api/templates/variables` and a **Detect variables** action. It preserves current sample values and adds empty values for newly detected placeholders; duplicate case-insensitive JSON keys are reported.
+- Added Core tests for repeat counts, case handling, invalid syntax, empty input and the 1 MB source bound.
+- Updated template guide, README and roadmap.
+- Added loopback request enforcement and its tests. The middleware checks both Host and remote IP before static files or API endpoints are served.
+- Fixed optional whitespace in placeholder substitution and corrected the saved-template version-limit message.
+- All changes are committed directly to `main`; no workflows have been added.
+- .NET restore/build/test/coverage remain NOT RUN because this environment has no .NET SDK. Static review is not a substitute for running the suite.
