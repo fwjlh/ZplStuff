@@ -35,7 +35,7 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
         lock (stateLock)
         {
             return profiles?
-                .Select(profile => new DatabaseProfile(profile.Name, profile.Provider))
+                .Select(profile => new DatabaseProfile(profile.Name, profile.Provider, true))
                 .OrderBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
                 .ToArray() ?? [];
         }
