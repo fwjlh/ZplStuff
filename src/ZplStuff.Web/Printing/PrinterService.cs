@@ -5,7 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace ZplStuff.Web.Printing;
 
-public sealed partial class PrinterService(IConfiguration configuration)
+public sealed partial class PrinterService(
+    IConfiguration configuration,
+    PrinterProfileStore profileStore)
 {
     private const int MaximumZplCharacters = 1_000_000;
     private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(5);
@@ -25,13 +27,18 @@ public sealed partial class PrinterService(IConfiguration configuration)
     [GeneratedRegex(@"\^PQ\s*(\d+)(?=,|\^|$|\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PrintQuantityPattern();
 
-    public IReadOnlyList<string> GetProfiles()
+    public async Task<IReadOnlyList<PrinterProfile>> GetProfilesAsync(CancellationToken cancellationToken)
     {
-        return configuration.GetSection("PrinterProfiles").GetChildren()
-            .Select(profile => TryGetProfile(profile.Key))
+        var profiles = configuration.GetSection("PrinterProfiles").GetChildren()
+            .Select(section => TryGetConfiguredProfile(section.Key))
             .Where(profile => profile is not null)
-            .Select(profile => profile!.Name)
-            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(profile => profile!.Name, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var savedProfile in await profileStore.ListAsync(cancellationToken))
+            profiles[savedProfile.Name] = savedProfile;
+
+        return profiles.Values
+            .OrderBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
 
@@ -44,7 +51,8 @@ public sealed partial class PrinterService(IConfiguration configuration)
             throw new ArgumentException("Explicit confirmation is required before sending a test label.");
         ValidateTestLabel(request.Zpl);
 
-        var profile = TryGetProfile(request.ProfileName)
+        var profile = await profileStore.GetAsync(request.ProfileName, cancellationToken)
+            ?? TryGetConfiguredProfile(request.ProfileName)
             ?? throw new ArgumentException("The selected printer profile is not configured.");
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -59,7 +67,7 @@ public sealed partial class PrinterService(IConfiguration configuration)
         return new PrinterSendResult(profile.Name, payload.Length, DateTimeOffset.UtcNow);
     }
 
-    private PrinterProfile? TryGetProfile(string name)
+    private PrinterProfile? TryGetConfiguredProfile(string name)
     {
         if (!IsValidProfileName(name))
             return null;
