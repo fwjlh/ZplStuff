@@ -37,6 +37,37 @@ public sealed class PrinterServiceTests
     }
 
     [Fact]
+    public async Task GetProfiles_SavedProfileOverridesEnvironmentProfile()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            await store.SaveAsync(
+                new PrinterProfileSaveRequest("Test", "printer.example.com", 9200),
+                CancellationToken.None);
+            var settings = new Dictionary<string, string?>
+            {
+                ["PrinterProfiles:Test:Host"] = "127.0.0.1",
+                ["PrinterProfiles:Test:Port"] = "9100"
+            };
+            var service = new PrinterService(
+                new ConfigurationBuilder().AddInMemoryCollection(settings).Build(), store);
+
+            var profile = Assert.Single(await service.GetProfilesAsync(CancellationToken.None));
+
+            Assert.Equal("printer.example.com", profile.Host);
+            Assert.Equal(9200, profile.Port);
+            Assert.True(profile.IsSaved);
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task SendTestLabelAsync_UsesSavedPrinterProfile()
     {
         const string zpl = "^XA^FO10,10^FDSTORED^FS^XZ";
