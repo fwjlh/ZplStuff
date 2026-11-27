@@ -50,7 +50,7 @@ Example parameter JSON:
 }
 ```
 
-The **Generate labels from database** action runs the query and substitutes each returned row into the current ZPL template. A column named `OrderId` supplies `{{OrderId}}`, and so on. The generated multi-label file is downloaded as `database-label-batch.zpl`.
+The **Generate labels from database** action runs the query and substitutes each returned row into the current ZPL template. A column named `OrderId` supplies `{{OrderId}}`, and so on. Alias columns with spaces or punctuation to valid identifiers, for example `SELECT [Order ID] AS OrderId ...`. The generated multi-label file is downloaded as `database-label-batch.zpl`.
 
 ## API
 
