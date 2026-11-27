@@ -73,6 +73,7 @@ async function loadDatabaseProfiles(){
     option.value=profile.name;
     option.textContent=profile.name+" ("+profile.provider+")";
     option.dataset.encrypted=String(profile.isEncrypted);
+    option.dataset.provider=profile.provider;
     select.append(option);
    }
   }
@@ -97,6 +98,10 @@ async function loadDatabaseProfiles(){
 
 function updateDatabaseProfileButtons(){
  const selected=document.querySelector("#database-profile").selectedOptions[0];
+ if(selected?.value){
+  document.querySelector("#database-profile-name").value=selected.value;
+  document.querySelector("#database-profile-provider").value=selected.dataset.provider;
+ }
  document.querySelector("#database-delete-profile-button").disabled=
   !databaseVaultUnlocked||selected?.dataset.encrypted!=="true";
  document.querySelector("#database-test-profile-button").disabled=!selected?.value;
