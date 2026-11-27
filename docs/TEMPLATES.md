@@ -28,6 +28,7 @@ Every save writes a version snapshot and updates the current definition using te
 - Maximum 500 MB total template storage across the data directory.
 - Template name: 1–100 characters.
 - ZPL source: 1 MB.
+- Substituted output: 5 MB per label/batch response.
 - Sample variables: 500, with 1 MB combined key/value text.
 - Variable names must use the same identifier syntax as `{{placeholders}}`.
 
