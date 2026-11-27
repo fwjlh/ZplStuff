@@ -158,6 +158,29 @@ async function generateBatch(){
  }
 }
 
+async function importExcelWorkbook(){
+ const file=document.querySelector("#excel-file").files?.[0];
+ if(!file)return;
+ if(file.size>10_000_000){document.querySelector("#excel-status").textContent="Workbook exceeds the 10 MB upload limit.";return;}
+ const button=document.querySelector("#excel-import-button");
+ button.disabled=true;
+ button.textContent="Importing…";
+ const form=new FormData();
+ form.append("file",file);
+ try{
+  const response=await fetch("/api/data/excel",{method:"POST",body:form});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Workbook import failed.");
+  document.querySelector("#template-data").value=JSON.stringify(result.rows,null,2);
+  document.querySelector("#excel-status").textContent="Loaded "+result.rowCount+" row(s) from "+result.sheetName+" ("+result.columns.join(", ")+"). Use Generate batch .zpl.";
+ }catch(error){
+  document.querySelector("#excel-status").textContent=error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Import first worksheet";
+ }
+}
+
 async function loadDatabaseProfiles(){
  const select=document.querySelector("#database-profile");
  const button=document.querySelector("#database-batch-button");
@@ -235,6 +258,8 @@ document.querySelector("#save-button").addEventListener("click",save);
 document.querySelector("#data-preview-button").addEventListener("click",previewWithData);
 document.querySelector("#batch-button").addEventListener("click",generateBatch);
 document.querySelector("#database-batch-button").addEventListener("click",generateFromDatabase);
+document.querySelector("#excel-file").addEventListener("change",()=>{document.querySelector("#excel-import-button").disabled=!document.querySelector("#excel-file").files?.length;});
+document.querySelector("#excel-import-button").addEventListener("click",importExcelWorkbook);
 loadDatabaseProfiles();
 document.querySelector("#open-button").addEventListener("click",()=>document.querySelector("#file-input").click());
 document.querySelector("#file-input").addEventListener("change",openFile);
