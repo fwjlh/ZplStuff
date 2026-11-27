@@ -9,3 +9,11 @@
 - Browser preview supports a narrow subset of field origin, font, text and graphic boxes. It is not a full interpreter; barcode rendering is not implemented.
 - Build/tests: NOT RUN here. Run `dotnet restore`, `dotnet build --no-restore`, and `dotnet test` with .NET 10 SDK.
 - Next: verify build/tests, then integrate a real local renderer and golden fixtures.
+## Follow-up — GitHub push and static review
+
+- Pushed the initial 16-file implementation directly to `main` using a single tree/commit update.
+- Follow-up fixes: explicit xUnit namespace import and corrected the test project's Debug solution mapping.
+- Verified the `main` tree contains the solution, three projects, browser assets, sample, docs and activity records.
+- Build/tests remain NOT RUN because this session has no .NET SDK/runtime. No CI workflow was added.
+- Latest commit at log update: `d93555e7e189389a11b04162c2a8dc3c1c745446`.
+- Next: obtain actual .NET build/test results, then implement a real renderer adapter; the current preview remains intentionally approximate.
