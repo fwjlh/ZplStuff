@@ -1,0 +1,91 @@
+using Xunit;
+using ZplStuff.Web.Templates;
+
+namespace ZplStuff.Web.Tests;
+
+public sealed class TemplateDefinitionStoreTests
+{
+    [Fact]
+    public async Task SaveAsync_CreatesTemplateAndPersistsAcrossStoreInstances()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+            var saved = await store.SaveAsync(CreateRequest(null, "Shipping", "Version one"), CancellationToken.None);
+            var reopened = new TemplateDefinitionStore(directory);
+            var loaded = await reopened.GetAsync(saved.Id, CancellationToken.None);
+
+            Assert.Equal(1, saved.Version);
+            Assert.NotNull(loaded);
+            Assert.Equal("Shipping", loaded.Name);
+            Assert.Equal("Version one", loaded.Zpl);
+            Assert.Equal("A-100", loaded.SampleData["OrderId"]);
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveAsync_CreatesImmutableVersionHistory()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+            var first = await store.SaveAsync(CreateRequest(null, "Shipping", "Version one"), CancellationToken.None);
+            var second = await store.SaveAsync(CreateRequest(first.Id, "Shipping", "Version two"), CancellationToken.None);
+            var versions = await store.ListVersionsAsync(first.Id, CancellationToken.None);
+            var historical = await store.GetVersionAsync(first.Id, 1, CancellationToken.None);
+
+            Assert.Equal(2, second.Version);
+            Assert.Equal(new[] { 2, 1 }, versions.Select(version => version.Version));
+            Assert.Equal("Version one", historical?.Zpl);
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveAsync_RejectsPathTraversalIdentifiers()
+    {
+        var store = new TemplateDefinitionStore(CreateTemporaryDirectory());
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            store.SaveAsync(CreateRequest("../outside", "Bad", "ZPL"), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task SaveAsync_RejectsUnsupportedDpi()
+    {
+        var store = new TemplateDefinitionStore(CreateTemporaryDirectory());
+        var request = new TemplateSaveRequest(null, "Shipping", "^XA^XZ", 4, 6, 305, new Dictionary<string, string?>());
+
+        await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(request, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task SaveAsync_RejectsMoreThanFiveHundredSampleVariables()
+    {
+        var store = new TemplateDefinitionStore(CreateTemporaryDirectory());
+        var data = Enumerable.Range(0, 501)
+            .ToDictionary(index => "Value" + index, _ => (string?)"x");
+        var request = new TemplateSaveRequest(null, "Shipping", "^XA^XZ", 4, 6, 203, data);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(request, CancellationToken.None));
+    }
+
+    private static TemplateSaveRequest CreateRequest(string? id, string name, string zpl) =>
+        new(id, name, zpl, 4, 6, 203, new Dictionary<string, string?> { ["OrderId"] = "A-100" });
+
+    private static string CreateTemporaryDirectory()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "ZplStuff-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
+}
