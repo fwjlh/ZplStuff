@@ -35,7 +35,8 @@ Environment-provided connection strings are outside the encrypted vault. Supply 
 
 ## Local files and logs
 
-- Database profile files and generated template data live under the configured data directory, which defaults to `App_Data`.
+- Database profiles, printer host/port profiles and generated template data live under the configured data directory, which defaults to `App_Data`.
+- Database connection strings are encrypted; printer profile host names and ports are plain JSON because they are connection destinations, not credentials.
 - The encrypted database profile file is excluded from Git. Keep the entire data directory out of source control and include it in backups only according to your data-retention policy.
 - Saved template definitions and sample data are JSON files and are **not encrypted**. Do not put passwords, connection strings, or confidential customer records in template sample data.
 - Activity logs should record engineering actions and outcomes, never ZPL contents, connection strings, passwords, query parameters or customer data.
