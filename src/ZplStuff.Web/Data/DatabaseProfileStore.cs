@@ -1,0 +1,322 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace ZplStuff.Web.Data;
+
+public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
+{
+    private const int KeySizeBytes = 32;
+    private const int SaltSizeBytes = 16;
+    private const int NonceSizeBytes = 12;
+    private const int TagSizeBytes = 16;
+    private const int Pbkdf2Iterations = 600_000;
+    private const int MaximumProfiles = 50;
+    private const int MaximumConnectionStringCharacters = 4_096;
+    private const int MaximumStoreBytes = 1_000_000;
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true
+    };
+    private readonly SemaphoreSlim operationGate = new(1, 1);
+    private readonly object stateLock = new();
+    private readonly string filePath = Path.Combine(dataDirectory, "Connections", "profiles.json");
+    private byte[]? masterKey;
+    private byte[]? salt;
+    private List<DatabaseConnectionProfile>? profiles;
+
+    public DatabaseProfileStatus GetStatus()
+    {
+        lock (stateLock)
+            return new DatabaseProfileStatus(File.Exists(filePath), profiles is not null, profiles?.Count ?? 0);
+    }
+
+    public IReadOnlyList<DatabaseProfile> ListProfiles()
+    {
+        lock (stateLock)
+        {
+            return profiles?
+                .Select(profile => new DatabaseProfile(profile.Name, profile.Provider))
+                .OrderBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
+                .ToArray() ?? [];
+        }
+    }
+
+    public DatabaseConnectionProfile? GetProfile(string name)
+    {
+        lock (stateLock)
+            return profiles?.FirstOrDefault(profile => profile.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public async Task UnlockAsync(string password, CancellationToken cancellationToken)
+    {
+        ValidatePassword(password);
+        await operationGate.WaitAsync(cancellationToken);
+        try
+        {
+            var stored = await ReadEncryptedStoreAsync(cancellationToken);
+            var currentSalt = stored?.Salt ?? RandomNumberGenerator.GetBytes(SaltSizeBytes);
+            var key = DeriveKey(password, currentSalt);
+            List<DatabaseConnectionProfile> decrypted;
+            try
+            {
+                decrypted = stored is null
+                    ? []
+                    : DecryptProfiles(stored, key);
+                ValidateProfiles(decrypted);
+                if (stored is null)
+                    await WriteEncryptedStoreAsync(decrypted, key, currentSalt, cancellationToken);
+            }
+            catch (CryptographicException)
+            {
+                CryptographicOperations.ZeroMemory(key);
+                throw new ArgumentException("The database profile master password is incorrect.");
+            }
+            catch
+            {
+                CryptographicOperations.ZeroMemory(key);
+                throw;
+            }
+
+            lock (stateLock)
+            {
+                ClearSecrets();
+                masterKey = key;
+                salt = currentSalt;
+                profiles = decrypted;
+            }
+        }
+        finally
+        {
+            operationGate.Release();
+        }
+    }
+
+    public async Task SaveProfileAsync(
+        DatabaseProfileSaveRequest request,
+        CancellationToken cancellationToken)
+    {
+        ValidateProfileRequest(request);
+        await operationGate.WaitAsync(cancellationToken);
+        try
+        {
+            var current = GetUnlockedState();
+            var updated = current.Profiles.ToList();
+            var existingIndex = updated.FindIndex(profile =>
+                profile.Name.Equals(request.Name, StringComparison.OrdinalIgnoreCase));
+            var profile = new DatabaseConnectionProfile(
+                request.Name.Trim(),
+                request.Provider,
+                request.ConnectionString);
+            if (existingIndex >= 0)
+                updated[existingIndex] = profile;
+            else
+            {
+                if (updated.Count >= MaximumProfiles)
+                    throw new InvalidOperationException("A maximum of 50 database profiles is supported.");
+                updated.Add(profile);
+            }
+
+            ValidateProfiles(updated);
+            await WriteEncryptedStoreAsync(updated, current.Key, current.Salt, cancellationToken);
+            lock (stateLock)
+                profiles = updated;
+        }
+        finally
+        {
+            operationGate.Release();
+        }
+    }
+
+    public async Task DeleteProfileAsync(string name, CancellationToken cancellationToken)
+    {
+        if (!IsValidProfileName(name))
+            throw new ArgumentException("The database profile name is invalid.", nameof(name));
+
+        await operationGate.WaitAsync(cancellationToken);
+        try
+        {
+            var current = GetUnlockedState();
+            var updated = current.Profiles
+                .Where(profile => !profile.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (updated.Count == current.Profiles.Count)
+                throw new KeyNotFoundException("The database profile was not found.");
+
+            await WriteEncryptedStoreAsync(updated, current.Key, current.Salt, cancellationToken);
+            lock (stateLock)
+                profiles = updated;
+        }
+        finally
+        {
+            operationGate.Release();
+        }
+    }
+
+    public async Task LockAsync(CancellationToken cancellationToken)
+    {
+        await operationGate.WaitAsync(cancellationToken);
+        try
+        {
+            lock (stateLock)
+                ClearSecrets();
+        }
+        finally
+        {
+            operationGate.Release();
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (stateLock)
+            ClearSecrets();
+        operationGate.Dispose();
+    }
+
+    private async Task<EncryptedProfileFile?> ReadEncryptedStoreAsync(CancellationToken cancellationToken)
+    {
+        if (!File.Exists(filePath))
+            return null;
+        var fileInfo = new FileInfo(filePath);
+        if (fileInfo.Length > MaximumStoreBytes)
+            throw new InvalidDataException("The encrypted database profile store exceeds the 1 MB limit.");
+        var json = await File.ReadAllTextAsync(filePath, cancellationToken);
+        return JsonSerializer.Deserialize<EncryptedProfileFile>(json, JsonOptions)
+            ?? throw new InvalidDataException("The encrypted database profile store is invalid.");
+    }
+
+    private static List<DatabaseConnectionProfile> DecryptProfiles(
+        EncryptedProfileFile stored,
+        byte[] key)
+    {
+        var nonce = Convert.FromBase64String(stored.Nonce);
+        var tag = Convert.FromBase64String(stored.Tag);
+        var ciphertext = Convert.FromBase64String(stored.Ciphertext);
+        if (nonce.Length != NonceSizeBytes || tag.Length != TagSizeBytes || ciphertext.Length > MaximumStoreBytes)
+            throw new InvalidDataException("The encrypted database profile store has invalid fields.");
+
+        var plaintext = new byte[ciphertext.Length];
+        try
+        {
+            using var aes = new AesGcm(key, TagSizeBytes);
+            aes.Decrypt(nonce, ciphertext, tag, plaintext);
+            return JsonSerializer.Deserialize<List<DatabaseConnectionProfile>>(plaintext, JsonOptions)
+                ?? throw new InvalidDataException("The decrypted database profile list is invalid.");
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(plaintext);
+        }
+    }
+
+    private async Task WriteEncryptedStoreAsync(
+        IReadOnlyList<DatabaseConnectionProfile> items,
+        byte[] key,
+        byte[] currentSalt,
+        CancellationToken cancellationToken)
+    {
+        var plaintext = JsonSerializer.SerializeToUtf8Bytes(items, JsonOptions);
+        if (plaintext.Length > MaximumStoreBytes)
+            throw new InvalidOperationException("The encrypted database profile store exceeds the 1 MB limit.");
+
+        var nonce = RandomNumberGenerator.GetBytes(NonceSizeBytes);
+        var ciphertext = new byte[plaintext.Length];
+        var tag = new byte[TagSizeBytes];
+        try
+        {
+            using var aes = new AesGcm(key, TagSizeBytes);
+            aes.Encrypt(nonce, plaintext, ciphertext, tag);
+            var envelope = new EncryptedProfileFile(
+                Convert.ToBase64String(currentSalt),
+                Convert.ToBase64String(nonce),
+                Convert.ToBase64String(tag),
+                Convert.ToBase64String(ciphertext));
+            var json = JsonSerializer.Serialize(envelope, JsonOptions);
+            await WriteAtomicallyAsync(json, cancellationToken);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(plaintext);
+        }
+    }
+
+    private async Task WriteAtomicallyAsync(string json, CancellationToken cancellationToken)
+    {
+        var directory = Path.GetDirectoryName(filePath)!;
+        Directory.CreateDirectory(directory);
+        var temporaryPath = filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            await File.WriteAllTextAsync(temporaryPath, json, cancellationToken);
+            File.Move(temporaryPath, filePath, true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
+    private (List<DatabaseConnectionProfile> Profiles, byte[] Key, byte[] Salt) GetUnlockedState()
+    {
+        lock (stateLock)
+        {
+            if (profiles is null || masterKey is null || salt is null)
+                throw new InvalidOperationException("Unlock the encrypted database profile store first.");
+            return (profiles, masterKey.ToArray(), salt.ToArray());
+        }
+    }
+
+    private void ClearSecrets()
+    {
+        if (masterKey is not null)
+            CryptographicOperations.ZeroMemory(masterKey);
+        masterKey = null;
+        salt = null;
+        profiles = null;
+    }
+
+    private static byte[] DeriveKey(string password, byte[] currentSalt) =>
+        Rfc2898DeriveBytes.Pbkdf2(
+            password, currentSalt, Pbkdf2Iterations, HashAlgorithmName.SHA256, KeySizeBytes);
+
+    private static void ValidatePassword(string password)
+    {
+        if (string.IsNullOrWhiteSpace(password) || password.Length is < 12 or > 1_024)
+            throw new ArgumentException("The master password must contain 12–1,024 characters.");
+    }
+
+    private static void ValidateProfileRequest(DatabaseProfileSaveRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (!IsValidProfileName(request.Name))
+            throw new ArgumentException("Profile names must start with a letter or underscore and contain only letters, digits, hyphens or underscores.");
+        if (request.Provider is not ("SqlServer" or "Sqlite"))
+            throw new ArgumentException("Choose SqlServer or Sqlite as the database provider.");
+        if (string.IsNullOrWhiteSpace(request.ConnectionString)
+            || request.ConnectionString.Length > MaximumConnectionStringCharacters)
+            throw new ArgumentException("Connection strings must contain 1–4,096 characters.");
+    }
+
+    private static void ValidateProfiles(IReadOnlyList<DatabaseConnectionProfile> items)
+    {
+        if (items.Count > MaximumProfiles)
+            throw new InvalidDataException("The encrypted database profile store contains too many profiles.");
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var profile in items)
+        {
+            ValidateProfileRequest(new DatabaseProfileSaveRequest(
+                profile.Name, profile.Provider, profile.ConnectionString));
+            if (!names.Add(profile.Name))
+                throw new InvalidDataException("The encrypted database profile store contains duplicate profile names.");
+        }
+    }
+
+    private static bool IsValidProfileName(string name) =>
+        !string.IsNullOrWhiteSpace(name)
+        && name.Length <= 64
+        && (char.IsAsciiLetter(name[0]) || name[0] == '_')
+        && name.Skip(1).All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
+
+    private sealed record EncryptedProfileFile(string Salt, string Nonce, string Tag, string Ciphertext);
+}
