@@ -1,6 +1,7 @@
 using ZplStuff.Web.Rendering;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHttpClient("Labelary", client => client.Timeout = TimeSpan.FromSeconds(30));
 var app = builder.Build();
 
 app.UseDefaultFiles();
@@ -20,6 +21,33 @@ app.MapPost("/api/preview/render", (RenderRequest request) =>
     {
         app.Logger.LogError(exception, "Local ZPL rendering failed.");
         return Results.Problem("The local renderer could not process this label.", statusCode: 422);
+    }
+});
+
+
+app.MapPost("/api/verification/labelary", async (
+    RenderRequest request,
+    IHttpClientFactory clients,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var result = await LabelaryVerifier.VerifyAsync(
+            clients.CreateClient("Labelary"), request, cancellationToken);
+        return Results.Ok(result);
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+    catch (HttpRequestException exception)
+    {
+        app.Logger.LogWarning("Labelary verification failed: {Reason}", exception.Message);
+        return Results.Problem("Labelary could not verify this label. Check the ZPL and try again.", statusCode: 502);
+    }
+    catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+    {
+        return Results.Problem("Labelary verification timed out after 30 seconds.", statusCode: 504);
     }
 });
 
