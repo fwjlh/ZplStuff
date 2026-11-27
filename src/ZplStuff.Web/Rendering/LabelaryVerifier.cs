@@ -10,6 +10,7 @@ public static class LabelaryVerifier
 {
     private const int MaximumZplCharacters = 1_000_000;
     private const int MaximumImageBytes = 20_000_000;
+    private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
 
     public static async Task<LabelaryVerification> VerifyAsync(
         HttpClient client,
@@ -37,12 +38,15 @@ public static class LabelaryVerifier
             throw new HttpRequestException("Labelary's response exceeded the 20 MB image limit.");
         }
 
-        if (response.Content.Headers.ContentType?.MediaType != "image/png")
+        if (!string.Equals(response.Content.Headers.ContentType?.MediaType, "image/png", StringComparison.OrdinalIgnoreCase))
         {
             throw new HttpRequestException("Labelary did not return a PNG image.");
         }
 
         var image = await ReadLimitedAsync(response, cancellationToken);
+        if (image.Length < PngSignature.Length || !image.AsSpan(0, PngSignature.Length).SequenceEqual(PngSignature))
+            throw new HttpRequestException("Labelary's response did not contain a valid PNG signature.");
+
         var count = response.Headers.TryGetValues("X-Total-Count", out var values)
             && int.TryParse(values.FirstOrDefault(), out var parsedCount)
                 ? parsedCount
