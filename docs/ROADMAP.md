@@ -19,7 +19,8 @@
 - [ ] Multi-label output and render diagnostics.
 
 ## Templates and data
-- [ ] Placeholder catalogue, missing/unused variable warnings and sample data.
+- [x] Basic `{{Variable}}` substitution, missing/unused variable diagnostics and JSON sample data preview.
+- [ ] Typed variable catalogue, formatting rules and saved template definitions.
 - [ ] Batch generation.
 - [ ] Parameterised read-only SQL and encrypted connection profiles.
 - [ ] XLS and XLSX import with data preview.
