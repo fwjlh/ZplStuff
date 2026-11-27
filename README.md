@@ -33,7 +33,7 @@ Open the local URL printed by ASP.NET Core.
 
 The local renderer is powered by the MIT-licensed BinaryKits.Zpl.Viewer package. It reports unsupported commands and renderer warnings; no renderer can guarantee an exact match for every printer firmware, font or downloaded graphic. The preview stays local.
 
-See [rendering architecture and limitations](docs/RENDERING.md), [database setup and security](docs/DATABASES.md), [Excel import limits](docs/EXCEL.md), [saved templates and version history](docs/TEMPLATES.md), [printer setup and test-print safety](docs/PRINTERS.md), [build/test/coverage instructions](docs/TESTING.md), and [portable deployment](docs/DEPLOYMENT.md). The renderer is integrated; its build, package restore and image output still need to be verified on a .NET 10 machine.
+See [rendering architecture and limitations](docs/RENDERING.md), [database setup and security](docs/DATABASES.md), [Excel import limits](docs/EXCEL.md), [saved templates and version history](docs/TEMPLATES.md), [printer setup and test-print safety](docs/PRINTERS.md), [build/test/coverage instructions](docs/TESTING.md), and [portable deployment](docs/DEPLOYMENT.md), and [security/data handling](docs/SECURITY.md). The renderer is integrated; its build, package restore and image output still need to be verified on a .NET 10 machine.
 
 ## Roadmap
 
