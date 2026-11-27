@@ -56,9 +56,9 @@ public static class ReadOnlySqlValidator
                 continue;
             }
 
-            if (current == '"')
+            if (current is '"' or '`')
             {
-                index = SkipQuotedValue(query, index + 1, '"');
+                index = SkipQuotedValue(query, index + 1, current);
                 continue;
             }
 
