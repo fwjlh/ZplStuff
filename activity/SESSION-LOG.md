@@ -355,3 +355,9 @@
 - Added `scripts/verify-browser.mjs`, a dependency-free Node.js validation tool. It checks every browser module for ES-module syntax, literal DOM selectors against HTML IDs, relative imports against available modules, HTML script references, and the 25 KB source limit.
 - Integrated the browser checks into both PowerShell and Bash verification scripts when Node.js is installed. Verification clearly reports when Node.js is absent and skips only the browser checks; the .NET build/test steps remain mandatory.
 - Verified that Node 22 accepts the stdin ES-module syntax-check invocation used by the script. The complete repository validation script has not yet been executed against a local checkout.
+
+## Editor keyboard workflow — 2026-11-27
+
+- Added Ctrl/Command+S to download the current source as `label.zpl`, Ctrl/Command+O to open a local ZPL/text file, and Ctrl/Command+Enter to request a fresh local preview.
+- Displayed the shortcuts in the editor footer.
+- The shortcut handlers prevent the browser's default save/open actions only for the supported editor commands.
