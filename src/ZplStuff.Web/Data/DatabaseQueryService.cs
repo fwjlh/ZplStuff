@@ -134,6 +134,8 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
     {
         if (reader.IsDBNull(index))
             return null;
+        if (reader is SqliteDataReader)
+            return FormatValue(reader.GetValue(index));
         if (reader.GetFieldType(index) == typeof(string))
         {
             var length = reader.GetChars(index, 0, null, 0, 0);
