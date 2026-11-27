@@ -5,6 +5,7 @@
 - [x] Split-pane ZPL editor and local PNG preview.
 - [x] Width, height and DPI controls.
 - [x] Open local ZPL and save .zpl.
+- [x] Editor keyboard shortcuts for open, save and preview.
 - [x] Health and local render endpoints.
 - [x] BinaryKits.Zpl.Viewer local renderer integration.
 - [x] Initial renderer validation and PNG smoke tests written.
