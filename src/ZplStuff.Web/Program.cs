@@ -25,4 +25,3 @@ app.MapPost("/api/preview/render", (RenderRequest request) =>
 
 app.Run();
 
-public sealed record RenderRequest(string Zpl, double WidthInches, double HeightInches, int Dpi);
