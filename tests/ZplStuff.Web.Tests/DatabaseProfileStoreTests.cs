@@ -130,6 +130,86 @@ public sealed class DatabaseProfileStoreTests
     }
 
     [Fact]
+    public async Task SaveProfileAsync_UpdatesExistingNameIgnoringCase()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+            await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+            await store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("Warehouse", "Sqlite", "Data Source=first.db"),
+                CancellationToken.None);
+            await store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("warehouse", "Sqlite", "Data Source=second.db"),
+                CancellationToken.None);
+
+            Assert.Single(store.ListProfiles());
+            Assert.Equal("Data Source=second.db", store.GetProfile("WAREHOUSE")!.ConnectionString);
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveProfileAsync_RejectsInvalidProfileName()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+            await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+
+            await Assert.ThrowsAsync<ArgumentException>(() => store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("Warehouse DB", "Sqlite", "Data Source=warehouse.db"),
+                CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveProfileAsync_RejectsConnectionStringAboveFourKilobytes()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+            await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+
+            await Assert.ThrowsAsync<ArgumentException>(() => store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("Warehouse", "Sqlite", new string('x', 4_097)),
+                CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task DeleteProfileAsync_UnknownNameReturnsNotFound()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+            await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+
+            await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+                store.DeleteProfileAsync("Missing", CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task SaveProfileAsync_RejectsUnsupportedProvider()
     {
         var directory = CreateTemporaryDirectory();
