@@ -26,6 +26,7 @@
 - [ ] Typed variable catalogue, formatting rules and template validation.
 - [x] SQL Server and SQLite read-only query adapters with parameterized values.
 - [x] Preview database query rows before generating label batches.
+- [x] Render the first database result in the main label preview before batch generation.
 - [x] XLS and XLSX first-worksheet import.
 - [x] Password-encrypted local database profile storage and lock/unlock.
 - [ ] Authentication and authorization before network-hosted use.
