@@ -14,7 +14,8 @@ const sample="^XA\n^FO40,35^A0N,42,42^FDZPL STUFF^FS\n^FO40,100^GB560,3,3^FS\n^F
 
 function updateLineCount(){document.querySelector("#line-count").textContent=editor.value.split("\n").length+" lines";}
 function currentRequest(){return {zpl:editor.value,widthInches:Number(widthInput.value),heightInches:Number(heightInput.value),dpi:Number(dpiInput.value)};}
-function save(){const url=URL.createObjectURL(new Blob([editor.value],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="label.zpl";link.click();URL.revokeObjectURL(url);document.querySelector("#save-state").textContent="Saved locally";}
+function downloadTextFile(value,fileName){const url=URL.createObjectURL(new Blob([value],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download=fileName;link.click();URL.revokeObjectURL(url);}
+function save(){downloadTextFile(editor.value,"label.zpl");document.querySelector("#save-state").textContent="Saved locally";}
 function openFile(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.addEventListener("load",()=>{editor.value=String(reader.result??"");render();});reader.readAsText(file);event.target.value="";}
 function showError(message){renderedImages=[];document.querySelector("#label-navigation").hidden=true;preview.replaceChildren();const notice=document.createElement("div");notice.className="empty";notice.textContent=message;preview.append(notice);document.querySelector("#inspection").textContent="Preview unavailable";}
 function clearVerification(){if(verificationRequest)verificationRequest.abort();verificationId++;document.querySelector("#labelary-result").hidden=true;document.querySelector("#labelary-image").removeAttribute("src");verifyButton.disabled=false;verifyButton.textContent="Verify with Labelary";}
@@ -121,11 +122,48 @@ async function previewWithData(){
  }
 }
 
+async function generateBatch(){
+ let rows;
+ try{
+  rows=JSON.parse(document.querySelector("#template-data").value);
+  if(!Array.isArray(rows))throw new Error("Batch data must be a JSON array of objects.");
+  if(rows.length<1||rows.length>500)throw new Error("Batch data must contain between 1 and 500 rows.");
+  for(const row of rows){
+   if(row===null||Array.isArray(row)||typeof row!=="object")throw new Error("Every batch row must be a JSON object.");
+   if(Object.values(row).some(value=>value!==null&&typeof value!=="string"))throw new Error("Every batch value must be a string or null.");
+  }
+ }catch(error){
+  document.querySelector("#inspection").textContent=error.message;
+  return;
+ }
+ const button=document.querySelector("#batch-button");
+ button.disabled=true;
+ button.textContent="Generating…";
+ try{
+  const response=await fetch("/api/templates/batch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({template:editor.value,rows})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Batch generation failed.");
+  downloadTextFile(result.zpl,"label-batch.zpl");
+  const diagnostics=result.diagnostics.map(item=>"Row "+item.rowNumber+": "+[
+   ...item.missingVariables.map(name=>"missing "+name),
+   ...item.unusedVariables.map(name=>"unused "+name)
+  ].join(", "));
+  document.querySelector("#inspection").textContent="Generated "+result.rowCount+" labels"+(diagnostics.length+" rows with variable warnings");
+  document.querySelector("#inspection").title=diagnostics.join("\\n");
+ }catch(error){
+  document.querySelector("#inspection").textContent=error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Generate batch .zpl";
+ }
+}
+
 editor.value=sample;
 editor.addEventListener("input",render);
 [widthInput,heightInput,dpiInput].forEach(control=>control.addEventListener("change",render));
 document.querySelector("#save-button").addEventListener("click",save);
 document.querySelector("#data-preview-button").addEventListener("click",previewWithData);
+document.querySelector("#batch-button").addEventListener("click",generateBatch);
 document.querySelector("#open-button").addEventListener("click",()=>document.querySelector("#file-input").click());
 document.querySelector("#file-input").addEventListener("change",openFile);
 document.querySelector("#sample-button").addEventListener("click",()=>{editor.value=sample;render();});
