@@ -9,8 +9,50 @@ public static class PrinterEndpoints
 {
     public static void MapPrinterEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/printers", (PrinterService printers) =>
-            Results.Ok(printers.GetProfiles()));
+        app.MapGet("/api/printers", async (
+            PrinterService printers,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await printers.GetProfilesAsync(cancellationToken)));
+
+        app.MapPost("/api/printers/profiles", async (
+            PrinterProfileSaveRequest request,
+            PrinterProfileStore store,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                await store.SaveAsync(request, cancellationToken);
+                return Results.Ok(await store.ListAsync(cancellationToken));
+            }
+            catch (ArgumentException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+            catch (InvalidOperationException exception)
+            {
+                return Results.Conflict(new { error = exception.Message });
+            }
+        });
+
+        app.MapDelete("/api/printers/profiles/{name}", async (
+            string name,
+            PrinterProfileStore store,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                await store.DeleteAsync(name, cancellationToken);
+                return Results.Ok(await store.ListAsync(cancellationToken));
+            }
+            catch (ArgumentException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+            catch (KeyNotFoundException exception)
+            {
+                return Results.NotFound(new { error = exception.Message });
+            }
+        });
 
         app.MapPost("/api/printers/test-print", async (
             PrinterTestPrintRequest request,
