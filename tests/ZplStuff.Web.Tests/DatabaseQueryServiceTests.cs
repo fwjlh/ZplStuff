@@ -61,6 +61,32 @@ public sealed class DatabaseQueryServiceTests
     }
 
     [Fact]
+    public async Task TestConnectionAsync_UsesUnlockedEncryptedProfile()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        var profileDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            using var store = new DatabaseProfileStore(profileDirectory);
+            await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+            await store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("PrivateWarehouse", "Sqlite", "Data Source=" + databasePath),
+                CancellationToken.None);
+            var configuration = new ConfigurationBuilder().Build();
+            var service = new DatabaseQueryService(configuration, store);
+
+            await service.TestConnectionAsync("PrivateWarehouse", CancellationToken.None);
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+            if (Directory.Exists(profileDirectory))
+                Directory.Delete(profileDirectory, true);
+        }
+    }
+
+    [Fact]
     public async Task QueryAsync_RejectsWriteQueryBeforeOpeningDatabase()
     {
         var service = CreateService(Path.Combine(Path.GetTempPath(), "not-created-" + Guid.NewGuid() + ".db"));
