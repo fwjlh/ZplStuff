@@ -339,3 +339,13 @@
 
 - Added regression cases for semicolons and forbidden words inside string literals, bracketed identifiers, and trailing line/block comments after a single statement terminator.
 - These tests validate the SQL lexical guard's handling of content that must not be mistaken for executable commands. They are committed but NOT RUN.
+
+## Database query preview workflow — 2026-11-27
+
+- Added a separate **Preview query results** action to the database panel. It runs the same parameterized, read-only query endpoint as batch generation and displays up to 20 sample rows in a bounded, scrollable text panel.
+- Kept query preview separate from generation: users can inspect the result shape and sample values before producing a ZPL batch.
+- Extracted shared browser-side request validation so preview and generation use identical profile and parameter handling.
+- Disabled the preview action when no database profile is available.
+- Updated database documentation and roadmap.
+- Static integration check: all browser JavaScript ID selectors exist in the HTML; all relative module imports resolve; source files remain below 25 KB.
+- Browser execution and .NET build/tests have not been run in this environment.
