@@ -29,5 +29,4 @@
 ## Printing and packaging
 - [x] Configured network printer profiles and explicitly confirmed single-label test print.
 - [ ] Printer capability discovery, USB and Windows spooler adapters.
-- [ ] Explicitly confirmed test printing.
 - [ ] Diagnostics, portable deployment and single-folder packaging.
