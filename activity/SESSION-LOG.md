@@ -180,3 +180,15 @@
 - Fixed XLSX stream positioning after signature inspection so ZIP expansion checks start at byte zero.
 - Corrected SQLite binary result formatting to Base64 and added coverage tests for duplicate SQL result columns, profile filtering and parameter/query/column limits.
 - No build or tests run; all new tests remain unverified until executed with .NET 10.
+
+## Encrypted database profile manager — 2026-11-27
+
+- Added a local encrypted profile vault for SQL Server and SQLite connection strings. AES-256-GCM with a random nonce/tag; PBKDF2-HMAC-SHA256 (600,000 iterations) derives the key from a user master password and random salt.
+- The master password is never persisted. The app must be unlocked after restart; Lock clears the in-memory profile list and zeroes the derived key.
+- Encrypted store is under `App_Data/Connections/profiles.json`, shares the configurable data directory, is ignored by Git and capped at 1 MB/50 profiles.
+- Added browser controls to create/unlock/lock the vault, confirm first-time password, save/update encrypted SQL Server/SQLite profiles, test a selected connection with `SELECT 1`, and delete encrypted profiles. Connection strings are never returned to the browser.
+- Environment-based profiles remain supported for managed/development deployments; encrypted profiles override same-name environment profiles while unlocked.
+- Added tests for encryption at rest, lock/reload, wrong passwords, invalid providers, locked writes, deletion and profile-count limits; added integration tests for encrypted-profile connection testing.
+- Rewrote `Program.cs` to ensure all profile routes and the DI registration are present. Static review caught that earlier incremental edits had not persisted into the current file; this is now corrected in one complete update.
+- Browser modules rechecked with V8 syntax compilation; import/export and DOM ID checks pass. C# build/tests remain NOT RUN because the environment has no .NET SDK.
+- Security limitation: unauthenticated APIs remain loopback-only. Master password and connection strings travel over localhost HTTP; do not expose the app to a network until authentication/TLS are implemented.
