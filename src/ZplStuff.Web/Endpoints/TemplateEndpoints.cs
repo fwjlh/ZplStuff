@@ -8,6 +8,22 @@ public static class TemplateEndpoints
 {
     public static void MapTemplateEndpoints(this WebApplication app)
     {
+        app.MapDelete("/api/templates/{id}", async (
+            string id,
+            TemplateDefinitionStore templates,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                var deleted = await templates.DeleteAsync(id, cancellationToken);
+                return deleted ? Results.Ok(new { deleted = true }) : Results.NotFound();
+            }
+            catch (ArgumentException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+        });
+
         app.MapGet("/api/templates", async (
             TemplateDefinitionStore templates,
             CancellationToken cancellationToken) =>
