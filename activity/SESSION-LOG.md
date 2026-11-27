@@ -374,3 +374,10 @@
 - Rechecked browser HTML selectors, relative imports and script references after the database preview and keyboard shortcut changes: zero missing selectors, imports or script files.
 - Confirmed the repository still contains no `.github/workflows/` files.
 - Added regression tests for the 128-character placeholder limit and 500-variable maximum. These tests remain unexecuted until a .NET 10 SDK is available.
+
+## Database-driven label preview — 2026-11-27
+
+- Extended the query-preview workflow with **Preview first label**. After a successful read-only query, the first row is substituted into the current ZPL template and sent through the existing local renderer; the main preview pane shows the resulting PNG.
+- The action uses the same dimensions and DPI as the main editor, surfaces missing/unused variable and renderer warnings, and remains disabled until query rows are available.
+- Reloading database profiles clears cached preview rows so a stale row from a previous profile cannot be previewed accidentally.
+- Updated database guide and roadmap. Endpoint contract verified against `TemplatePreviewRequest` and `POST /api/templates/preview`.
