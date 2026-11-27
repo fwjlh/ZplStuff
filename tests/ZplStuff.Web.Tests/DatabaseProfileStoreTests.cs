@@ -251,6 +251,28 @@ public sealed class DatabaseProfileStoreTests
     }
 
     [Fact]
+    public async Task UnlockAsync_RejectsEncryptedStoreAboveOneMegabyte()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var connectionDirectory = Path.Combine(directory, "Connections");
+            Directory.CreateDirectory(connectionDirectory);
+            await File.WriteAllTextAsync(
+                Path.Combine(connectionDirectory, "profiles.json"),
+                new string('x', 1_000_001));
+            using var store = new DatabaseProfileStore(directory);
+
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                store.UnlockAsync("correct horse battery staple", CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task UnlockAsync_RejectsShortMasterPassword()
     {
         var directory = CreateTemporaryDirectory();
