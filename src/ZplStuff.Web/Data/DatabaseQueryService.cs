@@ -175,6 +175,8 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
     {
         if (value is DBNull)
             return null;
+        if (value is byte[] bytes)
+            return Convert.ToBase64String(bytes);
         if (value is DateTime dateTime)
             return dateTime.ToString("O", CultureInfo.InvariantCulture);
         if (value is DateTimeOffset dateTimeOffset)
