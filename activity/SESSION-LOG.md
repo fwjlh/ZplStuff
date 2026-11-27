@@ -139,3 +139,12 @@
 - Database SQLite binary values were corrected to Base64 conversion; the existing integration test covers it.
 - The Excel upload route explicitly disables antiforgery metadata because the endpoint is a read-only in-memory import and has no server-side state change; request and multipart limits remain 11 MB. Do not add state-changing behavior to this endpoint without enabling antiforgery.
 - Build and tests remain NOT RUN; this container has no .NET SDK. No workflows are present in the repository.
+
+## Browser module split and static checks — 2026-11-27
+
+- Split the 24.6 KB browser script into four ES modules: editor/preview, templates/versioning, data sources (JSON/SQL/Excel), and printer test.
+- Each module is below 9 KB, comfortably within the source-file size rule.
+- Ran V8 syntax compilation against all four committed JavaScript modules after removing only their import/export declarations; all four parsed successfully.
+- Checked every static `querySelector("#...")` reference against the HTML; no missing element IDs. Verified all four module script tags are present.
+- Added Coverlet collector 10.1.1 to both test projects and documented line/branch coverage collection. Coverage has not been run.
+- No .NET SDK is available, so C# build/tests and browser runtime tests remain NOT RUN.
