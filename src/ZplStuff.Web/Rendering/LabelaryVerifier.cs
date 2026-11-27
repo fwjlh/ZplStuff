@@ -37,17 +37,35 @@ public static class LabelaryVerifier
             throw new HttpRequestException("Labelary's response exceeded the 20 MB image limit.");
         }
 
-        var image = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-        if (image.Length > MaximumImageBytes)
+        if (response.Content.Headers.ContentType?.MediaType != "image/png")
         {
-            throw new HttpRequestException("Labelary's response exceeded the 20 MB image limit.");
+            throw new HttpRequestException("Labelary did not return a PNG image.");
         }
 
+        var image = await ReadLimitedAsync(response, cancellationToken);
         var count = response.Headers.TryGetValues("X-Total-Count", out var values)
             && int.TryParse(values.FirstOrDefault(), out var parsedCount)
                 ? parsedCount
                 : 1;
         return new LabelaryVerification(Convert.ToBase64String(image), count);
+    }
+
+    private static async Task<byte[]> ReadLimitedAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var destination = new MemoryStream();
+        var buffer = new byte[81920];
+        int bytesRead;
+
+        while ((bytesRead = await source.ReadAsync(buffer, cancellationToken)) > 0)
+        {
+            if (destination.Length + bytesRead > MaximumImageBytes)
+                throw new HttpRequestException("Labelary's response exceeded the 20 MB image limit.");
+
+            await destination.WriteAsync(buffer.AsMemory(0, bytesRead), cancellationToken);
+        }
+
+        return destination.ToArray();
     }
 
     private static void ValidateRequest(RenderRequest request)
