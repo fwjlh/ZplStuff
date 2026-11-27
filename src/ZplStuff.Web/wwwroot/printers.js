@@ -1,6 +1,6 @@
 import { editor } from "./app.js";
 
-async function loadPrinterProfiles(){
+async function loadPrinterProfiles(selectedName){
  const select=document.querySelector("#printer-profile");
  try{
   const response=await fetch("/api/printers");
@@ -12,25 +12,93 @@ async function loadPrinterProfiles(){
    option.value="";
    option.textContent="No printer profiles configured";
    select.append(option);
-   document.querySelector("#printer-status").textContent="Configure a printer host and port on the server.";
-   return;
+  }else{
+   for(const profile of profiles){
+    const option=document.createElement("option");
+    option.value=profile.name;
+    option.textContent=profile.name+" · "+profile.host+":"+profile.port;
+    option.dataset.host=profile.host;
+    option.dataset.port=String(profile.port);
+    option.dataset.saved=String(profile.isSaved);
+    select.append(option);
+   }
+   select.value=selectedName&&profiles.some(profile=>profile.name===selectedName)
+    ?selectedName
+    :profiles[0].name;
   }
-  for(const profile of profiles){
-   const option=document.createElement("option");
-   option.value=profile;
-   option.textContent=profile;
-   select.append(option);
-  }
-  document.querySelector("#printer-status").textContent=profiles.length+" configured printer profile(s).";
+  document.querySelector("#printer-status").textContent=profiles.length
+   ?profiles.length+" printer profile(s) available."
+   :"Add a printer name, host and port to create a profile.";
+  updatePrinterProfileEditor();
   updatePrinterButton();
  }catch(error){
   document.querySelector("#printer-status").textContent=error.message;
  }
 }
 
+function updatePrinterProfileEditor(){
+ const selected=document.querySelector("#printer-profile").selectedOptions[0];
+ if(selected?.value){
+  document.querySelector("#printer-profile-name").value=selected.value;
+  document.querySelector("#printer-host").value=selected.dataset.host;
+  document.querySelector("#printer-port").value=selected.dataset.port;
+ }
+ document.querySelector("#printer-delete-profile-button").disabled=
+  selected?.dataset.saved!=="true";
+ updatePrinterSaveButton();
+}
+
+function updatePrinterSaveButton(){
+ const name=document.querySelector("#printer-profile-name").value.trim();
+ const host=document.querySelector("#printer-host").value.trim();
+ const port=Number(document.querySelector("#printer-port").value);
+ document.querySelector("#printer-save-profile-button").disabled=
+  !name||!host||!Number.isInteger(port)||port<1||port>65535;
+}
+
 function updatePrinterButton(){
  document.querySelector("#printer-test-button").disabled=
   !document.querySelector("#printer-profile").value||!document.querySelector("#printer-confirm").checked;
+}
+
+async function savePrinterProfile(){
+ const request={
+  name:document.querySelector("#printer-profile-name").value.trim(),
+  host:document.querySelector("#printer-host").value.trim(),
+  port:Number(document.querySelector("#printer-port").value)
+ };
+ const button=document.querySelector("#printer-save-profile-button");
+ button.disabled=true;
+ try{
+  const response=await fetch("/api/printers/profiles",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(request)
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Printer profile could not be saved.");
+  await loadPrinterProfiles(request.name);
+  document.querySelector("#printer-status").textContent="Saved printer profile "+request.name+".";
+ }catch(error){
+  document.querySelector("#printer-status").textContent=error.message;
+ }finally{
+  updatePrinterSaveButton();
+ }
+}
+
+async function deletePrinterProfile(){
+ const select=document.querySelector("#printer-profile");
+ const selected=select.selectedOptions[0];
+ if(selected?.dataset.saved!=="true")return;
+ if(!confirm("Delete saved printer profile '"+select.value+"'?"))return;
+ try{
+  const response=await fetch("/api/printers/profiles/"+encodeURIComponent(select.value),{method:"DELETE"});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Printer profile could not be deleted.");
+  await loadPrinterProfiles();
+ }catch(error){
+  document.querySelector("#printer-status").textContent=error.message;
+ }
 }
 
 async function sendTestPrint(){
@@ -70,7 +138,15 @@ async function sendTestPrint(){
  }
 }
 
-document.querySelector("#printer-profile").addEventListener("change",updatePrinterButton);
+document.querySelector("#printer-profile").addEventListener("change",()=>{
+ updatePrinterProfileEditor();
+ updatePrinterButton();
+});
 document.querySelector("#printer-confirm").addEventListener("change",updatePrinterButton);
+["#printer-profile-name","#printer-host","#printer-port"].forEach(selector=>{
+ document.querySelector(selector).addEventListener("input",updatePrinterSaveButton);
+});
+document.querySelector("#printer-save-profile-button").addEventListener("click",savePrinterProfile);
+document.querySelector("#printer-delete-profile-button").addEventListener("click",deletePrinterProfile);
 document.querySelector("#printer-test-button").addEventListener("click",sendTestPrint);
 loadPrinterProfiles();
