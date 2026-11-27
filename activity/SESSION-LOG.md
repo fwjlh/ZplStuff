@@ -328,3 +328,9 @@
 - Centralized placeholder recognition in one generated-regex helper shared by template substitution and variable discovery. This prevents the two paths from drifting apart again.
 - Ensured loopback checks explicitly normalize IPv4-mapped IPv6 addresses and fail closed when the remote address is absent. Tests now cover mapped IPv4 loopback clients and Host values, non-loopback clients, hostile Host headers and missing client addresses.
 - Verified Bash syntax with `bash -n` for the verification, publish and Unix launch scripts. PowerShell syntax and .NET execution remain unavailable in this container.
+
+## Dependency attribution audit — 2026-11-27
+
+- Expanded third-party notices from the renderer alone to all direct runtime and test dependencies, including versions, declared licences and upstream repositories.
+- Linked the notice inventory from the README.
+- Dependency licence inventory is a documentation aid; preserve each package's own licence and notices in redistributed publish output.
