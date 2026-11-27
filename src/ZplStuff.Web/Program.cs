@@ -27,7 +27,7 @@ app.MapPost("/api/data/excel", (IFormFile file, ExcelWorkbookReader reader) =>
     {
         return Results.BadRequest(new { error = exception.Message });
     }
-    catch (Exception exception) when (exception is InvalidDataException or IOException or FormatException)
+    catch (Exception exception) when (exception is not OutOfMemoryException)
     {
         app.Logger.LogWarning("Excel import failed ({ExceptionType}).", exception.GetType().Name);
         return Results.BadRequest(new { error = "The workbook could not be read. Check that it is a valid, unencrypted .xls or .xlsx file." });
