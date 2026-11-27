@@ -65,7 +65,7 @@ Example parameter JSON:
 }
 ```
 
-Use **Preview query results** first to run the read-only query and inspect up to 20 sample rows without generating labels. When the results look right, **Generate labels from database** runs the query and substitutes each returned row into the current ZPL template. A column named `OrderId` supplies `{{OrderId}}`, and so on. Alias columns with spaces or punctuation to valid identifiers, for example `SELECT [Order ID] AS OrderId ...`. The generated multi-label file is downloaded as `database-label-batch.zpl`.
+Use **Preview query results** first to run the read-only query and inspect up to 20 sample rows without generating labels. **Preview first label** substitutes the first returned row into the current template and renders it in the main local preview pane. When the label looks right, **Generate labels from database** runs the query and substitutes every returned row into the current ZPL template. A column named `OrderId` supplies `{{OrderId}}`, and so on. Alias columns with spaces or punctuation to valid identifiers, for example `SELECT [Order ID] AS OrderId ...`. The generated multi-label file is downloaded as `database-label-batch.zpl`.
 
 ## API
 
