@@ -32,3 +32,9 @@ The application keeps this renderer local. Labelary is a separate external servi
 - Purpose: create XLS and XLSX test workbooks.
 - Package: https://www.nuget.org/packages/NPOI/2.8.1
 - License: Apache-2.0 (see upstream repository).
+
+## Coverlet collector 10.1.1 (test tooling)
+
+- Purpose: collect line and branch coverage from VSTest.
+- Package: https://www.nuget.org/packages/coverlet.collector/10.1.1
+- License: MIT.
