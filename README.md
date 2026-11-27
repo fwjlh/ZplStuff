@@ -28,7 +28,7 @@ Open the local URL printed by ASP.NET Core. For a full restore/build/test run wi
 - Import legacy `.xls` and modern `.xlsx` workbooks into the same template/batch workflow.
 - Save complete template definitions locally, with version snapshots, restore, deletion and portable JSON import/export.
 - Manage local network printer profiles and send an explicitly confirmed one-label test print over TCP.
-- Run locally or publish a self-contained Windows, Linux or macOS build.
+- Publish self-contained Windows, Linux or macOS folders with included scripts; launch the local web app and open its browser automatically.
 - Local preview by default; the separate **Verify with Labelary** button is the only path that sends the current label to the external service.
 - `/health` endpoint and local PNG rendering API.
 
