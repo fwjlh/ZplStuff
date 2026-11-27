@@ -67,6 +67,7 @@ The **Generate labels from database** action runs the query and substitutes each
 - Maximum query length: 100,000 characters.
 - Maximum parameters: 100.
 - Maximum returned rows: 500.
+- Maximum returned columns: 100.
 - Maximum result payload: 5 MB.
 - Command timeout: 30 seconds.
 - Duplicate result column names are rejected; use unique aliases.
