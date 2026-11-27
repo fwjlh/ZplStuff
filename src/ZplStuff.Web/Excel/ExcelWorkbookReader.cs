@@ -44,7 +44,8 @@ public sealed class ExcelWorkbookReader
         using var reader = ExcelReaderFactory.CreateReader(workbook, new ExcelReaderConfiguration
         {
             LeaveOpen = true,
-            FallbackEncoding = Encoding.GetEncoding(1252)
+            FallbackEncoding = Encoding.GetEncoding(1252),
+            SinglePassMode = true
         });
 
         if (!reader.Read())
@@ -107,6 +108,9 @@ public sealed class ExcelWorkbookReader
         IReadOnlyList<string> columns,
         ref int resultCharacters)
     {
+        if (reader.FieldCount > MaximumColumns)
+            throw new ArgumentException("The first worksheet contains more than 100 columns.");
+
         var row = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         var hasValue = false;
         for (var index = columns.Count; index < reader.FieldCount; index++)
