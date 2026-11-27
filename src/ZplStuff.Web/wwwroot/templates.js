@@ -224,7 +224,7 @@ async function importTemplateDefinition(event){
  const file=event.target.files?.[0];
  if(!file)return;
  try{
-  if(file.size>1_000_000)throw new Error("Template JSON files must be no larger than 1 MB.");
+  if(file.size>3_000_000)throw new Error("Template JSON files must be no larger than 3 MB.");
   const imported=JSON.parse(await file.text());
   if(imported===null||Array.isArray(imported)||typeof imported!=="object")
    throw new Error("The imported template must be a JSON object.");
