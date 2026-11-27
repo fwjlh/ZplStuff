@@ -189,8 +189,11 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
 
     private static bool IsValidSampleName(string name) =>
         name.Length is > 0 and <= 128
-        && (char.IsLetter(name[0]) || name[0] == '_')
-        && name.Skip(1).All(character => char.IsLetterOrDigit(character) || character is '.' or '-' or '_');
+        && IsAsciiLetter(name[0]) || name.Length is > 0 and <= 128 && name[0] == '_'
+        && name.Skip(1).All(character => IsAsciiLetter(character) || char.IsAsciiDigit(character) || character is '.' or '-' or '_');
+
+    private static bool IsAsciiLetter(char character) =>
+        character is >= 'A' and <= 'Z' or >= 'a' and <= 'z';
 
     private static string ResolveId(string? id) =>
         string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString("N") : ValidateId(id);
