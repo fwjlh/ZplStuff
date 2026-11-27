@@ -37,6 +37,7 @@ public sealed class ExcelWorkbookReader
 
         workbook.Position = 0;
         ValidateFileSignature(workbook, extension);
+        workbook.Position = 0;
         if (extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
             ValidateExpandedWorkbook(workbook);
 
