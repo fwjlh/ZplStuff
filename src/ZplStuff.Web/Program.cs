@@ -5,6 +5,8 @@ using ZplStuff.Web.Data;
 using ZplStuff.Web.Excel;
 using ZplStuff.Web.Rendering;
 using ZplStuff.Web.Templates;
+using ZplStuff.Web.Printing;
+using System.Net.Sockets;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 11_000_000);
@@ -12,6 +14,7 @@ builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLi
 builder.Services.AddHttpClient("Labelary", client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddSingleton<DatabaseQueryService>();
 builder.Services.AddSingleton<ExcelWorkbookReader>();
+builder.Services.AddSingleton<PrinterService>();
 builder.Services.AddSingleton(serviceProvider =>
 {
     var configuration = serviceProvider.GetRequiredService<IConfiguration>();
@@ -141,6 +144,36 @@ app.MapPost("/api/data/excel", (IFormFile file, ExcelWorkbookReader reader) =>
     {
         app.Logger.LogWarning("Excel import failed ({ExceptionType}).", exception.GetType().Name);
         return Results.BadRequest(new { error = "The workbook could not be read. Check that it is a valid, unencrypted .xls or .xlsx file." });
+    }
+});
+
+app.MapGet("/api/printers", (PrinterService printers) =>
+    Results.Ok(printers.GetProfiles()));
+
+app.MapPost("/api/printers/test-print", async (
+    PrinterTestPrintRequest request,
+    PrinterService printers,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        return Results.Ok(await printers.SendTestLabelAsync(request, cancellationToken));
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+    catch (SocketException)
+    {
+        return Results.Problem("The printer connection failed. Check the configured host, port and network.", statusCode: 502);
+    }
+    catch (IOException)
+    {
+        return Results.Problem("The printer connection ended before the test label was fully sent.", statusCode: 502);
+    }
+    catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+    {
+        return Results.Problem("The printer connection timed out after five seconds.", statusCode: 504);
     }
 });
 
