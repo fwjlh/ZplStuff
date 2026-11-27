@@ -1,0 +1,71 @@
+using System.Net;
+using Microsoft.AspNetCore.Http;
+using ZplStuff.Web.Security;
+using Xunit;
+
+namespace ZplStuff.Web.Tests;
+
+public sealed class LoopbackOnlyMiddlewareTests
+{
+    [Theory]
+    [InlineData("127.0.0.1")]
+    [InlineData("localhost")]
+    [InlineData("[::1]")]
+    public async Task InvokeAsync_LoopbackHostAndClient_AllowsRequest(string host)
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext(host, IPAddress.Loopback);
+
+        await middleware.InvokeAsync(context);
+
+        Assert.True(nextCalled);
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task InvokeAsync_NonLoopbackClient_RejectsRequest()
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext("127.0.0.1", IPAddress.Parse("192.168.1.20"));
+
+        await middleware.InvokeAsync(context);
+
+        Assert.False(nextCalled);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task InvokeAsync_NonLoopbackHost_RejectsRequest()
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext("attacker.example", IPAddress.Loopback);
+
+        await middleware.InvokeAsync(context);
+
+        Assert.False(nextCalled);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+    }
+
+    private static DefaultHttpContext CreateContext(string host, IPAddress remoteAddress)
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Host = new HostString(host);
+        context.Connection.RemoteIpAddress = remoteAddress;
+        return context;
+    }
+}
