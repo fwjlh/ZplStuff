@@ -28,6 +28,23 @@ public sealed class LoopbackOnlyMiddlewareTests
         Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
     }
 
+
+    [Fact]
+    public async Task InvokeAsync_MappedIpv4LoopbackClient_AllowsRequest()
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext("localhost", IPAddress.Parse("::ffff:127.0.0.1"));
+
+        await middleware.InvokeAsync(context);
+
+        Assert.True(nextCalled);
+    }
+
     [Fact]
     public async Task InvokeAsync_NonLoopbackClient_RejectsRequest()
     {
