@@ -41,7 +41,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
                 request.WidthInches,
                 request.HeightInches,
                 request.Dpi,
-                new Dictionary<string, string?>(request.SampleData, StringComparer.OrdinalIgnoreCase),
+                request.SampleData.ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.OrdinalIgnoreCase),
                 DateTimeOffset.UtcNow);
 
             var versionsDirectory = GetVersionsDirectory(id);
