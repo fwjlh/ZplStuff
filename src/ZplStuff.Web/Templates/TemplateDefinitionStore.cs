@@ -1,0 +1,195 @@
+using System.Text.Json;
+
+namespace ZplStuff.Web.Templates;
+
+public sealed class TemplateDefinitionStore(string dataDirectory)
+{
+    private const int MaximumTemplates = 500;
+    private const int MaximumVersions = 1_000;
+    private const int MaximumZplCharacters = 1_000_000;
+    private const int MaximumSampleValues = 500;
+    private const int MaximumSampleCharacters = 1_000_000;
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true
+    };
+    private readonly SemaphoreSlim writeGate = new(1, 1);
+
+    public async Task<TemplateDefinition> SaveAsync(
+        TemplateSaveRequest request,
+        CancellationToken cancellationToken)
+    {
+        ValidateRequest(request);
+        var id = ResolveId(request.Id);
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            var definitionPath = GetDefinitionPath(id);
+            var current = await ReadDefinitionAsync(definitionPath, cancellationToken);
+            if (current is null && await CountTemplatesAsync(cancellationToken) >= MaximumTemplates)
+                throw new InvalidOperationException("A maximum of 500 saved templates is supported.");
+
+            var version = (current?.Version ?? 0) + 1;
+            if (version > MaximumVersions)
+                throw new InvalidOperationException("The template reached the 1,000 version history limit.");
+
+            var updated = new TemplateDefinition(
+                id,
+                request.Name.Trim(),
+                version,
+                request.Zpl,
+                request.WidthInches,
+                request.HeightInches,
+                request.Dpi,
+                new Dictionary<string, string?>(request.SampleData, StringComparer.OrdinalIgnoreCase),
+                DateTimeOffset.UtcNow);
+
+            var versionsDirectory = GetVersionsDirectory(id);
+            Directory.CreateDirectory(versionsDirectory);
+            if (current is not null)
+                await WriteAtomicallyAsync(GetVersionPath(id, current.Version), current, cancellationToken);
+            await WriteAtomicallyAsync(GetVersionPath(id, updated.Version), updated, cancellationToken);
+            await WriteAtomicallyAsync(definitionPath, updated, cancellationToken);
+            return updated;
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
+    public async Task<IReadOnlyList<TemplateListItem>> ListAsync(CancellationToken cancellationToken)
+    {
+        var directory = GetTemplatesDirectory();
+        if (!Directory.Exists(directory))
+            return [];
+
+        var files = Directory.EnumerateFiles(directory, "*.json", SearchOption.TopDirectoryOnly)
+            .Take(MaximumTemplates + 1)
+            .ToArray();
+        var templates = new List<TemplateListItem>();
+        foreach (var file in files)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var definition = await ReadDefinitionAsync(file, cancellationToken);
+            if (definition is not null)
+                templates.Add(new TemplateListItem(definition.Id, definition.Name, definition.Version, definition.UpdatedUtc));
+        }
+
+        return templates.OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    public Task<TemplateDefinition?> GetAsync(string id, CancellationToken cancellationToken) =>
+        ReadDefinitionAsync(GetDefinitionPath(ValidateId(id)), cancellationToken);
+
+    public async Task<IReadOnlyList<TemplateVersionItem>> ListVersionsAsync(
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var directory = GetVersionsDirectory(ValidateId(id));
+        if (!Directory.Exists(directory))
+            return [];
+
+        var files = Directory.EnumerateFiles(directory, "*.json", SearchOption.TopDirectoryOnly)
+            .Take(MaximumVersions + 1)
+            .ToArray();
+        var versions = new List<TemplateVersionItem>();
+        foreach (var file in files)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var definition = await ReadDefinitionAsync(file, cancellationToken);
+            if (definition is not null)
+                versions.Add(new TemplateVersionItem(definition.Version, definition.UpdatedUtc));
+        }
+
+        return versions.OrderByDescending(item => item.Version).ToArray();
+    }
+
+    public Task<TemplateDefinition?> GetVersionAsync(
+        string id,
+        int version,
+        CancellationToken cancellationToken)
+    {
+        if (version is < 1 or > MaximumVersions)
+            throw new ArgumentException("The requested template version is invalid.", nameof(version));
+        return ReadDefinitionAsync(GetVersionPath(ValidateId(id), version), cancellationToken);
+    }
+
+    private string GetTemplatesDirectory() => Path.Combine(dataDirectory, "Templates");
+
+    private string GetDefinitionPath(string id) => Path.Combine(GetTemplatesDirectory(), id + ".json");
+
+    private string GetVersionsDirectory(string id) => Path.Combine(GetTemplatesDirectory(), id, "Versions");
+
+    private string GetVersionPath(string id, int version) =>
+        Path.Combine(GetVersionsDirectory(id), version.ToString("D4", System.Globalization.CultureInfo.InvariantCulture) + ".json");
+
+    private async Task<int> CountTemplatesAsync(CancellationToken cancellationToken)
+    {
+        var directory = GetTemplatesDirectory();
+        if (!Directory.Exists(directory))
+            return 0;
+        return await Task.Run(() => Directory.EnumerateFiles(directory, "*.json", SearchOption.TopDirectoryOnly).Count(), cancellationToken);
+    }
+
+    private static async Task<TemplateDefinition?> ReadDefinitionAsync(string path, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(path))
+            return null;
+        var json = await File.ReadAllTextAsync(path, cancellationToken);
+        return JsonSerializer.Deserialize<TemplateDefinition>(json, JsonOptions)
+            ?? throw new InvalidDataException("The saved template file is invalid.");
+    }
+
+    private static async Task WriteAtomicallyAsync(
+        string path,
+        TemplateDefinition definition,
+        CancellationToken cancellationToken)
+    {
+        var directory = Path.GetDirectoryName(path)!;
+        Directory.CreateDirectory(directory);
+        var temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            var json = JsonSerializer.Serialize(definition, JsonOptions);
+            await File.WriteAllTextAsync(temporaryPath, json, cancellationToken);
+            File.Move(temporaryPath, path, true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
+    private static void ValidateRequest(TemplateSaveRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > 100)
+            throw new ArgumentException("Template names must contain 1–100 characters.");
+        if (string.IsNullOrWhiteSpace(request.Zpl) || request.Zpl.Length > MaximumZplCharacters)
+            throw new ArgumentException("Template ZPL must contain between 1 and 1,000,000 characters.");
+        if (!double.IsFinite(request.WidthInches) || request.WidthInches is < 0.5 or > 12)
+            throw new ArgumentException("Template width must be between 0.5 and 12 inches.");
+        if (!double.IsFinite(request.HeightInches) || request.HeightInches is < 0.5 or > 24)
+            throw new ArgumentException("Template height must be between 0.5 and 24 inches.");
+        if (request.Dpi is not (203 or 300 or 600))
+            throw new ArgumentException("Template DPI must be 203, 300 or 600.");
+        ArgumentNullException.ThrowIfNull(request.SampleData);
+        if (request.SampleData.Count > MaximumSampleValues)
+            throw new ArgumentException("A maximum of 500 sample variables is supported.");
+        var totalCharacters = request.SampleData.Sum(entry => entry.Key.Length + (entry.Value?.Length ?? 0));
+        if (totalCharacters > MaximumSampleCharacters)
+            throw new ArgumentException("Template sample data exceeds the 1 MB limit.");
+    }
+
+    private static string ResolveId(string? id) =>
+        string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString("N") : ValidateId(id);
+
+    private static string ValidateId(string id)
+    {
+        if (!Guid.TryParseExact(id, "N", out var parsed))
+            throw new ArgumentException("The template identifier is invalid.", nameof(id));
+        return parsed.ToString("N");
+    }
+}
