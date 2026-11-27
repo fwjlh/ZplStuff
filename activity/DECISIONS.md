@@ -21,3 +21,6 @@
 - Store browser-managed database connection strings in a local AES-256-GCM vault. Derive the key with PBKDF2-HMAC-SHA256 (600,000 iterations); use random salt and nonce, bind the payload with versioned associated data, and never persist the master password.
 - The vault is explicitly unlocked/locked by the user and locked on application restart. Connection strings are never included in profile-list responses.
 - Provide a harmless `SELECT 1` connection test before query execution; keep database profiles server-side.
+
+- Persist printer host/port profiles as local JSON (no credentials); saved profiles override same-named environment profiles. The test-print endpoint accepts a profile name only, preventing callers from supplying arbitrary destination hosts with each print request.
+- Portable template imports always create a new template ID; explicit deletion removes the definition and its version history.
