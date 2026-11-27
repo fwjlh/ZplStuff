@@ -59,6 +59,11 @@ public static class RenderingEndpoints
             {
                 return Results.BadRequest(new { error = exception.Message });
             }
+            catch (Exception exception) when (exception is not OutOfMemoryException)
+            {
+                app.Logger.LogError("Template preview failed ({ExceptionType}).", exception.GetType().Name);
+                return Results.Problem("The template preview could not be rendered locally.", statusCode: 422);
+            }
         });
 
         app.MapPost("/api/templates/batch", (TemplateBatchRequest request) =>
