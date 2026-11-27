@@ -38,6 +38,7 @@ Every save writes a version snapshot and updates the current definition using te
 - Substituted output: 5 MB per label/batch response.
 - Sample variables: 500, with 1 MB combined key/value text.
 - Variable names must use the same identifier syntax as `{{placeholders}}`.
+- Substituted values cannot contain `^` or `~`, the ZPL command introducers. This prevents database, Excel or sample data from injecting control commands into the template. If those characters are required as printed content, encode them using an appropriate ZPL field-hex (`^FH`) strategy in a deliberately designed template rather than passing raw command characters.
 
 Sample data is stored as readable JSON alongside the template. Do not store passwords, API keys or sensitive customer records in saved samples. Database credentials belong in the encrypted local profile vault or server-side secret configuration.
 
