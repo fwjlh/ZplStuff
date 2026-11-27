@@ -73,3 +73,17 @@
 - Fixed the browser action wiring for JSON template preview and added a separate batch action. Verified the committed JavaScript source by static inspection only; Node syntax check was not run because the container cannot access the GitHub source and no local checkout is mounted.
 - Added a 20-label cap and 12-million-total-pixel cap for each local preview request; test coverage added for both.
 - Next: database query integration with parameterized, read-only execution, followed by XLSX/XLS import. Do not store credentials in templates or logs.
+
+## Database query integration — 2026-11-27
+
+- Added SQL Server (Microsoft.Data.SqlClient 6.1.8 LTS) and SQLite (Microsoft.Data.Sqlite 10.0.15) provider support.
+- Added server-side named connection profiles from configuration; profile listing exposes only profile name/provider, never connection strings.
+- Added SQL Server read-intent connections and forced SQLite read-only mode. SQL Server must use a database identity with SELECT-only permissions; ApplicationIntent=ReadOnly is not an authorization boundary.
+- Added a conservative SQL lexical guard for one SELECT or CTE SELECT statement, rejecting DML/DDL, multiple statements, admin commands, external-query functions and common side-effect functions. Documented that this is defence in depth, not a full SQL parser.
+- Added parameterized SQL values, validated parameter names, 30-second command timeout, 500-row cap, 5 MB result cap, duplicate-column rejection, invariant value formatting and Base64 binary values.
+- Added `GET /api/data/profiles`, `POST /api/data/query`, and `POST /api/templates/from-database`; added browser UI to select configured profiles, write SQL/JSON parameters and download the generated label batch.
+- Added SQLite integration tests for parameterized reads, missing profiles, rejected writes, row/result limits, null/binary values and invalid parameter names. Tests are written but NOT RUN.
+- Verified Microsoft.Data.Sqlite does not support streaming GetChars/GetBytes; the service uses provider-supported GetValue for SQLite and checks the aggregate size after cell materialization. This limitation is documented. SQL Server uses bounded GetChars/GetBytes reads.
+- Database credentials must be supplied through server-side configuration/environment. Encrypted saved profiles are still outstanding; do not store secrets in Git or browser local storage.
+- Build/tests still NOT RUN: the execution container has no .NET SDK. No GitHub Actions workflows were added.
+- Next: implement XLSX/XLS import with bounded row/column reading and test fixtures, then make saved template definitions/versioning. Before any hosted deployment, add authentication/authorization around database endpoints.
