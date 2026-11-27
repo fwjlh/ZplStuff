@@ -82,16 +82,25 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
     private async Task<IReadOnlyList<PrinterProfile>> ReadProfilesAsync(CancellationToken cancellationToken)
     {
         if (!File.Exists(filePath))
-            return [];
+            return Array.Empty<PrinterProfile>();
 
         if (new FileInfo(filePath).Length > MaximumFileBytes)
             throw new InvalidDataException("The saved printer profile file exceeds the 1 MB limit.");
 
         var json = await File.ReadAllTextAsync(filePath, cancellationToken);
-        var profiles = JsonSerializer.Deserialize<List<PrinterProfile>>(json, JsonOptions)
-            ?? throw new InvalidDataException("The saved printer profile file is invalid.");
+        List<PrinterProfile> profiles;
+        try
+        {
+            profiles = JsonSerializer.Deserialize<List<PrinterProfile>>(json, JsonOptions)
+                ?? throw new InvalidDataException("The saved printer profile file is invalid.");
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException("The saved printer profile file is not valid JSON.", exception);
+        }
+
         ValidateProfiles(profiles);
-        return profiles;
+        return profiles.Select(profile => profile with { IsSaved = true }).ToArray();
     }
 
     private async Task WriteAtomicallyAsync(
