@@ -17,3 +17,7 @@
 - Import only the first worksheet from XLS/XLSX, with file/ZIP/row/column/cell/result limits and template-compatible header identifiers.
 - Send test labels only to server-configured network TCP printer profiles. Require explicit confirmation and exactly one label; do not infer that socket delivery proves a physical print.
 - Keep all unauthenticated data and printer endpoints loopback-only until authentication and authorization are implemented.
+
+- Store browser-managed database connection strings in a local AES-256-GCM vault. Derive the key with PBKDF2-HMAC-SHA256 (600,000 iterations); use random salt and nonce, bind the payload with versioned associated data, and never persist the master password.
+- The vault is explicitly unlocked/locked by the user and locked on application restart. Connection strings are never included in profile-list responses.
+- Provide a harmless `SELECT 1` connection test before query execution; keep database profiles server-side.
