@@ -15,7 +15,7 @@
 ## ZPL correctness
 - [ ] Tokenise commands, validate parameters and report source diagnostics.
 - [ ] Common text, graphic, barcode, QR and image support via real renderer.
-- [ ] Explicit Labelary verification with timeouts and clear errors.
+- [x] Explicit Labelary verification with a timeout, bounded response and generic error reporting.
 - [ ] Multi-label output and render diagnostics.
 
 ## Templates and data
