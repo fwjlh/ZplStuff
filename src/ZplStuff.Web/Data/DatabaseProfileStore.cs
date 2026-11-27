@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace ZplStuff.Web.Data;
@@ -13,6 +14,7 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
     private const int MaximumProfiles = 50;
     private const int MaximumConnectionStringCharacters = 4_096;
     private const int MaximumStoreBytes = 1_000_000;
+    private static readonly byte[] AssociatedData = Encoding.UTF8.GetBytes("ZplStuff.DatabaseProfiles.v1");
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true
@@ -238,7 +240,7 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
         try
         {
             using var aes = new AesGcm(key, TagSizeBytes);
-            aes.Decrypt(nonce, ciphertext, tag, plaintext);
+            aes.Decrypt(nonce, ciphertext, tag, plaintext, AssociatedData);
             try
             {
                 return JsonSerializer.Deserialize<List<DatabaseConnectionProfile>>(plaintext, JsonOptions)
@@ -271,7 +273,7 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
         try
         {
             using var aes = new AesGcm(key, TagSizeBytes);
-            aes.Encrypt(nonce, plaintext, ciphertext, tag);
+            aes.Encrypt(nonce, plaintext, ciphertext, tag, AssociatedData);
             var envelope = new EncryptedProfileFile(
                 Convert.ToBase64String(currentSalt),
                 Convert.ToBase64String(nonce),
