@@ -1,0 +1,151 @@
+using System.Text;
+using System.Text.Json;
+
+namespace ZplStuff.Web.Printing;
+
+public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
+{
+    private const int MaximumProfiles = 50;
+    private const int MaximumFileBytes = 1_000_000;
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true
+    };
+    private readonly SemaphoreSlim operationGate = new(1, 1);
+    private readonly string filePath = Path.Combine(dataDirectory, "Printers", "profiles.json");
+
+    public async Task<IReadOnlyList<PrinterProfile>> ListAsync(CancellationToken cancellationToken)
+    {
+        var profiles = await ReadProfilesAsync(cancellationToken);
+        return profiles.OrderBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    public async Task<PrinterProfile?> GetAsync(string name, CancellationToken cancellationToken)
+    {
+        if (!IsValidProfileName(name))
+            return null;
+        var profiles = await ReadProfilesAsync(cancellationToken);
+        return profiles.FirstOrDefault(profile => profile.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public async Task SaveAsync(PrinterProfileSaveRequest request, CancellationToken cancellationToken)
+    {
+        ValidateRequest(request);
+        await operationGate.WaitAsync(cancellationToken);
+        try
+        {
+            var profiles = (await ReadProfilesAsync(cancellationToken)).ToList();
+            var index = profiles.FindIndex(profile =>
+                profile.Name.Equals(request.Name, StringComparison.OrdinalIgnoreCase));
+            var updated = new PrinterProfile(request.Name, request.Host, request.Port, true);
+            if (index >= 0)
+                profiles[index] = updated;
+            else
+            {
+                if (profiles.Count >= MaximumProfiles)
+                    throw new InvalidOperationException("A maximum of 50 saved printer profiles is supported.");
+                profiles.Add(updated);
+            }
+
+            await WriteAtomicallyAsync(profiles, cancellationToken);
+        }
+        finally
+        {
+            operationGate.Release();
+        }
+    }
+
+    public async Task DeleteAsync(string name, CancellationToken cancellationToken)
+    {
+        if (!IsValidProfileName(name))
+            throw new ArgumentException("The printer profile name is invalid.", nameof(name));
+
+        await operationGate.WaitAsync(cancellationToken);
+        try
+        {
+            var profiles = (await ReadProfilesAsync(cancellationToken)).ToList();
+            var removed = profiles.RemoveAll(profile =>
+                profile.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (removed == 0)
+                throw new KeyNotFoundException("The saved printer profile was not found.");
+
+            await WriteAtomicallyAsync(profiles, cancellationToken);
+        }
+        finally
+        {
+            operationGate.Release();
+        }
+    }
+
+    public void Dispose() => operationGate.Dispose();
+
+    private async Task<IReadOnlyList<PrinterProfile>> ReadProfilesAsync(CancellationToken cancellationToken)
+    {
+        if (!File.Exists(filePath))
+            return [];
+
+        if (new FileInfo(filePath).Length > MaximumFileBytes)
+            throw new InvalidDataException("The saved printer profile file exceeds the 1 MB limit.");
+
+        var json = await File.ReadAllTextAsync(filePath, cancellationToken);
+        var profiles = JsonSerializer.Deserialize<List<PrinterProfile>>(json, JsonOptions)
+            ?? throw new InvalidDataException("The saved printer profile file is invalid.");
+        ValidateProfiles(profiles);
+        return profiles;
+    }
+
+    private async Task WriteAtomicallyAsync(
+        IReadOnlyList<PrinterProfile> profiles,
+        CancellationToken cancellationToken)
+    {
+        var json = JsonSerializer.Serialize(profiles, JsonOptions);
+        if (Encoding.UTF8.GetByteCount(json) > MaximumFileBytes)
+            throw new InvalidOperationException("The saved printer profile file exceeds the 1 MB limit.");
+
+        var directory = Path.GetDirectoryName(filePath)!;
+        Directory.CreateDirectory(directory);
+        var temporaryPath = filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            await File.WriteAllTextAsync(temporaryPath, json, cancellationToken);
+            File.Move(temporaryPath, filePath, true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
+    private static void ValidateProfiles(IReadOnlyList<PrinterProfile> profiles)
+    {
+        if (profiles.Count > MaximumProfiles)
+            throw new InvalidDataException("The saved printer profile file contains too many profiles.");
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var profile in profiles)
+        {
+            ValidateRequest(new PrinterProfileSaveRequest(profile.Name, profile.Host, profile.Port));
+            if (!names.Add(profile.Name))
+                throw new InvalidDataException("The saved printer profile file contains duplicate names.");
+        }
+    }
+
+    private static void ValidateRequest(PrinterProfileSaveRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (!IsValidProfileName(request.Name))
+            throw new ArgumentException("Printer profile names must start with a letter or underscore and contain only letters, digits, hyphens or underscores.");
+        if (string.IsNullOrWhiteSpace(request.Host)
+            || request.Host.Length > 253
+            || Uri.CheckHostName(request.Host) == UriHostNameType.Unknown)
+            throw new ArgumentException("Enter a valid printer host name or IP address.");
+        if (request.Port is < 1 or > 65535)
+            throw new ArgumentException("Printer port must be between 1 and 65,535.");
+    }
+
+    private static bool IsValidProfileName(string name) =>
+        !string.IsNullOrWhiteSpace(name)
+        && name.Length <= 64
+        && (char.IsAsciiLetter(name[0]) || name[0] == '_')
+        && name.Skip(1).All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
+}
