@@ -21,7 +21,8 @@
 ## Templates and data
 - [x] Basic `{{Variable}}` substitution, missing/unused variable diagnostics and JSON sample data preview.
 - [ ] Typed variable catalogue, formatting rules and saved template definitions.
-- [ ] Batch generation.
+- [x] JSON batch generation with row diagnostics and bounded output.
+- [ ] Database and spreadsheet data-source adapters.
 - [ ] Parameterised read-only SQL and encrypted connection profiles.
 - [ ] XLS and XLSX import with data preview.
 
