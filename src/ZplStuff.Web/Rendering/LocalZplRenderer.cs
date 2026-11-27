@@ -8,17 +8,16 @@ public static class LocalZplRenderer
 {
     private const int MaximumZplCharacters = 1_000_000;
     private const double MaximumPixelArea = 12_000_000;
+    private const int MaximumLabelsPerPreview = 20;
 
     public static RenderResponse Render(RenderRequest request)
     {
+        ArgumentNullException.ThrowIfNull(request);
         ValidateRequest(request);
         var widthMillimetres = request.WidthInches * 25.4;
         var heightMillimetres = request.HeightInches * 25.4;
         var dotsPerMillimetre = request.Dpi / 25.4;
         var pixelArea = request.WidthInches * request.Dpi * request.HeightInches * request.Dpi;
-        if (pixelArea > MaximumPixelArea)
-            throw new ArgumentException("The selected label size and DPI would create an excessively large image.");
-
         var printerStorage = new PrinterStorage();
         var analysis = new ZplAnalyzer(printerStorage).Analyze(request.Zpl);
         if (analysis.LabelInfos is null || analysis.LabelInfos.Length == 0)
@@ -26,6 +25,11 @@ public static class LocalZplRenderer
             var warnings = analysis.Errors?.ToList() ?? ["No complete label was found. Check for ^XA and ^XZ."];
             return new RenderResponse([], warnings, analysis.UnknownCommands ?? []);
         }
+
+        if (analysis.LabelInfos.Length > MaximumLabelsPerPreview)
+            throw new ArgumentException("A maximum of 20 labels can be previewed at once.");
+        if (pixelArea * analysis.LabelInfos.Length > MaximumPixelArea)
+            throw new ArgumentException("The selected labels and DPI would create an excessively large combined image.");
 
         var drawer = new ZplElementDrawer(printerStorage);
         var images = analysis.LabelInfos.Select(label => Convert.ToBase64String(drawer.Draw(
