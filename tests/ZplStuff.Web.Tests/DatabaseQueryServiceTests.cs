@@ -35,6 +35,32 @@ public sealed class DatabaseQueryServiceTests
     }
 
     [Fact]
+    public async Task TestConnectionAsync_SucceedsForConfiguredSqliteProfile()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+
+            await service.TestConnectionAsync("Test", CancellationToken.None);
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
+    [Fact]
+    public async Task TestConnectionAsync_RejectsUnknownProfile()
+    {
+        var service = CreateService(Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".db"));
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.TestConnectionAsync("Missing", CancellationToken.None));
+    }
+
+    [Fact]
     public async Task QueryAsync_RejectsWriteQueryBeforeOpeningDatabase()
     {
         var service = CreateService(Path.Combine(Path.GetTempPath(), "not-created-" + Guid.NewGuid() + ".db"));
