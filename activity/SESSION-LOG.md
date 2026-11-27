@@ -210,3 +210,11 @@
 - Extracted all HTTP routes from `Program.cs` into four focused endpoint modules. The application bootstrap is now a small composition root; database, template, printer and rendering routes are separately maintained.
 - Explicit ASP.NET Core imports were added to endpoint modules to avoid relying on implicit namespace imports for route result types.
 - All changes continue to commit directly to `main`; no CI/workflow files have been created.
+
+## Security guide and portable template files — 2026-11-27
+
+- Added `docs/SECURITY.md` covering loopback-only operation, encrypted database profiles, read-only SQL, external Labelary transfer, physical test printing, local file handling and logging restrictions.
+- Linked security guidance from README and added it to the project working instructions.
+- Added portable template JSON export and import. Export captures current editor content, label dimensions, DPI and sample values; import creates a new template rather than overwriting an existing ID.
+- Added a 3 MB import file cap and documented the import/export workflow. Updated README feature summary.
+- .NET restore/build/test/coverage remain unexecuted; static browser module checks will be rerun after this UI change.
