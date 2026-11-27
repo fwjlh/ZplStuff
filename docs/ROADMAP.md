@@ -24,6 +24,7 @@
 - [x] Placeholder detection and variable catalogue with occurrence counts; auto-populate missing sample values.
 - [ ] Typed variable catalogue, formatting rules and template validation.
 - [x] SQL Server and SQLite read-only query adapters with parameterized values.
+- [x] Preview database query rows before generating label batches.
 - [x] XLS and XLSX first-worksheet import.
 - [x] Password-encrypted local database profile storage and lock/unlock.
 - [ ] Authentication and authorization before network-hosted use.
