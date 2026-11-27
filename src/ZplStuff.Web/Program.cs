@@ -48,6 +48,18 @@ app.MapPost("/api/templates/preview", (TemplatePreviewRequest request) =>
     }
 });
 
+app.MapPost("/api/templates/batch", (TemplateBatchRequest request) =>
+{
+    try
+    {
+        return Results.Ok(ZplTemplateBatchRenderer.Render(request.Template, request.Rows));
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+});
+
 app.MapPost("/api/verification/labelary", async (
     RenderRequest request,
     IHttpClientFactory clients,
