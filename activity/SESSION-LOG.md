@@ -218,3 +218,11 @@
 - Added portable template JSON export and import. Export captures current editor content, label dimensions, DPI and sample values; import creates a new template rather than overwriting an existing ID.
 - Added a 3 MB import file cap and documented the import/export workflow. Updated README feature summary.
 - .NET restore/build/test/coverage remain unexecuted; static browser module checks will be rerun after this UI change.
+
+## Browser-managed printer profiles — 2026-11-27
+
+- Added persistent printer profile storage under `App_Data/Printers/profiles.json`, with atomic writes, a 50-profile limit, 1 MB file cap, validated names/hosts/ports and case-insensitive updates/deletes.
+- Printer service now merges saved profiles with environment-configured profiles; saved profiles override matching environment names. Test-print requests still accept only a profile name, not an arbitrary host.
+- Added UI to create/update/delete printer profiles, select a profile, and send the existing explicitly confirmed one-label TCP test.
+- Added printer profile store tests and a service integration test proving saved profiles can be used for test printing.
+- Updated printer/security documentation, README and roadmap. Printer host/port data is plain local JSON (not a credential store); the database connection vault remains encrypted.
