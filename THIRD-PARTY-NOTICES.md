@@ -38,3 +38,9 @@ The application keeps this renderer local. Labelary is a separate external servi
 - Purpose: collect line and branch coverage from VSTest.
 - Package: https://www.nuget.org/packages/coverlet.collector/10.1.1
 - License: MIT.
+
+## System.Text.Encoding.CodePages 10.0.0
+
+- Purpose: register legacy code-page encodings for XLS import.
+- Package: https://www.nuget.org/packages/System.Text.Encoding.CodePages/10.0.0
+- License: MIT.
