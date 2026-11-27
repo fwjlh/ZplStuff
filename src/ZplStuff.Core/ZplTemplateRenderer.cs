@@ -51,6 +51,9 @@ public static partial class ZplTemplateRenderer
             if (!seenNames.Add(entry.Key))
                 throw new ArgumentException("Variable names must be unique, ignoring case.", nameof(values));
 
+            if (entry.Value?.IndexOfAny(['^', '~']) >= 0)
+                throw new ArgumentException("Variable values cannot contain ZPL command introducers '^' or '~'.", nameof(values));
+
             totalCharacters += entry.Key.Length + (entry.Value?.Length ?? 0);
             if (totalCharacters > MaximumVariableCharacters)
                 throw new ArgumentException("Variable data exceeds the 1 MB character limit.", nameof(values));
