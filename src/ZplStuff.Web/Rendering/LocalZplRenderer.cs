@@ -22,6 +22,9 @@ public static class LocalZplRenderer
         var heightMillimetres = request.HeightInches * 25.4;
         var dotsPerMillimetre = request.Dpi / 25.4;
         var pixelArea = request.WidthInches * request.Dpi * request.HeightInches * request.Dpi;
+        if (pixelArea > MaximumPixelArea)
+            throw new ArgumentException("The selected label size and DPI would create an excessively large image.");
+
         var printerStorage = new PrinterStorage();
         var analysis = new ZplAnalyzer(printerStorage).Analyze(request.Zpl);
         if (analysis.LabelInfos is null || analysis.LabelInfos.Length == 0)
