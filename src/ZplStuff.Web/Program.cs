@@ -1,16 +1,36 @@
 using System.Data.Common;
 using ZplStuff.Core;
 using ZplStuff.Web.Data;
+using ZplStuff.Web.Excel;
 using ZplStuff.Web.Rendering;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHttpClient("Labelary", client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddSingleton<DatabaseQueryService>();
+builder.Services.AddSingleton<ExcelWorkbookReader>();
 var app = builder.Build();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapGet("/health", () => Results.Ok(new { status = "ok", application = "ZplStuff" }));
+app.MapPost("/api/data/excel", (IFormFile file, ExcelWorkbookReader reader) =>
+{
+    try
+    {
+        using var stream = file.OpenReadStream();
+        return Results.Ok(reader.Read(stream, file.FileName));
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+    catch (Exception exception) when (exception is InvalidDataException or IOException or FormatException)
+    {
+        app.Logger.LogWarning("Excel import failed ({ExceptionType}).", exception.GetType().Name);
+        return Results.BadRequest(new { error = "The workbook could not be read. Check that it is a valid, unencrypted .xls or .xlsx file." });
+    }
+});
+
 app.MapGet("/api/data/profiles", (DatabaseQueryService databases) =>
     Results.Ok(databases.GetProfiles()));
 
