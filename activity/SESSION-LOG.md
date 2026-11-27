@@ -385,3 +385,7 @@
 ## Template preview error handling — 2026-11-27
 
 - Added a safe 422 response for unexpected local renderer failures in the template-preview endpoint, matching the main preview endpoint. Logs record only the exception type, not label content.
+
+## Renderer compatibility documentation — 2026-11-27
+
+- Expanded the rendering guide with the upstream viewer's documented element coverage and the explicit limitation that downloaded font commands are unsupported. Host-installed fonts can render differently across Windows, Linux and macOS; local rendering is an aid, not proof of printer-identical output.
