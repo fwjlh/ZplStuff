@@ -288,3 +288,9 @@
 - Updated deployment instructions to use folder publishing rather than single-file publishing, because static web assets and native rendering dependencies must remain available beside the application.
 - Added `artifacts/` to `.gitignore`.
 - Publish scripts and launchers are committed but NOT EXECUTED. This container has Node 22 and Git but no .NET SDK, and cannot resolve GitHub for cloning. Runtime packaging and native renderer behaviour remain unverified.
+
+## Saved-template read limits — 2026-11-27
+
+- Added a 3 MB per-file bound before reading/deserializing saved template JSON. This complements the existing 500 MB aggregate storage quota and protects against manually corrupted or replaced files.
+- Added a regression test that creates an oversized on-disk definition and verifies it is rejected before JSON deserialization.
+- The test is committed but NOT RUN; .NET SDK remains unavailable.
