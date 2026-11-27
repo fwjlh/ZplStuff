@@ -287,7 +287,7 @@ async function deleteSavedTemplate(){
  if(!confirm("Delete "+name+" and all its saved versions?"))return;
  try{
   const response=await fetch("/api/templates/"+encodeURIComponent(id),{method:"DELETE"});
-  const result=await response.json();
+  const result=response.ok?await response.json():{};
   if(!response.ok)throw new Error(result.error||"Template could not be deleted.");
   if(currentTemplateId===id)currentTemplateId=null;
   await refreshSavedTemplates();
