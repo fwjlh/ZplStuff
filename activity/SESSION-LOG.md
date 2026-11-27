@@ -112,3 +112,10 @@
 - Saved sample values are plain JSON on local disk, not encrypted. They must not contain passwords or sensitive customer data. The template API is local-only until authentication/authorization is added.
 - .NET restore/build/tests remain NOT RUN because the execution container does not have the .NET SDK. Browser UI interactions are not runtime-verified.
 - Next: review all project/package/API code for compile/runtime risks, then printer profiles and confirmed test printing. Authentication is required before network-hosted use.
+
+## Follow-up audit and Excel parser hardening — 2026-11-27
+
+- Reviewed the ExcelDataReader 3.9.0 source API at tag `v3.9.0`; confirmed `SinglePassMode`, `LeaveOpen` and `FallbackEncoding` are available. Enabled single-pass mode so the library does not pre-scan all worksheet rows before our 5,000 physical-row limit is applied.
+- Added dynamic field-count checks to reject data outside named headers and columns beyond 100.
+- Rechecked template persistence paths: GUID-only IDs, per-template version folders, atomic JSON file replacement, and runtime App_Data ignored by Git.
+- Remaining validation caveat: no .NET SDK in the environment; compile and tests are still NOT RUN.
