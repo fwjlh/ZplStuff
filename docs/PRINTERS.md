@@ -4,7 +4,9 @@ The first printer adapter sends raw ZPL to a configured network printer over TCP
 
 ## Configure a printer profile
 
-Example PowerShell environment variables:
+Open **Printer test** and enter a profile name, host/IP address and TCP port (normally 9100), then select **Save printer profile**. Saved profiles are written as JSON under `App_Data/Printers/profiles.json`; they contain network addresses but no credentials. Use **Delete saved profile** to remove one. A saved profile with the same name overrides the environment profile while it exists.
+
+Server environment variables remain supported for managed deployments. Example PowerShell variables:
 
 ```powershell
 $env:PrinterProfiles__PackingBench__Host = "192.168.1.40"
@@ -12,7 +14,7 @@ $env:PrinterProfiles__PackingBench__Port = "9100"
 dotnet run --project src/ZplStuff.Web
 ```
 
-The profile name shown in the browser is `PackingBench`. The host and port remain server-side and are not returned by `GET /api/printers`.
+The profile name shown in the browser is `PackingBench`. `GET /api/printers` returns the name, host, port and whether the profile is saved so the local profile editor can populate its fields. The test-print request itself accepts only a profile name, never an arbitrary host.
 
 ## Send a test label
 
@@ -31,7 +33,7 @@ The send operation has a five-second connection/write timeout and sends UTF-8 ZP
 ## Current limits
 
 - Network TCP only; no USB or Windows spooler support yet.
-- Configure printer host/port on the server; arbitrary hosts are not accepted from browser requests.
-- The profile API exposes names only, not internal network addresses.
+- Saved host/port profiles are local JSON and are not encrypted; do not treat printer addresses as secrets.
+- Profile names, host names and ports are validated before saving.
 - Exactly one label per test send.
 - The app is intended for localhost use until authentication and authorization are implemented.
