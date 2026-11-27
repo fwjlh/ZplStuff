@@ -8,6 +8,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
     private const int MaximumVersions = 100;
     private const long MaximumTotalStorageBytes = 500_000_000;
     private const int MaximumZplCharacters = 1_000_000;
+    private const long MaximumDefinitionFileBytes = 3_000_000;
     private const int MaximumSampleValues = 500;
     private const int MaximumSampleCharacters = 1_000_000;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -201,6 +202,8 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
     {
         if (!File.Exists(path))
             return null;
+        if (new FileInfo(path).Length > MaximumDefinitionFileBytes)
+            throw new InvalidDataException("The saved template file exceeds the 3 MB size limit.");
         var json = await File.ReadAllTextAsync(path, cancellationToken);
         return JsonSerializer.Deserialize<TemplateDefinition>(json, JsonOptions)
             ?? throw new InvalidDataException("The saved template file is invalid.");
