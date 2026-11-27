@@ -9,11 +9,15 @@ public static class LocalZplRenderer
     private const int MaximumZplCharacters = 1_000_000;
     private const double MaximumPixelArea = 12_000_000;
     private const int MaximumLabelsPerPreview = 20;
+    private const int MaximumTotalPngBytes = 15_000_000;
 
     public static RenderResponse Render(RenderRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
         ValidateRequest(request);
+        if (CountLabelStarts(request.Zpl) > MaximumLabelsPerPreview)
+            throw new ArgumentException("A maximum of 20 labels can be previewed at once.");
+
         var widthMillimetres = request.WidthInches * 25.4;
         var heightMillimetres = request.HeightInches * 25.4;
         var dotsPerMillimetre = request.Dpi / 25.4;
@@ -32,9 +36,32 @@ public static class LocalZplRenderer
             throw new ArgumentException("The selected labels and DPI would create an excessively large combined image.");
 
         var drawer = new ZplElementDrawer(printerStorage);
-        var images = analysis.LabelInfos.Select(label => Convert.ToBase64String(drawer.Draw(
-            label.ZplElements, widthMillimetres, heightMillimetres, (int)Math.Round(dotsPerMillimetre)))).ToArray();
+        var images = new List<string>(analysis.LabelInfos.Length);
+        var totalImageBytes = 0;
+        foreach (var label in analysis.LabelInfos)
+        {
+            var image = drawer.Draw(
+                label.ZplElements, widthMillimetres, heightMillimetres, (int)Math.Round(dotsPerMillimetre));
+            totalImageBytes += image.Length;
+            if (totalImageBytes > MaximumTotalPngBytes)
+                throw new ArgumentException("The rendered PNG output exceeds the 15 MB response limit.");
+            images.Add(Convert.ToBase64String(image));
+        }
+
         return new RenderResponse(images, analysis.Errors ?? [], analysis.UnknownCommands ?? []);
+    }
+
+    private static int CountLabelStarts(string zpl)
+    {
+        var count = 0;
+        var index = 0;
+        while ((index = zpl.IndexOf("^XA", index, StringComparison.OrdinalIgnoreCase)) >= 0)
+        {
+            count++;
+            index += 3;
+        }
+
+        return count;
     }
 
     private static void ValidateRequest(RenderRequest request)
