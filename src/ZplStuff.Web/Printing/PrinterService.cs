@@ -16,7 +16,10 @@ public sealed partial class PrinterService(IConfiguration configuration)
     [GeneratedRegex(@"\^XZ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex EndCommandPattern();
 
-    [GeneratedRegex(@"\^PQ\s*(\d+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\^PQ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PrintQuantityCommandPattern();
+
+    [GeneratedRegex(@"\^PQ\s*(\d+)(?=,|\^|$|\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PrintQuantityPattern();
 
     public IReadOnlyList<string> GetProfiles()
@@ -78,9 +81,12 @@ public sealed partial class PrinterService(IConfiguration configuration)
             || zpl.IndexOf("^XA", StringComparison.OrdinalIgnoreCase) > zpl.IndexOf("^XZ", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("A test print must contain exactly one ^XA...^XZ label.");
 
+        var commands = PrintQuantityCommandPattern().Matches(zpl);
         var quantities = PrintQuantityPattern().Matches(zpl);
-        if (quantities.Count > 1
-            || quantities.Count == 1 && (!int.TryParse(quantities[0].Groups[1].Value, out var quantity) || quantity != 1))
+        if (commands.Count > 1
+            || commands.Count == 1 && (quantities.Count != 1
+                || !int.TryParse(quantities[0].Groups[1].Value, out var quantity)
+                || quantity != 1))
             throw new ArgumentException("A test print must request exactly one label using ^PQ1 or omit ^PQ.");
     }
 
