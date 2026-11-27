@@ -32,7 +32,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
 
             var version = (current?.Version ?? 0) + 1;
             if (version > MaximumVersions)
-                throw new InvalidOperationException("The template reached the 1,000 version history limit.");
+                throw new InvalidOperationException("The template reached the 100 version history limit.");
 
             var updated = new TemplateDefinition(
                 id,
