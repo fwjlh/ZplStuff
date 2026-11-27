@@ -19,6 +19,9 @@ public sealed partial class PrinterService(IConfiguration configuration)
     [GeneratedRegex(@"\^PQ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PrintQuantityCommandPattern();
 
+    [GeneratedRegex(@"\{\{[^}]+\}\}", RegexOptions.CultureInvariant)]
+    private static partial Regex UnresolvedPlaceholderPattern();
+
     [GeneratedRegex(@"\^PQ\s*(\d+)(?=,|\^|$|\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PrintQuantityPattern();
 
@@ -75,6 +78,8 @@ public sealed partial class PrinterService(IConfiguration configuration)
     {
         if (string.IsNullOrWhiteSpace(zpl) || zpl.Length > MaximumZplCharacters)
             throw new ArgumentException("Test ZPL must contain between 1 and 1,000,000 characters.");
+        if (UnresolvedPlaceholderPattern().IsMatch(zpl))
+            throw new ArgumentException("Resolve all template placeholders before test printing.");
 
         if (StartCommandPattern().Matches(zpl).Count != 1
             || EndCommandPattern().Matches(zpl).Count != 1
