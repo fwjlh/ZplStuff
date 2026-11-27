@@ -4,6 +4,7 @@ using ZplStuff.Core;
 using ZplStuff.Web.Data;
 using ZplStuff.Web.Excel;
 using ZplStuff.Web.Rendering;
+using ZplStuff.Web.Templates;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 11_000_000);
@@ -11,10 +12,119 @@ builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLi
 builder.Services.AddHttpClient("Labelary", client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddSingleton<DatabaseQueryService>();
 builder.Services.AddSingleton<ExcelWorkbookReader>();
+builder.Services.AddSingleton(serviceProvider =>
+{
+    var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+    var environment = serviceProvider.GetRequiredService<IWebHostEnvironment>();
+    var dataDirectory = configuration["ZplStuff:DataDirectory"] ?? Path.Combine(environment.ContentRootPath, "App_Data");
+    return new TemplateDefinitionStore(dataDirectory);
+});
 var app = builder.Build();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.MapGet("/api/templates", async (TemplateDefinitionStore templates, CancellationToken cancellationToken) =>
+    Results.Ok(await templates.ListAsync(cancellationToken)));
+
+app.MapGet("/api/templates/{id}", async (
+    string id,
+    TemplateDefinitionStore templates,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var definition = await templates.GetAsync(id, cancellationToken);
+        return definition is null ? Results.NotFound() : Results.Ok(definition);
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+});
+
+app.MapPost("/api/templates", async (
+    TemplateSaveRequest request,
+    TemplateDefinitionStore templates,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        return Results.Ok(await templates.SaveAsync(request, cancellationToken));
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.UnprocessableEntity(new { error = exception.Message });
+    }
+});
+
+app.MapGet("/api/templates/{id}/versions", async (
+    string id,
+    TemplateDefinitionStore templates,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        return Results.Ok(await templates.ListVersionsAsync(id, cancellationToken));
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+});
+
+app.MapGet("/api/templates/{id}/versions/{version:int}", async (
+    string id,
+    int version,
+    TemplateDefinitionStore templates,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var definition = await templates.GetVersionAsync(id, version, cancellationToken);
+        return definition is null ? Results.NotFound() : Results.Ok(definition);
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+});
+
+app.MapPost("/api/templates/{id}/restore/{version:int}", async (
+    string id,
+    int version,
+    TemplateDefinitionStore templates,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var historical = await templates.GetVersionAsync(id, version, cancellationToken);
+        if (historical is null)
+            return Results.NotFound();
+
+        var restored = await templates.SaveAsync(new TemplateSaveRequest(
+            id,
+            historical.Name,
+            historical.Zpl,
+            historical.WidthInches,
+            historical.HeightInches,
+            historical.Dpi,
+            historical.SampleData), cancellationToken);
+        return Results.Ok(restored);
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.UnprocessableEntity(new { error = exception.Message });
+    }
+});
+
 app.MapGet("/health", () => Results.Ok(new { status = "ok", application = "ZplStuff" }));
 app.MapPost("/api/data/excel", (IFormFile file, ExcelWorkbookReader reader) =>
 {
