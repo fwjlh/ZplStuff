@@ -24,3 +24,13 @@
 - Added a local-only render endpoint with source-size, physical-size and pixel-area limits, DPI-to-dots-per-millimetre conversion, and warnings/unsupported-command reporting.
 - Updated the editor to request local PNG previews and cancel stale render requests. Multi-label input is counted; the first label is displayed for now.
 - Build/tests remain NOT RUN because this execution environment has no .NET SDK. Restore and real rendering must be verified on .NET 10 before calling this milestone validated.
+
+## Follow-up engineering — 2026-11-27
+
+- Integrated BinaryKits.Zpl.Viewer 1.3.1 in the ASP.NET Core app and replaced the placeholder browser renderer with local PNG rendering.
+- Added bounded render validation, DPI/unit conversion, warnings/unknown-command reporting and a multi-label count (first image shown in the current UI).
+- Added renderer tests for empty/oversized source, invalid dimensions, unsupported DPI, pixel-area limits and a real PNG smoke test.
+- Added Web.Tests to the solution, `.gitignore`, and `docs/RENDERING.md`; updated README and roadmap.
+- Build/test commands are documented but have NOT been executed in this environment. The PNG smoke test is present but unverified until run with .NET 10 and the package's native graphics dependencies.
+- Latest code commit before this log update: `a604ed758e39e01245bd078892566a5428e48834`.
+- Next: run `dotnet restore`, `dotnet build`, `dotnet test`; fix all failures; then add golden image fixtures and improve multi-label navigation.
