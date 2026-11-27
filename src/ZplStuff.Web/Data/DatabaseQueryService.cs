@@ -7,7 +7,7 @@ using ZplStuff.Core;
 
 namespace ZplStuff.Web.Data;
 
-public sealed class DatabaseQueryService(IConfiguration configuration)
+public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseProfileStore profileStore)
 {
     private const int MaximumQueryCharacters = 100_000;
     private const int MaximumRows = 500;
@@ -17,13 +17,18 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
 
     public IReadOnlyList<DatabaseProfile> GetProfiles()
     {
-        return configuration.GetSection("ConnectionStrings").GetChildren()
+        var profiles = configuration.GetSection("ConnectionStrings").GetChildren()
             .Where(profile => !string.IsNullOrWhiteSpace(profile.Value) && IsValidConnectionName(profile.Key))
             .Select(profile => new DatabaseProfile(
                 profile.Key,
                 configuration[$"DatabaseProviders:{profile.Key}"] ?? "SqlServer"))
-            .Where(profile => profile.Provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase)
-                || profile.Provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+            .Where(profile => IsSupportedProvider(profile.Provider))
+            .ToDictionary(profile => profile.Name, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var profile in profileStore.ListProfiles())
+            profiles[profile.Name] = profile;
+
+        return profiles.Values
             .OrderBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
@@ -36,11 +41,16 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
         ValidateRequest(request);
         ReadOnlySqlValidator.Validate(request.Query);
 
-        var connectionString = configuration.GetConnectionString(request.ConnectionName);
+        var storedProfile = profileStore.GetProfile(request.ConnectionName);
+        var connectionString = storedProfile?.ConnectionString
+            ?? configuration.GetConnectionString(request.ConnectionName);
+        var provider = storedProfile?.Provider
+            ?? configuration[$"DatabaseProviders:{request.ConnectionName}"]
+            ?? "SqlServer";
         if (string.IsNullOrWhiteSpace(connectionString))
-            throw new ArgumentException("The selected database profile is not configured.");
+            throw new ArgumentException("The selected database profile is not configured or the encrypted profile store is locked.");
 
-        await using var connection = CreateConnection(request.ConnectionName, connectionString);
+        await using var connection = CreateConnection(provider, connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText = request.Query;
@@ -66,9 +76,8 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
         return new DatabaseQueryResult(rows, rows.Count);
     }
 
-    private DbConnection CreateConnection(string profileName, string connectionString)
+    private static DbConnection CreateConnection(string provider, string connectionString)
     {
-        var provider = configuration[$"DatabaseProviders:{profileName}"] ?? "SqlServer";
         return provider.ToUpperInvariant() switch
         {
             "SQLSERVER" => CreateSqlServerConnection(connectionString),
@@ -188,6 +197,10 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
             return dateTimeOffset.ToString("O", CultureInfo.InvariantCulture);
         return Convert.ToString(value, CultureInfo.InvariantCulture);
     }
+
+    private static bool IsSupportedProvider(string provider) =>
+        provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase)
+        || provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsValidConnectionName(string name) =>
         !string.IsNullOrWhiteSpace(name)
