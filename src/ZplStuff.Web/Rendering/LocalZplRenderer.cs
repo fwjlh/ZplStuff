@@ -7,7 +7,7 @@ public sealed record RenderResponse(IReadOnlyList<string> ImagesBase64, IReadOnl
 public static class LocalZplRenderer
 {
     private const int MaximumZplCharacters = 1_000_000;
-    private const double MaximumPixelArea = 30_000_000;
+    private const double MaximumPixelArea = 12_000_000;
 
     public static RenderResponse Render(RenderRequest request)
     {
@@ -21,7 +21,7 @@ public static class LocalZplRenderer
 
         var printerStorage = new PrinterStorage();
         var analysis = new ZplAnalyzer(printerStorage).Analyze(request.Zpl);
-        if (analysis.LabelInfos.Length == 0)
+        if (analysis.LabelInfos is null || analysis.LabelInfos.Length == 0)
         {
             var warnings = analysis.Errors?.ToList() ?? ["No complete label was found. Check for ^XA and ^XZ."];
             return new RenderResponse([], warnings, analysis.UnknownCommands ?? []);
