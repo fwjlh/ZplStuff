@@ -15,8 +15,8 @@ builder.Services.AddHttpClient("Labelary", client => client.Timeout = TimeSpan.F
 
 var dataDirectory = builder.Configuration["ZplStuff:DataDirectory"]
     ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data");
-builder.Services.AddSingleton(new TemplateDefinitionStore(dataDirectory));
-builder.Services.AddSingleton(new DatabaseProfileStore(dataDirectory));
+builder.Services.AddSingleton<TemplateDefinitionStore>(_ => new TemplateDefinitionStore(dataDirectory));
+builder.Services.AddSingleton<DatabaseProfileStore>(_ => new DatabaseProfileStore(dataDirectory));
 builder.Services.AddSingleton<DatabaseQueryService>();
 builder.Services.AddSingleton<ExcelWorkbookReader>();
 builder.Services.AddSingleton<PrinterService>();
