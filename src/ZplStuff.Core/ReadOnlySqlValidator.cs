@@ -4,10 +4,10 @@ public static class ReadOnlySqlValidator
 {
     private static readonly HashSet<string> ForbiddenKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
-        "ALTER", "ATTACH", "BEGIN", "CALL", "COMMIT", "COPY", "CREATE", "DELETE", "DETACH",
-        "DO", "DROP", "EXEC", "EXECUTE", "GRANT", "INSERT", "INTO", "LOAD_EXTENSION", "MERGE",
-        "PRAGMA", "REINDEX", "RELEASE", "REPLACE", "REVOKE", "ROLLBACK", "SAVEPOINT", "SET",
-        "TRUNCATE", "UPDATE", "USE", "VACUUM"
+        "ALTER", "ATTACH", "BACKUP", "BEGIN", "CALL", "COMMIT", "COPY", "CREATE", "DBCC", "DELETE", "DENY", "DETACH",
+        "DO", "DROP", "EXEC", "EXECUTE", "GRANT", "INSERT", "INTO", "KILL", "LOAD_EXTENSION", "MERGE",
+        "NEXT", "OPENQUERY", "OPENROWSET", "OPENDATASOURCE", "PRAGMA", "REINDEX", "RELEASE", "REPLACE", "RESTORE", "REVOKE", "ROLLBACK", "SAVEPOINT", "SET",
+        "SHUTDOWN", "TRUNCATE", "UPDATE", "USE", "VACUUM"
     };
 
     public static void Validate(string query)
@@ -16,7 +16,9 @@ public static class ReadOnlySqlValidator
         var tokens = ReadTokens(query);
         if (tokens.Count == 0 || (tokens[0] != "SELECT" && tokens[0] != "WITH"))
             throw new ArgumentException("Only a single SELECT query is permitted.", nameof(query));
-        if (tokens.Any(ForbiddenKeywords.Contains))
+        if (tokens.Any(token => ForbiddenKeywords.Contains(token)
+            || token.StartsWith("XP_", StringComparison.OrdinalIgnoreCase)
+            || token.StartsWith("SP_", StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("The query contains a command that is not permitted in read-only mode.", nameof(query));
         if (tokens[0] == "WITH" && !tokens.Contains("SELECT", StringComparer.OrdinalIgnoreCase))
             throw new ArgumentException("A common table expression must finish with a SELECT query.", nameof(query));
