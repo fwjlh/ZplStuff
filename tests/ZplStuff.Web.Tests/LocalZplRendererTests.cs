@@ -86,6 +86,17 @@ public sealed class LocalZplRendererTests
     }
 
     [Fact]
+    public void Render_MoreThanTwentyLabels_RejectsBeforeParsing()
+    {
+        var zpl = string.Concat(Enumerable.Repeat("^XA^XZ", 21));
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203)));
+
+        Assert.Contains("20 labels", exception.Message);
+    }
+
+    [Fact]
     public void Render_ValidTextLabel_ReturnsPngImage()
     {
         var request = new RenderRequest("^XA^FO20,20^A0N,30,30^FDTEST^FS^XZ", 4, 2, 203);
