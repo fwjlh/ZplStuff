@@ -20,7 +20,7 @@ Open the local URL printed by ASP.NET Core.
 - Split ZPL editor and local PNG preview using BinaryKits.Zpl.Viewer.
 - Label width, height and DPI controls.
 - Open local .zpl/.txt files and save .zpl.
-- Local preview only; no label data is sent externally automatically.
+- Local preview by default; the separate **Verify with Labelary** button is the only path that sends the current label to the external service.
 - `/health` endpoint and local PNG rendering API.
 
 The local renderer is powered by the MIT-licensed BinaryKits.Zpl.Viewer package. It reports unsupported commands and renderer warnings; no renderer can guarantee an exact match for every printer firmware, font or downloaded graphic. The preview stays local.
@@ -30,7 +30,7 @@ See [rendering architecture and limitations](docs/RENDERING.md). The renderer is
 ## Roadmap
 
 1. Renderer golden-image fixtures and supported-command verification.
-2. Explicit Labelary verification (remote transfer only on user action).
+2. [x] Explicit Labelary verification (remote transfer only on user action).
 3. Templates, variable diagnostics and batch generation.
 4. Parameterised, read-only-by-default database access.
 5. XLS and XLSX import.
