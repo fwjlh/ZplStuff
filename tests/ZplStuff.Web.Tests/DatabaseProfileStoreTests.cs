@@ -1,0 +1,181 @@
+using Xunit;
+using ZplStuff.Web.Data;
+
+namespace ZplStuff.Web.Tests;
+
+public sealed class DatabaseProfileStoreTests
+{
+    [Fact]
+    public async Task Unlock_Save_LockAndReload_EncryptsConnectionStringsAtRest()
+    {
+        var directory = CreateTemporaryDirectory();
+        const string password = "correct horse battery staple";
+        const string connectionString = "Data Source=private-customer.db";
+        try
+        {
+            using (var store = new DatabaseProfileStore(directory))
+            {
+                await store.UnlockAsync(password, CancellationToken.None);
+                await store.SaveProfileAsync(
+                    new DatabaseProfileSaveRequest("Warehouse", "Sqlite", connectionString),
+                    CancellationToken.None);
+
+                var file = await File.ReadAllTextAsync(Path.Combine(directory, "Connections", "profiles.json"));
+                Assert.DoesNotContain(connectionString, file);
+                Assert.DoesNotContain(password, file);
+                Assert.True(store.GetStatus().IsUnlocked);
+
+                await store.LockAsync(CancellationToken.None);
+                Assert.False(store.GetStatus().IsUnlocked);
+                Assert.Empty(store.ListProfiles());
+            }
+
+            using var reloaded = new DatabaseProfileStore(directory);
+            await reloaded.UnlockAsync(password, CancellationToken.None);
+
+            var profile = Assert.Single(reloaded.ListProfiles());
+            Assert.Equal("Warehouse", profile.Name);
+            Assert.Equal("Sqlite", profile.Provider);
+            Assert.True(profile.IsEncrypted);
+            Assert.Equal(connectionString, reloaded.GetProfile("warehouse")!.ConnectionString);
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task UnlockAsync_WrongPassword_RejectsAccess()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using (var store = new DatabaseProfileStore(directory))
+            {
+                await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+                await store.SaveProfileAsync(
+                    new DatabaseProfileSaveRequest("Warehouse", "Sqlite", "Data Source=warehouse.db"),
+                    CancellationToken.None);
+                await store.LockAsync(CancellationToken.None);
+            }
+
+            using var lockedStore = new DatabaseProfileStore(directory);
+            await Assert.ThrowsAsync<ArgumentException>(() =>
+                lockedStore.UnlockAsync("incorrect password value", CancellationToken.None));
+            Assert.Empty(lockedStore.ListProfiles());
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveProfileAsync_RequiresUnlockedStore()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("Warehouse", "Sqlite", "Data Source=warehouse.db"),
+                CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveProfileAsync_RejectsUnsupportedProvider()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+            await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+
+            await Assert.ThrowsAsync<ArgumentException>(() => store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("Warehouse", "Oracle", "Server=example"),
+                CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task DeleteProfileAsync_RemovesEncryptedProfile()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+            await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+            await store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("Warehouse", "Sqlite", "Data Source=warehouse.db"),
+                CancellationToken.None);
+
+            await store.DeleteProfileAsync("warehouse", CancellationToken.None);
+
+            Assert.Empty(store.ListProfiles());
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task UnlockAsync_RejectsShortMasterPassword()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+
+            await Assert.ThrowsAsync<ArgumentException>(() =>
+                store.UnlockAsync("short", CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveProfileAsync_RejectsMoreThanFiftyProfiles()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+            await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+            for (var index = 0; index < 50; index++)
+            {
+                await store.SaveProfileAsync(
+                    new DatabaseProfileSaveRequest("Profile" + index, "Sqlite", "Data Source=db" + index + ".db"),
+                    CancellationToken.None);
+            }
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("Profile50", "Sqlite", "Data Source=db50.db"),
+                CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    private static string CreateTemporaryDirectory()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
+}
