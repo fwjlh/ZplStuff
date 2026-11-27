@@ -26,6 +26,7 @@ Open the local URL printed by ASP.NET Core.
 - Query configured SQL Server or SQLite profiles using parameterized, read-only queries and generate labels from returned rows.
 - Import legacy `.xls` and modern `.xlsx` workbooks into the same template/batch workflow.
 - Save complete template definitions locally, with version snapshots and restore.
+- Configure network printer profiles and send an explicitly confirmed one-label test print over TCP.
 - Local preview by default; the separate **Verify with Labelary** button is the only path that sends the current label to the external service.
 - `/health` endpoint and local PNG rendering API.
 
