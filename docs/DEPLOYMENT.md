@@ -39,9 +39,13 @@ The publish output is under `src/ZplStuff.Web/bin/Release/net10.0/<RID>/publish`
 
 ## Runtime data
 
-By default, saved templates are written to `App_Data/Templates` under the content root. Set `ZplStuff__DataDirectory` to a writable, persistent folder outside the publish directory when upgrades should not replace user data.
+By default, runtime data is stored under `App_Data` in the content root:
 
-Database connection strings and printer profiles are server-side environment configuration. Do not put credentials in the publish folder or source control.
+- `Templates/` — saved template definitions and version history.
+- `Connections/profiles.json` — password-encrypted SQL Server/SQLite connection profiles.
+- `Printers/profiles.json` — local printer host/port profiles (not credentials; plain JSON).
+
+Set `ZplStuff__DataDirectory` to a writable, persistent folder outside the publish directory when upgrades should not replace user data. Back up the encrypted database profile file together with a secure copy of its master password. Environment-based database and printer profiles remain supported for managed deployments. Do not put credentials in the publish folder or source control.
 
 ## Hosting warning
 
