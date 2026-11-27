@@ -1,3 +1,4 @@
+using ZplStuff.Core;
 using ZplStuff.Web.Rendering;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +25,28 @@ app.MapPost("/api/preview/render", (RenderRequest request) =>
     }
 });
 
+
+app.MapPost("/api/templates/preview", (TemplatePreviewRequest request) =>
+{
+    try
+    {
+        var substitution = ZplTemplateRenderer.Render(request.Template, request.Values);
+        var rendering = LocalZplRenderer.Render(new RenderRequest(
+            substitution.Zpl, request.WidthInches, request.HeightInches, request.Dpi));
+        return Results.Ok(new
+        {
+            rendering.ImagesBase64,
+            rendering.Warnings,
+            rendering.UnsupportedCommands,
+            substitution.MissingVariables,
+            substitution.UnusedVariables
+        });
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+});
 
 app.MapPost("/api/verification/labelary", async (
     RenderRequest request,
