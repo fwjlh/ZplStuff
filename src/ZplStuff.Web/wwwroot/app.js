@@ -232,7 +232,10 @@ async function saveTemplateVersion(){
  let sampleData;
  try{
   sampleData=JSON.parse(document.querySelector("#template-data").value);
-  if(Array.isArray(sampleData))sampleData=sampleData[0]||{};
+  if(Array.isArray(sampleData)){
+   if(sampleData.length===0)throw new Error("The sample data array is empty.");
+   sampleData=sampleData[0];
+  }
   if(sampleData===null||Array.isArray(sampleData)||typeof sampleData!=="object")throw new Error("Saved sample data must be a JSON object or a non-empty array of row objects.");
   if(Object.values(sampleData).some(value=>value!==null&&typeof value!=="string"))throw new Error("Every saved sample value must be a string or null.");
  }catch(error){
