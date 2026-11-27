@@ -99,3 +99,16 @@
 - Added request body and multipart limits at Kestrel/FormOptions. No macros or password-protected workbooks are supported.
 - Build/test still NOT RUN because no .NET SDK is installed in the execution container. No workflow was added.
 - Next: persistent template definitions/version history, then printer profiles/test-print safety and packaging. Add authentication before exposing this web app outside localhost.
+
+## Saved template definitions and version history — 2026-11-27
+
+- Added local template persistence under `App_Data/Templates` by default; configurable with `ZplStuff__DataDirectory`.
+- Saved definitions include name, ZPL, width, height, DPI and sample variables. Browser controls now create a new template, save a new version, load a definition and restore a historical version.
+- Every save creates a version snapshot and atomically replaces the current JSON definition. IDs are GUIDs validated before they are used in file paths.
+- Added limits for 500 templates, 1,000 versions per template, 1 MB ZPL, 500 sample values and 1 MB combined sample text. Variable identifiers match the supported placeholder syntax.
+- Added `GET/POST /api/templates`, load/list-version endpoints and restore endpoint.
+- Added tests for disk persistence across store instances, version snapshots, historical restore, invalid IDs, DPI, sample-count and variable-name validation. Tests are written but NOT RUN.
+- Added `App_Data/` to `.gitignore` so runtime template data cannot be accidentally committed. Added template storage/version guide.
+- Saved sample values are plain JSON on local disk, not encrypted. They must not contain passwords or sensitive customer data. The template API is local-only until authentication/authorization is added.
+- .NET restore/build/tests remain NOT RUN because the execution container does not have the .NET SDK. Browser UI interactions are not runtime-verified.
+- Next: review all project/package/API code for compile/runtime risks, then printer profiles and confirmed test printing. Authentication is required before network-hosted use.
