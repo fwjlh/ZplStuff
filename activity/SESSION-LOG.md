@@ -322,3 +322,9 @@
 - Corrected the Unix launcher's missing-binary guidance to point to `scripts/publish.sh`.
 - PowerShell scripts could not be syntax-checked because neither `pwsh` nor Windows PowerShell is installed in this container.
 - .NET restore/build/test/coverage remain NOT RUN.
+
+## Shared template parser and dual-stack boundary audit — 2026-11-27
+
+- Centralized placeholder recognition in one generated-regex helper shared by template substitution and variable discovery. This prevents the two paths from drifting apart again.
+- Ensured loopback checks explicitly normalize IPv4-mapped IPv6 addresses and fail closed when the remote address is absent. Tests now cover mapped IPv4 loopback clients and Host values, non-loopback clients, hostile Host headers and missing client addresses.
+- Verified Bash syntax with `bash -n` for the verification, publish and Unix launch scripts. PowerShell syntax and .NET execution remain unavailable in this container.
