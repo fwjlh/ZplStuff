@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const webRoot = join(root, "src", "ZplStuff.Web", "wwwroot");
 const html = readFileSync(join(webRoot, "index.html"), "utf8");
-const elementIds = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]));
+const elementIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
 const sourceFiles = readdirSync(webRoot).filter(file => file.endsWith(".js"));
 const errors = [];
 
@@ -26,21 +26,21 @@ for (const file of sourceFiles) {
         errors.push(file + " has a JavaScript syntax error: " + (syntax.stderr || syntax.stdout).trim());
     }
 
-    for (const match of source.matchAll(/querySelector\\(["']#([^"']+)["']\\)/g)) {
+    for (const match of source.matchAll(/querySelector\(["']#([^"']+)["']\)/g)) {
         if (!elementIds.has(match[1])) {
             errors.push(file + " references missing HTML id #" + match[1] + ".");
         }
     }
 
-    for (const match of source.matchAll(/from\\s+["']\\.\\/([^"']+)["']/g)) {
+    for (const match of source.matchAll(/from\s+["']\.\/([^"']+)["']/g)) {
         if (!sourceFiles.includes(match[1])) {
             errors.push(file + " imports missing module " + match[1] + ".");
         }
     }
 }
 
-for (const match of html.matchAll(/<script\\b[^>]*\\bsrc="([^"]+)"/g)) {
-    const scriptPath = resolve(webRoot, match[1].replace(/^\\//, ""));
+for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
+    const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
         errors.push("HTML references missing or out-of-root script " + match[1] + ".");
     }
@@ -48,11 +48,11 @@ for (const match of html.matchAll(/<script\\b[^>]*\\bsrc="([^"]+)"/g)) {
 
 if (errors.length > 0) {
     for (const error of errors) {
-        process.stderr.write("FAIL: " + error + "\\n");
+        process.stderr.write("FAIL: " + error + "\n");
     }
     process.exitCode = 1;
 } else {
-    process.stdout.write("Browser checks passed: " + sourceFiles.length + " JavaScript modules, syntax, selectors, imports and file sizes.\\n");
+    process.stdout.write("Browser checks passed: " + sourceFiles.length + " JavaScript modules, syntax, selectors, imports and file sizes.\n");
 }
 
 function statSyncSafe(path) {
