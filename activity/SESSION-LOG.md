@@ -269,3 +269,13 @@
 - Added `scripts/verify.ps1` for Windows PowerShell and `scripts/verify.sh` for Linux/macOS. Both require .NET 10, restore, build, run all tests and collect Coverlet coverage.
 - Documented the scripts in `docs/TESTING.md`. No CI workflow was created.
 - Ran `bash -n` against the shell script contents; shell syntax is valid. PowerShell and .NET execution remain untested in this environment.
+
+## Static browser integration check — 2026-11-27
+
+- Re-fetched the four browser ES modules and HTML from the current `main` branch after adding variable detection.
+- Checked all literal `querySelector("#…")` references against the HTML: 65 IDs present, zero missing selectors.
+- Checked relative JavaScript imports against the committed module set: zero unresolved imports.
+- Browser source sizes: app.js 7.2 KB, templates.js 15.1 KB, data-sources.js 13.0 KB, printers.js 6.0 KB; all below the 25 KB hard limit.
+- Confirmed the four expected module script tags remain in the HTML.
+- Found and corrected an incomplete prior security change: the Program registration and tests had been committed, but the middleware implementation file was absent. Added `LoopbackOnlyMiddleware.cs` in its own commit and confirmed the path now exists in the repository tree.
+- These are static consistency checks only. They do not replace browser execution or .NET compilation/tests.
