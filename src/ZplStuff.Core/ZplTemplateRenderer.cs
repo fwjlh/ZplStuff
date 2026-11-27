@@ -15,7 +15,7 @@ public static partial class ZplTemplateRenderer
     private const int MaximumVariableCharacters = 1_000_000;
     private const int MaximumOutputCharacters = 5_000_000;
 
-    [GeneratedRegex(@"{{s*([A-Za-z_][A-Za-z0-9_.-]*)s*}}", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\{\{\s*([A-Za-z_][A-Za-z0-9_.-]*)\s*\}\}", RegexOptions.CultureInvariant)]
     private static partial Regex PlaceholderPattern();
 
     [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_.-]{0,127}$", RegexOptions.CultureInvariant)]
