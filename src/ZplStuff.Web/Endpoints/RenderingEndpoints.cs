@@ -27,6 +27,18 @@ public static class RenderingEndpoints
             }
         });
 
+        app.MapPost("/api/templates/variables", (TemplateVariableInspectionRequest request) =>
+        {
+            try
+            {
+                return Results.Ok(ZplTemplateVariableInspector.Inspect(request.Zpl));
+            }
+            catch (ArgumentException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+        });
+
         app.MapPost("/api/templates/preview", (TemplatePreviewRequest request) =>
         {
             try
