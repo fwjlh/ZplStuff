@@ -1,6 +1,6 @@
 # Database data sources
 
-The first database adapter supports SQL Server and SQLite. Connection details are configured on the server, never sent by the browser.
+The first database adapter supports SQL Server and SQLite. Profiles can be supplied through server environment variables or created in the browser's local profile manager. Browser-created connection strings are sent only to the local ZplStuff server, encrypted before being written to disk, and never returned to the browser.
 
 ## Configure a profile
 
@@ -30,6 +30,21 @@ SQLite connections are forced to `Mode=ReadOnly` and connection pooling is disab
 
 Use your operating system's secret store or environment injection for credentials. Do not commit real connection strings to `appsettings.json`, templates, logs or Git. .NET user-secrets are convenient for development but are not encrypted and should not be treated as a production secret vault.
 
+## Encrypted local profile vault
+
+Open **Database data source** and enter a strong master password (at least 12 characters), then select **Unlock / create vault**. The first unlock creates the encrypted vault. Add a profile name, provider and connection string, then save it. Use **Test selected connection** before running a query. Lock the vault when finished.
+
+- Profiles are encrypted with AES-256-GCM.
+- The encryption key is derived from the master password with PBKDF2-HMAC-SHA256 (600,000 iterations) and a random 16-byte salt.
+- Every save uses a fresh 12-byte AES-GCM nonce and a 16-byte authentication tag.
+- The master password is never stored. The vault must be unlocked again after the app restarts.
+- Encrypted profiles are stored in `App_Data/Connections/profiles.json` (or under the configured `ZplStuff__DataDirectory`).
+- The store supports up to 50 profiles and a 1 MB encrypted store.
+- If the master password is lost, the profiles cannot be recovered. Delete the encrypted profile file and recreate the vault to start again.
+- The vault is local to this running ZplStuff instance. Locking clears the in-memory profile collection and zeroes the derived key.
+
+Server environment profiles remain supported for development and managed deployments. Browser-created profiles override a configured profile with the same name while the vault is unlocked.
+
 ## Use a query
 
 The browser loads profile names from `GET /api/data/profiles`; connection strings are never returned.
@@ -54,7 +69,11 @@ The **Generate labels from database** action runs the query and substitutes each
 
 ## API
 
-- `GET /api/data/profiles` — configured profile names and provider types only.
+- `GET /api/data/profiles` — profile names, provider types and an encrypted-profile flag; never connection strings.
+- `GET /api/data/profiles/status` — whether the encrypted vault exists and is unlocked.
+- `POST /api/data/profiles/unlock` and `POST /api/data/profiles/lock` — unlock/create or lock the vault.
+- `POST /api/data/profiles` and `DELETE /api/data/profiles/{name}` — save or delete an encrypted profile.
+- `POST /api/data/profiles/test` — run a harmless `SELECT 1` connection test.
 - `POST /api/data/query` — execute a read-only query and return rows.
 - `POST /api/templates/from-database` — execute a query, substitute each row into a template, and return a ZPL batch.
 
