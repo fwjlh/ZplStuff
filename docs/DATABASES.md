@@ -65,7 +65,7 @@ Example parameter JSON:
 }
 ```
 
-The **Generate labels from database** action runs the query and substitutes each returned row into the current ZPL template. A column named `OrderId` supplies `{{OrderId}}`, and so on. Alias columns with spaces or punctuation to valid identifiers, for example `SELECT [Order ID] AS OrderId ...`. The generated multi-label file is downloaded as `database-label-batch.zpl`.
+Use **Preview query results** first to run the read-only query and inspect up to 20 sample rows without generating labels. When the results look right, **Generate labels from database** runs the query and substitutes each returned row into the current ZPL template. A column named `OrderId` supplies `{{OrderId}}`, and so on. Alias columns with spaces or punctuation to valid identifiers, for example `SELECT [Order ID] AS OrderId ...`. The generated multi-label file is downloaded as `database-label-batch.zpl`.
 
 ## API
 
@@ -74,7 +74,7 @@ The **Generate labels from database** action runs the query and substitutes each
 - `POST /api/data/profiles/unlock` and `POST /api/data/profiles/lock` — unlock/create or lock the vault.
 - `POST /api/data/profiles` and `DELETE /api/data/profiles/{name}` — save or delete an encrypted profile.
 - `POST /api/data/profiles/test` — run a harmless `SELECT 1` connection test.
-- `POST /api/data/query` — execute a read-only query and return rows.
+- `POST /api/data/query` — execute a read-only query and return rows for the preview panel.
 - `POST /api/templates/from-database` — execute a query, substitute each row into a template, and return a ZPL batch.
 
 ## Safety and limits
