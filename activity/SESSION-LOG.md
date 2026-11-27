@@ -389,3 +389,9 @@
 ## Renderer compatibility documentation — 2026-11-27
 
 - Expanded the rendering guide with the upstream viewer's documented element coverage and the explicit limitation that downloaded font commands are unsupported. Host-installed fonts can render differently across Windows, Linux and macOS; local rendering is an aid, not proof of printer-identical output.
+
+## Local renderer regression fixture — 2026-11-27
+
+- Added a renderer regression test that feeds two complete ZPL formats in one request and verifies that both PNG images are returned with valid PNG signatures.
+- Kept the test focused on the stable multi-label contract rather than asserting warning text from the third-party analyzer for malformed input.
+- Test is committed but not run because .NET 10 SDK is unavailable in this environment.
