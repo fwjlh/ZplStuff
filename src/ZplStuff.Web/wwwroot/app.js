@@ -158,6 +158,137 @@ async function generateBatch(){
  }
 }
 
+let currentTemplateId=null;
+async function refreshSavedTemplates(selectedId){
+ const select=document.querySelector("#saved-template");
+ try{
+  const response=await fetch("/api/templates");
+  if(!response.ok)throw new Error("Could not load saved templates.");
+  const templates=await response.json();
+  select.replaceChildren();
+  if(templates.length===0){
+   const option=document.createElement("option");option.value="";option.textContent="No saved templates";select.append(option);
+   document.querySelector("#template-version").replaceChildren();
+   document.querySelector("#template-status").textContent="No templates saved yet.";
+   return;
+  }
+  for(const template of templates){
+   const option=document.createElement("option");
+   option.value=template.id;
+   option.textContent=template.name+" · v"+template.version;
+   select.append(option);
+  }
+  select.value=selectedId||templates[0].id;
+  await loadTemplateVersions(select.value);
+  document.querySelector("#template-status").textContent=templates.length+" saved template(s) on disk.";
+ }catch(error){
+  document.querySelector("#template-status").textContent=error.message;
+ }
+}
+async function loadTemplateVersions(id){
+ const select=document.querySelector("#template-version");
+ select.replaceChildren();
+ if(!id)return;
+ try{
+  const response=await fetch("/api/templates/"+encodeURIComponent(id)+"/versions");
+  if(!response.ok)throw new Error("Could not load template versions.");
+  const versions=await response.json();
+  for(const version of versions){
+   const option=document.createElement("option");
+   option.value=version.version;
+   option.textContent="Version "+version.version;
+   select.append(option);
+  }
+ }catch(error){
+  document.querySelector("#template-status").textContent=error.message;
+ }
+}
+function applyTemplateDefinition(definition){
+ currentTemplateId=definition.id;
+ document.querySelector("#template-name").value=definition.name;
+ editor.value=definition.zpl;
+ widthInput.value=definition.widthInches;
+ heightInput.value=definition.heightInches;
+ dpiInput.value=String(definition.dpi);
+ document.querySelector("#template-data").value=JSON.stringify(definition.sampleData,null,2);
+ render();
+}
+async function loadSavedTemplate(){
+ const id=document.querySelector("#saved-template").value;
+ if(!id)return;
+ try{
+  const response=await fetch("/api/templates/"+encodeURIComponent(id));
+  const definition=await response.json();
+  if(!response.ok)throw new Error(definition.error||"Could not load template.");
+  applyTemplateDefinition(definition);
+  await loadTemplateVersions(id);
+  document.querySelector("#template-version").value=String(definition.version);
+  document.querySelector("#template-status").textContent="Loaded "+definition.name+" version "+definition.version+".";
+ }catch(error){
+  document.querySelector("#template-status").textContent=error.message;
+ }
+}
+async function saveTemplateVersion(){
+ let sampleData;
+ try{
+  sampleData=JSON.parse(document.querySelector("#template-data").value);
+  if(Array.isArray(sampleData))sampleData=sampleData[0]||{};
+  if(sampleData===null||Array.isArray(sampleData)||typeof sampleData!=="object")throw new Error("Saved sample data must be a JSON object or a non-empty array of row objects.");
+  if(Object.values(sampleData).some(value=>value!==null&&typeof value!=="string"))throw new Error("Every saved sample value must be a string or null.");
+ }catch(error){
+  document.querySelector("#template-status").textContent=error.message;
+  return;
+ }
+ const button=document.querySelector("#save-template-button");
+ button.disabled=true;
+ button.textContent="Saving…";
+ try{
+  const request={
+   id:currentTemplateId,
+   name:document.querySelector("#template-name").value,
+   zpl:editor.value,
+   widthInches:Number(widthInput.value),
+   heightInches:Number(heightInput.value),
+   dpi:Number(dpiInput.value),
+   sampleData
+  };
+  const response=await fetch("/api/templates",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
+  const definition=await response.json();
+  if(!response.ok)throw new Error(definition.error||definition.detail||"Template could not be saved.");
+  currentTemplateId=definition.id;
+  document.querySelector("#template-name").value=definition.name;
+  await refreshSavedTemplates(definition.id);
+  document.querySelector("#template-version").value=String(definition.version);
+  document.querySelector("#template-status").textContent="Saved version "+definition.version+" to disk.";
+ }catch(error){
+  document.querySelector("#template-status").textContent=error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Save template version";
+ }
+}
+async function restoreTemplateVersion(){
+ const id=document.querySelector("#saved-template").value;
+ const version=Number(document.querySelector("#template-version").value);
+ if(!id||!version)return;
+ try{
+  const response=await fetch("/api/templates/"+encodeURIComponent(id)+"/restore/"+version,{method:"POST"});
+  const definition=await response.json();
+  if(!response.ok)throw new Error(definition.error||"Template version could not be restored.");
+  applyTemplateDefinition(definition);
+  await refreshSavedTemplates(id);
+  document.querySelector("#template-version").value=String(definition.version);
+  document.querySelector("#template-status").textContent="Restored version "+version+" as new version "+definition.version+".";
+ }catch(error){
+  document.querySelector("#template-status").textContent=error.message;
+ }
+}
+function startNewTemplate(){
+ currentTemplateId=null;
+ document.querySelector("#template-name").value="New label template";
+ document.querySelector("#template-status").textContent="New unsaved template. Saving creates version 1.";
+}
+
 async function importExcelWorkbook(){
  const file=document.querySelector("#excel-file").files?.[0];
  if(!file)return;
@@ -260,6 +391,12 @@ document.querySelector("#batch-button").addEventListener("click",generateBatch);
 document.querySelector("#database-batch-button").addEventListener("click",generateFromDatabase);
 document.querySelector("#excel-file").addEventListener("change",()=>{document.querySelector("#excel-import-button").disabled=!document.querySelector("#excel-file").files?.length;});
 document.querySelector("#excel-import-button").addEventListener("click",importExcelWorkbook);
+document.querySelector("#save-template-button").addEventListener("click",saveTemplateVersion);
+document.querySelector("#load-template-button").addEventListener("click",loadSavedTemplate);
+document.querySelector("#saved-template").addEventListener("change",event=>loadTemplateVersions(event.target.value));
+document.querySelector("#restore-template-button").addEventListener("click",restoreTemplateVersion);
+document.querySelector("#new-template-button").addEventListener("click",startNewTemplate);
+refreshSavedTemplates();
 loadDatabaseProfiles();
 document.querySelector("#open-button").addEventListener("click",()=>document.querySelector("#file-input").click());
 document.querySelector("#file-input").addEventListener("change",openFile);
