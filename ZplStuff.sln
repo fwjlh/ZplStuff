@@ -8,7 +8,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZplStuff.Core", "src\ZplStu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZplStuff.Core.Tests", "tests\ZplStuff.Core.Tests\ZplStuff.Core.Tests.csproj", "{3C3C3C3C-3333-4333-8333-333333333333}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZplStuff.Web.Tests", "tests\\ZplStuff.Web.Tests\\ZplStuff.Web.Tests.csproj", "{4D4D4D4D-4444-4444-8444-444444444444}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZplStuff.Web.Tests", "tests\ZplStuff.Web.Tests\ZplStuff.Web.Tests.csproj", "{4D4D4D4D-4444-4444-8444-444444444444}"
 EndProject
 Global
  GlobalSection(SolutionConfigurationPlatforms) = preSolution
