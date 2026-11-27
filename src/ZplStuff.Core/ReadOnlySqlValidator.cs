@@ -1,0 +1,206 @@
+namespace ZplStuff.Core;
+
+public static class ReadOnlySqlValidator
+{
+    private static readonly HashSet<string> ForbiddenKeywords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ALTER", "ATTACH", "BEGIN", "CALL", "COMMIT", "COPY", "CREATE", "DELETE", "DETACH",
+        "DO", "DROP", "EXEC", "EXECUTE", "GRANT", "INSERT", "INTO", "LOAD_EXTENSION", "MERGE",
+        "PRAGMA", "REINDEX", "RELEASE", "REPLACE", "REVOKE", "ROLLBACK", "SAVEPOINT", "SET",
+        "TRUNCATE", "UPDATE", "USE", "VACUUM"
+    };
+
+    public static void Validate(string query)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(query);
+        var tokens = ReadTokens(query);
+        if (tokens.Count == 0 || (tokens[0] != "SELECT" && tokens[0] != "WITH"))
+            throw new ArgumentException("Only a single SELECT query is permitted.", nameof(query));
+        if (tokens.Any(ForbiddenKeywords.Contains))
+            throw new ArgumentException("The query contains a command that is not permitted in read-only mode.", nameof(query));
+        if (tokens[0] == "WITH" && !tokens.Contains("SELECT", StringComparer.OrdinalIgnoreCase))
+            throw new ArgumentException("A common table expression must finish with a SELECT query.", nameof(query));
+    }
+
+    private static List<string> ReadTokens(string query)
+    {
+        var tokens = new List<string>();
+        var index = 0;
+
+        while (index < query.Length)
+        {
+            var current = query[index];
+            if (char.IsWhiteSpace(current))
+            {
+                index++;
+                continue;
+            }
+
+            if (current == '-' && HasNext(query, index, '-'))
+            {
+                index = SkipLineComment(query, index + 2);
+                continue;
+            }
+
+            if (current == '/' && HasNext(query, index, '*'))
+            {
+                index = SkipBlockComment(query, index + 2);
+                continue;
+            }
+
+            if (current == '\'')
+            {
+                index = SkipQuotedValue(query, index + 1, '\'');
+                continue;
+            }
+
+            if (current == '"')
+            {
+                index = SkipQuotedValue(query, index + 1, '"');
+                continue;
+            }
+
+            if (current == '[')
+            {
+                index = SkipBracketIdentifier(query, index + 1);
+                continue;
+            }
+
+            if (current == ';')
+            {
+                if (HasSqlAfter(query, index + 1))
+                    throw new ArgumentException("Multiple SQL statements are not permitted.", nameof(query));
+                break;
+            }
+
+            if (char.IsLetter(current) || current == '_')
+            {
+                var start = index++;
+                while (index < query.Length && (char.IsLetterOrDigit(query[index]) || query[index] == '_'))
+                    index++;
+                tokens.Add(query[start..index]);
+                continue;
+            }
+
+            index++;
+        }
+
+        return tokens;
+    }
+
+    private static int SkipLineComment(string query, int index)
+    {
+        while (index < query.Length && query[index] is not ('\r' or '\n'))
+            index++;
+        return index;
+    }
+
+    private static int SkipBlockComment(string query, int index)
+    {
+        var depth = 1;
+        while (index < query.Length && depth > 0)
+        {
+            if (query[index] == '/' && HasNext(query, index, '*'))
+            {
+                depth++;
+                index += 2;
+                continue;
+            }
+
+            if (query[index] == '*' && HasNext(query, index, '/'))
+            {
+                depth--;
+                index += 2;
+                continue;
+            }
+
+            index++;
+        }
+
+        if (depth > 0)
+            throw new ArgumentException("The SQL query contains an unterminated block comment.", nameof(query));
+        return index;
+    }
+
+    private static int SkipQuotedValue(string query, int index, char quote)
+    {
+        while (index < query.Length)
+        {
+            if (query[index] != quote)
+            {
+                index++;
+                continue;
+            }
+
+            if (HasNext(query, index, quote))
+            {
+                index += 2;
+                continue;
+            }
+
+            return index + 1;
+        }
+
+        throw new ArgumentException("The SQL query contains an unterminated quoted value.", nameof(query));
+    }
+
+    private static int SkipBracketIdentifier(string query, int index)
+    {
+        while (index < query.Length)
+        {
+            if (query[index] != ']')
+            {
+                index++;
+                continue;
+            }
+
+            if (HasNext(query, index, ']'))
+            {
+                index += 2;
+                continue;
+            }
+
+            return index + 1;
+        }
+
+        throw new ArgumentException("The SQL query contains an unterminated bracket identifier.", nameof(query));
+    }
+
+    private static bool HasSqlAfter(string query, int index)
+    {
+        var remainder = query[index..];
+        return ReadTokensWithoutSemicolon(remainder);
+    }
+
+    private static bool ReadTokensWithoutSemicolon(string query)
+    {
+        var index = 0;
+        while (index < query.Length)
+        {
+            if (char.IsWhiteSpace(query[index]))
+            {
+                index++;
+                continue;
+            }
+
+            if (query[index] == '-' && HasNext(query, index, '-'))
+            {
+                index = SkipLineComment(query, index + 2);
+                continue;
+            }
+
+            if (query[index] == '/' && HasNext(query, index, '*'))
+            {
+                index = SkipBlockComment(query, index + 2);
+                continue;
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool HasNext(string query, int index, char expected) =>
+        index + 1 < query.Length && query[index + 1] == expected;
+}
