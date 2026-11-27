@@ -36,6 +36,7 @@ public sealed class ExcelWorkbookReader
             throw new ArgumentException("Choose an Excel .xls or .xlsx workbook.", nameof(fileName));
 
         workbook.Position = 0;
+        ValidateFileSignature(workbook, extension);
         if (extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
             ValidateExpandedWorkbook(workbook);
 
@@ -147,6 +148,32 @@ public sealed class ExcelWorkbookReader
         if (value is byte[] bytes)
             return Convert.ToBase64String(bytes);
         return Convert.ToString(value, CultureInfo.InvariantCulture);
+    }
+
+    private static void ValidateFileSignature(Stream workbook, string extension)
+    {
+        var signature = new byte[8];
+        try
+        {
+            workbook.ReadExactly(signature);
+        }
+        catch (EndOfStreamException exception)
+        {
+            throw new ArgumentException("The file is too short to be a valid Excel workbook.", exception);
+        }
+
+        var isZipArchive = signature[0] == 0x50 && signature[1] == 0x4B
+            && (signature[2..4].SequenceEqual(new byte[] { 0x03, 0x04 })
+                || signature[2..4].SequenceEqual(new byte[] { 0x05, 0x06 })
+                || signature[2..4].SequenceEqual(new byte[] { 0x07, 0x08 }));
+        var isCompoundDocument = signature.SequenceEqual(new byte[]
+        {
+            0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1
+        });
+
+        if (extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase) && !isZipArchive
+            || extension.Equals(".xls", StringComparison.OrdinalIgnoreCase) && !isCompoundDocument)
+            throw new ArgumentException("The file signature does not match its Excel extension.");
     }
 
     private static void ValidateExpandedWorkbook(Stream workbook)
