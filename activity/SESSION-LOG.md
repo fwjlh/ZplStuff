@@ -300,3 +300,10 @@
 - Confirmed the app's loopback middleware is wired before static files and API routes. It checks both the Host header and remote client address.
 - Changed the middleware to fail closed when the remote client address is unavailable; only verified loopback clients are allowed.
 - Added a test for the missing-client-address case. This is defence in depth, not authentication; the app remains intended for a single trusted local user.
+
+## Additional edge-case audit — 2026-11-27
+
+- Added support for IPv4-mapped IPv6 loopback addresses in the runtime Host/client checks, covering dual-stack Kestrel behaviour. Added corresponding tests for mapped loopback Host and client addresses.
+- Corrected a pre-existing test defect: the missing-template deletion test used a non-GUID ID even though the store correctly rejects malformed IDs. It now uses a valid but absent GUID and tests the intended not-found behaviour.
+- Added a pre-deserialization 3 MB bound for persisted template JSON and a test for an oversized file.
+- Added portable publish scripts and launchers for the three documented runtimes. The launchers and publish outputs are still unexecuted.
