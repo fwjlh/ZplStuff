@@ -94,6 +94,18 @@ public sealed class ExcelWorkbookReaderTests
     }
 
     [Fact]
+    public void Read_HeaderWithSpaces_RejectsWorkbook()
+    {
+        using var workbook = new XSSFWorkbook();
+        workbook.CreateSheet("Labels").CreateRow(0).CreateCell(0).SetCellValue("Order ID");
+        using var stream = new MemoryStream();
+        workbook.Write(stream);
+        stream.Position = 0;
+
+        Assert.Throws<ArgumentException>(() => new ExcelWorkbookReader().Read(stream, "headers.xlsx"));
+    }
+
+    [Fact]
     public void Read_BlankHeaderBeforeDataColumn_RejectsWorkbook()
     {
         using var workbook = new XSSFWorkbook();
