@@ -24,7 +24,7 @@
 - [x] JSON batch generation with row diagnostics and bounded output.
 - [x] SQL Server and SQLite read-only query adapters with parameterized values.
 - [ ] XLS and XLSX data-source adapters.
-- [ ] Parameterised read-only SQL and encrypted connection profiles.
+- [x] Parameterised read-only SQL Server and SQLite profiles (server configuration; encrypted profile storage remains outstanding).
 - [ ] XLS and XLSX import with data preview.
 
 ## Printing and packaging
