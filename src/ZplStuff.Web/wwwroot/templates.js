@@ -82,6 +82,7 @@ async function refreshSavedTemplates(selectedId){
    option.textContent="No saved templates";
    select.append(option);
    document.querySelector("#template-version").replaceChildren();
+   document.querySelector("#delete-template-button").disabled=true;
    document.querySelector("#template-status").textContent="No templates saved yet.";
    return;
   }
@@ -92,6 +93,7 @@ async function refreshSavedTemplates(selectedId){
    select.append(option);
   }
   select.value=selectedId||templates[0].id;
+  document.querySelector("#delete-template-button").disabled=!select.value;
   await loadTemplateVersions(select.value);
   document.querySelector("#template-status").textContent=templates.length+" saved template(s) on disk.";
  }catch(error){
@@ -120,6 +122,7 @@ async function loadTemplateVersions(id){
 
 function applyTemplateDefinition(definition){
  currentTemplateId=definition.id;
+ document.querySelector("#delete-template-button").disabled=false;
  document.querySelector("#template-name").value=definition.name;
  editor.value=definition.zpl;
  widthInput.value=definition.widthInches;
@@ -276,8 +279,28 @@ async function restoreTemplateVersion(){
  }
 }
 
+async function deleteSavedTemplate(){
+ const select=document.querySelector("#saved-template");
+ const id=select.value;
+ if(!id)return;
+ const name=select.selectedOptions[0]?.textContent||id;
+ if(!confirm("Delete "+name+" and all its saved versions?"))return;
+ try{
+  const response=await fetch("/api/templates/"+encodeURIComponent(id),{method:"DELETE"});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Template could not be deleted.");
+  if(currentTemplateId===id)currentTemplateId=null;
+  await refreshSavedTemplates();
+  document.querySelector("#template-status").textContent=
+   "Deleted template and its versions. The editor contents remain available as an unsaved copy.";
+ }catch(error){
+  document.querySelector("#template-status").textContent=error.message;
+ }
+}
+
 function startNewTemplate(){
  currentTemplateId=null;
+ document.querySelector("#delete-template-button").disabled=true;
  document.querySelector("#saved-template").value="";
  document.querySelector("#template-version").replaceChildren();
  document.querySelector("#template-name").value="New label template";
@@ -290,7 +313,11 @@ document.querySelector("#export-template-button").addEventListener("click",expor
 document.querySelector("#import-template-button").addEventListener("click",()=>document.querySelector("#template-file-input").click());
 document.querySelector("#template-file-input").addEventListener("change",importTemplateDefinition);
 document.querySelector("#load-template-button").addEventListener("click",loadSavedTemplate);
-document.querySelector("#saved-template").addEventListener("change",event=>loadTemplateVersions(event.target.value));
 document.querySelector("#restore-template-button").addEventListener("click",restoreTemplateVersion);
+document.querySelector("#delete-template-button").addEventListener("click",deleteSavedTemplate);
+document.querySelector("#saved-template").addEventListener("change",event=>{
+ document.querySelector("#delete-template-button").disabled=!event.target.value;
+ loadTemplateVersions(event.target.value);
+});
 document.querySelector("#new-template-button").addEventListener("click",startNewTemplate);
 refreshSavedTemplates();
