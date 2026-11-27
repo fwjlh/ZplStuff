@@ -18,6 +18,7 @@ builder.Services.AddSingleton<TemplateDefinitionStore>(_ => new TemplateDefiniti
 builder.Services.AddSingleton<DatabaseProfileStore>(_ => new DatabaseProfileStore(dataDirectory));
 builder.Services.AddSingleton<DatabaseQueryService>();
 builder.Services.AddSingleton<ExcelWorkbookReader>();
+builder.Services.AddSingleton<PrinterProfileStore>(_ => new PrinterProfileStore(dataDirectory));
 builder.Services.AddSingleton<PrinterService>();
 
 var app = builder.Build();
