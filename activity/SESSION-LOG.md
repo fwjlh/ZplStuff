@@ -226,3 +226,10 @@
 - Added UI to create/update/delete printer profiles, select a profile, and send the existing explicitly confirmed one-label TCP test.
 - Added printer profile store tests and a service integration test proving saved profiles can be used for test printing.
 - Updated printer/security documentation, README and roadmap. Printer host/port data is plain local JSON (not a credential store); the database connection vault remains encrypted.
+
+## Printer profile manager validation — 2026-11-27
+
+- Rechecked all four browser modules after template and printer profile UI changes: V8 syntax compilation passes; app.js imports resolve; every referenced DOM ID exists; module script tags are present; CSS braces balance.
+- Printer profiles are now persisted locally, merged with environment configuration, and surfaced to the UI with host/port fields. Saved profiles override matching environment profiles.
+- Added tests for profile persistence, case-insensitive updates, invalid host/name/port, deletion, profile-count limits, saved-profile precedence and actual TCP test-send selection.
+- No build or tests executed; C# validation remains pending .NET 10 SDK execution.
