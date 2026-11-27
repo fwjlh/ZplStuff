@@ -158,12 +158,84 @@ async function generateBatch(){
  }
 }
 
+async function loadDatabaseProfiles(){
+ const select=document.querySelector("#database-profile");
+ const button=document.querySelector("#database-batch-button");
+ try{
+  const response=await fetch("/api/data/profiles");
+  if(!response.ok)throw new Error("Could not load configured profiles.");
+  const profiles=await response.json();
+  select.replaceChildren();
+  if(profiles.length===0){
+   const option=document.createElement("option");
+   option.value="";
+   option.textContent="No profiles configured";
+   select.append(option);
+   button.disabled=true;
+   document.querySelector("#database-status").textContent="Add a read-only profile in application configuration. No credentials are stored in the browser.";
+   return;
+  }
+  for(const profile of profiles){
+   const option=document.createElement("option");
+   option.value=profile.name;
+   option.textContent=profile.name+" ("+profile.provider+")";
+   select.append(option);
+  }
+  button.disabled=false;
+  document.querySelector("#database-status").textContent=profiles.length+" configured profile(s) available.";
+ }catch(error){
+  button.disabled=true;
+  document.querySelector("#database-status").textContent=error.message;
+ }
+}
+async function generateFromDatabase(){
+ const profile=document.querySelector("#database-profile").value;
+ if(!profile){document.querySelector("#database-status").textContent="Choose a configured profile.";return;}
+ let parameters;
+ try{
+  parameters=JSON.parse(document.querySelector("#database-parameters").value);
+  if(parameters===null||Array.isArray(parameters)||typeof parameters!=="object")throw new Error("SQL parameters must be a JSON object.");
+  if(Object.values(parameters).some(value=>value!==null&&typeof value!=="string"))throw new Error("Every SQL parameter must be a string or null.");
+ }catch(error){
+  document.querySelector("#database-status").textContent=error.message;
+  return;
+ }
+ const button=document.querySelector("#database-batch-button");
+ button.disabled=true;
+ button.textContent="Querying database…";
+ document.querySelector("#database-status").textContent="Running a read-only query…";
+ try{
+  const request={
+   connectionName:profile,
+   query:document.querySelector("#database-query").value,
+   parameters,
+   template:editor.value
+  };
+  const response=await fetch("/api/templates/from-database",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||result.detail||"Database label generation failed.");
+  if(result.rowCount===0)throw new Error("The query returned no rows.");
+  downloadTextFile(result.zpl,"database-label-batch.zpl");
+  const warningCount=result.diagnostics.length;
+  document.querySelector("#database-status").textContent="Generated "+result.rowCount+" label(s)"+(warningCount?" · "+warningCount+" row(s) need attention":"")+".";
+  document.querySelector("#inspection").textContent="Database batch generated · "+result.rowCount+" label(s)";
+  document.querySelector("#inspection").title=result.diagnostics.map(item=>"Row "+item.rowNumber+": missing "+item.missingVariables.join(", ")+"; unused "+item.unusedVariables.join(", ")).join("\n");
+ }catch(error){
+  document.querySelector("#database-status").textContent=error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Generate labels from database";
+ }
+}
+
 editor.value=sample;
 editor.addEventListener("input",render);
 [widthInput,heightInput,dpiInput].forEach(control=>control.addEventListener("change",render));
 document.querySelector("#save-button").addEventListener("click",save);
 document.querySelector("#data-preview-button").addEventListener("click",previewWithData);
 document.querySelector("#batch-button").addEventListener("click",generateBatch);
+document.querySelector("#database-batch-button").addEventListener("click",generateFromDatabase);
+loadDatabaseProfiles();
 document.querySelector("#open-button").addEventListener("click",()=>document.querySelector("#file-input").click());
 document.querySelector("#file-input").addEventListener("change",openFile);
 document.querySelector("#sample-button").addEventListener("click",()=>{editor.value=sample;render();});
