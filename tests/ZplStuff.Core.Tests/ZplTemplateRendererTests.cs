@@ -76,6 +76,43 @@ public sealed class ZplTemplateRendererTests
     }
 
     [Fact]
+    public void Render_RejectsInvalidVariableIdentifiers()
+    {
+        var values = new Dictionary<string, string?> { ["bad name"] = "value" };
+
+        Assert.Throws<ArgumentException>(() => ZplTemplateRenderer.Render("{{Name}}", values));
+    }
+
+    [Fact]
+    public void Render_RejectsDuplicateVariableNamesIgnoringCase()
+    {
+        var values = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["Name"] = "first",
+            ["name"] = "second"
+        };
+
+        Assert.Throws<ArgumentException>(() => ZplTemplateRenderer.Render("{{Name}}", values));
+    }
+
+    [Fact]
+    public void Render_RejectsVariableDataAboveOneMegabyte()
+    {
+        var values = new Dictionary<string, string?> { ["Value"] = new string('x', 1_000_000) };
+
+        Assert.Throws<ArgumentException>(() => ZplTemplateRenderer.Render("{{Value}}", values));
+    }
+
+    [Fact]
+    public void Render_RejectsSubstitutedOutputAboveFiveMegabytes()
+    {
+        var template = string.Concat(Enumerable.Repeat("{{Value}}", 6));
+        var values = new Dictionary<string, string?> { ["Value"] = new string('x', 900_000) };
+
+        Assert.Throws<ArgumentException>(() => ZplTemplateRenderer.Render(template, values));
+    }
+
+    [Fact]
     public void Render_RejectsTemplatesOverOneMegabyte()
     {
         var template = new string('X', 1_000_001);
