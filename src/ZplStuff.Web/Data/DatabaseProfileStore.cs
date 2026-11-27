@@ -50,11 +50,21 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
     public async Task UnlockAsync(string password, CancellationToken cancellationToken)
     {
         ValidatePassword(password);
+        lock (stateLock)
+        {
+            if (profiles is not null)
+                return;
+        }
+
         await operationGate.WaitAsync(cancellationToken);
         try
         {
             var stored = await ReadEncryptedStoreAsync(cancellationToken);
-            var currentSalt = stored?.Salt ?? RandomNumberGenerator.GetBytes(SaltSizeBytes);
+            var currentSalt = stored is null
+                ? RandomNumberGenerator.GetBytes(SaltSizeBytes)
+                : Convert.FromBase64String(stored.Salt);
+            if (currentSalt.Length != SaltSizeBytes)
+                throw new InvalidDataException("The encrypted database profile store has an invalid salt.");
             var key = DeriveKey(password, currentSalt);
             List<DatabaseConnectionProfile> decrypted;
             try
@@ -263,7 +273,7 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
         {
             if (profiles is null || masterKey is null || salt is null)
                 throw new InvalidOperationException("Unlock the encrypted database profile store first.");
-            return (profiles, masterKey.ToArray(), salt.ToArray());
+            return (profiles, masterKey, salt);
         }
     }
 
