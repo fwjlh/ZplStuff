@@ -20,7 +20,7 @@ public static class RenderingEndpoints
             {
                 return Results.BadRequest(new { error = exception.Message });
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 app.Logger.LogError("Local ZPL rendering failed ({ExceptionType}).", exception.GetType().Name);
                 return Results.Problem("The local renderer could not process this label.", statusCode: 422);
