@@ -96,17 +96,26 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
         DbCommand command,
         IReadOnlyDictionary<string, string?> parameters)
     {
+        var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in parameters)
         {
-            if (string.IsNullOrWhiteSpace(entry.Key) || entry.Key.Length > 128)
-                throw new ArgumentException("SQL parameter names must contain 1–128 characters.");
+            var name = entry.Key.StartsWith('@') ? entry.Key[1..] : entry.Key;
+            if (!IsValidParameterName(name))
+                throw new ArgumentException("SQL parameter names must start with a letter or underscore and contain only letters, digits or underscores.");
+            if (!usedNames.Add(name))
+                throw new ArgumentException("SQL parameter names must be unique, ignoring case.");
 
             var parameter = command.CreateParameter();
-            parameter.ParameterName = entry.Key.StartsWith('@') ? entry.Key : "@" + entry.Key;
+            parameter.ParameterName = "@" + name;
             parameter.Value = entry.Value is null ? DBNull.Value : entry.Value;
             command.Parameters.Add(parameter);
         }
     }
+
+    private static bool IsValidParameterName(string name) =>
+        name.Length is > 0 and <= 128
+        && (char.IsLetter(name[0]) || name[0] == '_')
+        && name.Skip(1).All(character => char.IsLetterOrDigit(character) || character == '_');
 
     private static IReadOnlyDictionary<string, string?> ReadRow(
         DbDataReader reader,
