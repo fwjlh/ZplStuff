@@ -32,6 +32,7 @@ Every save writes a version snapshot and updates the current definition using te
 - Maximum 500 templates.
 - Maximum 100 versions per template.
 - Maximum 500 MB total template storage across the data directory.
+- Persisted JSON definition/version files are limited to 3 MB each and checked before deserialization.
 - Template name: 1–100 characters.
 - ZPL source: 1 MB.
 - Substituted output: 5 MB per label/batch response.
