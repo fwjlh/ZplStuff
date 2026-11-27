@@ -279,3 +279,12 @@
 - Confirmed the four expected module script tags remain in the HTML.
 - Found and corrected an incomplete prior security change: the Program registration and tests had been committed, but the middleware implementation file was absent. Added `LoopbackOnlyMiddleware.cs` in its own commit and confirmed the path now exists in the repository tree.
 - These are static consistency checks only. They do not replace browser execution or .NET compilation/tests.
+
+## Portable publish and desktop-style launchers — 2026-11-27
+
+- Added PowerShell and Bash publish scripts for Windows x64, Linux x64 and macOS Apple Silicon. They create self-contained output folders under `artifacts/publish/<RID>` and include the launch scripts.
+- Added a Windows double-click CMD launcher and PowerShell startup script. It binds to loopback, waits for the health endpoint, opens the browser and keeps the server process supervised.
+- Added a Linux/macOS Bash launcher that checks health, opens the browser when a desktop opener is available, and stops the server on Ctrl+C.
+- Updated deployment instructions to use folder publishing rather than single-file publishing, because static web assets and native rendering dependencies must remain available beside the application.
+- Added `artifacts/` to `.gitignore`.
+- Publish scripts and launchers are committed but NOT EXECUTED. This container has Node 22 and Git but no .NET SDK, and cannot resolve GitHub for cloning. Runtime packaging and native renderer behaviour remain unverified.
