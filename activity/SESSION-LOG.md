@@ -42,3 +42,13 @@
 - Added a 30-second timeout, input bounds, response MIME validation and a 20 MB streaming response cap. Remote response bodies are not written to logs.
 - Added HTTP-client tests using a stub handler for request path, raw ZPL body, content type, returned PNG and multi-label count, plus invalid-height rejection. Tests are present but NOT RUN.
 - Official API reference: https://labelary.com/service.html. Remote verification transmits the current label to Labelary only after the user presses the button.
+
+## Verification hardening and dependency attribution — 2026-11-27
+
+- Added explicit Labelary UI action and comparison image, with stale requests cancelled when the source or settings change.
+- Added mock HTTP tests for the documented POST path/body, PNG response and label count, plus rejection of Labelary-out-of-range dimensions.
+- Capped remote response streaming at 20 MB, validated PNG content type, applied a 30-second timeout, and avoided writing remote response bodies or exception details to logs.
+- Tightened local rendering to 12 million pixels and documented the limit.
+- Added `.gitignore`, renderer architecture documentation and third-party notices.
+- Latest code/document commit before this log update: `47db3a752acc9557ad0f73bb427a562dbd1ec158`.
+- Validation status remains unchanged: no .NET SDK in this environment, so restore/build/tests have NOT been run. This must be the next verification gate before adding further functionality.
