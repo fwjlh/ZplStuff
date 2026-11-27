@@ -107,5 +107,6 @@ public sealed partial class PrinterService(
     private static bool IsValidProfileName(string name) =>
         !string.IsNullOrWhiteSpace(name)
         && name.Length <= 64
-        && name.All(character => char.IsLetterOrDigit(character) || character is '_' or '-');
+        && (char.IsAsciiLetter(name[0]) || name[0] == '_')
+        && name.Skip(1).All(character => char.IsAsciiLetterOrDigit(character) || character is '_' or '-');
 }
