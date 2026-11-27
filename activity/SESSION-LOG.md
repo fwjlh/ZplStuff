@@ -395,3 +395,11 @@
 - Added a renderer regression test that feeds two complete ZPL formats in one request and verifies that both PNG images are returned with valid PNG signatures.
 - Kept the test focused on the stable multi-label contract rather than asserting warning text from the third-party analyzer for malformed input.
 - Test is committed but not run because .NET 10 SDK is unavailable in this environment.
+
+## ZPL template value injection protection — 2026-11-27
+
+- Security review found that placeholder substitution inserted database, Excel and sample values verbatim into ZPL. A value containing `^FS^XZ` or a tilde command introducer could alter the label program rather than remain ordinary data.
+- The shared core renderer now rejects either ZPL command introducer in substituted values. This protects manual sample data and both imported data paths consistently before rendering or batch output.
+- Added tests for caret/tilde command injection attempts and for ordinary punctuation remaining supported.
+- Documented the restriction in template and security guides and recorded it as an engineering decision.
+- .NET tests have not been executed here; the change is committed for the next SDK-enabled verification run.
