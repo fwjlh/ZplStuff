@@ -29,8 +29,7 @@ public static class LabelaryVerifier
 
         if (!response.IsSuccessStatusCode)
         {
-            var detail = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw new HttpRequestException($"Labelary returned {(int)response.StatusCode}: {detail}");
+            throw new HttpRequestException($"Labelary returned HTTP {(int)response.StatusCode}.");
         }
 
         if (response.Content.Headers.ContentLength is > MaximumImageBytes)
