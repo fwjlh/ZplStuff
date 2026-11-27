@@ -119,3 +119,13 @@
 - Added dynamic field-count checks to reject data outside named headers and columns beyond 100.
 - Rechecked template persistence paths: GUID-only IDs, per-template version folders, atomic JSON file replacement, and runtime App_Data ignored by Git.
 - Remaining validation caveat: no .NET SDK in the environment; compile and tests are still NOT RUN.
+
+## Network printer test sending — 2026-11-27
+
+- Added server-configured TCP printer profiles. Browser profile listing returns names only, not hostnames or IP addresses.
+- Added raw UTF-8 ZPL TCP send with a five-second connection/write timeout.
+- Test print requires explicit API confirmation, exactly one `^XA...` label and no `^PQ` or `^PQ1`; multi-label and higher print quantities are rejected.
+- Added browser checkbox confirmation and a one-label send button. It refuses unresolved template placeholders.
+- Added loopback TCP integration test to verify exact bytes sent, plus tests for confirmation, multi-label, print quantity and unknown profiles. Tests are written but NOT RUN.
+- Documented that successful socket delivery does not prove the printer physically printed. USB and Windows spooler are not implemented.
+- Build/tests remain NOT RUN; no .NET SDK available. Network printer test must be performed against an actual configured Zebra device before considering the feature hardware-validated.
