@@ -63,3 +63,13 @@
 - Verified the BinaryKits.Zpl.Viewer API signature against its upstream source: `ZplElementDrawer.Draw(elements, widthMm, heightMm, dpmm)` matches the adapter; package targets net8.0 and is compatible with net10.0. The package README documents its supported element families and local rendering.
 - Runtime build/tests remain NOT RUN because `dotnet` is unavailable in this environment. Node.js 22 is available, but browser interaction tests have not yet been run.
 - Next: add multi-label navigation, then persisted template definitions and batch generation; still do not start SQL/Excel until the template contract is stable.
+
+## Multi-label navigation and batch generation — 2026-11-27
+
+- Added Previous/Next controls to browse every locally rendered label in multi-format ZPL input and template previews.
+- Added bounded batch substitution in Core: up to 500 rows, 5 MB combined ZPL output, per-row missing/unused variable diagnostics.
+- Added unit tests for multi-row output, row diagnostics, empty batches and both limits. Tests are written but NOT RUN.
+- Added `POST /api/templates/batch` and a UI action that downloads `label-batch.zpl` from a JSON array of records.
+- Fixed the browser action wiring for JSON template preview and added a separate batch action. Verified the committed JavaScript source by static inspection only; Node syntax check was not run because the container cannot access the GitHub source and no local checkout is mounted.
+- Added a 20-label cap and 12-million-total-pixel cap for each local preview request; test coverage added for both.
+- Next: database query integration with parameterized, read-only execution, followed by XLSX/XLS import. Do not store credentials in templates or logs.
