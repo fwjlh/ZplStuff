@@ -242,3 +242,13 @@
 - Added a regression test for `{{  OrderId  }}`.
 - Corrected the template history limit error message from 1,000 to 100 versions.
 - Build/test/coverage still NOT RUN because the environment does not have the .NET SDK. These changes require execution in a .NET 10 environment before they can be considered verified.
+
+## Template lifecycle and printer profile hardening — 2026-11-27
+
+- Added template deletion through the API and UI. Deletion removes the current definition and all version snapshots; the editor retains the source as an unsaved copy.
+- Added tests for deleting current/version history and missing-template behaviour.
+- Added persistent printer profile management (host/port/name), merge precedence over environment configuration, and local browser controls. Printer test requests still select only a configured profile name.
+- Added tests for saved printer profile persistence, validation, case-insensitive update, deletion, limits, malformed/oversized profile files, precedence and TCP send selection.
+- Updated deployment, printer, security and template documentation. Runtime App_Data paths are now documented for templates, encrypted database profiles and plain printer network profiles.
+- Browser modules were rechecked after the UI changes: syntax/import/DOM checks passed and CSS braces balance.
+- .NET build, tests and coverage remain unverified pending a .NET 10 SDK environment.
