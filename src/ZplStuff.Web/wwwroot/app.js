@@ -26,7 +26,7 @@ export function downloadTextFile(value,fileName){
  link.href=url;
  link.download=fileName;
  link.click();
- URL.revokeObjectURL(url);
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export function clearVerification(){
  if(verificationRequest)verificationRequest.abort();
