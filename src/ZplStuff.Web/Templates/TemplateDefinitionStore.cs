@@ -250,6 +250,8 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
             throw new ArgumentException("Sample variable names must start with a letter or underscore and contain only letters, digits, dots, hyphens or underscores.");
         if (request.SampleData.Keys.Distinct(StringComparer.OrdinalIgnoreCase).Count() != request.SampleData.Count)
             throw new ArgumentException("Sample variable names must be unique, ignoring case.");
+        if (request.SampleData.Values.Any(value => value?.IndexOfAny(['^', '~']) >= 0))
+            throw new ArgumentException("Sample values cannot contain ZPL command introducers '^' or '~'.");
         var totalCharacters = request.SampleData.Sum(entry => entry.Key.Length + (entry.Value?.Length ?? 0));
         if (totalCharacters > MaximumSampleCharacters)
             throw new ArgumentException("Template sample data exceeds the 1 MB limit.");
