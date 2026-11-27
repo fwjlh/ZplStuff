@@ -1,0 +1,79 @@
+using System.Text;
+using Xunit;
+using ZplStuff.Web.Rendering;
+
+namespace ZplStuff.Web.Tests;
+
+public sealed class LocalZplRendererTests
+{
+    [Fact]
+    public void Render_EmptySource_RejectsRequest()
+    {
+        var request = new RenderRequest("", 4, 6, 203);
+
+        var exception = Assert.Throws<ArgumentException>(() => LocalZplRenderer.Render(request));
+
+        Assert.Equal("Enter some ZPL before previewing.", exception.Message);
+    }
+
+    [Fact]
+    public void Render_OverlongSource_RejectsRequest()
+    {
+        var request = new RenderRequest(new string('A', 1_000_001), 4, 6, 203);
+
+        var exception = Assert.Throws<ArgumentException>(() => LocalZplRenderer.Render(request));
+
+        Assert.Contains("1 MB", exception.Message);
+    }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(0.49)]
+    [InlineData(12.01)]
+    public void Render_InvalidWidth_RejectsRequest(double width)
+    {
+        var request = new RenderRequest("^XA^XZ", width, 6, 203);
+
+        Assert.Contains("width", Assert.Throws<ArgumentException>(() => LocalZplRenderer.Render(request)).Message);
+    }
+
+    [Theory]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(0.49)]
+    [InlineData(24.01)]
+    public void Render_InvalidHeight_RejectsRequest(double height)
+    {
+        var request = new RenderRequest("^XA^XZ", 4, height, 203);
+
+        Assert.Contains("height", Assert.Throws<ArgumentException>(() => LocalZplRenderer.Render(request)).Message);
+    }
+
+    [Theory]
+    [InlineData(200)]
+    [InlineData(305)]
+    public void Render_UnsupportedDpi_RejectsRequest(int dpi)
+    {
+        var request = new RenderRequest("^XA^XZ", 4, 6, dpi);
+
+        Assert.Contains("resolution", Assert.Throws<ArgumentException>(() => LocalZplRenderer.Render(request)).Message);
+    }
+
+    [Fact]
+    public void Render_ExcessivePixelArea_RejectsRequest()
+    {
+        var request = new RenderRequest("^XA^XZ", 12, 24, 600);
+
+        Assert.Contains("excessively large", Assert.Throws<ArgumentException>(() => LocalZplRenderer.Render(request)).Message);
+    }
+
+    [Fact]
+    public void Render_ValidTextLabel_ReturnsPngImage()
+    {
+        var request = new RenderRequest("^XA^FO20,20^A0N,30,30^FDTEST^FS^XZ", 4, 2, 203);
+
+        var result = LocalZplRenderer.Render(request);
+
+        var image = Convert.FromBase64String(Assert.Single(result.ImagesBase64));
+        Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, image[..8]);
+    }
+}
