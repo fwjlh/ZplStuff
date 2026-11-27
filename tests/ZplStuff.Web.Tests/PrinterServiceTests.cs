@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Microsoft.Extensions.Configuration;
+using System.IO;
 using Xunit;
 using ZplStuff.Web.Printing;
 
@@ -93,13 +94,41 @@ public sealed class PrinterServiceTests
     }
 
     [Fact]
-    public void GetProfiles_ReturnsNamesWithoutNetworkAddresses()
+    public async Task GetProfiles_ReturnsConfiguredProfileDetails()
     {
         var service = CreateService(9100);
 
-        var profile = Assert.Single(service.GetProfiles());
+        var profile = Assert.Single(await service.GetProfilesAsync(CancellationToken.None));
 
-        Assert.Equal("Test", profile);
+        Assert.Equal("Test", profile.Name);
+        Assert.Equal("127.0.0.1", profile.Host);
+        Assert.Equal(9100, profile.Port);
+        Assert.False(profile.IsSaved);
+    }
+
+    [Fact]
+    public async Task GetProfiles_IncludesSavedProfiles()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            await store.SaveAsync(
+                new PrinterProfileSaveRequest("Warehouse", "printer.example.com", 9100),
+                CancellationToken.None);
+            var configuration = new ConfigurationBuilder().Build();
+            var service = new PrinterService(configuration, store);
+
+            var profile = Assert.Single(await service.GetProfilesAsync(CancellationToken.None));
+
+            Assert.Equal("Warehouse", profile.Name);
+            Assert.True(profile.IsSaved);
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+        }
     }
 
     private static PrinterService CreateService(int port)
@@ -109,6 +138,8 @@ public sealed class PrinterServiceTests
             ["PrinterProfiles:Test:Host"] = "127.0.0.1",
             ["PrinterProfiles:Test:Port"] = port.ToString()
         };
-        return new PrinterService(new ConfigurationBuilder().AddInMemoryCollection(settings).Build());
+        return new PrinterService(
+            new ConfigurationBuilder().AddInMemoryCollection(settings).Build(),
+            new PrinterProfileStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))));
     }
 }
