@@ -109,7 +109,7 @@ public sealed class TemplateDefinitionStoreTests
         {
             var store = new TemplateDefinitionStore(directory);
 
-            var deleted = await store.DeleteAsync("missing-template", CancellationToken.None);
+            var deleted = await store.DeleteAsync(Guid.NewGuid().ToString("N"), CancellationToken.None);
 
             Assert.False(deleted);
         }
