@@ -44,3 +44,18 @@ The application keeps this renderer local. Labelary is a separate external servi
 - Purpose: register legacy code-page encodings for XLS import.
 - Package: https://www.nuget.org/packages/System.Text.Encoding.CodePages/10.0.0
 - License: MIT.
+
+## Microsoft.NET.Test.Sdk 18.12.0 (test tooling)
+
+- Purpose: build and run the .NET test projects.
+- Package: https://www.nuget.org/packages/Microsoft.NET.Test.Sdk/18.12.0
+
+## xUnit 2.9.3 (test tooling)
+
+- Purpose: unit test framework.
+- Package: https://www.nuget.org/packages/xunit/2.9.3
+
+## xunit.runner.visualstudio 3.1.5 (test tooling)
+
+- Purpose: discover and execute xUnit tests through VSTest.
+- Package: https://www.nuget.org/packages/xunit.runner.visualstudio/3.1.5
