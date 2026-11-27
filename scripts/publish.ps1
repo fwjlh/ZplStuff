@@ -29,6 +29,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Copy-Item (Join-Path $PSScriptRoot "Start-ZplStuff.ps1") $output -Force
+Copy-Item (Join-Path $PSScriptRoot "Start-ZplStuff.sh") $output -Force
 if ($Runtime -eq "win-x64") {
     Copy-Item (Join-Path $PSScriptRoot "Start-ZplStuff.cmd") $output -Force
 }
