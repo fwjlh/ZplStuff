@@ -24,7 +24,8 @@ Every save writes a version snapshot and updates the current definition using te
 ## Limits
 
 - Maximum 500 templates.
-- Maximum 1,000 versions per template.
+- Maximum 100 versions per template.
+- Maximum 500 MB total template storage across the data directory.
 - Template name: 1–100 characters.
 - ZPL source: 1 MB.
 - Sample variables: 500, with 1 MB combined key/value text.
