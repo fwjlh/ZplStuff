@@ -49,6 +49,7 @@ public static class LabelaryVerifier
 
         var count = response.Headers.TryGetValues("X-Total-Count", out var values)
             && int.TryParse(values.FirstOrDefault(), out var parsedCount)
+            && parsedCount > 0
                 ? parsedCount
                 : 1;
         return new LabelaryVerification(Convert.ToBase64String(image), count);
