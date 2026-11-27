@@ -8,14 +8,36 @@ let activeRequest=null;
 let verificationRequest=null;
 let latestRequest=0;
 let verificationId=0;
+let renderedImages=[];
+let currentLabelIndex=0;
 const sample="^XA\n^FO40,35^A0N,42,42^FDZPL STUFF^FS\n^FO40,100^GB560,3,3^FS\n^FO40,130^A0N,26,26^FDYour label starts here^FS\n^FO40,185^A0N,20,20^FDLocal preview workspace^FS\n^FO40,250^GB560,110,2^FS\n^FO58,275^A0N,22,22^FDORDER: 100042^FS\n^FO58,315^A0N,18,18^FDHANDLE WITH CARE^FS\n^XZ";
 
 function updateLineCount(){document.querySelector("#line-count").textContent=editor.value.split("\n").length+" lines";}
 function currentRequest(){return {zpl:editor.value,widthInches:Number(widthInput.value),heightInches:Number(heightInput.value),dpi:Number(dpiInput.value)};}
 function save(){const url=URL.createObjectURL(new Blob([editor.value],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="label.zpl";link.click();URL.revokeObjectURL(url);document.querySelector("#save-state").textContent="Saved locally";}
 function openFile(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.addEventListener("load",()=>{editor.value=String(reader.result??"");render();});reader.readAsText(file);event.target.value="";}
-function showError(message){preview.replaceChildren();const notice=document.createElement("div");notice.className="empty";notice.textContent=message;preview.append(notice);document.querySelector("#inspection").textContent="Preview unavailable";}
+function showError(message){renderedImages=[];document.querySelector("#label-navigation").hidden=true;preview.replaceChildren();const notice=document.createElement("div");notice.className="empty";notice.textContent=message;preview.append(notice);document.querySelector("#inspection").textContent="Preview unavailable";}
 function clearVerification(){if(verificationRequest)verificationRequest.abort();verificationId++;document.querySelector("#labelary-result").hidden=true;document.querySelector("#labelary-image").removeAttribute("src");verifyButton.disabled=false;verifyButton.textContent="Verify with Labelary";}
+
+function displayRenderedLabel(altText){
+ preview.replaceChildren();
+ const image=document.createElement("img");
+ image.alt=altText+" "+(currentLabelIndex+1);
+ image.src="data:image/png;base64,"+renderedImages[currentLabelIndex];
+ preview.append(image);
+ const navigation=document.querySelector("#label-navigation");
+ navigation.hidden=renderedImages.length<2;
+ document.querySelector("#label-position").textContent="Label "+(currentLabelIndex+1)+" of "+renderedImages.length;
+ document.querySelector("#previous-label").disabled=currentLabelIndex===0;
+ document.querySelector("#next-label").disabled=currentLabelIndex===renderedImages.length-1;
+}
+function changeLabel(direction){
+ const nextIndex=currentLabelIndex+direction;
+ if(nextIndex<0||nextIndex>=renderedImages.length)return;
+ currentLabelIndex=nextIndex;
+ displayRenderedLabel("Locally rendered ZPL label");
+}
+
 async function render(){
  updateLineCount();
  clearVerification();
@@ -32,8 +54,9 @@ async function render(){
   if(requestId!==latestRequest)return;
   if(!response.ok){showError(result.error||"The renderer could not process this label.");return;}
   if(!result.imagesBase64.length){showError(result.warnings.join(" ")||"No complete label was found.");return;}
-  preview.replaceChildren();
-  const image=document.createElement("img");image.alt="Locally rendered ZPL label";image.src="data:image/png;base64,"+result.imagesBase64[0];preview.append(image);
+  renderedImages=result.imagesBase64;
+  currentLabelIndex=0;
+  displayRenderedLabel("Locally rendered ZPL label");
   const warnings=[...result.warnings,...result.unsupportedCommands.map(command=>"Unsupported: "+command)];
   const count=result.imagesBase64.length;
   document.querySelector("#inspection").textContent=(count>1?"Rendered label 1 of "+count:"Rendered locally")+(warnings.length?" · "+warnings.length+" warning(s)":"");
@@ -69,4 +92,6 @@ document.querySelector("#open-button").addEventListener("click",()=>document.que
 document.querySelector("#file-input").addEventListener("change",openFile);
 document.querySelector("#sample-button").addEventListener("click",()=>{editor.value=sample;render();});
 verifyButton.addEventListener("click",verifyWithLabelary);
+document.querySelector("#previous-label").addEventListener("click",()=>changeLabel(-1));
+document.querySelector("#next-label").addEventListener("click",()=>changeLabel(1));
 render();
