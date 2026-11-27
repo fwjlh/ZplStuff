@@ -24,3 +24,5 @@
 
 - Persist printer host/port profiles as local JSON (no credentials); saved profiles override same-named environment profiles. The test-print endpoint accepts a profile name only, preventing callers from supplying arbitrary destination hosts with each print request.
 - Portable template imports always create a new template ID; explicit deletion removes the definition and its version history.
+
+- Template values reject ZPL control introducers (`^` and `~`) so database, Excel and sample data cannot inject ZPL commands through placeholder substitution. Literal control characters require deliberate field-hex encoding in the template.
