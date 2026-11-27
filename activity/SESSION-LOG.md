@@ -381,3 +381,7 @@
 - The action uses the same dimensions and DPI as the main editor, surfaces missing/unused variable and renderer warnings, and remains disabled until query rows are available.
 - Reloading database profiles clears cached preview rows so a stale row from a previous profile cannot be previewed accidentally.
 - Updated database guide and roadmap. Endpoint contract verified against `TemplatePreviewRequest` and `POST /api/templates/preview`.
+
+## Template preview error handling — 2026-11-27
+
+- Added a safe 422 response for unexpected local renderer failures in the template-preview endpoint, matching the main preview endpoint. Logs record only the exception type, not label content.
