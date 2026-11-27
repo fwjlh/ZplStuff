@@ -59,3 +59,33 @@ The application keeps this renderer local. Labelary is a separate external servi
 
 - Purpose: discover and execute xUnit tests through VSTest.
 - Package: https://www.nuget.org/packages/xunit.runner.visualstudio/3.1.5
+
+## Microsoft.Data.SqlClient 6.1.8
+
+- Purpose: SQL Server connectivity.
+- Package: https://www.nuget.org/packages/Microsoft.Data.SqlClient/6.1.8
+
+## Microsoft.Data.Sqlite 10.0.15
+
+- Purpose: SQLite connectivity.
+- Package: https://www.nuget.org/packages/Microsoft.Data.Sqlite/10.0.15
+
+## ExcelDataReader 3.9.0
+
+- Purpose: legacy XLS and XLSX workbook reading.
+- Package: https://www.nuget.org/packages/ExcelDataReader/3.9.0
+
+## System.Text.Encoding.CodePages 10.0.0
+
+- Purpose: legacy workbook character encoding support.
+- Package: https://www.nuget.org/packages/System.Text.Encoding.CodePages/10.0.0
+
+## NPOI 2.8.1 (test fixtures)
+
+- Purpose: create XLS/XLSX workbooks in automated tests.
+- Package: https://www.nuget.org/packages/NPOI/2.8.1
+
+## coverlet.collector 10.1.1 (test tooling)
+
+- Purpose: collect line and branch coverage during test runs.
+- Package: https://www.nuget.org/packages/coverlet.collector/10.1.1
