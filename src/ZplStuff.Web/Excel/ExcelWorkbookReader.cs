@@ -17,6 +17,7 @@ public sealed class ExcelWorkbookReader
     private const long MaximumExpandedWorkbookBytes = 50_000_000;
     private const int MaximumZipEntries = 1_000;
     private const int MaximumRows = 500;
+    private const int MaximumPhysicalRows = 5_000;
     private const int MaximumColumns = 100;
     private const int MaximumCellCharacters = 32_000;
     private const int MaximumResultCharacters = 5_000_000;
@@ -49,12 +50,19 @@ public sealed class ExcelWorkbookReader
         if (!reader.Read())
             throw new ArgumentException("The first worksheet is empty and has no header row.");
 
+        if (reader.FieldCount > MaximumColumns)
+            throw new ArgumentException("The first worksheet contains more than 100 columns.");
+
         var columns = ReadHeaders(reader);
+        var physicalRows = 0;
         var rows = new List<IReadOnlyDictionary<string, string?>>();
         var resultCharacters = 0;
 
         while (reader.Read())
         {
+            physicalRows++;
+            if (physicalRows > MaximumPhysicalRows)
+                throw new ArgumentException("The first worksheet contains more than 5,000 physical rows.");
             var row = ReadRow(reader, columns, ref resultCharacters);
             if (row.Count == 0)
                 continue;
@@ -101,6 +109,11 @@ public sealed class ExcelWorkbookReader
     {
         var row = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         var hasValue = false;
+        for (var index = columns.Count; index < reader.FieldCount; index++)
+        {
+            if (!string.IsNullOrWhiteSpace(FormatCellValue(reader.GetValue(index))))
+                throw new ArgumentException("The worksheet contains data outside the named header columns.");
+        }
 
         for (var index = 0; index < columns.Count; index++)
         {
