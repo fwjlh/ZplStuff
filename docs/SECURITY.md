@@ -4,7 +4,7 @@ ZplStuff is designed as a local-first tool. It is not currently an authenticated
 
 ## Run locally
 
-- The development launch profile binds to loopback (`127.0.0.1`).
+- The development launch profile binds to loopback (`127.0.0.1`). A runtime middleware check also rejects requests whose Host is not `localhost`/a loopback IP or whose remote client IP is not loopback. This is defence in depth if the process is accidentally bound to a LAN interface; it is not a substitute for authentication.
 - Do not bind to `0.0.0.0`, expose the port to a LAN, or deploy to a public host until authentication, authorization, HTTPS and deployment hardening are implemented.
 - Any local process or browser able to reach the loopback API can use the running application. The database vault protects credentials at rest; it is not an API login system.
 
