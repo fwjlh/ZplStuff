@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ZplStuff.Core;
@@ -11,9 +12,14 @@ public static partial class ZplTemplateRenderer
 {
     private const int MaximumTemplateCharacters = 1_000_000;
     private const int MaximumVariableCount = 500;
+    private const int MaximumVariableCharacters = 1_000_000;
+    private const int MaximumOutputCharacters = 5_000_000;
 
-    [GeneratedRegex(@"\{\{\s*([A-Za-z_][A-Za-z0-9_.-]*)\s*\}\}", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"{{s*([A-Za-z_][A-Za-z0-9_.-]*)s*}}", RegexOptions.CultureInvariant)]
     private static partial Regex PlaceholderPattern();
+
+    [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_.-]{0,127}$", RegexOptions.CultureInvariant)]
+    private static partial Regex VariableNamePattern();
 
     public static TemplateRenderResult Render(
         string template,
@@ -21,44 +27,86 @@ public static partial class ZplTemplateRenderer
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(values);
+        ValidateTemplate(template);
+        var availableValues = CreateAvailableValues(values);
+        return Substitute(template, availableValues);
+    }
 
+    private static void ValidateTemplate(string template)
+    {
         if (template.Length > MaximumTemplateCharacters)
             throw new ArgumentException("The template exceeds the 1 MB character limit.", nameof(template));
+    }
+
+    private static Dictionary<string, string> CreateAvailableValues(
+        IReadOnlyDictionary<string, string?> values)
+    {
         if (values.Count > MaximumVariableCount)
             throw new ArgumentException("A maximum of 500 variables is supported.", nameof(values));
 
         var availableValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var totalCharacters = 0;
         foreach (var entry in values)
         {
-            if (string.IsNullOrWhiteSpace(entry.Key))
-                throw new ArgumentException("Variable names cannot be empty.", nameof(values));
+            if (!VariableNamePattern().IsMatch(entry.Key))
+                throw new ArgumentException("Variable names must use valid placeholder identifiers.", nameof(values));
+            if (!seenNames.Add(entry.Key))
+                throw new ArgumentException("Variable names must be unique, ignoring case.", nameof(values));
+
+            totalCharacters += entry.Key.Length + (entry.Value?.Length ?? 0);
+            if (totalCharacters > MaximumVariableCharacters)
+                throw new ArgumentException("Variable data exceeds the 1 MB character limit.", nameof(values));
             if (entry.Value is not null)
-                availableValues[entry.Key] = entry.Value;
+                availableValues.Add(entry.Key, entry.Value);
         }
 
+        return availableValues;
+    }
+
+    private static TemplateRenderResult Substitute(
+        string template,
+        IReadOnlyDictionary<string, string> availableValues)
+    {
+        var output = new StringBuilder();
         var usedVariables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var missingVariables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var output = PlaceholderPattern().Replace(template, match =>
+        var cursor = 0;
+
+        foreach (Match match in PlaceholderPattern().Matches(template))
         {
+            AppendBounded(output, template.Substring(cursor, match.Index - cursor));
             var variableName = match.Groups[1].Value;
-            if (!availableValues.TryGetValue(variableName, out var value))
+            if (availableValues.TryGetValue(variableName, out var value))
+            {
+                usedVariables.Add(variableName);
+                AppendBounded(output, value);
+            }
+            else
             {
                 missingVariables.Add(variableName);
-                return match.Value;
+                AppendBounded(output, match.Value);
             }
 
-            usedVariables.Add(variableName);
-            return value;
-        });
+            cursor = match.Index + match.Length;
+        }
 
+        AppendBounded(output, template[cursor..]);
         var unusedVariables = availableValues.Keys
             .Where(name => !usedVariables.Contains(name))
             .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
         return new TemplateRenderResult(
-            output,
+            output.ToString(),
             missingVariables.OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray(),
             unusedVariables);
+    }
+
+    private static void AppendBounded(StringBuilder output, string value)
+    {
+        if (output.Length + value.Length > MaximumOutputCharacters)
+            throw new ArgumentException("The substituted ZPL exceeds the 5 MB output limit.");
+        output.Append(value);
     }
 }
