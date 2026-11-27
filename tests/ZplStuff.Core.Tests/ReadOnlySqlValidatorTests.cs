@@ -1,0 +1,55 @@
+using Xunit;
+using ZplStuff.Core;
+
+namespace ZplStuff.Core.Tests;
+
+public sealed class ReadOnlySqlValidatorTests
+{
+    [Theory]
+    [InlineData("SELECT * FROM Labels")]
+    [InlineData(" select Id from dbo.Labels; ")]
+    [InlineData("/* safe query */ SELECT 'DELETE' AS Note")]
+    [InlineData("WITH Recent AS (SELECT Id FROM Labels) SELECT Id FROM Recent")]
+    [InlineData("SELECT [Update] FROM [Order]")]
+    [InlineData("SELECT 1 -- DELETE is only a comment")]
+    public void Validate_ReadOnlySelect_AllowsQuery(string query)
+    {
+        ReadOnlySqlValidator.Validate(query);
+    }
+
+    [Theory]
+    [InlineData("UPDATE Labels SET Name = 'x'")]
+    [InlineData("DELETE FROM Labels")]
+    [InlineData("INSERT INTO Labels VALUES (1)")]
+    [InlineData("SELECT * INTO CopyOfLabels FROM Labels")]
+    [InlineData("SELECT 1; DROP TABLE Labels")]
+    [InlineData("EXEC dbo.DoSomething")]
+    [InlineData("PRAGMA table_info(Labels)")]
+    [InlineData("WITH Changed AS (DELETE FROM Labels RETURNING Id) SELECT Id FROM Changed")]
+    public void Validate_MutatingOrMultipleStatementQuery_Rejects(string query)
+    {
+        Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate(query));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("-- comment only")]
+    [InlineData("WITH Recent AS (SELECT Id FROM Labels)")]
+    public void Validate_NonSelectOrIncompleteQuery_Rejects(string query)
+    {
+        Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate(query));
+    }
+
+    [Fact]
+    public void Validate_UnterminatedString_RejectsQuery()
+    {
+        Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate("SELECT 'not closed"));
+    }
+
+    [Fact]
+    public void Validate_UnterminatedBlockComment_RejectsQuery()
+    {
+        Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate("SELECT 1 /* never closed"));
+    }
+}
