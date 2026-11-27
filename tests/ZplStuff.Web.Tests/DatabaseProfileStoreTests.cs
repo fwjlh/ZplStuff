@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Xunit;
 using ZplStuff.Web.Data;
 
@@ -64,6 +65,45 @@ public sealed class DatabaseProfileStoreTests
             await Assert.ThrowsAsync<ArgumentException>(() =>
                 lockedStore.UnlockAsync("incorrect password value", CancellationToken.None));
             Assert.Empty(lockedStore.ListProfiles());
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task UnlockAsync_RejectsTamperedEncryptedPayload()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using (var store = new DatabaseProfileStore(directory))
+            {
+                await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+                await store.SaveProfileAsync(
+                    new DatabaseProfileSaveRequest("Warehouse", "Sqlite", "Data Source=warehouse.db"),
+                    CancellationToken.None);
+                await store.LockAsync(CancellationToken.None);
+            }
+
+            var path = Path.Combine(directory, "Connections", "profiles.json");
+            using var document = JsonDocument.Parse(await File.ReadAllTextAsync(path));
+            var root = document.RootElement;
+            var ciphertext = Convert.FromBase64String(root.GetProperty("ciphertext").GetString()!);
+            ciphertext[0] ^= 1;
+            var tampered = JsonSerializer.Serialize(new
+            {
+                salt = root.GetProperty("salt").GetString(),
+                nonce = root.GetProperty("nonce").GetString(),
+                tag = root.GetProperty("tag").GetString(),
+                ciphertext = Convert.ToBase64String(ciphertext)
+            });
+            await File.WriteAllTextAsync(path, tampered);
+
+            using var reloaded = new DatabaseProfileStore(directory);
+            await Assert.ThrowsAsync<ArgumentException>(() =>
+                reloaded.UnlockAsync("correct horse battery staple", CancellationToken.None));
         }
         finally
         {
