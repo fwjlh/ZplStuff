@@ -451,3 +451,39 @@ footer {
   color: #71809a;
   font-size: 10px;
 }
+
+.printer-profile-editor {
+  margin: 10px 0;
+  padding: 9px;
+  border: 1px solid #2b3850;
+  border-radius: 8px;
+  background: #101a2b;
+}
+.printer-profile-editor label {
+  display: block;
+  margin: 6px 0;
+  color: #aebbd0;
+  font-size: 10px;
+}
+.printer-profile-editor input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 7px;
+  border: 1px solid #35415a;
+  border-radius: 6px;
+  background: #0d1525;
+  color: #dbeafe;
+  font-size: 10px;
+}
+.printer-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.printer-profile-actions button:disabled {
+  opacity: .4;
+  cursor: default;
+}
