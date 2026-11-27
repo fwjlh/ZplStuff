@@ -11,6 +11,7 @@ public sealed class LoopbackOnlyMiddlewareTests
     [InlineData("127.0.0.1")]
     [InlineData("localhost")]
     [InlineData("[::1]")]
+    [InlineData("[::ffff:127.0.0.1]")]
     public async Task InvokeAsync_LoopbackHostAndClient_AllowsRequest(string host)
     {
         var nextCalled = false;
