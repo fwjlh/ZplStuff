@@ -85,6 +85,22 @@ public sealed class ExcelWorkbookReaderTests
     }
 
     [Fact]
+    public void Read_DataOutsideNamedHeaderColumns_RejectsWorkbook()
+    {
+        using var workbook = new XSSFWorkbook();
+        var sheet = workbook.CreateSheet("Labels");
+        sheet.CreateRow(0).CreateCell(0).SetCellValue("Id");
+        var row = sheet.CreateRow(1);
+        row.CreateCell(0).SetCellValue("100");
+        row.CreateCell(1).SetCellValue("Unheaded value");
+        using var stream = new MemoryStream();
+        workbook.Write(stream);
+        stream.Position = 0;
+
+        Assert.Throws<ArgumentException>(() => new ExcelWorkbookReader().Read(stream, "extra-column.xlsx"));
+    }
+
+    [Fact]
     public void Read_MoreThanFiveHundredRows_RejectsWorkbook()
     {
         using var workbook = new XSSFWorkbook();
