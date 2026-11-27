@@ -145,18 +145,35 @@ async function loadSavedTemplate(){
  }
 }
 
+function readSampleData(){
+ let sampleData=JSON.parse(document.querySelector("#template-data").value);
+ if(Array.isArray(sampleData)){
+  if(sampleData.length===0)throw new Error("The sample data array is empty.");
+  sampleData=sampleData[0];
+ }
+ if(sampleData===null||Array.isArray(sampleData)||typeof sampleData!=="object")
+  throw new Error("Saved sample data must be a JSON object or a non-empty array of row objects.");
+ if(Object.values(sampleData).some(value=>value!==null&&typeof value!=="string"))
+  throw new Error("Every saved sample value must be a string or null.");
+ return sampleData;
+}
+
+function buildTemplateRequest(id){
+ return {
+  id,
+  name:document.querySelector("#template-name").value,
+  zpl:editor.value,
+  widthInches:Number(widthInput.value),
+  heightInches:Number(heightInput.value),
+  dpi:Number(dpiInput.value),
+  sampleData:readSampleData()
+ };
+}
+
 async function saveTemplateVersion(){
- let sampleData;
+ let request;
  try{
-  sampleData=JSON.parse(document.querySelector("#template-data").value);
-  if(Array.isArray(sampleData)){
-   if(sampleData.length===0)throw new Error("The sample data array is empty.");
-   sampleData=sampleData[0];
-  }
-  if(sampleData===null||Array.isArray(sampleData)||typeof sampleData!=="object")
-   throw new Error("Saved sample data must be a JSON object or a non-empty array of row objects.");
-  if(Object.values(sampleData).some(value=>value!==null&&typeof value!=="string"))
-   throw new Error("Every saved sample value must be a string or null.");
+  request=buildTemplateRequest(currentTemplateId);
  }catch(error){
   document.querySelector("#template-status").textContent=error.message;
   return;
@@ -166,15 +183,6 @@ async function saveTemplateVersion(){
  button.disabled=true;
  button.textContent="Saving…";
  try{
-  const request={
-   id:currentTemplateId,
-   name:document.querySelector("#template-name").value,
-   zpl:editor.value,
-   widthInches:Number(widthInput.value),
-   heightInches:Number(heightInput.value),
-   dpi:Number(dpiInput.value),
-   sampleData
-  };
   const response=await fetch("/api/templates",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
@@ -192,6 +200,62 @@ async function saveTemplateVersion(){
  }finally{
   button.disabled=false;
   button.textContent="Save template version";
+ }
+}
+
+function exportTemplateDefinition(){
+ try{
+  const definition=buildTemplateRequest(currentTemplateId);
+  const blob=new Blob([JSON.stringify(definition,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  const safeName=String(definition.name||"label-template").replace(/[^a-z0-9_-]/gi,"_").slice(0,64)||"label-template";
+  link.href=url;
+  link.download=safeName+".zpltemplate.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  document.querySelector("#template-status").textContent="Exported portable template JSON.";
+ }catch(error){
+  document.querySelector("#template-status").textContent=error.message;
+ }
+}
+
+async function importTemplateDefinition(event){
+ const file=event.target.files?.[0];
+ if(!file)return;
+ try{
+  if(file.size>1_000_000)throw new Error("Template JSON files must be no larger than 1 MB.");
+  const imported=JSON.parse(await file.text());
+  if(imported===null||Array.isArray(imported)||typeof imported!=="object")
+   throw new Error("The imported template must be a JSON object.");
+  const request={
+   id:null,
+   name:imported.name,
+   zpl:imported.zpl,
+   widthInches:Number(imported.widthInches),
+   heightInches:Number(imported.heightInches),
+   dpi:Number(imported.dpi),
+   sampleData:imported.sampleData??{}
+  };
+  if(request.sampleData===null||Array.isArray(request.sampleData)||typeof request.sampleData!=="object")
+   throw new Error("Imported sample data must be a JSON object.");
+  if(Object.values(request.sampleData).some(value=>value!==null&&typeof value!=="string"))
+   throw new Error("Imported sample values must be strings or null.");
+  const response=await fetch("/api/templates",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(request)
+  });
+  const definition=await response.json();
+  if(!response.ok)throw new Error(definition.error||definition.detail||"Template import failed.");
+  applyTemplateDefinition(definition);
+  await refreshSavedTemplates(definition.id);
+  document.querySelector("#template-version").value=String(definition.version);
+  document.querySelector("#template-status").textContent="Imported as a new template: "+definition.name+".";
+ }catch(error){
+  document.querySelector("#template-status").textContent=error.message;
+ }finally{
+  event.target.value="";
  }
 }
 
@@ -222,6 +286,9 @@ function startNewTemplate(){
 
 document.querySelector("#data-preview-button").addEventListener("click",previewWithData);
 document.querySelector("#save-template-button").addEventListener("click",saveTemplateVersion);
+document.querySelector("#export-template-button").addEventListener("click",exportTemplateDefinition);
+document.querySelector("#import-template-button").addEventListener("click",()=>document.querySelector("#template-file-input").click());
+document.querySelector("#template-file-input").addEventListener("change",importTemplateDefinition);
 document.querySelector("#load-template-button").addEventListener("click",loadSavedTemplate);
 document.querySelector("#saved-template").addEventListener("change",event=>loadTemplateVersions(event.target.value));
 document.querySelector("#restore-template-button").addEventListener("click",restoreTemplateVersion);
