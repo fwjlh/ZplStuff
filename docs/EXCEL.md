@@ -17,7 +17,7 @@ Excel is read in-process; the workbook is not saved on the server. Formulas are 
 - File size: 10 MB.
 - XLSX expanded ZIP contents: 50 MB and at most 1,000 entries.
 - First worksheet only.
-- Header row required; headers must be unique, non-empty and at most 128 characters.
+- Header row required; headers must be unique, non-empty, at most 128 characters and valid template variable identifiers (for example `OrderId`, not `Order ID`).
 - Maximum 100 columns.
 - Maximum 500 non-empty data rows and 5,000 physical rows.
 - Data outside named header columns is rejected.
