@@ -25,6 +25,9 @@ public sealed class ReadOnlySqlValidatorTests
     [InlineData("SELECT 1; DROP TABLE Labels")]
     [InlineData("EXEC dbo.DoSomething")]
     [InlineData("PRAGMA table_info(Labels)")]
+    [InlineData("SELECT xp_cmdshell('whoami')")]
+    [InlineData("SELECT * FROM OPENROWSET(BULK 'file.txt', SINGLE_CLOB) AS Data")]
+    [InlineData("SELECT NEXT VALUE FOR dbo.LabelSequence")]
     [InlineData("WITH Changed AS (DELETE FROM Labels RETURNING Id) SELECT Id FROM Changed")]
     public void Validate_MutatingOrMultipleStatementQuery_Rejects(string query)
     {
