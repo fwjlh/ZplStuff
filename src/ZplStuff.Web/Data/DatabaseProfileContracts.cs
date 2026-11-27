@@ -12,6 +12,8 @@ public sealed record DatabaseProfileSaveRequest(
 
 public sealed record DatabaseProfileUnlockRequest(string Password);
 
+public sealed record DatabaseProfileTestRequest(string Name);
+
 public sealed record DatabaseProfileStatus(
     bool HasEncryptedStore,
     bool IsUnlocked,
