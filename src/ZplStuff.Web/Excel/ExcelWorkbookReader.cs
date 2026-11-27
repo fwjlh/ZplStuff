@@ -67,30 +67,29 @@ public sealed class ExcelWorkbookReader
 
     private static IReadOnlyList<string> ReadHeaders(IExcelDataReader reader)
     {
-        var headers = new List<string>();
+        var rawHeaders = Enumerable.Range(0, reader.FieldCount)
+            .Select(index => FormatCellValue(reader.GetValue(index))?.Trim())
+            .ToArray();
+        var lastHeaderIndex = Array.FindLastIndex(rawHeaders, header => !string.IsNullOrWhiteSpace(header));
+        if (lastHeaderIndex < 0)
+            throw new ArgumentException("The first worksheet must start with a header row.");
+        if (lastHeaderIndex + 1 > MaximumColumns)
+            throw new ArgumentException("The workbook contains more than 100 columns.");
+
+        var headers = new List<string>(lastHeaderIndex + 1);
         var usedHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        for (var index = 0; index < reader.FieldCount; index++)
+        for (var index = 0; index <= lastHeaderIndex; index++)
         {
-            var header = FormatCellValue(reader.GetValue(index))?.Trim();
+            var header = rawHeaders[index];
             if (string.IsNullOrWhiteSpace(header))
-            {
-                if (headers.Count == 0)
-                    continue;
-                break;
-            }
-
+                throw new ArgumentException("The first worksheet contains a blank column header before populated columns.");
             if (header.Length > 128)
                 throw new ArgumentException("Column headers must be 128 characters or fewer.");
             if (!usedHeaders.Add(header))
                 throw new ArgumentException("The first worksheet contains duplicate column headers.");
             headers.Add(header);
-            if (headers.Count > MaximumColumns)
-                throw new ArgumentException("The workbook contains more than 100 columns.");
         }
 
-        if (headers.Count == 0)
-            throw new ArgumentException("The first worksheet must start with a header row.");
         return headers;
     }
 
