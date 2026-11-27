@@ -315,3 +315,10 @@
 - Ran `bash -n` against `publish.sh`, `Start-ZplStuff.sh` and `verify.sh`; all passed shell syntax checks.
 - Reviewed loopback middleware and made missing remote IP fail closed. Middleware tests cover loopback, non-loopback host/client and missing client address.
 - Cross-platform publish execution and Windows PowerShell syntax remain unverified here; .NET SDK is not installed in this environment.
+
+## Launcher script syntax verification — 2026-11-27
+
+- Ran `bash -n` against the committed verification, publishing and Unix launch script contents; all three parsed successfully.
+- Corrected the Unix launcher's missing-binary guidance to point to `scripts/publish.sh`.
+- PowerShell scripts could not be syntax-checked because neither `pwsh` nor Windows PowerShell is installed in this container.
+- .NET restore/build/test/coverage remain NOT RUN.
