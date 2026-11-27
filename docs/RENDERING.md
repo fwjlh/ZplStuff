@@ -10,7 +10,7 @@ ZplStuff uses [BinaryKits.Zpl.Viewer](https://github.com/BinaryKits/BinaryKits.Z
 4. The drawer renders each parsed label to PNG.
 5. The browser displays the first PNG and reports the number of labels and any warnings.
 
-No Labelary request is made in this flow. Labelary verification will be a separate, explicit feature.
+No Labelary request is made in this flow. The separate **Verify with Labelary** action sends the current ZPL to `api.labelary.com` using the documented POST endpoint and requests a PNG. This is a deliberate external transfer, not part of live preview. The response is size-limited and is not written to disk or logged.
 
 ## Units
 
