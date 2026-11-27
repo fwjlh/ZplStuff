@@ -50,6 +50,7 @@ let databaseVaultExists=false;
 let databasePreviewRows=[];
 
 async function loadDatabaseProfiles(){
+ databasePreviewRows=[];
  const select=document.querySelector("#database-profile");
  const button=document.querySelector("#database-batch-button");
  try{
@@ -80,7 +81,7 @@ async function loadDatabaseProfiles(){
   }
   button.disabled=profiles.length===0;
   document.querySelector("#database-preview-button").disabled=profiles.length===0;
-  document.querySelector("#database-preview-label-button").disabled=databasePreviewRows.length===0;
+  document.querySelector("#database-preview-label-button").disabled=profiles.length===0||databasePreviewRows.length===0;
   document.querySelector("#database-status").textContent=profiles.length
    ?profiles.length+" configured profile(s) available."
    :"Unlock the encrypted vault or configure a server profile.";
@@ -96,6 +97,7 @@ async function loadDatabaseProfiles(){
  }catch(error){
   button.disabled=true;
   document.querySelector("#database-preview-button").disabled=true;
+  document.querySelector("#database-preview-label-button").disabled=true;
   document.querySelector("#database-status").textContent=error.message;
  }
 }
