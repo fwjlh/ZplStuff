@@ -51,6 +51,35 @@ public sealed class TemplateDefinitionStoreTests
     }
 
     [Fact]
+    public async Task SaveAsync_RestoringHistoricalContentCreatesANewVersion()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+            var first = await store.SaveAsync(CreateRequest(null, "Shipping", "Version one"), CancellationToken.None);
+            await store.SaveAsync(CreateRequest(first.Id, "Shipping", "Version two"), CancellationToken.None);
+            var historical = await store.GetVersionAsync(first.Id, 1, CancellationToken.None);
+            var restored = await store.SaveAsync(new TemplateSaveRequest(
+                first.Id,
+                historical!.Name,
+                historical.Zpl,
+                historical.WidthInches,
+                historical.HeightInches,
+                historical.Dpi,
+                historical.SampleData), CancellationToken.None);
+
+            Assert.Equal(3, restored.Version);
+            Assert.Equal("Version one", restored.Zpl);
+            Assert.Equal(new[] { 3, 2, 1 }, (await store.ListVersionsAsync(first.Id, CancellationToken.None)).Select(item => item.Version));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task SaveAsync_RejectsPathTraversalIdentifiers()
     {
         var directory = CreateTemporaryDirectory();
