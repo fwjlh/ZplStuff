@@ -148,3 +148,14 @@
 - Checked every static `querySelector("#...")` reference against the HTML; no missing element IDs. Verified all four module script tags are present.
 - Added Coverlet collector 10.1.1 to both test projects and documented line/branch coverage collection. Coverage has not been run.
 - No .NET SDK is available, so C# build/tests and browser runtime tests remain NOT RUN.
+
+## Portable launch and print/renderer safety follow-up — 2026-11-27
+
+- Added a loopback-only launch profile at `http://127.0.0.1:5080` that opens the browser on `dotnet run`.
+- Added cross-platform self-contained publish instructions for Windows x64, Linux x64 and macOS Apple Silicon. Actual publish output remains unverified.
+- Refined printer quantity validation to reject missing, malformed, repeated and greater-than-one `^PQ` commands.
+- Added printer tests for malformed/repeated quantity commands.
+- Added Labelary tests for remote HTTP failures without body leakage, invalid MIME/signature, oversized responses and missing label-count headers.
+- Updated test SDK to 18.12.0 and enabled Coverlet 10.1.1 in both test projects.
+- Split JavaScript into four modules and checked syntax/imports/DOM selectors. All module syntax checks passed; no missing HTML IDs or exports were found.
+- Build/test/coverage and real printer/hardware validation remain NOT RUN. No GitHub workflows were created.
