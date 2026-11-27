@@ -46,6 +46,7 @@ async function generateBatch(){
 }
 
 let databaseVaultUnlocked=false;
+let databaseVaultExists=false;
 
 async function loadDatabaseProfiles(){
  const select=document.querySelector("#database-profile");
@@ -59,6 +60,7 @@ async function loadDatabaseProfiles(){
   const profiles=await profilesResponse.json();
   const status=await statusResponse.json();
   databaseVaultUnlocked=status.isUnlocked;
+  databaseVaultExists=status.hasEncryptedStore;
   select.replaceChildren();
   if(profiles.length===0){
    const option=document.createElement("option");
@@ -106,6 +108,11 @@ async function unlockDatabaseVault(){
   document.querySelector("#database-vault-status").textContent="Use a master password with at least 12 characters.";
   return;
  }
+ const confirmation=document.querySelector("#database-master-password-confirm").value;
+ if(!databaseVaultExists&&password!==confirmation){
+  document.querySelector("#database-vault-status").textContent="The master password and confirmation do not match.";
+  return;
+ }
  const button=document.querySelector("#database-unlock-button");
  button.disabled=true;
  button.textContent="Unlocking…";
@@ -118,6 +125,7 @@ async function unlockDatabaseVault(){
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||"The encrypted profile vault could not be unlocked.");
   document.querySelector("#database-master-password").value="";
+  document.querySelector("#database-master-password-confirm").value="";
   await loadDatabaseProfiles();
  }catch(error){
   document.querySelector("#database-vault-status").textContent=error.message;
@@ -134,6 +142,7 @@ async function lockDatabaseVault(){
   return;
  }
  document.querySelector("#database-master-password").value="";
+ document.querySelector("#database-master-password-confirm").value="";
  await loadDatabaseProfiles();
 }
 
