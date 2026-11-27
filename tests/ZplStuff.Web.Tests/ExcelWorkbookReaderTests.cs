@@ -55,6 +55,30 @@ public sealed class ExcelWorkbookReaderTests
     }
 
     [Fact]
+    public void Read_XlsxWithXlsExtension_RejectsMismatchedSignature()
+    {
+        using var workbook = new XSSFWorkbook();
+        workbook.CreateSheet("Labels").CreateRow(0).CreateCell(0).SetCellValue("Id");
+        using var stream = new MemoryStream();
+        workbook.Write(stream);
+        stream.Position = 0;
+
+        Assert.Throws<ArgumentException>(() => new ExcelWorkbookReader().Read(stream, "mismatch.xls"));
+    }
+
+    [Fact]
+    public void Read_XlsWithXlsxExtension_RejectsMismatchedSignature()
+    {
+        using var workbook = new HSSFWorkbook();
+        workbook.CreateSheet("Labels").CreateRow(0).CreateCell(0).SetCellValue("Id");
+        using var stream = new MemoryStream();
+        workbook.Write(stream);
+        stream.Position = 0;
+
+        Assert.Throws<ArgumentException>(() => new ExcelWorkbookReader().Read(stream, "mismatch.xlsx"));
+    }
+
+    [Fact]
     public void Read_DuplicateHeaders_RejectsWorkbook()
     {
         using var workbook = new XSSFWorkbook();
