@@ -22,6 +22,7 @@ Open the local URL printed by ASP.NET Core.
 - Open local .zpl/.txt files and save .zpl.
 - Substitute `{{Variable}}` placeholders from editable JSON data, with missing and unused variable diagnostics.
 - Preview populated templates locally through `/api/templates/preview`.
+- Generate downloadable multi-row ZPL batches from JSON records (up to 500 rows), with row-level missing/unused variable diagnostics.
 - Local preview by default; the separate **Verify with Labelary** button is the only path that sends the current label to the external service.
 - `/health` endpoint and local PNG rendering API.
 
