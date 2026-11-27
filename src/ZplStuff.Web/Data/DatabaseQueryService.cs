@@ -123,6 +123,8 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
             if (remainingCharacters < 0)
                 throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
             var value = ReadColumnValue(reader, index, remainingCharacters);
+            if (value?.Length > remainingCharacters)
+                throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
             row.Add(columnName, value);
             resultCharacters += columnName.Length + (value?.Length ?? 0);
         }
