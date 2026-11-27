@@ -36,6 +36,9 @@ export function clearVerification(){
  verifyButton.disabled=false;
  verifyButton.textContent="Verify with Labelary";
 }
+export function getRenderGeneration(){
+ return latestRequest;
+}
 export function invalidateRender(){
  if(activeRequest)activeRequest.abort();
  latestRequest++;
