@@ -80,6 +80,48 @@ public sealed class DatabaseQueryServiceTests
         }
     }
 
+    [Fact]
+    public async Task QueryAsync_FormatsNullAndBinaryValues()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+
+            var result = await service.QueryAsync(
+                new DatabaseQueryRequest("Test", "SELECT NULL AS Missing, X'4142' AS Payload", new Dictionary<string, string?>()),
+                CancellationToken.None);
+
+            var row = Assert.Single(result.Rows);
+            Assert.Null(row["Missing"]);
+            Assert.Equal("QUI=", row["Payload"]);
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
+    [Fact]
+    public async Task QueryAsync_RejectsResultAboveFiveMegabytes()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.QueryAsync(
+                new DatabaseQueryRequest("Test", "SELECT hex(zeroblob(3000000)) AS LargeValue", new Dictionary<string, string?>()),
+                CancellationToken.None));
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
     private static DatabaseQueryService CreateService(string databasePath)
     {
         var settings = new Dictionary<string, string?>
