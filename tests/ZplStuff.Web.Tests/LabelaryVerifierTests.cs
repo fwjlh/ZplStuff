@@ -44,6 +44,88 @@ public sealed class LabelaryVerifierTests
     }
 
     [Fact]
+    public async Task Verify_HttpErrorDoesNotExposeRemoteBody()
+    {
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest)
+            {
+                Content = new StringContent("sensitive remote details")
+            })));
+
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            LabelaryVerifier.VerifyAsync(client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
+
+        Assert.DoesNotContain("sensitive", exception.Message);
+    }
+
+    [Fact]
+    public async Task Verify_NonPngContentType_RejectsResponse()
+    {
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("not an image") };
+            return Task.FromResult(response);
+        }));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            LabelaryVerifier.VerifyAsync(client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Verify_InvalidPngSignature_RejectsResponse()
+    {
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(new byte[8])
+            };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            return Task.FromResult(response);
+        }));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            LabelaryVerifier.VerifyAsync(client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Verify_ResponseAboveTwentyMegabytes_RejectsBeforeReading()
+    {
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(new byte[20_000_001])
+            };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            return Task.FromResult(response);
+        }));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            LabelaryVerifier.VerifyAsync(client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Verify_MissingLabelCountHeader_DefaultsToOne()
+    {
+        var png = new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 };
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(png)
+            };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            return Task.FromResult(response);
+        }));
+
+        var result = await LabelaryVerifier.VerifyAsync(
+            client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None);
+
+        Assert.Equal(1, result.LabelCount);
+    }
+
+    [Fact]
     public async Task Verify_HeightAboveLabelaryLimit_RejectsBeforeNetwork()
     {
         using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
