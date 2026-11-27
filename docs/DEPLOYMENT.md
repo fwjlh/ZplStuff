@@ -2,6 +2,20 @@
 
 ZplStuff is an ASP.NET Core web application. Run it locally and use a browser, or publish a self-contained folder for a machine without the .NET runtime installed.
 
+## Build a portable folder
+
+From PowerShell on Windows, with the .NET 10 SDK installed:
+
+```powershell
+.\\scripts\\publish.ps1 -Runtime win-x64
+```
+
+Double-click `artifacts/publish/win-x64/Start-ZplStuff.cmd` to start the local server and open the browser. The launcher waits for `/health`, binds to `127.0.0.1:5080`, and stops the server when its PowerShell session exits.
+
+On Linux, run `bash scripts/publish.sh linux-x64`; on macOS Apple Silicon, run `bash scripts/publish.sh osx-arm64`. Then start the published folder with `bash Start-ZplStuff.sh`. The launchers open the browser when a supported desktop opener is available. `curl` is required by the shell launcher.
+
+The publish scripts create self-contained folders under `artifacts/publish/`. Each runtime must be published on a machine with the .NET 10 SDK; native rendering dependencies and printer networking still need platform-specific verification.
+
 ## Run from source
 
 Install the .NET 10 SDK, then:
