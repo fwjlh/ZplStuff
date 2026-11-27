@@ -53,30 +53,51 @@ public sealed class TemplateDefinitionStoreTests
     [Fact]
     public async Task SaveAsync_RejectsPathTraversalIdentifiers()
     {
-        var store = new TemplateDefinitionStore(CreateTemporaryDirectory());
-
-        await Assert.ThrowsAsync<ArgumentException>(() =>
-            store.SaveAsync(CreateRequest("../outside", "Bad", "ZPL"), CancellationToken.None));
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+            await Assert.ThrowsAsync<ArgumentException>(() =>
+                store.SaveAsync(CreateRequest("../outside", "Bad", "ZPL"), CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     [Fact]
     public async Task SaveAsync_RejectsUnsupportedDpi()
     {
-        var store = new TemplateDefinitionStore(CreateTemporaryDirectory());
-        var request = new TemplateSaveRequest(null, "Shipping", "^XA^XZ", 4, 6, 305, new Dictionary<string, string?>());
-
-        await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(request, CancellationToken.None));
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+            var request = new TemplateSaveRequest(null, "Shipping", "^XA^XZ", 4, 6, 305, new Dictionary<string, string?>());
+            await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(request, CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     [Fact]
     public async Task SaveAsync_RejectsMoreThanFiveHundredSampleVariables()
     {
-        var store = new TemplateDefinitionStore(CreateTemporaryDirectory());
-        var data = Enumerable.Range(0, 501)
-            .ToDictionary(index => "Value" + index, _ => (string?)"x");
-        var request = new TemplateSaveRequest(null, "Shipping", "^XA^XZ", 4, 6, 203, data);
-
-        await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(request, CancellationToken.None));
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+            var data = Enumerable.Range(0, 501)
+                .ToDictionary(index => "Value" + index, _ => (string?)"x");
+            var request = new TemplateSaveRequest(null, "Shipping", "^XA^XZ", 4, 6, 203, data);
+            await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(request, CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     private static TemplateSaveRequest CreateRequest(string? id, string name, string zpl) =>
