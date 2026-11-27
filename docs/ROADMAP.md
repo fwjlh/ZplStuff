@@ -9,7 +9,8 @@
 - [x] Initial pure inspection tests.
 - [ ] Verify build/test on .NET 10.
 - [x] Integrate BinaryKits.Zpl.Viewer for local PNG rendering.
-- [ ] Add golden-image fixtures and verify supported-command behaviour.
+- [x] Add renderer validation tests and a real PNG smoke test.
+- [ ] Run the full build/test suite and verify golden-image output on .NET 10.
 
 ## ZPL correctness
 - [ ] Tokenise commands, validate parameters and report source diagnostics.
