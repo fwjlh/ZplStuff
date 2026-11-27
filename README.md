@@ -25,7 +25,7 @@ Open the local URL printed by ASP.NET Core.
 - Generate downloadable multi-row ZPL batches from JSON records (up to 500 rows), with row-level missing/unused variable diagnostics.
 - Manage password-encrypted SQL Server and SQLite connection profiles, test connections, and run parameterized read-only queries to generate labels from returned rows.
 - Import legacy `.xls` and modern `.xlsx` workbooks into the same template/batch workflow.
-- Save complete template definitions locally, with version snapshots, restore and portable JSON import/export.
+- Save complete template definitions locally, with version snapshots, restore, deletion and portable JSON import/export.
 - Manage local network printer profiles and send an explicitly confirmed one-label test print over TCP.
 - Run locally or publish a self-contained Windows, Linux or macOS build.
 - Local preview by default; the separate **Verify with Labelary** button is the only path that sends the current label to the external service.
