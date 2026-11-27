@@ -61,7 +61,24 @@ public sealed class LoopbackOnlyMiddlewareTests
         Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
     }
 
-    private static DefaultHttpContext CreateContext(string host, IPAddress remoteAddress)
+    [Fact]
+    public async Task InvokeAsync_MissingClientAddress_RejectsRequest()
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext("localhost", null);
+
+        await middleware.InvokeAsync(context);
+
+        Assert.False(nextCalled);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+    }
+
+    private static DefaultHttpContext CreateContext(string host, IPAddress? remoteAddress)
     {
         var context = new DefaultHttpContext();
         context.Request.Host = new HostString(host);
