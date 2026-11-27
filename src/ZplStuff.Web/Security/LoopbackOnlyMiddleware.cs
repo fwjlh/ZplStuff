@@ -30,5 +30,5 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
     }
 
     private static bool IsLoopbackClient(IPAddress? address) =>
-        address is null || IPAddress.IsLoopback(address);
+        address is not null && IPAddress.IsLoopback(address);
 }
