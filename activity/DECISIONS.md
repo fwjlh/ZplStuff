@@ -9,3 +9,5 @@
 - No GitHub Actions/workflows, per owner instruction.
 - Use BinaryKits.Zpl.Viewer 1.3.1 for the first local PNG rendering adapter; keep Labelary as a separate opt-in verification path. The local library is not a guarantee of identical output across printer firmware/fonts.
 - Bound render requests to 1 MB source, 0.5–12 inch width, 0.5–24 inch height and 30 million output pixels.
+
+- Labelary verification is a separate, explicit user action using the official POST API; do not invoke it from live preview. Limit request size, dimensions, timeout and response bytes; never log label contents.
