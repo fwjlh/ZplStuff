@@ -35,6 +35,37 @@ public sealed class DatabaseQueryServiceTests
     }
 
     [Fact]
+    public async Task GetProfiles_EncryptedProfileOverridesSameNamedEnvironmentProfile()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+            await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+            await store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("Warehouse", "Sqlite", "Data Source=encrypted.db"),
+                CancellationToken.None);
+            var settings = new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Warehouse"] = "Server=environment",
+                ["DatabaseProviders:Warehouse"] = "SqlServer"
+            };
+            var service = new DatabaseQueryService(
+                new ConfigurationBuilder().AddInMemoryCollection(settings).Build(), store);
+
+            var profile = Assert.Single(service.GetProfiles());
+
+            Assert.Equal("Sqlite", profile.Provider);
+            Assert.True(profile.IsEncrypted);
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task TestConnectionAsync_SucceedsForConfiguredSqliteProfile()
     {
         var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
