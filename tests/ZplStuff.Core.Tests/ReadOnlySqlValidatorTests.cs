@@ -11,6 +11,7 @@ public sealed class ReadOnlySqlValidatorTests
     [InlineData("/* safe query */ SELECT 'DELETE' AS Note")]
     [InlineData("WITH Recent AS (SELECT Id FROM Labels) SELECT Id FROM Recent")]
     [InlineData("SELECT [Update] FROM [Order]")]
+    [InlineData("SELECT `UPDATE` FROM `Order`")]
     [InlineData("SELECT 1 -- DELETE is only a comment")]
     public void Validate_ReadOnlySelect_AllowsQuery(string query)
     {
