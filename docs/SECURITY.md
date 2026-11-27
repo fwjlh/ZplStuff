@@ -1,0 +1,45 @@
+# Security and data handling
+
+ZplStuff is designed as a local-first tool. It is not currently an authenticated multi-user web service.
+
+## Run locally
+
+- The development launch profile binds to loopback (\`127.0.0.1\`).
+- Do not bind to \`0.0.0.0\`, expose the port to a LAN, or deploy to a public host until authentication, authorization, HTTPS and deployment hardening are implemented.
+- Any local process or browser able to reach the loopback API can use the running application. The database vault protects credentials at rest; it is not an API login system.
+
+## Database credentials
+
+- Browser-managed connection strings are encrypted before being written to \`App_Data/Connections/profiles.json\`.
+- Encryption uses AES-256-GCM. A key is derived from a user master password using PBKDF2-HMAC-SHA256 (600,000 iterations) and a random salt.
+- The master password is not persisted. The vault is locked on application restart and can be locked manually.
+- Connection strings are not included in profile-list responses or application logs.
+- The encrypted file can be copied to another machine, but it cannot be opened without the master password.
+- If the password is lost, the profiles cannot be recovered. Keep a secure backup of the password.
+
+Environment-provided connection strings are outside the encrypted vault. Supply them through environment injection or an operating-system secret store; do not commit credentials to source control.
+
+## SQL execution
+
+- The query service accepts read-only SELECT/WITH statements and uses parameterized values.
+- SQL Server connections request read-only application intent. SQLite connections are opened in read-only mode.
+- Use a database account that has only the minimum required SELECT permissions. A lexical SQL guard is not a replacement for database permissions or a full SQL parser.
+- Query time, row count, column count, parameter count and returned character volume are bounded.
+
+## Labels and external services
+
+- Live preview uses the local renderer and does not send label data to Labelary.
+- The **Verify with Labelary** action deliberately transmits the current ZPL to Labelary's external API. Do not use it for confidential labels unless that transfer is approved.
+- Test printing sends ZPL over the configured TCP connection to a physical printer. It is a real print operation, not a dry run.
+- Excel files are read locally and are not saved by the import endpoint. The first worksheet is used.
+
+## Local files and logs
+
+- Database profile files and generated template data live under the configured data directory, which defaults to \`App_Data\`.
+- The encrypted database profile file is excluded from Git. Keep the entire data directory out of source control and include it in backups only according to your data-retention policy.
+- Saved template definitions and sample data are JSON files and are **not encrypted**. Do not put passwords, connection strings, or confidential customer records in template sample data.
+- Activity logs should record engineering actions and outcomes, never ZPL contents, connection strings, passwords, query parameters or customer data.
+
+## Request and resource limits
+
+The application applies limits to uploaded workbooks, ZPL source, rendered image size, database result rows/columns, template batches, printer send time and Labelary response size. These limits reduce accidental resource exhaustion but are not a substitute for network isolation and operating-system controls.
