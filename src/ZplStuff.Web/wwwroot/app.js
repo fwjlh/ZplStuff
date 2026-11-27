@@ -10,6 +10,7 @@ let latestRequest=0;
 let verificationId=0;
 let renderedImages=[];
 let currentLabelIndex=0;
+let renderedAltText="Locally rendered ZPL label";
 const sample="^XA\n^FO40,35^A0N,42,42^FDZPL STUFF^FS\n^FO40,100^GB560,3,3^FS\n^FO40,130^A0N,26,26^FDYour label starts here^FS\n^FO40,185^A0N,20,20^FDLocal preview workspace^FS\n^FO40,250^GB560,110,2^FS\n^FO58,275^A0N,22,22^FDORDER: 100042^FS\n^FO58,315^A0N,18,18^FDHANDLE WITH CARE^FS\n^XZ";
 
 export function currentRequest(){
@@ -46,6 +47,7 @@ export function invalidateRender(){
 }
 export function showRenderedImages(images,altText){
  renderedImages=images;
+ renderedAltText=altText;
  currentLabelIndex=0;
  displayRenderedLabel(altText);
 }
@@ -68,7 +70,7 @@ function changeLabel(direction){
  const nextIndex=currentLabelIndex+direction;
  if(nextIndex<0||nextIndex>=renderedImages.length)return;
  currentLabelIndex=nextIndex;
- displayRenderedLabel("Locally rendered ZPL label");
+ displayRenderedLabel(renderedAltText);
 }
 function showError(message){
  renderedImages=[];
