@@ -1,0 +1,53 @@
+using System.Text;
+
+namespace ZplStuff.Core;
+
+public sealed record TemplateRowDiagnostics(
+    int RowNumber,
+    IReadOnlyList<string> MissingVariables,
+    IReadOnlyList<string> UnusedVariables);
+
+public sealed record TemplateBatchResult(
+    string Zpl,
+    int RowCount,
+    IReadOnlyList<TemplateRowDiagnostics> Diagnostics);
+
+public static class ZplTemplateBatchRenderer
+{
+    private const int MaximumRows = 500;
+    private const int MaximumOutputCharacters = 5_000_000;
+
+    public static TemplateBatchResult Render(
+        string template,
+        IReadOnlyList<IReadOnlyDictionary<string, string?>> rows)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(rows);
+
+        if (rows.Count > MaximumRows)
+            throw new ArgumentException("A maximum of 500 batch rows is supported.", nameof(rows));
+
+        var output = new StringBuilder();
+        var diagnostics = new List<TemplateRowDiagnostics>();
+
+        for (var index = 0; index < rows.Count; index++)
+        {
+            var result = ZplTemplateRenderer.Render(template, rows[index]);
+            var separatorLength = output.Length == 0 ? 0 : Environment.NewLine.Length;
+            if (output.Length + separatorLength + result.Zpl.Length > MaximumOutputCharacters)
+                throw new ArgumentException("The generated batch exceeds the 5 MB output limit.", nameof(rows));
+
+            if (separatorLength > 0)
+                output.AppendLine();
+            output.Append(result.Zpl);
+
+            if (result.MissingVariables.Count > 0 || result.UnusedVariables.Count > 0)
+            {
+                diagnostics.Add(new TemplateRowDiagnostics(
+                    index + 1, result.MissingVariables, result.UnusedVariables));
+            }
+        }
+
+        return new TemplateBatchResult(output.ToString(), rows.Count, diagnostics);
+    }
+}
