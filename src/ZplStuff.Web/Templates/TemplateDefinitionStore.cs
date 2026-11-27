@@ -81,6 +81,34 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         return templates.OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
+    public async Task<bool> DeleteAsync(string id, CancellationToken cancellationToken)
+    {
+        var templateId = ValidateId(id);
+        await writeGate.WaitAsync(cancellationToken);
+        try
+        {
+            var definitionPath = GetDefinitionPath(templateId);
+            if (!File.Exists(definitionPath))
+                return false;
+
+            File.Delete(definitionPath);
+            var versionsDirectory = GetVersionsDirectory(templateId);
+            if (Directory.Exists(versionsDirectory))
+                Directory.Delete(versionsDirectory, true);
+
+            var templateDirectory = Path.GetDirectoryName(versionsDirectory)!;
+            if (Directory.Exists(templateDirectory)
+                && !Directory.EnumerateFileSystemEntries(templateDirectory).Any())
+                Directory.Delete(templateDirectory);
+
+            return true;
+        }
+        finally
+        {
+            writeGate.Release();
+        }
+    }
+
     public Task<TemplateDefinition?> GetAsync(string id, CancellationToken cancellationToken) =>
         ReadDefinitionAsync(GetDefinitionPath(ValidateId(id)), cancellationToken);
 
