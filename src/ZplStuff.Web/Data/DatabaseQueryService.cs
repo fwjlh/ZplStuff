@@ -97,7 +97,7 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         command.CommandType = CommandType.Text;
         command.CommandTimeout = 15;
         var result = await command.ExecuteScalarAsync(cancellationToken);
-        if (result is null or DBNull)
+        if (result is null || result == DBNull.Value)
             throw new InvalidOperationException("The database did not return the connection test result.");
     }
 
