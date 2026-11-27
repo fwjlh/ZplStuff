@@ -21,6 +21,8 @@ async function render(){
  clearVerification();
  if(activeRequest)activeRequest.abort();
  const requestId=++latestRequest;
+ preview.style.aspectRatio=widthInput.value+"/"+heightInput.value;
+ document.querySelector("#preview-size").textContent=widthInput.value+" × "+heightInput.value+" in · "+dpiInput.value+" DPI";
  if(!editor.value.trim()){showError("Enter ZPL to see the local preview");return;}
  activeRequest=new AbortController();
  document.querySelector("#inspection").textContent="Rendering locally…";
