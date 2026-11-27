@@ -62,6 +62,18 @@ public sealed class PrinterServiceTests
             new PrinterTestPrintRequest("Test", "^XA^PQ2^XZ", true), CancellationToken.None));
     }
 
+    [Theory]
+    [InlineData("^XA^PQ^XZ")]
+    [InlineData("^XA^PQ1.5^XZ")]
+    [InlineData("^XA^PQ1^PQ1^XZ")]
+    public async Task SendTestLabelAsync_RejectsMalformedPrintQuantity(string zpl)
+    {
+        var service = CreateService(9100);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.SendTestLabelAsync(
+            new PrinterTestPrintRequest("Test", zpl, true), CancellationToken.None));
+    }
+
     [Fact]
     public async Task SendTestLabelAsync_RejectsUnconfiguredProfile()
     {
