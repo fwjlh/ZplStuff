@@ -133,7 +133,18 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var profile in profiles)
         {
-            ValidateRequest(new PrinterProfileSaveRequest(profile.Name, profile.Host, profile.Port));
+            if (profile is null)
+                throw new InvalidDataException("The saved printer profile file contains an empty entry.");
+
+            try
+            {
+                ValidateRequest(new PrinterProfileSaveRequest(profile.Name, profile.Host, profile.Port));
+            }
+            catch (ArgumentException exception)
+            {
+                throw new InvalidDataException("The saved printer profile file contains an invalid profile.", exception);
+            }
+
             if (!names.Add(profile.Name))
                 throw new InvalidDataException("The saved printer profile file contains duplicate names.");
         }
