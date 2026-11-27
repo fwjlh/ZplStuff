@@ -233,3 +233,12 @@
 - Printer profiles are now persisted locally, merged with environment configuration, and surfaced to the UI with host/port fields. Saved profiles override matching environment profiles.
 - Added tests for profile persistence, case-insensitive updates, invalid host/name/port, deletion, profile-count limits, saved-profile precedence and actual TCP test-send selection.
 - No build or tests executed; C# validation remains pending .NET 10 SDK execution.
+
+## Continued security and template correctness pass — 2026-11-27
+
+- Added runtime loopback-only middleware. Requests are rejected unless the Host is localhost/loopback and the remote client address is loopback; this protects the unauthenticated local app if it is accidentally bound to a LAN interface.
+- Added middleware tests for IPv4 loopback, IPv6 loopback, localhost, non-loopback client addresses and hostile Host headers.
+- Corrected the template placeholder regex: the previous pattern used literal `s*` instead of whitespace matching and did not support the documented optional whitespace around variable names. The parser now explicitly matches escaped braces and optional whitespace.
+- Added a regression test for `{{  OrderId  }}`.
+- Corrected the template history limit error message from 1,000 to 100 versions.
+- Build/test/coverage still NOT RUN because the environment does not have the .NET SDK. These changes require execution in a .NET 10 environment before they can be considered verified.
