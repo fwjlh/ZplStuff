@@ -1,4 +1,4 @@
-import { editor, downloadTextFile, setInspection } from "./app.js";
+import { editor, downloadTextFile, setInspection, currentRequest, showRenderedImages } from "./app.js";
 
 async function generateBatch(){
  let rows;
@@ -47,6 +47,7 @@ async function generateBatch(){
 
 let databaseVaultUnlocked=false;
 let databaseVaultExists=false;
+let databasePreviewRows=[];
 
 async function loadDatabaseProfiles(){
  const select=document.querySelector("#database-profile");
@@ -79,6 +80,7 @@ async function loadDatabaseProfiles(){
   }
   button.disabled=profiles.length===0;
   document.querySelector("#database-preview-button").disabled=profiles.length===0;
+  document.querySelector("#database-preview-label-button").disabled=databasePreviewRows.length===0;
   document.querySelector("#database-status").textContent=profiles.length
    ?profiles.length+" configured profile(s) available."
    :"Unlock the encrypted vault or configure a server profile.";
@@ -244,6 +246,8 @@ async function previewDatabaseQuery(){
  const output=document.querySelector("#database-query-preview");
  button.disabled=true;
  button.textContent="Querying…";
+ databasePreviewRows=[];
+ document.querySelector("#database-preview-label-button").disabled=true;
  output.textContent="Running a read-only query…";
  try{
   const request=readDatabaseQueryRequest();
@@ -255,6 +259,8 @@ async function previewDatabaseQuery(){
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||result.detail||"Database query failed.");
   const rows=result.rows||[];
+  databasePreviewRows=rows;
+  document.querySelector("#database-preview-label-button").disabled=rows.length===0;
   const previewRows=rows.slice(0,20);
   output.textContent=rows.length===0
    ?"Query succeeded but returned no rows."
@@ -268,6 +274,44 @@ async function previewDatabaseQuery(){
  }finally{
   button.disabled=false;
   button.textContent="Preview query results";
+ }
+}
+
+async function previewFirstDatabaseLabel(){
+ if(databasePreviewRows.length===0)return;
+ const button=document.querySelector("#database-preview-label-button");
+ button.disabled=true;
+ button.textContent="Rendering…";
+ try{
+  const dimensions=currentRequest();
+  const response=await fetch("/api/templates/preview",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    template:editor.value,
+    values:databasePreviewRows[0],
+    widthInches:dimensions.widthInches,
+    heightInches:dimensions.heightInches,
+    dpi:dimensions.dpi
+   })
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"The first database row could not be rendered.");
+  if(!result.imagesBase64?.length)
+   throw new Error((result.warnings||[]).join(" ")||"No complete label was rendered.");
+  showRenderedImages(result.imagesBase64,"First database row label preview");
+  const warnings=[
+   ...(result.warnings||[]),
+   ...(result.unsupportedCommands||[]).map(command=>"Unsupported: "+command),
+   ...(result.missingVariables||[]).map(name=>"Missing variable: "+name),
+   ...(result.unusedVariables||[]).map(name=>"Unused variable: "+name)
+  ];
+  setInspection("Previewing first database row"+(warnings.length?" · "+warnings.length+" warning(s)":""),warnings.join("\n"));
+ }catch(error){
+  document.querySelector("#database-status").textContent=error.message;
+ }finally{
+  button.disabled=databasePreviewRows.length===0;
+  button.textContent="Preview first label";
  }
 }
 
@@ -347,6 +391,7 @@ document.querySelector("#database-profile").addEventListener("change",updateData
 document.querySelector("#batch-button").addEventListener("click",generateBatch);
 document.querySelector("#database-batch-button").addEventListener("click",generateFromDatabase);
 document.querySelector("#database-preview-button").addEventListener("click",previewDatabaseQuery);
+document.querySelector("#database-preview-label-button").addEventListener("click",previewFirstDatabaseLabel);
 document.querySelector("#excel-file").addEventListener("change",()=>{
  document.querySelector("#excel-import-button").disabled=!document.querySelector("#excel-file").files?.length;
 });
