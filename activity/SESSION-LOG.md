@@ -159,3 +159,9 @@
 - Updated test SDK to 18.12.0 and enabled Coverlet 10.1.1 in both test projects.
 - Split JavaScript into four modules and checked syntax/imports/DOM selectors. All module syntax checks passed; no missing HTML IDs or exports were found.
 - Build/test/coverage and real printer/hardware validation remain NOT RUN. No GitHub workflows were created.
+
+## Template storage quota hardening — 2026-11-27
+
+- Reduced template history to 100 versions per definition and added a 500 MB total storage quota across the template data directory.
+- Save projects the JSON snapshot/current-file size before writing and rejects a save that would exceed the quota.
+- Added a 100-version boundary test. Test is written but NOT RUN.
