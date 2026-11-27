@@ -29,4 +29,5 @@
 ## Printing and packaging
 - [x] Configured network printer profiles and explicitly confirmed single-label test print.
 - [ ] Printer capability discovery, USB and Windows spooler adapters.
-- [ ] Diagnostics, portable deployment and single-folder packaging.
+- [x] Cross-platform self-contained publish instructions.
+- [ ] Validate published output on Windows, Linux and macOS; single-folder packaging and desktop shortcut polish.
