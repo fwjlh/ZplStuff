@@ -15,13 +15,13 @@ Open the local URL printed by ASP.NET Core.
 
 ## Current scope
 
-- Split ZPL editor and approximate live SVG preview.
+- Split ZPL editor and local PNG preview using BinaryKits.Zpl.Viewer.
 - Label width, height and DPI controls.
 - Open local .zpl/.txt files and save .zpl.
 - Local preview only; no label data is sent externally automatically.
 - `/health` endpoint and initial ZPL inspection API.
 
-The preview is a deliberately limited subset, not a printer emulator. Barcode rendering is not implemented yet.
+The local renderer is powered by the MIT-licensed BinaryKits.Zpl.Viewer package. It reports unsupported commands and renderer warnings; no renderer can guarantee an exact match for every printer firmware, font or downloaded graphic. The preview stays local.
 
 ## Roadmap
 
