@@ -19,6 +19,16 @@ public sealed class ReadOnlySqlValidatorTests
     }
 
     [Theory]
+    [InlineData("SELECT '; DROP TABLE Labels' AS Note")]
+    [InlineData("SELECT 1; -- trailing comment")]
+    [InlineData("SELECT 1; /* trailing comment */")]
+    [InlineData("SELECT [DROP] FROM Labels")]
+    public void Validate_QuotedContentAndTrailingComments_AreAllowed(string query)
+    {
+        ReadOnlySqlValidator.Validate(query);
+    }
+
+    [Theory]
     [InlineData("UPDATE Labels SET Name = 'x'")]
     [InlineData("DELETE FROM Labels")]
     [InlineData("INSERT INTO Labels VALUES (1)")]
