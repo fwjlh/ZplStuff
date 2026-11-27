@@ -76,6 +76,31 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         return new DatabaseQueryResult(rows, rows.Count);
     }
 
+    public async Task TestConnectionAsync(string profileName, CancellationToken cancellationToken)
+    {
+        if (!IsValidConnectionName(profileName))
+            throw new ArgumentException("Select a valid configured database profile.");
+
+        var storedProfile = profileStore.GetProfile(profileName);
+        var connectionString = storedProfile?.ConnectionString
+            ?? configuration.GetConnectionString(profileName);
+        var provider = storedProfile?.Provider
+            ?? configuration[$"DatabaseProviders:{profileName}"]
+            ?? "SqlServer";
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentException("The selected database profile is not configured or the encrypted profile store is locked.");
+
+        await using var connection = CreateConnection(provider, connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT 1";
+        command.CommandType = CommandType.Text;
+        command.CommandTimeout = 15;
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        if (result is null or DBNull)
+            throw new InvalidOperationException("The database did not return the connection test result.");
+    }
+
     private static DbConnection CreateConnection(string provider, string connectionString)
     {
         return provider.ToUpperInvariant() switch
