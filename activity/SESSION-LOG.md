@@ -367,3 +367,10 @@
 - Found a mismatch during review: variable discovery accepted unbounded placeholder names and more than 500 unique names, while substitution rejected names over 128 characters and more than 500 supplied values.
 - Tightened the shared placeholder regex to the same 1–128 character identifier limit and added a 500-unique-variable guard to discovery.
 - Added regression tests for 129-character placeholders and 501 unique placeholders; documented the limits.
+
+## Repository source-size and integration audit — 2026-11-27
+
+- Checked the Git tree metadata for all 57 source/script files (`.cs`, `.js`, `.mjs`, `.css`, `.html`, `.ps1`, `.sh`, `.cmd`): none exceed the 25 KB source-file hard limit. The largest is `templates.js` at approximately 15 KB.
+- Rechecked browser HTML selectors, relative imports and script references after the database preview and keyboard shortcut changes: zero missing selectors, imports or script files.
+- Confirmed the repository still contains no `.github/workflows/` files.
+- Added regression tests for the 128-character placeholder limit and 500-variable maximum. These tests remain unexecuted until a .NET 10 SDK is available.
