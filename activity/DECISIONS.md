@@ -10,7 +10,7 @@
 - Use BinaryKits.Zpl.Viewer 1.3.1 for the first local PNG rendering adapter; keep Labelary as a separate opt-in verification path. The local library is not a guarantee of identical output across printer firmware/fonts.
 - Bound render requests to 1 MB source, 0.5–12 inch width, 0.5–24 inch height and 12 million output pixels.
 
-- Labelary verification is a separate, explicit user action using the official POST API; do not invoke it from live preview. Limit request size, dimensions, timeout and response bytes; never log label contents; cap PNG output at 15 MB.
+- Labelary verification is a separate, explicit user action using the official POST API; do not invoke it from live preview. Limit request size, dimensions, timeout and response bytes; never log label contents; cap PNG output at 20 MB.
 
 - Store template definitions and version snapshots as local JSON under App_Data by default; keep App_Data out of Git and cap storage at 500 MB.
 - Configure database profiles server-side. Force SQLite read-only mode and SQL Server read-intent; require SELECT-only database permissions because lexical SQL checks are not a security boundary.
