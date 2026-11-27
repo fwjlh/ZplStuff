@@ -56,7 +56,9 @@ public sealed class DatabaseQueryServiceTests
             ["ConnectionStrings:Legacy"] = "Server=example",
             ["DatabaseProviders:Legacy"] = "Oracle"
         };
-        var service = new DatabaseQueryService(new ConfigurationBuilder().AddInMemoryCollection(settings).Build());
+        var service = new DatabaseQueryService(
+            new ConfigurationBuilder().AddInMemoryCollection(settings).Build(),
+            new DatabaseProfileStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))));
 
         var profile = Assert.Single(service.GetProfiles());
 
@@ -272,7 +274,9 @@ public sealed class DatabaseQueryServiceTests
             ["DatabaseProviders:Test"] = "Sqlite"
         };
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
-        return new DatabaseQueryService(configuration);
+        return new DatabaseQueryService(
+            configuration,
+            new DatabaseProfileStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))));
     }
 
     private static async Task CreateDatabaseAsync(string databasePath)
