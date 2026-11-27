@@ -239,8 +239,15 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
         {
             using var aes = new AesGcm(key, TagSizeBytes);
             aes.Decrypt(nonce, ciphertext, tag, plaintext);
-            return JsonSerializer.Deserialize<List<DatabaseConnectionProfile>>(plaintext, JsonOptions)
-                ?? throw new InvalidDataException("The decrypted database profile list is invalid.");
+            try
+            {
+                return JsonSerializer.Deserialize<List<DatabaseConnectionProfile>>(plaintext, JsonOptions)
+                    ?? throw new InvalidDataException("The decrypted database profile list is invalid.");
+            }
+            catch (JsonException exception)
+            {
+                throw new InvalidDataException("The decrypted database profile list is invalid JSON.", exception);
+            }
         }
         finally
         {
