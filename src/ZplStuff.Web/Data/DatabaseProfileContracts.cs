@@ -10,6 +10,8 @@ public sealed record DatabaseProfileSaveRequest(
     string Provider,
     string ConnectionString);
 
+public sealed record DatabaseProfileUnlockRequest(string Password);
+
 public sealed record DatabaseProfileStatus(
     bool HasEncryptedStore,
     bool IsUnlocked,
