@@ -294,3 +294,9 @@
 - Added a 3 MB per-file bound before reading/deserializing saved template JSON. This complements the existing 500 MB aggregate storage quota and protects against manually corrupted or replaced files.
 - Added a regression test that creates an oversized on-disk definition and verifies it is rejected before JSON deserialization.
 - The test is committed but NOT RUN; .NET SDK remains unavailable.
+
+## Loopback boundary hardening — 2026-11-27
+
+- Confirmed the app's loopback middleware is wired before static files and API routes. It checks both the Host header and remote client address.
+- Changed the middleware to fail closed when the remote client address is unavailable; only verified loopback clients are allowed.
+- Added a test for the missing-client-address case. This is defence in depth, not authentication; the app remains intended for a single trusted local user.
