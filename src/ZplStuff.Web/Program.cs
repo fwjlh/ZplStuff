@@ -1,10 +1,13 @@
 using System.Data.Common;
+using Microsoft.AspNetCore.Http.Features;
 using ZplStuff.Core;
 using ZplStuff.Web.Data;
 using ZplStuff.Web.Excel;
 using ZplStuff.Web.Rendering;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 11_000_000);
+builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 11_000_000);
 builder.Services.AddHttpClient("Labelary", client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddSingleton<DatabaseQueryService>();
 builder.Services.AddSingleton<ExcelWorkbookReader>();
