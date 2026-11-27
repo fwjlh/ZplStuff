@@ -403,3 +403,11 @@
 - Added tests for caret/tilde command injection attempts and for ordinary punctuation remaining supported.
 - Documented the restriction in template and security guides and recorded it as an engineering decision.
 - .NET tests have not been executed here; the change is committed for the next SDK-enabled verification run.
+
+## Follow-up hardening and limit reconciliation — 2026-11-27
+
+- Applied the ZPL control-character restriction at both shared substitution and saved-template validation boundaries. Invalid sample values are now rejected when saved rather than allowing a template that cannot subsequently be previewed.
+- Added persistence-layer regression cases for caret and tilde values.
+- Adjusted the main local-render endpoint to let `OutOfMemoryException` propagate rather than disguising a fatal process resource failure as an ordinary 422 rendering error.
+- Corrected an engineering decision note that described a 15 MB Labelary image cap; the implemented and documented limit is 20 MB.
+- No .NET build or tests have been run in this environment.
