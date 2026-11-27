@@ -1,0 +1,151 @@
+using System.Globalization;
+using System.IO.Compression;
+using System.Text;
+using ExcelDataReader;
+
+namespace ZplStuff.Web.Excel;
+
+public sealed record ExcelImportResult(
+    string SheetName,
+    IReadOnlyList<string> Columns,
+    IReadOnlyList<IReadOnlyDictionary<string, string?>> Rows,
+    int RowCount);
+
+public sealed class ExcelWorkbookReader
+{
+    private const long MaximumWorkbookBytes = 10_000_000;
+    private const long MaximumExpandedWorkbookBytes = 50_000_000;
+    private const int MaximumZipEntries = 1_000;
+    private const int MaximumRows = 500;
+    private const int MaximumColumns = 100;
+    private const int MaximumCellCharacters = 32_000;
+    private const int MaximumResultCharacters = 5_000_000;
+
+    public ExcelImportResult Read(Stream workbook, string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+        if (!workbook.CanRead || !workbook.CanSeek)
+            throw new ArgumentException("The workbook stream must be readable and seekable.", nameof(workbook));
+        if (workbook.Length > MaximumWorkbookBytes)
+            throw new ArgumentException("The workbook exceeds the 10 MB upload limit.", nameof(workbook));
+
+        var extension = Path.GetExtension(fileName);
+        if (!extension.Equals(".xls", StringComparison.OrdinalIgnoreCase)
+            && !extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Choose an Excel .xls or .xlsx workbook.", nameof(fileName));
+
+        if (extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+            ValidateExpandedWorkbook(workbook);
+
+        workbook.Position = 0;
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        using var reader = ExcelReaderFactory.CreateReader(workbook, new ExcelReaderConfiguration
+        {
+            LeaveOpen = true,
+            FallbackEncoding = Encoding.GetEncoding(1252)
+        });
+
+        if (!reader.Read())
+            throw new ArgumentException("The first worksheet is empty and has no header row.");
+
+        var columns = ReadHeaders(reader);
+        var rows = new List<IReadOnlyDictionary<string, string?>>();
+        var resultCharacters = 0;
+
+        while (reader.Read())
+        {
+            var row = ReadRow(reader, columns, ref resultCharacters);
+            if (row.Count == 0)
+                continue;
+            rows.Add(row);
+            if (rows.Count > MaximumRows)
+                throw new ArgumentException("The workbook contains more than 500 data rows. Filter it before importing.");
+        }
+
+        return new ExcelImportResult(reader.Name, columns, rows, rows.Count);
+    }
+
+    private static IReadOnlyList<string> ReadHeaders(IExcelDataReader reader)
+    {
+        var headers = new List<string>();
+        var usedHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        for (var index = 0; index < reader.FieldCount; index++)
+        {
+            var header = FormatCellValue(reader.GetValue(index))?.Trim();
+            if (string.IsNullOrWhiteSpace(header))
+            {
+                if (headers.Count == 0)
+                    continue;
+                break;
+            }
+
+            if (header.Length > 128)
+                throw new ArgumentException("Column headers must be 128 characters or fewer.");
+            if (!usedHeaders.Add(header))
+                throw new ArgumentException("The first worksheet contains duplicate column headers.");
+            headers.Add(header);
+            if (headers.Count > MaximumColumns)
+                throw new ArgumentException("The workbook contains more than 100 columns.");
+        }
+
+        if (headers.Count == 0)
+            throw new ArgumentException("The first worksheet must start with a header row.");
+        return headers;
+    }
+
+    private static IReadOnlyDictionary<string, string?> ReadRow(
+        IExcelDataReader reader,
+        IReadOnlyList<string> columns,
+        ref int resultCharacters)
+    {
+        var row = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        var hasValue = false;
+
+        for (var index = 0; index < columns.Count; index++)
+        {
+            var value = FormatCellValue(reader.GetValue(index));
+            if (value?.Length > MaximumCellCharacters)
+                throw new ArgumentException("A workbook cell exceeds the 32,000 character limit.");
+            hasValue |= !string.IsNullOrWhiteSpace(value);
+            resultCharacters += columns[index].Length + (value?.Length ?? 0);
+            if (resultCharacters > MaximumResultCharacters)
+                throw new ArgumentException("The imported workbook data exceeds the 5 MB limit.");
+            row.Add(columns[index], value);
+        }
+
+        return hasValue ? row : new Dictionary<string, string?>();
+    }
+
+    private static string? FormatCellValue(object? value)
+    {
+        if (value is null)
+            return null;
+        if (value is DateTime dateTime)
+            return dateTime.ToString("O", CultureInfo.InvariantCulture);
+        if (value is DateTimeOffset dateTimeOffset)
+            return dateTimeOffset.ToString("O", CultureInfo.InvariantCulture);
+        if (value is TimeSpan timeSpan)
+            return timeSpan.ToString("c", CultureInfo.InvariantCulture);
+        if (value is byte[] bytes)
+            return Convert.ToBase64String(bytes);
+        return Convert.ToString(value, CultureInfo.InvariantCulture);
+    }
+
+    private static void ValidateExpandedWorkbook(Stream workbook)
+    {
+        try
+        {
+            using var archive = new ZipArchive(workbook, ZipArchiveMode.Read, leaveOpen: true);
+            if (archive.Entries.Count > MaximumZipEntries)
+                throw new ArgumentException("The workbook contains too many internal files.");
+            var expandedBytes = archive.Entries.Sum(entry => entry.Length);
+            if (expandedBytes > MaximumExpandedWorkbookBytes)
+                throw new ArgumentException("The expanded workbook exceeds the 50 MB safety limit.");
+        }
+        catch (InvalidDataException exception)
+        {
+            throw new ArgumentException("The .xlsx file is not a valid workbook archive.", exception);
+        }
+    }
+}
