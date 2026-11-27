@@ -116,24 +116,51 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
         for (var index = 0; index < reader.FieldCount; index++)
         {
             var columnName = reader.GetName(index);
-            if (!row.TryAdd(columnName, FormatValue(reader.GetValue(index))))
+            if (row.ContainsKey(columnName))
                 throw new InvalidOperationException("The query returned duplicate column names. Add unique aliases.");
 
-            var value = row[columnName];
-            resultCharacters += columnName.Length + (value?.Length ?? 0);
-            if (resultCharacters > MaximumResultCharacters)
+            var remainingCharacters = MaximumResultCharacters - resultCharacters - columnName.Length;
+            if (remainingCharacters < 0)
                 throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
+            var value = ReadColumnValue(reader, index, remainingCharacters);
+            row.Add(columnName, value);
+            resultCharacters += columnName.Length + (value?.Length ?? 0);
         }
 
         return row;
+    }
+
+    private static string? ReadColumnValue(DbDataReader reader, int index, int remainingCharacters)
+    {
+        if (reader.IsDBNull(index))
+            return null;
+        if (reader.GetFieldType(index) == typeof(string))
+        {
+            var length = reader.GetChars(index, 0, null, 0, 0);
+            if (length > remainingCharacters)
+                throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
+            var characters = new char[(int)length];
+            reader.GetChars(index, 0, characters, 0, characters.Length);
+            return new string(characters);
+        }
+
+        if (reader.GetFieldType(index) == typeof(byte[]))
+        {
+            var length = reader.GetBytes(index, 0, null, 0, 0);
+            if (length > remainingCharacters * 3L / 4L)
+                throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
+            var bytes = new byte[(int)length];
+            reader.GetBytes(index, 0, bytes, 0, bytes.Length);
+            return Convert.ToBase64String(bytes);
+        }
+
+        return FormatValue(reader.GetValue(index));
     }
 
     private static string? FormatValue(object value)
     {
         if (value is DBNull)
             return null;
-        if (value is byte[] bytes)
-            return Convert.ToBase64String(bytes);
         if (value is DateTime dateTime)
             return dateTime.ToString("O", CultureInfo.InvariantCulture);
         if (value is DateTimeOffset dateTimeOffset)
