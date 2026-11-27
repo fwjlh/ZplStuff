@@ -34,6 +34,7 @@ public sealed class ExcelWorkbookReader
             && !extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Choose an Excel .xls or .xlsx workbook.", nameof(fileName));
 
+        workbook.Position = 0;
         if (extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
             ValidateExpandedWorkbook(workbook);
 
