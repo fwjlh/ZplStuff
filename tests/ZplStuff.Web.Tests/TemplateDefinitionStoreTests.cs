@@ -189,6 +189,28 @@ public sealed class TemplateDefinitionStoreTests
         }
     }
 
+    [Theory]
+    [InlineData("^FS^XZ")]
+    [InlineData("~JA")]
+    public async Task SaveAsync_RejectsZplCommandIntroducersInSampleValues(string value)
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+            var request = new TemplateSaveRequest(
+                null, "Shipping", "^XA^FD{{OrderId}}^FS^XZ", 4, 6, 203,
+                new Dictionary<string, string?> { ["OrderId"] = value });
+
+            await Assert.ThrowsAsync<ArgumentException>(() =>
+                store.SaveAsync(request, CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
     [Fact]
     public async Task SaveAsync_RejectsInvalidSampleVariableNames()
     {
