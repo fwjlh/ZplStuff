@@ -94,8 +94,8 @@ public sealed class ExcelWorkbookReader
             var header = rawHeaders[index];
             if (string.IsNullOrWhiteSpace(header))
                 throw new ArgumentException("The first worksheet contains a blank column header before populated columns.");
-            if (header.Length > 128)
-                throw new ArgumentException("Column headers must be 128 characters or fewer.");
+            if (!IsValidHeader(header))
+                throw new ArgumentException("Column headers must be valid template variables: start with a letter or underscore and use only letters, digits, dots, hyphens or underscores.");
             if (!usedHeaders.Add(header))
                 throw new ArgumentException("The first worksheet contains duplicate column headers.");
             headers.Add(header);
@@ -134,6 +134,12 @@ public sealed class ExcelWorkbookReader
 
         return hasValue ? row : new Dictionary<string, string?>();
     }
+
+    private static bool IsValidHeader(string header) =>
+        header.Length is > 0 and <= 128
+        && (header[0] is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or '_')
+        && header.Skip(1).All(character => character is >= 'A' and <= 'Z'
+            or >= 'a' and <= 'z' or >= '0' and <= '9' or '.' or '-' or '_');
 
     private static string? FormatCellValue(object? value)
     {
