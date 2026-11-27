@@ -60,9 +60,17 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
         try
         {
             var stored = await ReadEncryptedStoreAsync(cancellationToken);
-            var currentSalt = stored is null
-                ? RandomNumberGenerator.GetBytes(SaltSizeBytes)
-                : Convert.FromBase64String(stored.Salt);
+            byte[] currentSalt;
+            try
+            {
+                currentSalt = stored is null
+                    ? RandomNumberGenerator.GetBytes(SaltSizeBytes)
+                    : Convert.FromBase64String(stored.Salt);
+            }
+            catch (FormatException exception)
+            {
+                throw new InvalidDataException("The encrypted database profile store has an invalid salt.", exception);
+            }
             if (currentSalt.Length != SaltSizeBytes)
                 throw new InvalidDataException("The encrypted database profile store has an invalid salt.");
             var key = DeriveKey(password, currentSalt);
@@ -191,17 +199,39 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
         if (fileInfo.Length > MaximumStoreBytes)
             throw new InvalidDataException("The encrypted database profile store exceeds the 1 MB limit.");
         var json = await File.ReadAllTextAsync(filePath, cancellationToken);
-        return JsonSerializer.Deserialize<EncryptedProfileFile>(json, JsonOptions)
-            ?? throw new InvalidDataException("The encrypted database profile store is invalid.");
+        try
+        {
+            var stored = JsonSerializer.Deserialize<EncryptedProfileFile>(json, JsonOptions);
+            if (stored is null || string.IsNullOrWhiteSpace(stored.Salt)
+                || string.IsNullOrWhiteSpace(stored.Nonce) || string.IsNullOrWhiteSpace(stored.Tag)
+                || string.IsNullOrWhiteSpace(stored.Ciphertext))
+                throw new InvalidDataException("The encrypted database profile store is invalid.");
+            return stored;
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException("The encrypted database profile store is not valid JSON.", exception);
+        }
     }
 
     private static List<DatabaseConnectionProfile> DecryptProfiles(
         EncryptedProfileFile stored,
         byte[] key)
     {
-        var nonce = Convert.FromBase64String(stored.Nonce);
-        var tag = Convert.FromBase64String(stored.Tag);
-        var ciphertext = Convert.FromBase64String(stored.Ciphertext);
+        byte[] nonce;
+        byte[] tag;
+        byte[] ciphertext;
+        try
+        {
+            nonce = Convert.FromBase64String(stored.Nonce);
+            tag = Convert.FromBase64String(stored.Tag);
+            ciphertext = Convert.FromBase64String(stored.Ciphertext);
+        }
+        catch (FormatException exception)
+        {
+            throw new InvalidDataException("The encrypted database profile store has invalid fields.", exception);
+        }
+
         if (nonce.Length != NonceSizeBytes || tag.Length != TagSizeBytes || ciphertext.Length > MaximumStoreBytes)
             throw new InvalidDataException("The encrypted database profile store has invalid fields.");
 
