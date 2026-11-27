@@ -175,6 +175,21 @@ document.querySelector("#sample-button").addEventListener("click",()=>{
  editor.value=sample;
  render();
 });
+document.addEventListener("keydown",event=>{
+ const modifier=event.ctrlKey||event.metaKey;
+ if(!modifier)return;
+ const key=event.key.toLowerCase();
+ if(key==="s"){
+  event.preventDefault();
+  save();
+ }else if(key==="o"){
+  event.preventDefault();
+  document.querySelector("#file-input").click();
+ }else if(key==="enter"){
+  event.preventDefault();
+  render();
+ }
+});
 verifyButton.addEventListener("click",verifyWithLabelary);
 document.querySelector("#previous-label").addEventListener("click",()=>changeLabel(-1));
 document.querySelector("#next-label").addEventListener("click",()=>changeLabel(1));
