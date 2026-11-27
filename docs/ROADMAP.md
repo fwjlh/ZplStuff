@@ -8,7 +8,8 @@
 - [x] Health endpoint and initial inspection API.
 - [x] Initial pure inspection tests.
 - [ ] Verify build/test on .NET 10.
-- [ ] Accurate local renderer and fixture tests.
+- [x] Integrate BinaryKits.Zpl.Viewer for local PNG rendering.
+- [ ] Add golden-image fixtures and verify supported-command behaviour.
 
 ## ZPL correctness
 - [ ] Tokenise commands, validate parameters and report source diagnostics.
