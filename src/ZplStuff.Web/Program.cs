@@ -19,7 +19,7 @@ app.MapPost("/api/preview/render", (RenderRequest request) =>
     }
     catch (Exception exception)
     {
-        app.Logger.LogError(exception, "Local ZPL rendering failed.");
+        app.Logger.LogError("Local ZPL rendering failed ({ExceptionType}).", exception.GetType().Name);
         return Results.Problem("The local renderer could not process this label.", statusCode: 422);
     }
 });
