@@ -78,6 +78,7 @@ async function loadDatabaseProfiles(){
    }
   }
   button.disabled=profiles.length===0;
+  document.querySelector("#database-preview-button").disabled=profiles.length===0;
   document.querySelector("#database-status").textContent=profiles.length
    ?profiles.length+" configured profile(s) available."
    :"Unlock the encrypted vault or configure a server profile.";
@@ -92,6 +93,7 @@ async function loadDatabaseProfiles(){
   updateDatabaseProfileButtons();
  }catch(error){
   button.disabled=true;
+  document.querySelector("#database-preview-button").disabled=true;
   document.querySelector("#database-status").textContent=error.message;
  }
 }
