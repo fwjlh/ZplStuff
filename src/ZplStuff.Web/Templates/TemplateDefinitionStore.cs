@@ -5,7 +5,8 @@ namespace ZplStuff.Web.Templates;
 public sealed class TemplateDefinitionStore(string dataDirectory)
 {
     private const int MaximumTemplates = 500;
-    private const int MaximumVersions = 1_000;
+    private const int MaximumVersions = 100;
+    private const long MaximumTotalStorageBytes = 500_000_000;
     private const int MaximumZplCharacters = 1_000_000;
     private const int MaximumSampleValues = 500;
     private const int MaximumSampleCharacters = 1_000_000;
@@ -45,6 +46,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
                 DateTimeOffset.UtcNow);
 
             var versionsDirectory = GetVersionsDirectory(id);
+            await EnsureStorageLimitAsync(definitionPath, current, updated, cancellationToken);
             Directory.CreateDirectory(versionsDirectory);
             if (current is not null)
                 await WriteAtomicallyAsync(GetVersionPath(id, current.Version), current, cancellationToken);
@@ -114,6 +116,41 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
             throw new ArgumentException("The requested template version is invalid.", nameof(version));
         return ReadDefinitionAsync(GetVersionPath(ValidateId(id), version), cancellationToken);
     }
+
+    private async Task EnsureStorageLimitAsync(
+        string definitionPath,
+        TemplateDefinition? current,
+        TemplateDefinition updated,
+        CancellationToken cancellationToken)
+    {
+        var currentVersionPath = current is null ? null : GetVersionPath(current.Id, current.Version);
+        var newVersionPath = GetVersionPath(updated.Id, updated.Version);
+        var replacedBytes = GetFileLength(definitionPath)
+            + (currentVersionPath is null ? 0 : GetFileLength(currentVersionPath))
+            + GetFileLength(newVersionPath);
+        var addedBytes = GetJsonByteCount(updated) * 2L
+            + (current is null ? 0 : GetJsonByteCount(current));
+        var existingBytes = await GetStorageBytesAsync(cancellationToken);
+        if (existingBytes - replacedBytes + addedBytes > MaximumTotalStorageBytes)
+            throw new InvalidOperationException("Saved template storage is limited to 500 MB. Remove old templates or choose another data directory.");
+    }
+
+    private async Task<long> GetStorageBytesAsync(CancellationToken cancellationToken)
+    {
+        var directory = GetTemplatesDirectory();
+        if (!Directory.Exists(directory))
+            return 0;
+        return await Task.Run(
+            () => Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories)
+                .Sum(path => new FileInfo(path).Length),
+            cancellationToken);
+    }
+
+    private static long GetFileLength(string path) =>
+        File.Exists(path) ? new FileInfo(path).Length : 0;
+
+    private static int GetJsonByteCount(TemplateDefinition definition) =>
+        JsonSerializer.SerializeToUtf8Bytes(definition, JsonOptions).Length;
 
     private string GetTemplatesDirectory() => Path.Combine(dataDirectory, "Templates");
 
