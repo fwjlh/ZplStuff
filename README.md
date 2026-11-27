@@ -35,6 +35,10 @@ The local renderer is powered by the MIT-licensed BinaryKits.Zpl.Viewer package.
 
 See [rendering architecture and limitations](docs/RENDERING.md), [database setup and security](docs/DATABASES.md), [Excel import limits](docs/EXCEL.md), [saved templates and version history](docs/TEMPLATES.md), [printer setup and test-print safety](docs/PRINTERS.md), [build/test/coverage instructions](docs/TESTING.md), and [portable deployment](docs/DEPLOYMENT.md), and [security/data handling](docs/SECURITY.md). The renderer is integrated; its build, package restore and image output still need to be verified on a .NET 10 machine.
 
+## Verification status
+
+The browser modules pass static syntax/import checks. The C# solution and tests have **not yet been built or executed** in this environment because the .NET 10 SDK is unavailable here. Treat the test suite as written but unverified until `dotnet restore`, `dotnet build` and `dotnet test` succeed on a .NET 10 machine.
+
 ## Roadmap
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for implemented milestones and remaining work.
