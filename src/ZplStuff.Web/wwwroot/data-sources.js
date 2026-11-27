@@ -97,6 +97,7 @@ function updateDatabaseProfileButtons(){
  const selected=document.querySelector("#database-profile").selectedOptions[0];
  document.querySelector("#database-delete-profile-button").disabled=
   !databaseVaultUnlocked||selected?.dataset.encrypted!=="true";
+ document.querySelector("#database-test-profile-button").disabled=!selected?.value;
 }
 
 async function unlockDatabaseVault(){
@@ -176,6 +177,29 @@ async function deleteDatabaseProfile(){
   await loadDatabaseProfiles();
  }catch(error){
   document.querySelector("#database-vault-status").textContent=error.message;
+ }
+}
+
+async function testDatabaseProfile(){
+ const name=document.querySelector("#database-profile").value;
+ if(!name)return;
+ const button=document.querySelector("#database-test-profile-button");
+ button.disabled=true;
+ button.textContent="Testing…";
+ try{
+  const response=await fetch("/api/data/profiles/test",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({name})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||result.detail||"Connection test failed.");
+  document.querySelector("#database-status").textContent=name+": "+result.message;
+ }catch(error){
+  document.querySelector("#database-status").textContent=error.message;
+ }finally{
+  button.textContent="Test selected connection";
+  updateDatabaseProfileButtons();
  }
 }
 
@@ -262,6 +286,7 @@ document.querySelector("#database-unlock-button").addEventListener("click",unloc
 document.querySelector("#database-lock-button").addEventListener("click",lockDatabaseVault);
 document.querySelector("#database-save-profile-button").addEventListener("click",saveDatabaseProfile);
 document.querySelector("#database-delete-profile-button").addEventListener("click",deleteDatabaseProfile);
+document.querySelector("#database-test-profile-button").addEventListener("click",testDatabaseProfile);
 document.querySelector("#database-profile").addEventListener("change",updateDatabaseProfileButtons);
 document.querySelector("#batch-button").addEventListener("click",generateBatch);
 document.querySelector("#database-batch-button").addEventListener("click",generateFromDatabase);
