@@ -334,3 +334,8 @@
 - Expanded third-party notices from the renderer alone to all direct runtime and test dependencies, including versions, declared licences and upstream repositories.
 - Linked the notice inventory from the README.
 - Dependency licence inventory is a documentation aid; preserve each package's own licence and notices in redistributed publish output.
+
+## Read-only SQL parser edge coverage — 2026-11-27
+
+- Added regression cases for semicolons and forbidden words inside string literals, bracketed identifiers, and trailing line/block comments after a single statement terminator.
+- These tests validate the SQL lexical guard's handling of content that must not be mistaken for executable commands. They are committed but NOT RUN.
