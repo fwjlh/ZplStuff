@@ -37,6 +37,44 @@ public sealed class PrinterServiceTests
     }
 
     [Fact]
+    public async Task SendTestLabelAsync_UsesSavedPrinterProfile()
+    {
+        const string zpl = "^XA^FO10,10^FDSTORED^FS^XZ";
+        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            await store.SaveAsync(
+                new PrinterProfileSaveRequest("SavedPrinter", "127.0.0.1", port),
+                CancellationToken.None);
+            var service = new PrinterService(new ConfigurationBuilder().Build(), store);
+            var receiveTask = Task.Run(async () =>
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                await using var stream = client.GetStream();
+                using var received = new MemoryStream();
+                await stream.CopyToAsync(received);
+                return received.ToArray();
+            });
+
+            var result = await service.SendTestLabelAsync(
+                new PrinterTestPrintRequest("SavedPrinter", zpl, true), CancellationToken.None);
+            var bytes = await receiveTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+            Assert.Equal("SavedPrinter", result.ProfileName);
+            Assert.Equal(Encoding.UTF8.GetBytes(zpl), bytes);
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task SendTestLabelAsync_RequiresExplicitConfirmation()
     {
         var service = CreateService(9100);
