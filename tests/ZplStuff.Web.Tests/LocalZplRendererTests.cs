@@ -97,6 +97,31 @@ public sealed class LocalZplRendererTests
     }
 
     [Fact]
+    public void Render_TwoCompleteLabels_ReturnsTwoPngImages()
+    {
+        var zpl = "^XA^FO20,20^A0N,30,30^FDONE^FS^XZ"
+            + "^XA^FO20,20^A0N,30,30^FDTWO^FS^XZ";
+
+        var result = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203));
+
+        Assert.Equal(2, result.ImagesBase64.Count);
+        foreach (var encodedImage in result.ImagesBase64)
+        {
+            var image = Convert.FromBase64String(encodedImage);
+            Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, image[..8]);
+        }
+    }
+
+    [Fact]
+    public void Render_IncompleteLabel_ReturnsWarningWithoutImage()
+    {
+        var result = LocalZplRenderer.Render(new RenderRequest("^XA^FO20,20", 4, 2, 203));
+
+        Assert.Empty(result.ImagesBase64);
+        Assert.NotEmpty(result.Warnings);
+    }
+
+    [Fact]
     public void Render_ValidTextLabel_ReturnsPngImage()
     {
         var request = new RenderRequest("^XA^FO20,20^A0N,30,30^FDTEST^FS^XZ", 4, 2, 203);
