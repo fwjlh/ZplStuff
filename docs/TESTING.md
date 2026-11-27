@@ -19,3 +19,10 @@ The generated `coverage.cobertura.xml` files are written under `TestResults`. In
 Coverage collection is configured with Coverlet. The .NET 10 Microsoft Testing Platform v2 runner is not compatible with Coverlet's VSTest collector; keep these projects on the VSTest runner unless the coverage tooling is changed.
 
 **Current validation status:** the source and tests have been committed, but restore/build/test/coverage have not been executed in the current development environment because it has no .NET SDK. No passing status is claimed.
+
+The repository also includes convenience scripts:
+
+- Windows PowerShell: `./scripts/verify.ps1`
+- Linux/macOS: `bash ./scripts/verify.sh`
+
+Each script checks for .NET 10, restores, builds, runs the full test suite and collects Coverlet coverage. Neither script uses GitHub Actions or another workflow.
