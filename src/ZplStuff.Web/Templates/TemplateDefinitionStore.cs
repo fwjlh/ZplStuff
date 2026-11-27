@@ -178,14 +178,19 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         ArgumentNullException.ThrowIfNull(request.SampleData);
         if (request.SampleData.Count > MaximumSampleValues)
             throw new ArgumentException("A maximum of 500 sample variables is supported.");
-        if (request.SampleData.Keys.Any(key => string.IsNullOrWhiteSpace(key) || key.Length > 128))
-            throw new ArgumentException("Sample variable names must contain 1–128 characters.");
+        if (request.SampleData.Keys.Any(key => !IsValidSampleName(key)))
+            throw new ArgumentException("Sample variable names must start with a letter or underscore and contain only letters, digits, dots, hyphens or underscores.");
         if (request.SampleData.Keys.Distinct(StringComparer.OrdinalIgnoreCase).Count() != request.SampleData.Count)
             throw new ArgumentException("Sample variable names must be unique, ignoring case.");
         var totalCharacters = request.SampleData.Sum(entry => entry.Key.Length + (entry.Value?.Length ?? 0));
         if (totalCharacters > MaximumSampleCharacters)
             throw new ArgumentException("Template sample data exceeds the 1 MB limit.");
     }
+
+    private static bool IsValidSampleName(string name) =>
+        name.Length is > 0 and <= 128
+        && (char.IsLetter(name[0]) || name[0] == '_')
+        && name.Skip(1).All(character => char.IsLetterOrDigit(character) || character is '.' or '-' or '_');
 
     private static string ResolveId(string? id) =>
         string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString("N") : ValidateId(id);
