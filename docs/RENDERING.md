@@ -31,7 +31,9 @@ These limits protect the local web process from accidental oversized requests. R
 ## Known limitations
 
 - The first label is displayed when input contains multiple labels; all rendered images are returned by the API.
-- Fonts and downloaded graphics may differ from a physical printer's installed resources.
+- The viewer documents support for text, graphic shapes, images, Codabar, Code 39, Code 128, EAN-13, Interleaved 2 of 5 and QR codes; this is not full ZPL II coverage.
+- Downloaded font commands are not supported by the viewer. Font mapping depends on fonts installed on the host, so Windows, Linux and macOS can render text differently. A successful local preview is not proof of printer-identical output.
+- Downloaded graphics and printer-resident resources may differ from a physical printer's installed resources.
 - Unsupported commands and analyzer warnings are surfaced, but rendering is not proof that every printer will produce identical output.
 - The initial browser-only approximation has been replaced by the server-side local renderer.
 
