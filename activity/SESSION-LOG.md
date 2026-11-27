@@ -129,3 +129,13 @@
 - Added loopback TCP integration test to verify exact bytes sent, plus tests for confirmation, multi-label, print quantity and unknown profiles. Tests are written but NOT RUN.
 - Documented that successful socket delivery does not prove the printer physically printed. USB and Windows spooler are not implemented.
 - Build/tests remain NOT RUN; no .NET SDK available. Network printer test must be performed against an actual configured Zebra device before considering the feature hardware-validated.
+
+## Rendering, upload and verification hardening — 2026-11-27
+
+- Local renderer now rejects more than 20 `^XA` label starts before analysis and caps combined PNG bytes at 15 MB in addition to the 12-million-pixel limit.
+- Labelary response validation now checks media type case-insensitively, PNG signature, content length and streaming response size; tests added for HTTP errors, invalid MIME/signature, oversized response and default label count.
+- Excel upload now verifies the binary file signature matches the declared `.xls` or `.xlsx` extension, preventing renamed ZIP workbooks from bypassing XLSX archive limits.
+- Excel parser uses the verified 3.9.0 `SinglePassMode` API; tests added for XLS/XLSX extension/signature mismatch.
+- Database SQLite binary values were corrected to Base64 conversion; the existing integration test covers it.
+- The Excel upload route explicitly disables antiforgery metadata because the endpoint is a read-only in-memory import and has no server-side state change; request and multipart limits remain 11 MB. Do not add state-changing behavior to this endpoint without enabling antiforgery.
+- Build and tests remain NOT RUN; this container has no .NET SDK. No workflows are present in the repository.
