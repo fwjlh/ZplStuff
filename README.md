@@ -36,11 +36,6 @@ See [rendering architecture and limitations](docs/RENDERING.md), [database setup
 
 ## Roadmap
 
-1. Renderer golden-image fixtures and supported-command verification.
-2. [x] Explicit Labelary verification (remote transfer only on user action).
-3. Templates, variable diagnostics and batch generation.
-4. Parameterised, read-only-by-default database access.
-5. XLS and XLSX import.
-6. Printer profiles and confirmed test printing.
+See [docs/ROADMAP.md](docs/ROADMAP.md) for implemented milestones and remaining work.
 
 Never commit credentials or customer data. Preview must never print. Read `_lookatMe.md` and `activity/` before changes. No GitHub workflows.
