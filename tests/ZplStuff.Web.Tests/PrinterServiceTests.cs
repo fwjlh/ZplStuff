@@ -45,6 +45,15 @@ public sealed class PrinterServiceTests
     }
 
     [Fact]
+    public async Task SendTestLabelAsync_RejectsUnresolvedTemplatePlaceholders()
+    {
+        var service = CreateService(9100);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.SendTestLabelAsync(
+            new PrinterTestPrintRequest("Test", "^XA^FO10,10^FD{{OrderId}}^FS^XZ", true), CancellationToken.None));
+    }
+
+    [Fact]
     public async Task SendTestLabelAsync_RejectsMultipleLabels()
     {
         var service = CreateService(9100);
