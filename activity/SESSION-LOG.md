@@ -172,3 +172,11 @@
 - Added identifier validation, case-insensitive duplicate detection, 1 MB combined variable data cap and 5 MB substituted output cap.
 - Added tests for invalid/duplicate identifiers, variable-data cap and repeated-placeholder output expansion.
 - Tests remain NOT RUN pending a .NET 10 SDK environment.
+
+## Data result and template validation audit — 2026-11-27
+
+- Added a 100-column limit to database query results and a corresponding test.
+- Tightened Excel headers to require identifiers that can be used directly as ZPL placeholders; database queries should alias column names such as `Order ID` to `OrderId`.
+- Fixed XLSX stream positioning after signature inspection so ZIP expansion checks start at byte zero.
+- Corrected SQLite binary result formatting to Base64 and added coverage tests for duplicate SQL result columns, profile filtering and parameter/query/column limits.
+- No build or tests run; all new tests remain unverified until executed with .NET 10.
