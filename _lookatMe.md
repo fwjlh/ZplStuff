@@ -25,6 +25,7 @@ Portable .NET web application: ZPL editor and preview, dimensions/DPI, open/save
 - Saved templates are plain JSON under App_Data; never store credentials or sensitive customer data there.
 - Database connection strings belong only in the AES-GCM/PBKDF2 encrypted profile vault or server environment secrets. Never return connection strings to the browser or log them.
 - The database vault must lock on request and zero its derived key; never persist the master password. Keep password/encryption lifecycle tests.
+- Printer host/port profiles are stored as non-secret local JSON under `App_Data/Printers/`. Test-print requests must select a stored/configured profile by name; never accept an arbitrary host in the print request.
 - Database, template and printer endpoints are for localhost use until authentication/authorization is implemented.
 - Printing is a separate confirmed action; preview never prints.
 
