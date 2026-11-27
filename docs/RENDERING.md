@@ -24,7 +24,7 @@ No Labelary request is made in this flow. The separate **Verify with Labelary** 
 - Maximum ZPL source: 1,000,000 characters.
 - Width: 0.5–12 inches.
 - Height: 0.5–24 inches.
-- Render area: at most 12 million pixels.
+- Render area: at most 12 million pixels across the entire preview request, with a maximum of 20 labels.
 
 These limits protect the local web process from accidental oversized requests. Revisit them with performance tests before raising them.
 
