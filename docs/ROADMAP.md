@@ -32,4 +32,5 @@
 - [x] Saved/configured network printer profiles and explicitly confirmed single-label test print.
 - [ ] Printer capability discovery, USB and Windows spooler adapters.
 - [x] Cross-platform self-contained publish instructions.
-- [ ] Validate published output on Windows, Linux and macOS; single-folder packaging and desktop shortcut polish.
+- [x] Add PowerShell/Bash self-contained publish scripts and browser-opening local launchers.
+- [ ] Validate published output on Windows, Linux and macOS; native renderer and desktop shortcut polish.
