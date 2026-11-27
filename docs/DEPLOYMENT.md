@@ -7,7 +7,7 @@ ZplStuff is an ASP.NET Core web application. Run it locally and use a browser, o
 From PowerShell on Windows, with the .NET 10 SDK installed:
 
 ```powershell
-.\\scripts\\publish.ps1 -Runtime win-x64
+.\scripts\publish.ps1 -Runtime win-x64
 ```
 
 Double-click `artifacts/publish/win-x64/Start-ZplStuff.cmd` to start the local server and open the browser. The launcher waits for `/health`, binds to `127.0.0.1:5080`, and stops the server when its PowerShell session exits.
@@ -27,29 +27,27 @@ dotnet run --project src/ZplStuff.Web
 
 Open `http://127.0.0.1:5080`. Binding to loopback keeps the unauthenticated local API off the LAN.
 
-## Publish a self-contained application
+## Manual publish alternative
 
-Run the publish command on a machine with the .NET 10 SDK. Publish separately for each operating system/architecture.
+If you prefer not to use the scripts, publish a folder for the target runtime. Do not enable single-file publishing: the static web assets and native rendering dependencies must remain beside the app.
 
 ### Windows x64
 
 ```powershell
-dotnet publish src/ZplStuff.Web -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+dotnet publish src/ZplStuff.Web -c Release -r win-x64 --self-contained true -o artifacts/publish/win-x64 -p:UseAppHost=true
 ```
 
 ### Linux x64
 
 ```bash
-dotnet publish src/ZplStuff.Web -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true
+dotnet publish src/ZplStuff.Web -c Release -r linux-x64 --self-contained true -o artifacts/publish/linux-x64 -p:UseAppHost=true
 ```
 
 ### macOS Apple Silicon
 
 ```bash
-dotnet publish src/ZplStuff.Web -c Release -r osx-arm64 --self-contained true -p:PublishSingleFile=true
+dotnet publish src/ZplStuff.Web -c Release -r osx-arm64 --self-contained true -o artifacts/publish/osx-arm64 -p:UseAppHost=true
 ```
-
-The publish output is under `src/ZplStuff.Web/bin/Release/net10.0/<RID>/publish`. Static web assets and native renderer dependencies must remain available in the published output; validate each target on its actual OS before distributing it.
 
 ## Runtime data
 
