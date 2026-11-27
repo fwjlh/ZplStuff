@@ -96,6 +96,26 @@ public sealed class TemplateDefinitionStoreTests
     }
 
     [Fact]
+    public async Task SaveAsync_RejectsMoreThanOneHundredVersions()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+            var current = await store.SaveAsync(CreateRequest(null, "Shipping", "Version 1"), CancellationToken.None);
+            for (var version = 2; version <= 100; version++)
+                current = await store.SaveAsync(CreateRequest(current.Id, "Shipping", "Version " + version), CancellationToken.None);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                store.SaveAsync(CreateRequest(current.Id, "Shipping", "Version 101"), CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task SaveAsync_RejectsUnsupportedDpi()
     {
         var directory = CreateTemporaryDirectory();
