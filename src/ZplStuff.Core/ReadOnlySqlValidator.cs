@@ -14,13 +14,15 @@ public static class ReadOnlySqlValidator
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
         var tokens = ReadTokens(query);
-        if (tokens.Count == 0 || (tokens[0] != "SELECT" && tokens[0] != "WITH"))
+        if (tokens.Count == 0 || (!tokens[0].Equals("SELECT", StringComparison.OrdinalIgnoreCase)
+            && !tokens[0].Equals("WITH", StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("Only a single SELECT query is permitted.", nameof(query));
         if (tokens.Any(token => ForbiddenKeywords.Contains(token)
             || token.StartsWith("XP_", StringComparison.OrdinalIgnoreCase)
             || token.StartsWith("SP_", StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("The query contains a command that is not permitted in read-only mode.", nameof(query));
-        if (tokens[0] == "WITH" && !tokens.Contains("SELECT", StringComparer.OrdinalIgnoreCase))
+        if (tokens[0].Equals("WITH", StringComparison.OrdinalIgnoreCase)
+            && !tokens.Contains("SELECT", StringComparer.OrdinalIgnoreCase))
             throw new ArgumentException("A common table expression must finish with a SELECT query.", nameof(query));
     }
 
