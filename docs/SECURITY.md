@@ -4,13 +4,13 @@ ZplStuff is designed as a local-first tool. It is not currently an authenticated
 
 ## Run locally
 
-- The development launch profile binds to loopback (\`127.0.0.1\`).
-- Do not bind to \`0.0.0.0\`, expose the port to a LAN, or deploy to a public host until authentication, authorization, HTTPS and deployment hardening are implemented.
+- The development launch profile binds to loopback (`127.0.0.1`).
+- Do not bind to `0.0.0.0`, expose the port to a LAN, or deploy to a public host until authentication, authorization, HTTPS and deployment hardening are implemented.
 - Any local process or browser able to reach the loopback API can use the running application. The database vault protects credentials at rest; it is not an API login system.
 
 ## Database credentials
 
-- Browser-managed connection strings are encrypted before being written to \`App_Data/Connections/profiles.json\`.
+- Browser-managed connection strings are encrypted before being written to `App_Data/Connections/profiles.json`.
 - Encryption uses AES-256-GCM. A key is derived from a user master password using PBKDF2-HMAC-SHA256 (600,000 iterations) and a random salt.
 - The master password is not persisted. The vault is locked on application restart and can be locked manually.
 - Connection strings are not included in profile-list responses or application logs.
@@ -35,7 +35,7 @@ Environment-provided connection strings are outside the encrypted vault. Supply 
 
 ## Local files and logs
 
-- Database profile files and generated template data live under the configured data directory, which defaults to \`App_Data\`.
+- Database profile files and generated template data live under the configured data directory, which defaults to `App_Data`.
 - The encrypted database profile file is excluded from Git. Keep the entire data directory out of source control and include it in backups only according to your data-retention policy.
 - Saved template definitions and sample data are JSON files and are **not encrypted**. Do not put passwords, connection strings, or confidential customer records in template sample data.
 - Activity logs should record engineering actions and outcomes, never ZPL contents, connection strings, passwords, query parameters or customer data.
