@@ -217,20 +217,62 @@ async function testDatabaseProfile(){
  }
 }
 
-async function generateFromDatabase(){
+function readDatabaseQueryRequest(){
  const profile=document.querySelector("#database-profile").value;
- if(!profile){
-  document.querySelector("#database-status").textContent="Choose a configured profile.";
-  return;
- }
-
+ if(!profile)throw new Error("Choose a configured profile.");
  let parameters;
  try{
   parameters=JSON.parse(document.querySelector("#database-parameters").value);
-  if(parameters===null||Array.isArray(parameters)||typeof parameters!=="object")
-   throw new Error("SQL parameters must be a JSON object.");
-  if(Object.values(parameters).some(value=>value!==null&&typeof value!=="string"))
-   throw new Error("Every SQL parameter must be a string or null.");
+ }catch{
+  throw new Error("SQL parameters must contain valid JSON.");
+ }
+ if(parameters===null||Array.isArray(parameters)||typeof parameters!=="object")
+  throw new Error("SQL parameters must be a JSON object.");
+ if(Object.values(parameters).some(value=>value!==null&&typeof value!=="string"))
+  throw new Error("Every SQL parameter must be a string or null.");
+ return {
+  connectionName:profile,
+  query:document.querySelector("#database-query").value,
+  parameters
+ };
+}
+
+async function previewDatabaseQuery(){
+ const button=document.querySelector("#database-preview-button");
+ const output=document.querySelector("#database-query-preview");
+ button.disabled=true;
+ button.textContent="Querying…";
+ output.textContent="Running a read-only query…";
+ try{
+  const request=readDatabaseQueryRequest();
+  const response=await fetch("/api/data/query",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(request)
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||result.detail||"Database query failed.");
+  const rows=result.rows||[];
+  const previewRows=rows.slice(0,20);
+  output.textContent=rows.length===0
+   ?"Query succeeded but returned no rows."
+   :"Returned "+result.rowCount+" row(s). Showing "+previewRows.length+" sample row(s):\n"
+    +JSON.stringify(previewRows,null,2)
+    +(rows.length>previewRows.length?"\n… "+(rows.length-previewRows.length)+" additional rows are available for batch generation.":"");
+  document.querySelector("#database-status").textContent="Read-only query preview completed.";
+ }catch(error){
+  output.textContent=error.message;
+  document.querySelector("#database-status").textContent=error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Preview query results";
+ }
+}
+
+async function generateFromDatabase(){
+ let databaseRequest;
+ try{
+  databaseRequest=readDatabaseQueryRequest();
  }catch(error){
   document.querySelector("#database-status").textContent=error.message;
   return;
@@ -242,9 +284,7 @@ async function generateFromDatabase(){
  document.querySelector("#database-status").textContent="Running a read-only query…";
  try{
   const request={
-   connectionName:profile,
-   query:document.querySelector("#database-query").value,
-   parameters,
+   ...databaseRequest,
    template:editor.value
   };
   const response=await fetch("/api/templates/from-database",{
@@ -304,6 +344,7 @@ document.querySelector("#database-test-profile-button").addEventListener("click"
 document.querySelector("#database-profile").addEventListener("change",updateDatabaseProfileButtons);
 document.querySelector("#batch-button").addEventListener("click",generateBatch);
 document.querySelector("#database-batch-button").addEventListener("click",generateFromDatabase);
+document.querySelector("#database-preview-button").addEventListener("click",previewDatabaseQuery);
 document.querySelector("#excel-file").addEventListener("change",()=>{
  document.querySelector("#excel-import-button").disabled=!document.querySelector("#excel-file").files?.length;
 });
