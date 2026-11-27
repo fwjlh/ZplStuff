@@ -192,3 +192,14 @@
 - Rewrote `Program.cs` to ensure all profile routes and the DI registration are present. Static review caught that earlier incremental edits had not persisted into the current file; this is now corrected in one complete update.
 - Browser modules rechecked with V8 syntax compilation; import/export and DOM ID checks pass. C# build/tests remain NOT RUN because the environment has no .NET SDK.
 - Security limitation: unauthenticated APIs remain loopback-only. Master password and connection strings travel over localhost HTTP; do not expose the app to a network until authentication/TLS are implemented.
+
+## Endpoint modularization and final static review — 2026-11-27
+
+- Split the 408-line application bootstrap into four endpoint modules: templates, database/Excel, printer, and rendering/Labelary. `Program.cs` is now a 32-line composition root with dependency registration and endpoint mapping.
+- Added explicit ASP.NET Core imports to endpoint modules and ensured the encrypted profile store is factory-registered so dependency injection disposes it and zeroes its derived key on shutdown.
+- Added profile-store tests for case-insensitive updates, invalid names, 4 KB connection-string limit, unknown deletion, encrypted payload tampering and the 50-profile cap.
+- Added database query tests for encrypted profile precedence, connection testing, invalid profile names, 100-column/100-parameter/query-size limits and duplicate result columns.
+- Refined Labelary's label-count header handling; invalid/non-positive counts default to one.
+- Static JavaScript checks: all four ES modules compile in V8 after import/export stripping; all imported app exports resolve; all `querySelector` IDs exist in HTML; all four module script tags exist. CSS brace counts balance.
+- Source file review: all inspected C# files remain below 25 KB; the largest core application source is below 15 KB. No GitHub workflows were added.
+- .NET restore/build/test/coverage are still NOT RUN because this environment has no .NET SDK. Hardware printer testing and actual Windows/Linux/macOS publish validation also remain outstanding.
