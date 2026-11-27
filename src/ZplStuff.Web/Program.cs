@@ -22,6 +22,7 @@ builder.Services.AddSingleton<PrinterProfileStore>(_ => new PrinterProfileStore(
 builder.Services.AddSingleton<PrinterService>();
 
 var app = builder.Build();
+app.UseMiddleware<ZplStuff.Web.Security.LoopbackOnlyMiddleware>();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
