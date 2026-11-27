@@ -2,6 +2,10 @@
 
 The **Saved templates** panel stores complete label definitions on the machine running ZplStuff. A definition contains its name, ZPL source, width, height, DPI and sample variable values.
 
+## Variable discovery
+
+Open **Template data** and choose **Detect variables** to scan the current ZPL for valid `{{Variable}}` placeholders. The catalogue reports each variable once, preserves first-seen spelling, and shows how many times it occurs. Any variable not already present in the JSON sample data is added with an empty value; existing values are preserved. Placeholder names are matched case-insensitively, and optional whitespace inside the braces is supported.
+
 ## Storage
 
 By default, templates are stored under:
