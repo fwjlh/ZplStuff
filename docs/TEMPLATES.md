@@ -4,7 +4,7 @@ The **Saved templates** panel stores complete label definitions on the machine r
 
 ## Variable discovery
 
-Open **Template data** and choose **Detect variables** to scan the current ZPL for valid `{{Variable}}` placeholders. The catalogue reports each variable once, preserves first-seen spelling, and shows how many times it occurs. Any variable not already present in the JSON sample data is added with an empty value; existing values are preserved. Placeholder names are matched case-insensitively, and optional whitespace inside the braces is supported.
+Open **Template data** and choose **Detect variables** to scan the current ZPL for valid `{{Variable}}` placeholders. The catalogue reports each variable once, preserves first-seen spelling, and shows how many times it occurs. Any variable not already present in the JSON sample data is added with an empty value; existing values are preserved. Placeholder names are matched case-insensitively, and optional whitespace inside the braces is supported. Names must be 1–128 characters, and a template may contain at most 500 unique variables; discovery and substitution enforce the same limits.
 
 ## Storage
 
