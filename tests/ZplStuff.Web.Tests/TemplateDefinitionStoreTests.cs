@@ -80,6 +80,46 @@ public sealed class TemplateDefinitionStoreTests
     }
 
     [Fact]
+    public async Task DeleteAsync_RemovesTemplateAndAllVersions()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+            var first = await store.SaveAsync(CreateRequest(null, "Shipping", "Version one"), CancellationToken.None);
+            await store.SaveAsync(CreateRequest(first.Id, "Shipping", "Version two"), CancellationToken.None);
+
+            var deleted = await store.DeleteAsync(first.Id, CancellationToken.None);
+
+            Assert.True(deleted);
+            Assert.Null(await store.GetAsync(first.Id, CancellationToken.None));
+            Assert.Empty(await store.ListVersionsAsync(first.Id, CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task DeleteAsync_MissingTemplateReturnsFalse()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+
+            var deleted = await store.DeleteAsync("missing-template", CancellationToken.None);
+
+            Assert.False(deleted);
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task SaveAsync_RejectsPathTraversalIdentifiers()
     {
         var directory = CreateTemporaryDirectory();
