@@ -19,13 +19,13 @@ public sealed partial class PrinterService(IConfiguration configuration)
     [GeneratedRegex(@"\^PQ\s*(\d+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PrintQuantityPattern();
 
-    public IReadOnlyList<PrinterProfile> GetProfiles()
+    public IReadOnlyList<string> GetProfiles()
     {
         return configuration.GetSection("PrinterProfiles").GetChildren()
             .Select(profile => TryGetProfile(profile.Key))
             .Where(profile => profile is not null)
-            .Select(profile => profile!)
-            .OrderBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(profile => profile!.Name)
+            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
 
