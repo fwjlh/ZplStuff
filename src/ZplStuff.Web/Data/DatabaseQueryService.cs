@@ -1,0 +1,156 @@
+using System.Data;
+using System.Data.Common;
+using System.Globalization;
+using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
+using ZplStuff.Core;
+
+namespace ZplStuff.Web.Data;
+
+public sealed class DatabaseQueryService(IConfiguration configuration)
+{
+    private const int MaximumQueryCharacters = 100_000;
+    private const int MaximumRows = 500;
+    private const int MaximumResultCharacters = 5_000_000;
+    private const int CommandTimeoutSeconds = 30;
+
+    public IReadOnlyList<DatabaseProfile> GetProfiles()
+    {
+        return configuration.GetSection("ConnectionStrings").GetChildren()
+            .Where(profile => !string.IsNullOrWhiteSpace(profile.Value))
+            .Select(profile => new DatabaseProfile(
+                profile.Key,
+                configuration[$"DatabaseProviders:{profile.Key}"] ?? "SqlServer"))
+            .OrderBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    public async Task<DatabaseQueryResult> QueryAsync(
+        DatabaseQueryRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ValidateRequest(request);
+        ReadOnlySqlValidator.Validate(request.Query);
+
+        var connectionString = configuration.GetConnectionString(request.ConnectionName);
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentException("The selected database profile is not configured.");
+
+        await using var connection = CreateConnection(request.ConnectionName, connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = request.Query;
+        command.CommandType = CommandType.Text;
+        command.CommandTimeout = CommandTimeoutSeconds;
+        AddParameters(command, request.Parameters);
+
+        await using var reader = await command.ExecuteReaderAsync(
+            CommandBehavior.SingleResult | CommandBehavior.SequentialAccess, cancellationToken);
+        var rows = new List<IReadOnlyDictionary<string, string?>>();
+        var resultCharacters = 0;
+
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            if (rows.Count == MaximumRows)
+                throw new InvalidOperationException("The query returned more than 500 rows. Add a narrower filter.");
+            var row = ReadRow(reader, ref resultCharacters);
+            rows.Add(row);
+        }
+
+        return new DatabaseQueryResult(rows, rows.Count);
+    }
+
+    private DbConnection CreateConnection(string profileName, string connectionString)
+    {
+        var provider = configuration[$"DatabaseProviders:{profileName}"] ?? "SqlServer";
+        return provider.ToUpperInvariant() switch
+        {
+            "SQLSERVER" => CreateSqlServerConnection(connectionString),
+            "SQLITE" => CreateSqliteConnection(connectionString),
+            _ => throw new ArgumentException("The selected database provider is not supported.")
+        };
+    }
+
+    private static DbConnection CreateSqlServerConnection(string connectionString)
+    {
+        var builder = new SqlConnectionStringBuilder(connectionString)
+        {
+            ApplicationIntent = ApplicationIntent.ReadOnly,
+            ConnectTimeout = 15
+        };
+        return new SqlConnection(builder.ConnectionString);
+    }
+
+    private static DbConnection CreateSqliteConnection(string connectionString)
+    {
+        var builder = new SqliteConnectionStringBuilder(connectionString)
+        {
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false
+        };
+        return new SqliteConnection(builder.ConnectionString);
+    }
+
+    private static void AddParameters(
+        DbCommand command,
+        IReadOnlyDictionary<string, string?> parameters)
+    {
+        foreach (var entry in parameters)
+        {
+            if (string.IsNullOrWhiteSpace(entry.Key) || entry.Key.Length > 128)
+                throw new ArgumentException("SQL parameter names must contain 1–128 characters.");
+
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = entry.Key.StartsWith('@') ? entry.Key : "@" + entry.Key;
+            parameter.Value = entry.Value is null ? DBNull.Value : entry.Value;
+            command.Parameters.Add(parameter);
+        }
+    }
+
+    private static IReadOnlyDictionary<string, string?> ReadRow(
+        DbDataReader reader,
+        ref int resultCharacters)
+    {
+        var row = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        for (var index = 0; index < reader.FieldCount; index++)
+        {
+            var columnName = reader.GetName(index);
+            if (!row.TryAdd(columnName, FormatValue(reader.GetValue(index))))
+                throw new InvalidOperationException("The query returned duplicate column names. Add unique aliases.");
+
+            var value = row[columnName];
+            resultCharacters += columnName.Length + (value?.Length ?? 0);
+            if (resultCharacters > MaximumResultCharacters)
+                throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
+        }
+
+        return row;
+    }
+
+    private static string? FormatValue(object value)
+    {
+        if (value is DBNull)
+            return null;
+        if (value is byte[] bytes)
+            return Convert.ToBase64String(bytes);
+        if (value is DateTime dateTime)
+            return dateTime.ToString("O", CultureInfo.InvariantCulture);
+        if (value is DateTimeOffset dateTimeOffset)
+            return dateTimeOffset.ToString("O", CultureInfo.InvariantCulture);
+        return Convert.ToString(value, CultureInfo.InvariantCulture);
+    }
+
+    private static void ValidateRequest(DatabaseQueryRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.ConnectionName)
+            || request.ConnectionName.Length > 64
+            || request.ConnectionName.Any(character => !char.IsLetterOrDigit(character) && character is not ('_' or '-')))
+            throw new ArgumentException("Select a valid configured database profile.");
+        if (string.IsNullOrWhiteSpace(request.Query) || request.Query.Length > MaximumQueryCharacters)
+            throw new ArgumentException("SQL must contain between 1 and 100,000 characters.");
+        ArgumentNullException.ThrowIfNull(request.Parameters);
+        if (request.Parameters.Count > 100)
+            throw new ArgumentException("A maximum of 100 SQL parameters is supported.");
+    }
+}
