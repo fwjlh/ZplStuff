@@ -75,6 +75,31 @@ public sealed class ZplTemplateRendererTests
         Assert.Equal("{{bad name}} {{}} OK", result.Zpl);
     }
 
+    [Theory]
+    [InlineData("^FS^XZ")]
+    [InlineData("~JA")]
+    [InlineData("safe text ^XA unsafe")]
+    public void Render_RejectsZplCommandIntroducersInVariableValues(string value)
+    {
+        var values = new Dictionary<string, string?> { ["Name"] = value };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateRenderer.Render("^XA^FD{{Name}}^FS^XZ", values));
+
+        Assert.Contains("command introducers", exception.Message);
+    }
+
+    [Fact]
+    public void Render_AllowsOrdinarySpecialCharactersInVariableValues()
+    {
+        const string value = "Order #100 / A&B (fragile) - 50%";
+        var result = ZplTemplateRenderer.Render(
+            "^XA^FD{{Name}}^FS^XZ",
+            new Dictionary<string, string?> { ["Name"] = value });
+
+        Assert.Equal("^XA^FD" + value + "^FS^XZ", result.Zpl);
+    }
+
     [Fact]
     public void Render_RejectsInvalidVariableIdentifiers()
     {
