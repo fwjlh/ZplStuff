@@ -1,11 +1,48 @@
-const editor=document.querySelector("#zpl-editor"),preview=document.querySelector("#label-preview"),widthInput=document.querySelector("#label-width"),heightInput=document.querySelector("#label-height"),dpiInput=document.querySelector("#dpi");
+const editor=document.querySelector("#zpl-editor");
+const preview=document.querySelector("#label-preview");
+const widthInput=document.querySelector("#label-width");
+const heightInput=document.querySelector("#label-height");
+const dpiInput=document.querySelector("#dpi");
+let activeRequest=null;
+let latestRequest=0;
 const sample="^XA\n^FO40,35^A0N,42,42^FDZPL STUFF^FS\n^FO40,100^GB560,3,3^FS\n^FO40,130^A0N,26,26^FDYour label starts here^FS\n^FO40,185^A0N,20,20^FDLocal preview workspace^FS\n^FO40,250^GB560,110,2^FS\n^FO58,275^A0N,22,22^FDORDER: 100042^FS\n^FO58,315^A0N,18,18^FDHANDLE WITH CARE^FS\n^XZ";
-function escapeXml(value){return value.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));}
-function numberValue(value,fallback,min,max){const parsed=Number(value);return Number.isFinite(parsed)?Math.min(max,Math.max(min,parsed)):fallback;}
-function render(){const width=numberValue(widthInput.value,4,1,1000),height=numberValue(heightInput.value,6,1,1000),dpi=numberValue(dpiInput.value,203,72,1200),w=Math.round(width*dpi),h=Math.round(height*dpi);preview.style.aspectRatio=width+"/"+height;document.querySelector("#preview-size").textContent=width+" × "+height+" in · "+dpi+" DPI";document.querySelector("#line-count").textContent=editor.value.split("\n").length+" lines";
-let x=0,y=0,font=28;const output=[];const tokens=[...editor.value.matchAll(/\^(FO|FT)(-?\d+),(-?\d+)|\^A0[NRI]?,?(\d+)?(?:,(\d+))?|\^GB(\d+),(\d+),(\d+)|\^FD([^\^]*)/g)];
-for(const token of tokens){if(token[1]){x=Number(token[2]);y=Number(token[3]);continue;}if(token[4]!==undefined){font=Number(token[4]||28);continue;}if(token[6]){output.push('<rect x="'+x+'" y="'+y+'" width="'+Number(token[6])+'" height="'+Number(token[7])+'" fill="none" stroke="#111" stroke-width="'+Number(token[8])+'"/>');continue;}if(token[9]!==undefined)output.push('<text x="'+x+'" y="'+(y+font)+'" font-family="Arial,sans-serif" font-size="'+font+'" fill="#111">'+escapeXml(token[9])+'</text>');}
-const warnings=[];if(!editor.value.trim())warnings.push("Enter ZPL");else{if(!editor.value.includes("^XA"))warnings.push("Missing ^XA");if(!editor.value.includes("^XZ"))warnings.push("Missing ^XZ");}document.querySelector("#inspection").textContent=warnings.length?warnings.join(" · "):"Format boundaries found";preview.innerHTML=editor.value.trim()?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'">'+(output.join("")||'<text x="20" y="40" fill="#777">No supported fields found</text>')+'</svg>':'<div class="empty">Enter ZPL to see an approximate preview</div>';}
+
+function updateLineCount(){document.querySelector("#line-count").textContent=editor.value.split("\n").length+" lines";}
 function save(){const url=URL.createObjectURL(new Blob([editor.value],{type:"text/plain;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="label.zpl";link.click();URL.revokeObjectURL(url);document.querySelector("#save-state").textContent="Saved locally";}
 function openFile(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.addEventListener("load",()=>{editor.value=String(reader.result??"");render();});reader.readAsText(file);event.target.value="";}
-editor.value=sample;editor.addEventListener("input",render);[widthInput,heightInput,dpiInput].forEach(control=>control.addEventListener("input",render));document.querySelector("#save-button").addEventListener("click",save);document.querySelector("#open-button").addEventListener("click",()=>document.querySelector("#file-input").click());document.querySelector("#file-input").addEventListener("change",openFile);document.querySelector("#sample-button").addEventListener("click",()=>{editor.value=sample;render();});render();
+function showError(message){preview.replaceChildren();const notice=document.createElement("div");notice.className="empty";notice.textContent=message;preview.append(notice);document.querySelector("#inspection").textContent="Preview unavailable";}
+async function render(){
+ updateLineCount();
+ if(activeRequest)activeRequest.abort();
+ const requestId=++latestRequest;
+ if(!editor.value.trim()){showError("Enter ZPL to see the local preview");return;}
+ activeRequest=new AbortController();
+ document.querySelector("#inspection").textContent="Rendering locally…";
+ const request={zpl:editor.value,widthInches:Number(widthInput.value),heightInches:Number(heightInput.value),dpi:Number(dpiInput.value)};
+ try{
+  const response=await fetch("/api/preview/render",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request),signal:activeRequest.signal});
+  const result=await response.json();
+  if(requestId!==latestRequest)return;
+  if(!response.ok){showError(result.error||"The renderer could not process this label.");return;}
+  if(!result.imagesBase64.length){showError(result.warnings.join(" ")||"No complete label was found.");return;}
+  preview.replaceChildren();
+  const image=document.createElement("img");
+  image.alt="Locally rendered ZPL label";
+  image.src="data:image/png;base64,"+result.imagesBase64[0];
+  preview.append(image);
+  const warnings=[...result.warnings,...result.unsupportedCommands.map(command=>"Unsupported: "+command)];
+  const count=result.imagesBase64.length;
+  document.querySelector("#inspection").textContent=(count>1?"Rendered label 1 of "+count:"Rendered locally")+(warnings.length?" · "+warnings.length+" warning(s)":"");
+  document.querySelector("#inspection").title=warnings.join("\n");
+ }catch(error){
+  if(error.name!=="AbortError"&&requestId===latestRequest)showError("Could not reach the local rendering endpoint.");
+ }
+}
+editor.value=sample;
+editor.addEventListener("input",render);
+[widthInput,heightInput,dpiInput].forEach(control=>control.addEventListener("change",render));
+document.querySelector("#save-button").addEventListener("click",save);
+document.querySelector("#open-button").addEventListener("click",()=>document.querySelector("#file-input").click());
+document.querySelector("#file-input").addEventListener("change",openFile);
+document.querySelector("#sample-button").addEventListener("click",()=>{editor.value=sample;render();});
+render();
