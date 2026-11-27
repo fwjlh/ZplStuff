@@ -189,7 +189,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
 
     private static bool IsValidSampleName(string name) =>
         name.Length is > 0 and <= 128
-        && IsAsciiLetter(name[0]) || name.Length is > 0 and <= 128 && name[0] == '_'
+        && (IsAsciiLetter(name[0]) || name[0] == '_')
         && name.Skip(1).All(character => IsAsciiLetter(character) || char.IsAsciiDigit(character) || character is '.' or '-' or '_');
 
     private static bool IsAsciiLetter(char character) =>
