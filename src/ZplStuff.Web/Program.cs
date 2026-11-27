@@ -1,13 +1,69 @@
+using System.Data.Common;
 using ZplStuff.Core;
+using ZplStuff.Web.Data;
 using ZplStuff.Web.Rendering;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHttpClient("Labelary", client => client.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddSingleton<DatabaseQueryService>();
 var app = builder.Build();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapGet("/health", () => Results.Ok(new { status = "ok", application = "ZplStuff" }));
+app.MapGet("/api/data/profiles", (DatabaseQueryService databases) =>
+    Results.Ok(databases.GetProfiles()));
+
+app.MapPost("/api/data/query", async (
+    DatabaseQueryRequest request,
+    DatabaseQueryService databases,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        return Results.Ok(await databases.QueryAsync(request, cancellationToken));
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.UnprocessableEntity(new { error = exception.Message });
+    }
+    catch (DbException)
+    {
+        return Results.Problem("The database query failed. Check the profile, permissions and SQL.", statusCode: 502);
+    }
+});
+
+app.MapPost("/api/templates/from-database", async (
+    DatabaseTemplateRequest request,
+    DatabaseQueryService databases,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var data = await databases.QueryAsync(
+            new DatabaseQueryRequest(request.ConnectionName, request.Query, request.Parameters),
+            cancellationToken);
+        var batch = ZplTemplateBatchRenderer.Render(request.Template, data.Rows);
+        return Results.Ok(batch);
+    }
+    catch (ArgumentException exception)
+    {
+        return Results.BadRequest(new { error = exception.Message });
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.UnprocessableEntity(new { error = exception.Message });
+    }
+    catch (DbException)
+    {
+        return Results.Problem("The database-to-template operation failed. Check the profile, permissions and SQL.", statusCode: 502);
+    }
+});
+
 app.MapPost("/api/preview/render", (RenderRequest request) =>
 {
     try
