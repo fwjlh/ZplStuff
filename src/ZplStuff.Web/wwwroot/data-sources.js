@@ -45,34 +45,137 @@ async function generateBatch(){
  }
 }
 
+let databaseVaultUnlocked=false;
+
 async function loadDatabaseProfiles(){
  const select=document.querySelector("#database-profile");
  const button=document.querySelector("#database-batch-button");
  try{
-  const response=await fetch("/api/data/profiles");
-  if(!response.ok)throw new Error("Could not load configured profiles.");
-  const profiles=await response.json();
+  const [profilesResponse,statusResponse]=await Promise.all([
+   fetch("/api/data/profiles"),
+   fetch("/api/data/profiles/status")
+  ]);
+  if(!profilesResponse.ok||!statusResponse.ok)throw new Error("Could not load database profiles.");
+  const profiles=await profilesResponse.json();
+  const status=await statusResponse.json();
+  databaseVaultUnlocked=status.isUnlocked;
   select.replaceChildren();
   if(profiles.length===0){
    const option=document.createElement("option");
    option.value="";
-   option.textContent="No profiles configured";
+   option.textContent="No profiles available";
    select.append(option);
-   button.disabled=true;
-   document.querySelector("#database-status").textContent="Add a read-only profile in application configuration. No credentials are stored in the browser.";
-   return;
+  }else{
+   for(const profile of profiles){
+    const option=document.createElement("option");
+    option.value=profile.name;
+    option.textContent=profile.name+" ("+profile.provider+")";
+    option.dataset.encrypted=String(profile.isEncrypted);
+    select.append(option);
+   }
   }
-  for(const profile of profiles){
-   const option=document.createElement("option");
-   option.value=profile.name;
-   option.textContent=profile.name+" ("+profile.provider+")";
-   select.append(option);
-  }
-  button.disabled=false;
-  document.querySelector("#database-status").textContent=profiles.length+" configured profile(s) available.";
+  button.disabled=profiles.length===0;
+  document.querySelector("#database-status").textContent=profiles.length
+   ?profiles.length+" configured profile(s) available."
+   :"Unlock the encrypted vault or configure a server profile.";
+  document.querySelector("#database-vault-status").textContent=
+   status.isUnlocked
+    ?"Vault unlocked · "+status.profileCount+" encrypted profile(s) available."
+    :status.hasEncryptedStore
+     ?"Vault locked. Enter the master password to unlock saved profiles."
+     :"No encrypted vault yet. Set a strong master password to create one.";
+  document.querySelector("#database-lock-button").disabled=!status.isUnlocked;
+  document.querySelector("#database-save-profile-button").disabled=!status.isUnlocked;
+  updateDatabaseProfileButtons();
  }catch(error){
   button.disabled=true;
   document.querySelector("#database-status").textContent=error.message;
+ }
+}
+
+function updateDatabaseProfileButtons(){
+ const selected=document.querySelector("#database-profile").selectedOptions[0];
+ document.querySelector("#database-delete-profile-button").disabled=
+  !databaseVaultUnlocked||selected?.dataset.encrypted!=="true";
+}
+
+async function unlockDatabaseVault(){
+ const password=document.querySelector("#database-master-password").value;
+ if(password.length<12){
+  document.querySelector("#database-vault-status").textContent="Use a master password with at least 12 characters.";
+  return;
+ }
+ const button=document.querySelector("#database-unlock-button");
+ button.disabled=true;
+ button.textContent="Unlocking…";
+ try{
+  const response=await fetch("/api/data/profiles/unlock",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({password})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"The encrypted profile vault could not be unlocked.");
+  document.querySelector("#database-master-password").value="";
+  await loadDatabaseProfiles();
+ }catch(error){
+  document.querySelector("#database-vault-status").textContent=error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Unlock / create vault";
+ }
+}
+
+async function lockDatabaseVault(){
+ const response=await fetch("/api/data/profiles/lock",{method:"POST"});
+ if(!response.ok){
+  document.querySelector("#database-vault-status").textContent="The profile vault could not be locked.";
+  return;
+ }
+ document.querySelector("#database-master-password").value="";
+ await loadDatabaseProfiles();
+}
+
+async function saveDatabaseProfile(){
+ const request={
+  name:document.querySelector("#database-profile-name").value,
+  provider:document.querySelector("#database-profile-provider").value,
+  connectionString:document.querySelector("#database-connection-string").value
+ };
+ const button=document.querySelector("#database-save-profile-button");
+ button.disabled=true;
+ try{
+  const response=await fetch("/api/data/profiles",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(request)
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"The database profile could not be saved.");
+  document.querySelector("#database-connection-string").value="";
+  await loadDatabaseProfiles();
+  document.querySelector("#database-profile").value=request.name;
+  updateDatabaseProfileButtons();
+  document.querySelector("#database-vault-status").textContent="Encrypted profile saved. Connection details are not returned to the browser.";
+ }catch(error){
+  document.querySelector("#database-vault-status").textContent=error.message;
+ }finally{
+  button.disabled=!databaseVaultUnlocked;
+ }
+}
+
+async function deleteDatabaseProfile(){
+ const select=document.querySelector("#database-profile");
+ const selected=select.selectedOptions[0];
+ if(selected?.dataset.encrypted!=="true")return;
+ if(!confirm("Delete encrypted database profile '"+select.value+"'? This cannot be undone."))return;
+ try{
+  const response=await fetch("/api/data/profiles/"+encodeURIComponent(select.value),{method:"DELETE"});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"The database profile could not be deleted.");
+  await loadDatabaseProfiles();
+ }catch(error){
+  document.querySelector("#database-vault-status").textContent=error.message;
  }
 }
 
@@ -155,6 +258,11 @@ async function importExcelWorkbook(){
  }
 }
 
+document.querySelector("#database-unlock-button").addEventListener("click",unlockDatabaseVault);
+document.querySelector("#database-lock-button").addEventListener("click",lockDatabaseVault);
+document.querySelector("#database-save-profile-button").addEventListener("click",saveDatabaseProfile);
+document.querySelector("#database-delete-profile-button").addEventListener("click",deleteDatabaseProfile);
+document.querySelector("#database-profile").addEventListener("change",updateDatabaseProfileButtons);
 document.querySelector("#batch-button").addEventListener("click",generateBatch);
 document.querySelector("#database-batch-button").addEventListener("click",generateFromDatabase);
 document.querySelector("#excel-file").addEventListener("change",()=>{
