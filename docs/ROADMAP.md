@@ -27,7 +27,7 @@
 - [ ] Authentication and authorization before network-hosted use.
 
 ## Printing and packaging
-- [x] Configured network printer profiles and explicitly confirmed single-label test print.
+- [x] Saved/configured network printer profiles and explicitly confirmed single-label test print.
 - [ ] Printer capability discovery, USB and Windows spooler adapters.
 - [x] Cross-platform self-contained publish instructions.
 - [ ] Validate published output on Windows, Linux and macOS; single-folder packaging and desktop shortcut polish.
