@@ -134,6 +134,27 @@ public sealed class PrinterProfileStoreTests
     }
 
     [Fact]
+    public async Task ListAsync_RejectsProfileFileAboveOneMegabyte()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var profileDirectory = Path.Combine(directory, "Printers");
+            Directory.CreateDirectory(profileDirectory);
+            await File.WriteAllTextAsync(
+                Path.Combine(profileDirectory, "profiles.json"),
+                new string('x', 1_000_001));
+            using var store = new PrinterProfileStore(directory);
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => store.ListAsync(CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task SaveAsync_RejectsMoreThanFiftyProfiles()
     {
         var directory = CreateTemporaryDirectory();
