@@ -32,7 +32,8 @@ public sealed partial class PrinterService(
         var profiles = configuration.GetSection("PrinterProfiles").GetChildren()
             .Select(section => TryGetConfiguredProfile(section.Key))
             .Where(profile => profile is not null)
-            .ToDictionary(profile => profile!.Name, StringComparer.OrdinalIgnoreCase);
+            .Select(profile => profile!)
+            .ToDictionary(profile => profile.Name, StringComparer.OrdinalIgnoreCase);
 
         foreach (var savedProfile in await profileStore.ListAsync(cancellationToken))
             profiles[savedProfile.Name] = savedProfile;
