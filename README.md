@@ -23,7 +23,7 @@ Open the local URL printed by ASP.NET Core.
 - Substitute `{{Variable}}` placeholders from editable JSON data, with missing and unused variable diagnostics.
 - Preview populated templates locally through `/api/templates/preview`.
 - Generate downloadable multi-row ZPL batches from JSON records (up to 500 rows), with row-level missing/unused variable diagnostics.
-- Query configured SQL Server or SQLite profiles using parameterized, read-only queries and generate labels from returned rows.
+- Manage password-encrypted SQL Server and SQLite connection profiles, test connections, and run parameterized read-only queries to generate labels from returned rows.
 - Import legacy `.xls` and modern `.xlsx` workbooks into the same template/batch workflow.
 - Save complete template definitions locally, with version snapshots and restore.
 - Configure network printer profiles and send an explicitly confirmed one-label test print over TCP.
