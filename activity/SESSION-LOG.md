@@ -203,3 +203,10 @@
 - Static JavaScript checks: all four ES modules compile in V8 after import/export stripping; all imported app exports resolve; all `querySelector` IDs exist in HTML; all four module script tags exist. CSS brace counts balance.
 - Source file review: all inspected C# files remain below 25 KB; the largest core application source is below 15 KB. No GitHub workflows were added.
 - .NET restore/build/test/coverage are still NOT RUN because this environment has no .NET SDK. Hardware printer testing and actual Windows/Linux/macOS publish validation also remain outstanding.
+
+## Build configuration and endpoint boundaries — 2026-11-27
+
+- Added `global.json` to require the .NET 10 SDK line (10.0.100 minimum, latest feature-band roll-forward).
+- Extracted all HTTP routes from `Program.cs` into four focused endpoint modules. The application bootstrap is now a small composition root; database, template, printer and rendering routes are separately maintained.
+- Explicit ASP.NET Core imports were added to endpoint modules to avoid relying on implicit namespace imports for route result types.
+- All changes continue to commit directly to `main`; no CI/workflow files have been created.
