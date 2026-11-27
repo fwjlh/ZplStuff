@@ -87,3 +87,15 @@
 - Database credentials must be supplied through server-side configuration/environment. Encrypted saved profiles are still outstanding; do not store secrets in Git or browser local storage.
 - Build/tests still NOT RUN: the execution container has no .NET SDK. No GitHub Actions workflows were added.
 - Next: implement XLSX/XLS import with bounded row/column reading and test fixtures, then make saved template definitions/versioning. Before any hosted deployment, add authentication/authorization around database endpoints.
+
+## XLS and XLSX import — 2026-11-27
+
+- Added ExcelDataReader 3.9.0 and CodePages support for legacy XLS encodings.
+- Added first-worksheet import for both legacy `.xls` and modern `.xlsx`; the UI loads workbook rows into the template data editor, where users can generate a ZPL batch.
+- Added limits: 10 MB upload, 50 MB expanded XLSX ZIP, 1,000 ZIP entries, 100 columns, 500 non-empty rows, 5,000 physical rows, 32,000 characters per cell, 5 MB aggregate data and 11 MB HTTP request body.
+- Added duplicate/blank header rejection, unnamed-column data rejection, empty-row skipping, invariant date/time/number formatting and Base64 binary values. Workbook is not persisted on the server; formula cached values are read, not recalculated.
+- Added NPOI 2.8.1 as a test-only dependency to create actual XLS and XLSX fixtures. Added tests for both formats, duplicate and blank headers, unnamed data columns, row and upload limits, and unsupported extensions. Tests are written but NOT RUN.
+- Added `POST /api/data/excel`, browser file upload, Excel guide and dependency attribution.
+- Added request body and multipart limits at Kestrel/FormOptions. No macros or password-protected workbooks are supported.
+- Build/test still NOT RUN because no .NET SDK is installed in the execution container. No workflow was added.
+- Next: persistent template definitions/version history, then printer profiles/test-print safety and packaging. Add authentication before exposing this web app outside localhost.
