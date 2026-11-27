@@ -17,10 +17,12 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
     public IReadOnlyList<DatabaseProfile> GetProfiles()
     {
         return configuration.GetSection("ConnectionStrings").GetChildren()
-            .Where(profile => !string.IsNullOrWhiteSpace(profile.Value))
+            .Where(profile => !string.IsNullOrWhiteSpace(profile.Value) && IsValidConnectionName(profile.Key))
             .Select(profile => new DatabaseProfile(
                 profile.Key,
                 configuration[$"DatabaseProviders:{profile.Key}"] ?? "SqlServer"))
+            .Where(profile => profile.Provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase)
+                || profile.Provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
             .OrderBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
@@ -184,11 +186,14 @@ public sealed class DatabaseQueryService(IConfiguration configuration)
         return Convert.ToString(value, CultureInfo.InvariantCulture);
     }
 
+    private static bool IsValidConnectionName(string name) =>
+        !string.IsNullOrWhiteSpace(name)
+        && name.Length <= 64
+        && name.All(character => char.IsLetterOrDigit(character) || character is '_' or '-');
+
     private static void ValidateRequest(DatabaseQueryRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.ConnectionName)
-            || request.ConnectionName.Length > 64
-            || request.ConnectionName.Any(character => !char.IsLetterOrDigit(character) && character is not ('_' or '-')))
+        if (!IsValidConnectionName(request.ConnectionName))
             throw new ArgumentException("Select a valid configured database profile.");
         if (string.IsNullOrWhiteSpace(request.Query) || request.Query.Length > MaximumQueryCharacters)
             throw new ArgumentException("SQL must contain between 1 and 100,000 characters.");
