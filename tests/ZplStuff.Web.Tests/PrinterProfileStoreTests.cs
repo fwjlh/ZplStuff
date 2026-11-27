@@ -1,0 +1,146 @@
+using Xunit;
+using ZplStuff.Web.Printing;
+
+namespace ZplStuff.Web.Tests;
+
+public sealed class PrinterProfileStoreTests
+{
+    [Fact]
+    public async Task SaveAndList_PersistsPrinterProfile()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            await store.SaveAsync(
+                new PrinterProfileSaveRequest("Warehouse", "printer.example.com", 9100),
+                CancellationToken.None);
+
+            var profile = Assert.Single(await store.ListAsync(CancellationToken.None));
+
+            Assert.Equal("Warehouse", profile.Name);
+            Assert.Equal("printer.example.com", profile.Host);
+            Assert.Equal(9100, profile.Port);
+            Assert.True(profile.IsSaved);
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveAsync_UpdatesExistingNameIgnoringCase()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            await store.SaveAsync(
+                new PrinterProfileSaveRequest("Warehouse", "printer-a.example.com", 9100),
+                CancellationToken.None);
+            await store.SaveAsync(
+                new PrinterProfileSaveRequest("warehouse", "printer-b.example.com", 9101),
+                CancellationToken.None);
+
+            var profile = Assert.Single(await store.ListAsync(CancellationToken.None));
+
+            Assert.Equal("printer-b.example.com", profile.Host);
+            Assert.Equal(9101, profile.Port);
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task DeleteAsync_RemovesSavedProfile()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            await store.SaveAsync(
+                new PrinterProfileSaveRequest("Warehouse", "printer.example.com", 9100),
+                CancellationToken.None);
+
+            await store.DeleteAsync("warehouse", CancellationToken.None);
+
+            Assert.Empty(await store.ListAsync(CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Theory]
+    [InlineData("Bad Name", "printer.example.com", 9100)]
+    [InlineData("Warehouse", "not a host", 9100)]
+    [InlineData("Warehouse", "printer.example.com", 0)]
+    [InlineData("Warehouse", "printer.example.com", 65536)]
+    public async Task SaveAsync_RejectsInvalidProfileValues(string name, string host, int port)
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+
+            await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(
+                new PrinterProfileSaveRequest(name, host, port), CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task DeleteAsync_UnknownProfileReturnsNotFound()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+
+            await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+                store.DeleteAsync("Missing", CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveAsync_RejectsMoreThanFiftyProfiles()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            for (var index = 0; index < 50; index++)
+            {
+                await store.SaveAsync(
+                    new PrinterProfileSaveRequest("Printer" + index, "printer.example.com", 9100 + index),
+                    CancellationToken.None);
+            }
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveAsync(
+                new PrinterProfileSaveRequest("Printer50", "printer.example.com", 9160),
+                CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    private static string CreateTemporaryDirectory()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
+}
