@@ -6,7 +6,7 @@ application_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 application="$application_dir/ZplStuff.Web"
 
 if [[ ! -x "$application" ]]; then
-    echo "ZplStuff.Web was not found or is not executable. Run publish.ps1 for this runtime first." >&2
+    echo "ZplStuff.Web was not found or is not executable. Run scripts/publish.sh for this runtime first." >&2
     exit 1
 fi
 
