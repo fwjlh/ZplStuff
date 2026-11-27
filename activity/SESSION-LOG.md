@@ -52,3 +52,14 @@
 - Added `.gitignore`, renderer architecture documentation and third-party notices.
 - Latest code/document commit before this log update: `47db3a752acc9557ad0f73bb427a562dbd1ec158`.
 - Validation status remains unchanged: no .NET SDK in this environment, so restore/build/tests have NOT been run. This must be the next verification gate before adding further functionality.
+
+## Template data and resource limits — 2026-11-27
+
+- Added a pure Core template substitution service for `{{Variable}}` placeholders. Variable matching is case-insensitive; missing placeholders remain visible and are reported; unused supplied variables are reported; invalid placeholder syntax is left untouched.
+- Added 8 focused template tests covering substitution, case-insensitivity, missing/duplicate placeholders, unused variables, null values, invalid syntax and input limits. Tests are written but NOT RUN.
+- Added `POST /api/templates/preview`, which substitutes JSON string values and passes the result to the local renderer. The browser now has a collapsible JSON sample-data editor and a **Preview with data** action.
+- Aligned width/height UI ranges with server-side limits.
+- Hardened local preview to cap total image area across all labels and reject more than 20 labels per request. Added tests for both limits.
+- Verified the BinaryKits.Zpl.Viewer API signature against its upstream source: `ZplElementDrawer.Draw(elements, widthMm, heightMm, dpmm)` matches the adapter; package targets net8.0 and is compatible with net10.0. The package README documents its supported element families and local rendering.
+- Runtime build/tests remain NOT RUN because `dotnet` is unavailable in this environment. Node.js 22 is available, but browser interaction tests have not yet been run.
+- Next: add multi-label navigation, then persisted template definitions and batch generation; still do not start SQL/Excel until the template contract is stable.
