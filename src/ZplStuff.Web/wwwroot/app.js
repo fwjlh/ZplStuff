@@ -148,8 +148,8 @@ async function generateBatch(){
    ...item.missingVariables.map(name=>"missing "+name),
    ...item.unusedVariables.map(name=>"unused "+name)
   ].join(", "));
-  document.querySelector("#inspection").textContent="Generated "+result.rowCount+" labels"+(diagnostics.length+" rows with variable warnings");
-  document.querySelector("#inspection").title=diagnostics.join("\\n");
+  document.querySelector("#inspection").textContent="Generated "+result.rowCount+" labels"+(" · "+" · "+diagnostics.length+" rows with variable warnings");
+  document.querySelector("#inspection").title=diagnostics.join("\n");
  }catch(error){
   document.querySelector("#inspection").textContent=error.message;
  }finally{
