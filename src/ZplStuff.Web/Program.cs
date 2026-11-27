@@ -7,6 +7,7 @@ using ZplStuff.Web.Rendering;
 using ZplStuff.Web.Templates;
 using ZplStuff.Web.Printing;
 using System.Net.Sockets;
+using System.Data.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 11_000_000);
