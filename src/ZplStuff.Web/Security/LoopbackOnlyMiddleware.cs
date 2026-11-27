@@ -26,9 +26,15 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
     {
         var normalizedHost = host.Trim('[', ']');
         return AllowedHostNames.Contains(normalizedHost)
-            || IPAddress.TryParse(normalizedHost, out var address) && IPAddress.IsLoopback(address);
+            || IPAddress.TryParse(normalizedHost, out var address) && IsLoopbackAddress(address);
     }
 
     private static bool IsLoopbackClient(IPAddress? address) =>
-        address is not null && IPAddress.IsLoopback(address);
+        address is not null && IsLoopbackAddress(address);
+
+    private static bool IsLoopbackAddress(IPAddress address)
+    {
+        var normalizedAddress = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
+        return IPAddress.IsLoopback(normalizedAddress);
+    }
 }
