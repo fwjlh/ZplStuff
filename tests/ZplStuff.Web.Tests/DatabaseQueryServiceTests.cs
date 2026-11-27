@@ -45,6 +45,85 @@ public sealed class DatabaseQueryServiceTests
     }
 
     [Fact]
+    public void GetProfiles_ListsOnlySupportedNamedProfiles()
+    {
+        var settings = new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:Warehouse"] = "Data Source=warehouse.db",
+            ["DatabaseProviders:Warehouse"] = "Sqlite",
+            ["ConnectionStrings:Bad Name"] = "Data Source=ignored.db",
+            ["DatabaseProviders:Bad Name"] = "Sqlite",
+            ["ConnectionStrings:Legacy"] = "Server=example",
+            ["DatabaseProviders:Legacy"] = "Oracle"
+        };
+        var service = new DatabaseQueryService(new ConfigurationBuilder().AddInMemoryCollection(settings).Build());
+
+        var profile = Assert.Single(service.GetProfiles());
+
+        Assert.Equal("Warehouse", profile.Name);
+        Assert.Equal("Sqlite", profile.Provider);
+    }
+
+    [Fact]
+    public async Task QueryAsync_RejectsInvalidProfileName()
+    {
+        var service = CreateService(Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".db"));
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.QueryAsync(
+            new DatabaseQueryRequest("Bad Name", "SELECT 1", new Dictionary<string, string?>()),
+            CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task QueryAsync_RejectsQueryAboveOneHundredThousandCharacters()
+    {
+        var service = CreateService(Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".db"));
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.QueryAsync(
+            new DatabaseQueryRequest("Test", "SELECT " + new string('x', 100_001), new Dictionary<string, string?>()),
+            CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task QueryAsync_RejectsMoreThanOneHundredParameters()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+            var parameters = Enumerable.Range(0, 101)
+                .ToDictionary(index => "Value" + index, index => (string?)index.ToString());
+
+            await Assert.ThrowsAsync<ArgumentException>(() => service.QueryAsync(
+                new DatabaseQueryRequest("Test", "SELECT 1", parameters), CancellationToken.None));
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
+    [Fact]
+    public async Task QueryAsync_RejectsDuplicateColumnNames()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.QueryAsync(
+                new DatabaseQueryRequest("Test", "SELECT 1 AS Value, 2 AS value", new Dictionary<string, string?>()),
+                CancellationToken.None));
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
+    [Fact]
     public async Task QueryAsync_RejectsMissingProfile()
     {
         var service = CreateService(Path.Combine(Path.GetTempPath(), "not-created-" + Guid.NewGuid() + ".db"));
