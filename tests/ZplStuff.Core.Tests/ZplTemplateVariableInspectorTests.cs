@@ -45,6 +45,27 @@ public sealed class ZplTemplateVariableInspectorTests
     }
 
     [Fact]
+    public void Inspect_OverlongVariableName_IgnoresPlaceholder()
+    {
+        var name = "A" + new string('B', 128);
+
+        Assert.Empty(ZplTemplateVariableInspector.Inspect("{{" + name + "}}"));
+    }
+
+    [Fact]
+    public void Inspect_MoreThanFiveHundredUniqueVariables_RejectsTemplate()
+    {
+        var template = string.Join(
+            " ",
+            Enumerable.Range(0, 501).Select(index => "{{Variable" + index + "}}"));
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateVariableInspector.Inspect(template));
+
+        Assert.Contains("500 variables", exception.Message);
+    }
+
+    [Fact]
     public void Inspect_EmptyTemplate_ReturnsNoVariables()
     {
         Assert.Empty(ZplTemplateVariableInspector.Inspect(string.Empty));
