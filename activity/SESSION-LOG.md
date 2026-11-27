@@ -361,3 +361,9 @@
 - Added Ctrl/Command+S to download the current source as `label.zpl`, Ctrl/Command+O to open a local ZPL/text file, and Ctrl/Command+Enter to request a fresh local preview.
 - Displayed the shortcuts in the editor footer.
 - The shortcut handlers prevent the browser's default save/open actions only for the supported editor commands.
+
+## Template variable bound consistency — 2026-11-27
+
+- Found a mismatch during review: variable discovery accepted unbounded placeholder names and more than 500 unique names, while substitution rejected names over 128 characters and more than 500 supplied values.
+- Tightened the shared placeholder regex to the same 1–128 character identifier limit and added a 500-unique-variable guard to discovery.
+- Added regression tests for 129-character placeholders and 501 unique placeholders; documented the limits.
