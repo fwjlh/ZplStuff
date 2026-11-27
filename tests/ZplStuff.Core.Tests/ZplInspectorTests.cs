@@ -1,3 +1,4 @@
+using Xunit;
 using ZplStuff.Core;
 namespace ZplStuff.Core.Tests;
 public sealed class ZplInspectorTests
