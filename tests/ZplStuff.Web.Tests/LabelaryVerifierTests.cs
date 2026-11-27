@@ -1,0 +1,66 @@
+using System.Net;
+using System.Net.Http.Headers;
+using Xunit;
+using ZplStuff.Web.Rendering;
+
+namespace ZplStuff.Web.Tests;
+
+public sealed class LabelaryVerifierTests
+{
+    [Fact]
+    public async Task Verify_ValidRequest_PostsZplAndReturnsRemotePng()
+    {
+        const string zpl = "^XA^FO20,20^A0N,30,30^FDVERIFY^FS^XZ";
+        var png = new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 };
+        HttpMethod? method = null;
+        string? address = null;
+        string? body = null;
+        string? contentType = null;
+        var handler = new StubHttpMessageHandler(async (request, cancellationToken) =>
+        {
+            method = request.Method;
+            address = request.RequestUri?.ToString();
+            body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            contentType = request.Content.Headers.ContentType?.MediaType;
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(png)
+            };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            response.Headers.Add("X-Total-Count", "2");
+            return response;
+        });
+        using var client = new HttpClient(handler);
+
+        var result = await LabelaryVerifier.VerifyAsync(
+            client, new RenderRequest(zpl, 4, 6, 203), CancellationToken.None);
+
+        Assert.Equal(HttpMethod.Post, method);
+        Assert.Contains("/8dpmm/labels/4x6/0", address ?? string.Empty);
+        Assert.Equal(zpl, body);
+        Assert.Equal("application/x-www-form-urlencoded", contentType);
+        Assert.Equal(2, result.LabelCount);
+        Assert.Equal(png, Convert.FromBase64String(result.ImageBase64));
+    }
+
+    [Fact]
+    public async Task Verify_HeightAboveLabelaryLimit_RejectsBeforeNetwork()
+    {
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+            throw new InvalidOperationException("The network must not be called.")));
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+            LabelaryVerifier.VerifyAsync(
+                client, new RenderRequest("^XA^XZ", 4, 16, 203), CancellationToken.None));
+
+        Assert.Contains("height", exception.Message);
+    }
+
+    private sealed class StubHttpMessageHandler(
+        Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken) => send(request, cancellationToken);
+    }
+}
