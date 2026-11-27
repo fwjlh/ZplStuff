@@ -23,7 +23,7 @@
 - [ ] Typed variable catalogue, formatting rules and template validation.
 - [x] SQL Server and SQLite read-only query adapters with parameterized values.
 - [x] XLS and XLSX first-worksheet import.
-- [ ] Encrypted credential/profile storage.
+- [x] Password-encrypted local database profile storage and lock/unlock.
 - [ ] Authentication and authorization before network-hosted use.
 
 ## Printing and packaging
