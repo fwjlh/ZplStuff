@@ -165,3 +165,10 @@
 - Reduced template history to 100 versions per definition and added a 500 MB total storage quota across the template data directory.
 - Save projects the JSON snapshot/current-file size before writing and rejects a save that would exceed the quota.
 - Added a 100-version boundary test. Test is written but NOT RUN.
+
+## Template substitution memory bounds — 2026-11-27
+
+- Reworked placeholder substitution to append bounded spans rather than use an unbounded regex replacement result.
+- Added identifier validation, case-insensitive duplicate detection, 1 MB combined variable data cap and 5 MB substituted output cap.
+- Added tests for invalid/duplicate identifiers, variable-data cap and repeated-placeholder output expansion.
+- Tests remain NOT RUN pending a .NET 10 SDK environment.
