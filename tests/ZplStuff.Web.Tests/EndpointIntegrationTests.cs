@@ -194,6 +194,13 @@ public sealed class EndpointIntegrationTests
             "/api/data/profiles/unlock", new { password = "short" });
         Assert.Equal(HttpStatusCode.BadRequest, unlock.StatusCode);
 
+        using var lockedSave = await host.Client.PostAsJsonAsync(
+            "/api/data/profiles", new { name = "Warehouse", provider = "Sqlite", connectionString = "Data Source=warehouse.db" });
+        Assert.Equal(HttpStatusCode.Conflict, lockedSave.StatusCode);
+
+        using var profiles = await host.Client.GetAsync("/api/data/profiles");
+        Assert.Equal(HttpStatusCode.OK, profiles.StatusCode);
+
         using var locked = await host.Client.PostAsync("/api/data/profiles/lock", null);
         Assert.Equal(HttpStatusCode.OK, locked.StatusCode);
     }
@@ -249,10 +256,10 @@ public sealed class EndpointIntegrationTests
             });
             builder.WebHost.UseTestServer();
             builder.Services.AddSingleton(new TemplateDefinitionStore(directory));
-            builder.Services.AddSingleton(new DatabaseProfileStore(directory));
+            builder.Services.AddSingleton(_ => new DatabaseProfileStore(directory));
             builder.Services.AddSingleton<DatabaseQueryService>();
             builder.Services.AddSingleton<ExcelWorkbookReader>();
-            builder.Services.AddSingleton(new PrinterProfileStore(directory));
+            builder.Services.AddSingleton(_ => new PrinterProfileStore(directory));
             builder.Services.AddSingleton<PrinterService>();
             builder.Services.AddHttpClient("Labelary").ConfigurePrimaryHttpMessageHandler(() => new FakeLabelaryHandler(labelaryStatus, timeout));
             var app = builder.Build();
