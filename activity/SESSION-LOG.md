@@ -1063,3 +1063,11 @@
 - Corrected tokenizer state handling so `^CC` and `^CT` only change the command/control prefixes when the commands are introduced by the active command prefix.
 - Control-prefixed `~CC` and `~CT` no longer mutate parser state merely because their two-character command codes match. Added regressions that verify subsequent `^FO` and `~HS` commands still use the correct introducers.
 - Tests are authored and committed but not executed; .NET 10 build/test verification remains outstanding.
+
+
+## Control-token-safe barcode expectation extraction — 2026-11-28
+
+- Updated the barcode expectation extractor to distinguish command-prefixed field commands from control-prefixed tokens with the same two-character code.
+- Control-prefixed `~FD`, `~FV`, `~FH` and `~FS` are ignored when locating barcode field data and its terminator. Control-prefixed `~CT` no longer changes the control-prefix collision checks for `^FH`.
+- Added regression tests with decoy control tokens before the real `^FD` payload and with a control-prefixed `~CT` ahead of a valid hexadecimal field. These prevent false expected values and false inconclusive outcomes.
+- Tests are authored and committed but unexecuted; .NET 10 verification remains outstanding.
