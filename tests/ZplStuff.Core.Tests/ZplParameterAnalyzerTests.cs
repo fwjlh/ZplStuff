@@ -47,6 +47,14 @@ public sealed class ZplParameterAnalyzerTests
     }
 
     [Fact]
+    public void Inspect_CommandLookingTextInsideFieldData_IsNotValidatedAsACommand()
+    {
+        var result = ZplInspector.Inspect("^XA^FO10,20^FDliteral ^FObad,20^FS^XZ");
+
+        Assert.DoesNotContain(result.Diagnostics, diagnostic => diagnostic.Code == "ZPL006");
+    }
+
+    [Fact]
     public void Inspect_CustomCommandPrefix_ValidatesFieldOriginParameters()
     {
         var result = ZplInspector.Inspect("^CC!!XA!FO10,20!FDText!FS!XZ");
