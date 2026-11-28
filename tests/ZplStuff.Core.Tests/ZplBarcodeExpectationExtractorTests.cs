@@ -174,6 +174,28 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_HexadecimalFieldEncoding_UsesControlPrefixDeclaredBeforeLabel()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^CT#^XA^BCN,100,Y,N,N^FH#^FDABC#2D123^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("conflicts", expectation.Limitation ?? string.Empty);
+    }
+
+    [Fact]
+    public void Extract_HexadecimalFieldEncoding_AllowsFormerDefaultPrefixWhenBothPrefixesChange()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^CC!!CT# !XA!BCN,100,Y,N,N!FH~!FDABC~2D123!FS!XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Equal("ABC-123", expectation.Value);
+        Assert.Null(expectation.Limitation);
+    }
+
+    [Fact]
     public void Extract_HexadecimalFieldEncoding_NonAsciiByteRemainsInconclusive()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
