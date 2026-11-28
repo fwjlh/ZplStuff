@@ -474,3 +474,9 @@
 - Configured the Core test project to copy fixtures to its output directory and added fixture-driven assertions for exact command sequences, command counts and format-structure diagnostics.
 - Updated the parsing guide to distinguish this initial regression corpus from an exhaustive printer-conformance suite.
 - The fixture tests are committed but NOT RUN: this environment has no .NET 10 SDK. They must be executed with the repository verification script on an SDK-enabled machine.
+
+
+## ZPL fixture corpus roadmap update — 2026-11-28
+
+- Marked the initial fixture-driven regression coverage complete and kept the broader printer-originated command/font/graphic compatibility corpus open as follow-up work.
+- Repository audit after the fixture commits: 89 tracked files, 61 source/script files, no source file above 25 KB, and no GitHub Actions workflow files.
