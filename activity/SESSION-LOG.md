@@ -585,3 +585,9 @@
 - .NET tests remain unexecuted in this environment because the .NET 10 SDK is not installed.
 
 - Extended Labelary verifier regression coverage to reject a PNG chunk whose declared length exceeds the response and to prove caller cancellation propagates rather than being converted into a remote-service error.
+
+## Validate PNG chunk checksums and dimensions — 2026-11-28
+
+- Strengthened the Labelary response parser to verify the CRC-32 checksum on every PNG chunk and reject zero-sized IHDR dimensions, in addition to the existing chunk-boundary, IHDR ordering and terminal IEND checks.
+- Replaced the earlier short PNG test bytes with a complete 1×1 RGBA PNG fixture whose chunk checksums were independently checked, then added a regression for a corrupted chunk checksum.
+- The verifier still deliberately performs bounded structural/integrity validation rather than full pixel decompression. The browser image decoder remains responsible for decoding pixel data.
