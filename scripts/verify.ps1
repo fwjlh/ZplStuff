@@ -25,5 +25,7 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
 
 & dotnet test $solution --no-build --no-restore --collect:"XPlat Code Coverage" --logger "console;verbosity=normal"
 if ($LASTEXITCODE -ne 0) { throw "dotnet test failed." }
+& node (Join-Path $PSScriptRoot "report-coverage.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Coverage report generation failed." }
 
-Write-Host "Build and tests completed. Coverage files are under each test project's TestResults directory."
+Write-Host "Build, tests and coverage reporting completed."
