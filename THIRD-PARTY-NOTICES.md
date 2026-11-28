@@ -47,7 +47,7 @@ These are known renderer/scanner transitive dependencies, not a complete resolve
 
 ## Known transitive dependency requiring release review
 
-| Package | Current resolved version previously reported | Licence position | Release status |
+| Package | Pinned version (restore not yet verified) | Licence position | Release status |
 |---|---:|---|---|
 | SixLabors.ImageSharp | 3.2.1 (central transitive pin) | Six Labors Split License; transitive dependency use is covered by its Apache-2.0 grant | Same-major security backport selected; verify resolved version and audit metadata on restore |
 
