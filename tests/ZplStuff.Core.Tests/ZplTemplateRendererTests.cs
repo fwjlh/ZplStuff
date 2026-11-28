@@ -43,6 +43,16 @@ public sealed class ZplTemplateRendererTests
         Assert.Equal("ADA LOVELACE ada lovelace 1,234.50 2026-11-28", result.Zpl);
     }
 
+    [Fact]
+    public void Render_NormalizesDateOffsetsToUtcForDeterministicOutput()
+    {
+        var result = ZplTemplateRenderer.Render(
+            "{{ShipDate|date:yyyy-MM-dd HH:mm}}",
+            new Dictionary<string, string?> { ["ShipDate"] = "2026-11-28T14:30:00+02:00" });
+
+        Assert.Equal("2026-11-28 12:30", result.Zpl);
+    }
+
     [Theory]
     [InlineData("{{Total|number:N2}}", "not-a-number")]
     [InlineData("{{ShipDate|date:yyyy-MM-dd}}", "not-a-date")]
