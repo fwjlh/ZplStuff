@@ -55,6 +55,21 @@ public sealed class BarcodeProofreadComparatorTests
     }
 
     [Fact]
+    public void Compare_DynamicExpectedField_DoesNotMislabelDecodedValueAsUnexpected()
+    {
+        var expected = new[] { new ZplBarcodeExpectation("BC", null, "Field uses ^FV variable data.") };
+        var detected = new[] { new DetectedBarcode("CODE_128", "RUNTIME_VALUE") };
+
+        var report = BarcodeProofreadComparator.Compare(expected, detected);
+
+        Assert.Equal("inconclusive", report.Verdict);
+        Assert.Equal(0, report.UnexpectedCount);
+        Assert.Equal(2, report.InconclusiveCount);
+        Assert.Contains(report.Findings, finding => finding.Value == "RUNTIME_VALUE"
+            && finding.Status == "inconclusive");
+    }
+
+    [Fact]
     public void Compare_NoBarcodeFields_ReturnsInconclusive()
     {
         var report = BarcodeProofreadComparator.Compare([], []);
