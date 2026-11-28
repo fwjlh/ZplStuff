@@ -9,8 +9,8 @@ using ZplStuff.Web.Proofreading;
 using ZplStuff.Web.Templates;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 11_000_000);
-builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 11_000_000);
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 12_000_000);
+builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 12_000_000);
 builder.Services.AddHttpClient("Labelary", client => client.Timeout = TimeSpan.FromSeconds(30));
 
 var dataDirectory = builder.Configuration["ZplStuff:DataDirectory"]
