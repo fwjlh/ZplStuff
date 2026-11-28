@@ -74,7 +74,8 @@ async function detectTemplateVariables(){
   document.querySelector("#template-data").value=JSON.stringify(values,null,2);
   const summary=variables.length===0
    ?"No valid {{placeholders}} found in the current ZPL."
-   :variables.map(variable=>variable.name+" ("+variable.occurrences+")").join(", ");
+   :variables.map(variable=>variable.name+" ["+variable.type+"] ("+variable.occurrences+")"
+    +(variable.formats.length?" · "+variable.formats.join(", "):"")).join(", ");
   status.textContent=variables.length+" variable(s) found; "+added+" empty value(s) added. "+summary;
  }catch(error){
   status.textContent=error.message;
