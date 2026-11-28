@@ -272,6 +272,8 @@ if (!readFileSync(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoin
 const loopbackMiddleware = readFileSync(join(root, "src", "ZplStuff.Web", "Security", "LoopbackOnlyMiddleware.cs"), "utf8");
 if (!loopbackMiddleware.includes('IsAllowedBrowserOrigin(context.Request.Headers["Origin"].ToString())')) errors.push("Loopback middleware must validate browser Origin headers.");
 if (!loopbackMiddleware.includes("IsCrossSiteFetch(context.Request.Headers)")) errors.push("Loopback middleware must reject cross-site Fetch Metadata.");
+if (!loopbackMiddleware.includes("parsed.Port == requestPort")) errors.push("Loopback middleware must reject cross-origin loopback ports.");
+if (!loopbackMiddleware.includes("parsed.Scheme, requestScheme")) errors.push("Loopback middleware must require the same browser request scheme.");
 if (styles.includes("fonts.googleapis.com")) {
     errors.push("styles.css must not require an external font service.");
 }
