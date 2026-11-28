@@ -135,7 +135,7 @@ public sealed partial class PrinterService(
             ? "unexpected-response"
             : identityFields is not null
                 ? "identified"
-                : identity.Value == "?"
+                : UnquoteSgdValue(identity.Value) == "?"
                     ? "unsupported"
                     : "inconclusive";
 
@@ -148,7 +148,7 @@ public sealed partial class PrinterService(
             identityFields?.ElementAtOrDefault(3),
             identityFields?.ElementAtOrDefault(4),
             status.Value,
-            status.Value == "?"
+            UnquoteSgdValue(status.Value) == "?"
                 ? "The printer does not expose zpl.system_status through this SGD interface."
                 : status.Value is null
                     ? "No system-status response was received. Some printer states or firmware may suppress or omit status replies."
@@ -182,14 +182,19 @@ public sealed partial class PrinterService(
             return (null, true);
 
         var value = Encoding.ASCII.GetString(response, 0, length).Trim();
-        if (value.Length >= 2 && value[0] == '"' && value[^1] == '"')
-            value = value[1..^1];
-
         return (value.Length == 0 ? null : value, false);
+    }
+
+    private static string? UnquoteSgdValue(string? value)
+    {
+        if (value is { Length: >= 2 } && value[0] == '"' && value[^1] == '"')
+            return value[1..^1];
+        return value;
     }
 
     private static string[]? ParseHostIdentification(string? value)
     {
+        value = UnquoteSgdValue(value);
         if (string.IsNullOrWhiteSpace(value) || value == "?")
             return null;
 
