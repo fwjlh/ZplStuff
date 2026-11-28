@@ -705,3 +705,13 @@
 
 
 - Refinement: variables used both without a format and with a typed number/date format are now classified as Mixed, rather than hiding the unformatted use. Added a regression test for this case.
+
+
+## Consolidated template validation — 2026-11-28
+
+- Added a Core validation service that reports malformed/unsupported placeholder formatting rules with exact source offsets and line/column positions.
+- Combined ZPL diagnostics and warnings with missing variables, unused sample values and invalid typed sample data in one validation result.
+- Exposed POST /api/templates/validate and added a dedicated Validate template action and results panel to the browser UI.
+- Validation is non-rendering and non-printing; stale responses are ignored when the ZPL or sample data changes.
+- Added Core tests for malformed formatting rules, exact locations, missing/unused values, ZPL structure errors, invalid typed values and valid templates.
+- Static browser syntax/selector checks remain required; .NET 10 compilation and xUnit execution are unavailable in this environment.
