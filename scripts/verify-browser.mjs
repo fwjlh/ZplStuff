@@ -63,6 +63,17 @@ for (const [required, label] of [
     }
 }
 
+for (const [required, label] of [
+    ["let databaseQuerySequence=0;", "database query sequencing"],
+    ["let databaseLabelSequence=0;", "database label preview sequencing"],
+    ["if(JSON.stringify(readDatabaseQueryRequest())!==requestSnapshot)return;", "stale database query rejection"],
+    ["sourceSnapshot!==editor.value", "stale database batch rejection"]
+]) {
+    if (!readFileSync(join(webRoot, "data-sources.js"), "utf8").includes(required)) {
+        errors.push("data-sources.js is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
