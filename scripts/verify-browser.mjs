@@ -224,7 +224,10 @@ for (const [required, label] of [
     ["overflow-y:auto", "scrollable source tool drawers"],
     [".preview-actions", "label export action layout"],
     [".proofread-panel", "barcode proof-read results panel"],
-    [".proofread-actions", "barcode report export controls"]
+    [".proofread-actions", "barcode report export controls"],
+    [".barcode-location-overlay.matched", "matched barcode location overlay"],
+    [".barcode-location-overlay.unexpected", "unexpected barcode location overlay"],
+    [".barcode-location-overlay.inconclusive", "inconclusive barcode location overlay"]
 ]) {
     if (!styles.includes(required)) errors.push("styles.css is missing " + label + ".");
 }
@@ -237,6 +240,10 @@ if (!appSource.includes('link.download="label-"+(selectedLabelIndex()+1)+".png"'
 if (!appSource.includes("const labelIndex=selectedLabelIndex();")) errors.push("app.js must use the selected page index for JPEG proof-reading and export.");
 if (!appSource.includes('report.verdict.toUpperCase()')) errors.push("app.js is missing the barcode comparison verdict.");
 if (!appSource.includes('finding.status.toUpperCase()')) errors.push("app.js is missing per-barcode proof-read findings.");
+if (!appSource.includes('renderBarcodeLocationOverlays(report.findings,renderModeInput.value,currentLabelIndex)')) errors.push("app.js must render barcode geometry on the selected local label.");
+if (!appSource.includes('labelIndex:index')) errors.push("app.js must associate whole-job findings with their label page.");
+const overlaySource = readFileSync(join(webRoot, "barcode-overlays.js"), "utf8");
+if (!overlaySource.includes('bounds.imageWidth') || !overlaySource.includes('bounds.imageHeight')) errors.push("barcode overlays must scale coordinates against the scanned image dimensions.");
 if (!appSource.includes('void proofreadAllLabels();')) errors.push("app.js must automatically proof-read every local rendered label.");
 if (!appSource.includes('void proofreadAllLabelary();')) errors.push("app.js must automatically proof-read every Labelary page.");
 if (!appSource.includes('for(let index=0;index<pageCount;index++)')) errors.push("app.js must iterate through every Labelary page in a multi-label job.");
