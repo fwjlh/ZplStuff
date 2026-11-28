@@ -113,6 +113,103 @@ public sealed partial class PrinterService(
         return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
             "The endpoint replied, but its response did not match the expected quoted Zebra SGD product-name format.", DateTimeOffset.UtcNow);
     }
+    public async Task<PrinterInspectionResult> InspectZebraAsync(
+        PrinterConnectionTestRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var profile = await profileStore.GetAsync(request.ProfileName, cancellationToken)
+            ?? TryGetConfiguredProfile(request.ProfileName)
+            ?? throw new ArgumentException("The selected printer profile is not configured.");
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+
+        // Each SGD GET is sent as a separate request on its own TCP connection.
+        // No ZPL format, setting mutation, print, or persistent configuration is sent.
+        var identity = await ReadSgdValueAsync(profile, "device.host_identification", timeout.Token);
+        var status = await ReadSgdValueAsync(profile, "zpl.system_status", timeout.Token);
+        var identityFields = ParseHostIdentification(identity.Value);
+
+        var outcome = identity.TooLarge || status.TooLarge
+            ? "unexpected-response"
+            : identityFields is not null
+                ? "identified"
+                : identity.Value == "?"
+                    ? "unsupported"
+                    : "inconclusive";
+
+        return new PrinterInspectionResult(
+            profile.Name,
+            outcome,
+            identityFields?.ElementAtOrDefault(0),
+            identityFields?.ElementAtOrDefault(1),
+            identityFields?.ElementAtOrDefault(2),
+            identityFields?.ElementAtOrDefault(3),
+            identityFields?.ElementAtOrDefault(4),
+            status.Value,
+            status.Value == "?"
+                ? "The printer does not expose zpl.system_status through this SGD interface."
+                : status.Value is null
+                    ? "No system-status response was received. Some printer states or firmware may suppress or omit status replies."
+                    : "System status is returned as raw firmware-defined flags; it is not interpreted as proof that a print job will succeed.",
+            DateTimeOffset.UtcNow);
+    }
+
+    private static async Task<(string? Value, bool TooLarge)> ReadSgdValueAsync(
+        PrinterProfile profile,
+        string setting,
+        CancellationToken cancellationToken)
+    {
+        using var client = new TcpClient { NoDelay = true };
+        await client.ConnectAsync(profile.Host, profile.Port, cancellationToken);
+        await using var stream = client.GetStream();
+        var command = Encoding.ASCII.GetBytes("! U1 getvar \"" + setting + "\"\\r\\n");
+        await stream.WriteAsync(command, cancellationToken);
+        await stream.FlushAsync(cancellationToken);
+
+        var response = new byte[512];
+        var length = 0;
+        while (length < response.Length)
+        {
+            var read = await stream.ReadAsync(response.AsMemory(length, 1), cancellationToken);
+            if (read == 0 || response[length] == (byte)'\\n')
+                break;
+            length += read;
+        }
+
+        if (length == response.Length)
+            return (null, true);
+
+        var value = Encoding.ASCII.GetString(response, 0, length).Trim();
+        if (value.Length >= 2 && value[0] == '"' && value[^1] == '"')
+            value = value[1..^1];
+
+        return (value.Length == 0 ? null : value, false);
+    }
+
+    private static string[]? ParseHostIdentification(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value == "?")
+            return null;
+
+        var fields = value.Split(',');
+        if (fields.Length != 5 || fields.Any(field => string.IsNullOrWhiteSpace(field)))
+            return null;
+
+        var model = fields[0].Trim();
+        var firmware = fields[1].Trim();
+        var dotsPerMillimetre = fields[2].Trim();
+        var memory = fields[3].Trim();
+        var options = fields[4].Trim();
+        if (model.Length > 64 || firmware.Length > 64 || dotsPerMillimetre.Length > 8
+            || memory.Length > 32 || options.Length > 128
+            || fields.Any(field => field.Any(character => character < ' ' || character > '~')))
+            return null;
+
+        return [model, firmware, dotsPerMillimetre, memory, options];
+    }
+
     public async Task<PrinterSendResult> SendTestLabelAsync(
         PrinterTestPrintRequest request,
         CancellationToken cancellationToken)
