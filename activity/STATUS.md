@@ -50,7 +50,8 @@ Latest activity-log commit: `778659b5dc808b7e87232169e4f1a0538bc96ab2`
 
 - Core tests for ZPL barcode extraction, QR mode handling, GTIN/UPC-E check digits, ASCII `^FH` decoding/custom indicators and malformed-escape handling, Code 128 mode-N subset and invocation normalization, unsupported formats, dynamic fields, and multi-label selection.
 - Web tests for pass/fail/inconclusive comparison, duplicate values, wrong symbology, unexpected barcodes and ZPL field-number diagnostics.
-- Scanner tests for invalid input, oversize images, text-only labels, rendered Code 128 PNG and JPEG decoding.
+- Scanner tests for invalid input, oversize images, text-only labels, rendered Code 128 PNG and JPEG decoding, and approximate barcode image bounds.
+- Comparator tests for carrying decoded image bounds into matched findings.
 - Endpoint tests for a rendered Code 128 pass, content mismatch and selected-label handling in multi-label jobs.
 - Template preview integration assertion that the endpoint returns the exact substituted ZPL.
 - Browser static verifier assertions for automatic checks, page selection, substituted source binding, JPEG proof-reading, whole-job Labelary scanning and safe JSON/CSV report exports.
