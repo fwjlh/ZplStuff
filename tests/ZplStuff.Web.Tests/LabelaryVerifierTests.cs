@@ -126,6 +126,42 @@ public sealed class LabelaryVerifierTests
             LabelaryVerifier.VerifyAsync(client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
     }
 
+
+    [Fact]
+    public async Task Verify_PngChunkLengthBeyondResponse_RejectsResponse()
+    {
+        var malformedPng = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5ZkAAAAASUVORK5CYII=");
+        malformedPng[8] = 0x7f;
+        malformedPng[9] = 0xff;
+        malformedPng[10] = 0xff;
+        malformedPng[11] = 0xff;
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(malformedPng)
+            };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            return Task.FromResult(response);
+        }));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            LabelaryVerifier.VerifyAsync(client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Verify_CancelledRequest_PropagatesCancellation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        using var client = new HttpClient(new StubHttpMessageHandler((_, token) =>
+            Task.FromCanceled<HttpResponseMessage>(token)));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            LabelaryVerifier.VerifyAsync(
+                client, new RenderRequest("^XA^XZ", 4, 6, 203), cancellation.Token));
+    }
+
     [Fact]
     public async Task Verify_ResponseAboveTwentyMegabytes_RejectsBeforeReading()
     {
