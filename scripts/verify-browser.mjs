@@ -236,6 +236,7 @@ if (!appSource.includes('void proofreadCurrentLabel();')) errors.push("app.js mu
 if (!appSource.includes('renderedZplSource')) errors.push("app.js must retain the exact ZPL source associated with the rendered image.");
 if (!appSource.includes('proofreadImage(imageBase64,sourceSnapshot,labelIndex,"JPEG export")')) errors.push("app.js must proof-read the actual JPEG export before download.");
 if (!appSource.includes('readBlobAsBase64(blob)')) errors.push("app.js is missing JPEG image data conversion for proof-reading.");
+if (!appSource.includes('proofreadImage(imageBase64,sourceSnapshot,labelIndex,"JPEG export")')) errors.push("app.js must verify the JPEG bytes before the download action.");
 if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes('result.renderedZpl')) errors.push("templates.js must pass substituted ZPL into barcode proof-reading.");
 if (!readFileSync(join(webRoot, "data-sources.js"), "utf8").includes('result.renderedZpl')) errors.push("data-sources.js must pass substituted ZPL into barcode proof-reading.");
 if (!appSource.includes('canvas.toBlob(resolve,"image/jpeg",0.92)')) errors.push("app.js is missing local JPEG export.");
