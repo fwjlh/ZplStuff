@@ -464,7 +464,8 @@ function exportProofreadCsv(){
 }
 function csvCell(value){
  let text=String(value);
- if(["=","+","@","-","\t","\r"].includes(text[0]))text="'"+text;
+ const firstNonWhitespace=text.trimStart()[0];
+ if(["=","+","@","-"].includes(firstNonWhitespace)||["\t","\r","\n"].includes(text[0]))text="'"+text;
  return '"'+text.replaceAll('"','""')+'"';
 }
 function downloadReport(content,fileName,contentType){
