@@ -22,7 +22,7 @@ Latest recorded main commit: `9f8bb1de67a0c69d5924898a4158162ed01fc0d6`
 - Template/database preview endpoints return substituted ZPL so the comparison checks the actual row/sample values, not unresolved placeholders.
 - Report verdicts: `passed`, `failed`, `inconclusive`, and `no-barcodes`.
 - Findings distinguish matched, missing, unexpected and inconclusive values.
-- Multi-label checks are page-specific. Visit each page to check every label in the job.
+- Local renderer proof-reading automatically scans every returned image and reports findings by label. Labelary online mode checks the currently displayed page as the user navigates.
 - Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A and Data Matrix command mappings.
 - QR mode prefixes and generated EAN-8/EAN-13/UPC-A check digits are normalized.
 - Dynamic `^FV`, `^FH` hexadecimal data, Code 128 subset/function control sequences, UPC-E check-digit rules and unimplemented barcode commands are reported as inconclusive rather than false failures.
@@ -51,6 +51,6 @@ Latest recorded main commit: `9f8bb1de67a0c69d5924898a4158162ed01fc0d6`
 1. On a .NET 10 machine, run `dotnet restore`, `dotnet build`, `dotnet test` and `node scripts/verify-browser.mjs`.
 2. Fix every compile, test and browser-verifier failure; measure line and branch coverage.
 3. Add correct UPC-E and `^FH`/dynamic-field comparison support without guessing; expand command mapping tests from real ZPL samples.
-4. Add a whole-job multi-label proof-read report so users do not need to visit each page manually.
+4. Extend whole-job proof-reading to Labelary mode and add an aggregate result export.
 5. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings.
 6. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
