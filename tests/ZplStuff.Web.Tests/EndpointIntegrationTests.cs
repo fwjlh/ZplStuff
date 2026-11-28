@@ -78,6 +78,11 @@ public sealed class EndpointIntegrationTests
         Assert.NotNull(updated);
         Assert.Equal(2, updated.Version);
 
+        using var listResponse = await host.Client.GetAsync("/api/templates");
+        Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
+        using var listJson = await listResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains(listJson.EnumerateArray(), item => item.GetProperty("id").GetString() == saved.Id);
+
         using var versionsResponse = await host.Client.GetAsync($"/api/templates/{saved.Id}/versions");
         Assert.Equal(HttpStatusCode.OK, versionsResponse.StatusCode);
         var versions = await versionsResponse.Content.ReadFromJsonAsync<JsonElement>();
@@ -88,6 +93,11 @@ public sealed class EndpointIntegrationTests
         var historical = await historicalResponse.Content.ReadFromJsonAsync<TemplatePayload>(JsonOptions);
         Assert.NotNull(historical);
         Assert.Contains("First", historical.Zpl);
+
+        using var invalidVersion = await host.Client.GetAsync($"/api/templates/{saved.Id}/versions/0");
+        Assert.Equal(HttpStatusCode.BadRequest, invalidVersion.StatusCode);
+        using var missingRestore = await host.Client.PostAsync($"/api/templates/{saved.Id}/restore/99", null);
+        Assert.Equal(HttpStatusCode.NotFound, missingRestore.StatusCode);
 
         using var restoreResponse = await host.Client.PostAsync($"/api/templates/{saved.Id}/restore/1", null);
         Assert.Equal(HttpStatusCode.OK, restoreResponse.StatusCode);
