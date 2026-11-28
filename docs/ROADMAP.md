@@ -8,6 +8,7 @@
 - [x] Editor keyboard shortcuts for open, save and preview.
 - [x] Debounced live preview with stale-request cancellation, duplicate-timer prevention and accessible status announcements.
 - [x] Safe ZPL file loading with size limits, read-error handling and stale-reader cancellation; verification flushes a pending preview instead of cancelling itself.
+- [x] Ignore stale saved-template, version-list and template-load responses when users change selections quickly.
 - [x] Health and local render endpoints with empty/null-source validation handled as client errors.
 - [x] BinaryKits.Zpl.Viewer local renderer integration.
 - [x] Initial renderer validation and PNG smoke tests written.
