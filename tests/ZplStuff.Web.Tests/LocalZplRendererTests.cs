@@ -96,6 +96,17 @@ public sealed class LocalZplRendererTests
         Assert.Contains("20 labels", exception.Message);
     }
 
+
+    [Fact]
+    public void Render_LabelStartTextInsideFieldData_DoesNotCountAsAdditionalLabels()
+    {
+        var zpl = "^XA^FO10,10^FD" + string.Concat(Enumerable.Repeat("^XA", 21)) + "^FS^XZ";
+
+        var result = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203));
+
+        Assert.Single(result.ImagesBase64);
+    }
+
     [Fact]
     public void Render_TwoCompleteLabels_ReturnsTwoPngImages()
     {
