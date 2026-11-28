@@ -428,3 +428,11 @@
 - Unterminated field payloads produce a diagnostic at the original field command location and stop token scanning rather than guessing where command parsing should resume.
 - Added regression cases for embedded caret/tilde sequences, field variables, comments, unterminated payloads and multiline terminator positions.
 - This remains a deliberately bounded first lexical layer: custom command delimiters, ^FH escape decoding and full command parameter grammar are not yet implemented. .NET build/tests remain NOT RUN in this environment.
+
+
+## ZPL delimiter and graphic-field support — 2026-11-28
+
+- Extended the tokenizer to track the configurable command and control prefixes changed by ^CC and ^CT, so subsequent commands are recognized under the new delimiters.
+- Added graphic-field (^GF) payload handling alongside ^FD, ^FV and ^FX; command-looking bytes inside graphic data are no longer misclassified.
+- Added regression tests for custom command prefixes, custom control prefixes and graphic payload boundaries.
+- These additions improve lexical compatibility but do not claim complete ZPL II grammar coverage. Runtime compilation and xUnit execution are still pending a .NET 10 SDK.
