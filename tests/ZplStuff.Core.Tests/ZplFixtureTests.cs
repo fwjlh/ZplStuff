@@ -9,6 +9,9 @@ public sealed class ZplFixtureTests
     [InlineData("basic-text.zpl", 6)]
     [InlineData("custom-command-prefix.zpl", 6)]
     [InlineData("graphic-field.zpl", 4)]
+    [InlineData("barcode-code128.zpl", 6)]
+    [InlineData("qr-code.zpl", 6)]
+    [InlineData("graphic-box.zpl", 5)]
     [InlineData("multiple-labels.zpl", 10)]
     public void Inspect_RealWorldFixture_HasExpectedCommandsAndValidStructure(string fixtureName, int expectedCommandCount)
     {
@@ -41,6 +44,9 @@ public sealed class ZplFixtureTests
         AssertCommandSequence("basic-text.zpl", ["XA", "FO", "A0", "FD", "FS", "XZ"]);
         AssertCommandSequence("custom-command-prefix.zpl", ["XA", "CC", "FO", "FD", "FS", "XZ"]);
         AssertCommandSequence("graphic-field.zpl", ["XA", "GF", "FS", "XZ"]);
+        AssertCommandSequence("barcode-code128.zpl", ["XA", "FO", "BC", "FD", "FS", "XZ"]);
+        AssertCommandSequence("qr-code.zpl", ["XA", "FO", "BQ", "FD", "FS", "XZ"]);
+        AssertCommandSequence("graphic-box.zpl", ["XA", "FO", "GB", "FS", "XZ"]);
         AssertCommandSequence("multiple-labels.zpl", ["XA", "FO", "FD", "FS", "XZ", "XA", "FO", "FD", "FS", "XZ"]);
     }
 
