@@ -16,6 +16,10 @@ dotnet run --project src/ZplStuff.Web
 
 The profile name shown in the browser is `PackingBench`. `GET /api/printers` returns the name, host, port and whether the profile is saved so the local profile editor can populate its fields. The test-print request itself accepts only a profile name, never an arbitrary host.
 
+## Check connectivity without printing
+
+Select a printer profile and choose **Test connection (no print)** to open and close a TCP connection to its configured host and port. The request sends no ZPL or other payload and has a three-second timeout. A successful check proves only that the TCP port accepted a connection at that moment; it does not identify the printer model, confirm ZPL support, report media/sensor state or prove that the printer is ready to print.
+
 ## Send a test label
 
 1. Check the local preview and verify the ZPL.
