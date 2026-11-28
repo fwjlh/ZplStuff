@@ -19,7 +19,7 @@ Open the local URL printed by ASP.NET Core. For a full restore/build/test run wi
 
 - Split ZPL editor and local PNG preview using BinaryKits.Zpl.Viewer.
 - Export the selected rendered label as PNG or JPEG; the exact JPEG export is proof-read before it is downloaded.
-- Automatically proof-read each selected rendered label locally with ZXing.Net and compare decoded values against the exact ZPL source used to render it.
+- Automatically proof-read every locally rendered label with ZXing.Net and compare decoded values against the exact ZPL source used to render it.
 - Report matched, missing, unexpected and inconclusive barcodes with an overall pass/fail/inconclusive verdict; local multi-label jobs are checked page-by-page automatically.
 - Label width, height and DPI controls.
 - Open local .zpl/.txt files and save .zpl.
