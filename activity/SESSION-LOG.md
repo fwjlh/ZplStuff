@@ -543,3 +543,9 @@
 - Added a malformed field-origin fixture to the checked-in corpus and a fixture test that asserts the stable ZPL006 diagnostic and exact command offset, line and column.
 - Added a multiline regression test proving that the parameter analyzer reports the field-origin command's exact source location after a newline.
 - The fixture copy rule already covers all `Fixtures/**/*.zpl` files, so the new sample is included automatically in test output.
+
+
+## Field-data isolation regression — 2026-11-28
+
+- Added a parameter-validation regression proving command-looking `^FO` text inside `^FD` payload is treated as field data and is not misdiagnosed as a real command.
+- This exercises the integration boundary between lexical payload skipping and the new command-specific analyzer.
