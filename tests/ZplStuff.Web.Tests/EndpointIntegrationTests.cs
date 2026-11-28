@@ -281,6 +281,8 @@ public sealed class EndpointIntegrationTests
         Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
         using var previewJson = JsonDocument.Parse(await preview.Content.ReadAsStringAsync());
         Assert.True(previewJson.RootElement.GetProperty("imagesBase64").GetArrayLength() > 0);
+        Assert.Equal("^XA^FO20,20^A0N,30,30^FDPreview^FS^XZ",
+            previewJson.RootElement.GetProperty("renderedZpl").GetString());
 
         using var invalidPreview = await host.Client.PostAsJsonAsync(
             "/api/templates/preview",
