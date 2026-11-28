@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using ZplStuff.Core;
 
@@ -12,6 +13,7 @@ public sealed partial class PrinterService(
 {
     private const int MaximumZplCharacters = 1_000_000;
     private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ConnectionTestTimeout = TimeSpan.FromSeconds(3);
 
     [GeneratedRegex(@"\{\{[^}]+\}\}", RegexOptions.CultureInvariant)]
     private static partial Regex UnresolvedPlaceholderPattern();
@@ -33,6 +35,26 @@ public sealed partial class PrinterService(
         return profiles.Values
             .OrderBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
+    }
+
+    public async Task<PrinterConnectionTestResult> TestConnectionAsync(
+        PrinterConnectionTestRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var profile = await profileStore.GetAsync(request.ProfileName, cancellationToken)
+            ?? TryGetConfiguredProfile(request.ProfileName)
+            ?? throw new ArgumentException("The selected printer profile is not configured.");
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(ConnectionTestTimeout);
+        using var client = new TcpClient { NoDelay = true };
+        var stopwatch = Stopwatch.StartNew();
+        await client.ConnectAsync(profile.Host, profile.Port, timeout.Token);
+        stopwatch.Stop();
+        return new PrinterConnectionTestResult(
+            profile.Name, profile.Host, profile.Port,
+            stopwatch.ElapsedMilliseconds, DateTimeOffset.UtcNow);
     }
 
     public async Task<PrinterSendResult> SendTestLabelAsync(
