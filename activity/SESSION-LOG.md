@@ -1030,3 +1030,11 @@
 - Rejects `Sec-Fetch-Site: cross-site` and other non-same-origin/non-`none` fetch contexts, reducing the risk of hostile websites triggering local actions such as printer test sends through a user's browser.
 - Preserves requests without an Origin header for local command-line/non-browser clients, while still enforcing Host and remote-address loopback checks.
 - Added middleware regression cases for hostile/opaque origins, loopback origins and cross-site Fetch Metadata, plus static-verifier assertions that guard the middleware checks. Tests/verifier are authored but not executed here.
+
+
+## Exact same-origin local API enforcement — 2026-11-28
+
+- Tightened the loopback browser-origin guard: merely sharing a loopback hostname is no longer sufficient. Origin scheme, host and effective port must exactly match the incoming request.
+- This closes the remaining browser-origin gap where a different local service/port or loopback alias could otherwise be treated as trusted. Cross-site/same-site Fetch Metadata remains rejected.
+- Added regression cases for a different port, scheme and loopback hostname, and static-verifier assertions for exact origin matching.
+- Updated the security guide. This remains defence in depth for local use, not user authentication or hosted deployment readiness. Tests are authored but not executed.
