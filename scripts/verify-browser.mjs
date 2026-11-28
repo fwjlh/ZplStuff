@@ -229,7 +229,9 @@ if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelaryLabelI
 if (!appSource.includes('renderModeInput.addEventListener("change"')) errors.push("app.js is missing renderer mode switching.");
 if (!appSource.includes('function scheduleEditorRender(){\n setOutputActionsEnabled(false);\n clearProofread();\n labelaryLabelIndex=0;')) errors.push("app.js must disable stale output actions, clear proof-read results and reset remote label navigation after source edits.");
 if (!appSource.includes('"/api/preview/proofread"')) errors.push("app.js is missing the local barcode proof-read request.");
-if (!appSource.includes('const labelIndex=renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex')) errors.push("app.js must compare the barcode against the currently selected label page.");
+if (!appSource.includes('function selectedLabelIndex(){\n return renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex;\n}')) errors.push("app.js must resolve the selected local or Labelary page index.");
+if (!appSource.includes('link.download="label-"+(selectedLabelIndex()+1)+".png"')) errors.push("app.js must name PNG exports with the selected label page number.");
+if (!appSource.includes("const labelIndex=selectedLabelIndex();")) errors.push("app.js must use the selected page index for JPEG proof-reading and export.");
 if (!appSource.includes('report.verdict.toUpperCase()')) errors.push("app.js is missing the barcode comparison verdict.");
 if (!appSource.includes('finding.status.toUpperCase()')) errors.push("app.js is missing per-barcode proof-read findings.");
 if (!appSource.includes('void proofreadAllLabels();')) errors.push("app.js must automatically proof-read every local rendered label.");
