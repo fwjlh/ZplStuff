@@ -20,6 +20,10 @@ Coverage collection is configured with Coverlet. The .NET 10 Microsoft Testing P
 
 **Current validation status:** the source and tests have been committed, but restore/build/test/coverage have not been executed in the current development environment because it has no .NET SDK. No passing status is claimed.
 
+The suite now includes ASP.NET Core TestServer integration tests for real HTTP status codes and response payloads across rendering, Labelary, template management/processing, database profiles, printer profiles, Excel import and test-print validation. These complement the route-registration test; they do not replace measured coverage.
+
+The browser source verifier is mandatory in both convenience scripts and checks JavaScript syntax, imports, referenced HTML IDs, duplicate IDs, Local/Labelary mode wiring and the 25 KB source-file limit.
+
 The repository also includes convenience scripts:
 
 - Windows PowerShell: `./scripts/verify.ps1`
