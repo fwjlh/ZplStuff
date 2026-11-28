@@ -265,6 +265,8 @@ if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes('result.render
 if (!readFileSync(join(webRoot, "data-sources.js"), "utf8").includes('result.renderedZpl')) errors.push("data-sources.js must pass substituted ZPL into barcode proof-reading.");
 if (!appSource.includes('canvas.toBlob(resolve,"image/jpeg",0.92)')) errors.push("app.js is missing local JPEG export.");
 if (!appSource.includes('control.addEventListener("change",()=>{labelaryLabelIndex=0;render();})')) errors.push("app.js must reset remote label navigation after dimension changes.");
+if (!readFileSync(join(webRoot, "printers.js"), "utf8").includes('"/api/printers/test-connection"')) errors.push("printers.js is missing the non-printing TCP connectivity check.");
+if (!readFileSync(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoints.cs"), "utf8").includes('"/api/printers/test-connection"')) errors.push("PrinterEndpoints is missing the non-printing connectivity route.");
 if (styles.includes("fonts.googleapis.com")) {
     errors.push("styles.css must not require an external font service.");
 }
