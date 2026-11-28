@@ -159,6 +159,7 @@ function openFile(event){
    return;
   }
   editor.value=source;
+  labelaryLabelIndex=0;
   render();
  });
  reader.addEventListener("error",()=>{
@@ -224,6 +225,7 @@ export async function render(){
  }
 }
 function scheduleEditorRender(){
+ labelaryLabelIndex=0;
  clearTimeout(editorRenderTimer);
  renderDiagnostics([],true);
  clearVerification();
@@ -244,12 +246,13 @@ async function verifyWithLabelary(){
 }
 editor.value=sample;
 editor.addEventListener("input",scheduleEditorRender);
-[widthInput,heightInput,dpiInput].forEach(control=>control.addEventListener("change",render));
+[widthInput,heightInput,dpiInput].forEach(control=>control.addEventListener("change",()=>{labelaryLabelIndex=0;render();}));
 document.querySelector("#save-button").addEventListener("click",save);
 document.querySelector("#open-button").addEventListener("click",()=>document.querySelector("#file-input").click());
 document.querySelector("#file-input").addEventListener("change",openFile);
 document.querySelector("#sample-button").addEventListener("click",()=>{
  editor.value=sample;
+ labelaryLabelIndex=0;
  render();
 });
 document.addEventListener("keydown",event=>{
