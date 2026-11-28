@@ -48,6 +48,40 @@ public sealed class ZplCommandTokenizerTests
     }
 
     [Fact]
+    public void Tokenize_BinaryGraphicField_UsesDeclaredByteCountInsteadOfSearchingForFs()
+    {
+        var binaryPayload = "A^FS~DG,B";
+        var source = "^XA^GFB," + binaryPayload.Length + "," + binaryPayload.Length + ",1," +
+            binaryPayload + "^FS^XZ";
+
+        var result = ZplCommandTokenizer.Tokenize(source);
+
+        Assert.Equal(["XA", "GF", "FS", "XZ"], result.Commands.Select(command => command.Code));
+        Assert.Equal(source.IndexOf(binaryPayload, StringComparison.Ordinal) + binaryPayload.Length,
+            result.Commands[2].Offset);
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
+    public void Tokenize_BinaryGraphicField_ReportsTruncatedPayload()
+    {
+        var result = ZplCommandTokenizer.Tokenize("^XA^GFB,12,12,1,short^FS^XZ");
+
+        Assert.Contains(result.Diagnostics, diagnostic =>
+            diagnostic.Code == "ZPL006" && diagnostic.Message.Contains("shorter", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Commands, command => command.Code == "FS");
+    }
+
+    [Fact]
+    public void Tokenize_AsciiGraphicField_StillUsesFieldTerminator()
+    {
+        var result = ZplCommandTokenizer.Tokenize("^XA^GFA,10,10,1,00112233^FS^XZ");
+
+        Assert.Equal(["XA", "GF", "FS", "XZ"], result.Commands.Select(command => command.Code));
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
     public void Tokenize_CustomCommandPrefix_IsUsedAfterCc()
     {
         var result = ZplCommandTokenizer.Tokenize("^XA^CC! !FO10,10 !FDdata !FS !XZ");
