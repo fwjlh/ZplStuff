@@ -17,6 +17,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 node "$root/scripts/verify-browser.mjs"
 dotnet restore "$root/ZplStuff.sln"
+node "$root/scripts/verify-licenses.mjs" "$root"
 dotnet build "$root/ZplStuff.sln" --no-restore
 dotnet test "$root/ZplStuff.sln" --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory "$root/TestResults" --logger "console;verbosity=normal"
 node "$root/scripts/report-coverage.mjs"
