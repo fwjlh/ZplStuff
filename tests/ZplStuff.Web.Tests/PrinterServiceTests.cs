@@ -181,7 +181,7 @@ public sealed class PrinterServiceTests
         Assert.Equal("12", result.PrintheadDotsPerMm);
         Assert.Equal("8192KB", result.Memory);
         Assert.Equal("Cutter", result.Options);
-        Assert.Equal("1,1,00000000,00000004,0,00000000,00000000", result.SystemStatusRaw);
+        Assert.Equal("\"1,1,00000000,00000004,0,00000000,00000000\"", result.SystemStatusRaw);
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class PrinterServiceTests
         Assert.Equal("unsupported", result.Outcome);
         Assert.Null(result.Model);
         Assert.Null(result.Firmware);
-        Assert.Equal("?", result.SystemStatusRaw);
+        Assert.Equal("\"?\"", result.SystemStatusRaw);
         Assert.Contains("does not expose", result.Detail);
     }
 
