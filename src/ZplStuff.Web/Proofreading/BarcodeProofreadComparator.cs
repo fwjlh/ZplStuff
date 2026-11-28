@@ -6,7 +6,8 @@ public sealed record BarcodeProofreadFinding(
     string Status,
     string Format,
     string Value,
-    string Message);
+    string Message,
+    BarcodeImageLocation? Location = null);
 
 public sealed record BarcodeProofreadReport(
     string Verdict,
@@ -73,7 +74,7 @@ public static class BarcodeProofreadComparator
             var message = hasUnresolvedExpectations
                 ? "Decoded value could belong to a ZPL field whose value cannot be statically interpreted."
                 : "A barcode was decoded but no matching static ZPL value was found.";
-            findings.Add(new BarcodeProofreadFinding(status, barcode.Format, barcode.Value, message));
+            findings.Add(new BarcodeProofreadFinding(status, barcode.Format, barcode.Value, message, barcode.Location));
         }
 
         if (hasUnresolvedExpectations)
