@@ -1117,3 +1117,10 @@
 - Updated the roadmap and lexical-analysis guide. Other national remapping sets and Asian conversion-table encodings remain deliberately unsupported; Zebra's tables are model/firmware/font dependent and are not guessed.
 - Source commits: `ea9bb1d9979390a60d3a14d475800cc02b5f4dfe`, `4bf2bc90e520d5fddea9219a3f686f88998f522b`; tests: `44e89977b2228de546f942b5bccab0347dd5bf16`, `fcff441c47d3395d7a37519fdf522746f166aa53`.
 - Tests remain unexecuted; the .NET 10 SDK is unavailable here.
+
+
+## Preserve raw SGD status response — 2026-11-28
+
+- A follow-up protocol review found that stripping one outer quote pair from every SGD result could alter the documented seven-field `zpl.system_status` CSV response when individual fields are quoted. The transport helper now preserves the exact trimmed response; only the model-identification parser unwraps its single quoted scalar. Unsupported status detection uses a separate normalized comparison while the UI receives the untouched response.
+- Updated service tests to assert exact quoted status payloads for both supported and unsupported replies. Updated README and security guidance for the new inspection action.
+- Commits: `df32cc51805f1f2b3b059643a13652590fb495ef` and `16f0a8d887414728db94713b44bb5fc42e9c7886`.
