@@ -53,3 +53,15 @@ The send operation has a five-second connection/write timeout and sends UTF-8 ZP
 - Profile names, host names and ports are validated before saving.
 - Exactly one label per test send.
 - The app is intended for localhost use until authentication and authorization are implemented.
+
+
+## Inspect Zebra model, firmware and system flags (opt-in)
+
+The **Inspect Zebra status (read-only)** action makes two separate SGD GET requests, each on its own TCP connection:
+
+- `device.host_identification` requests the model, firmware version, printhead resolution, memory and detected options (the equivalent of `~HI`).
+- `zpl.system_status` requests the system error/warning flag values (the equivalent of `~HQES`).
+
+Both are read-only GET operations. The app sends no `setvar`, `do`, label format, print command or configuration change. Responses are bounded to 512 bytes per query. The model/firmware fields are shown only when the response matches the documented five-field form; the system-status response is retained as raw firmware-defined flags rather than being translated into an oversimplified ready/not-ready claim.
+
+These SGD settings are firmware/model dependent. An unsupported setting, timeout or missing response is reported as unavailable/inconclusive, not as proof that the printer is not Zebra. This is a diagnostic snapshot, not a guarantee of media availability, job acceptance or print quality. The request is opt-in and should only be used against a printer endpoint you administer.
