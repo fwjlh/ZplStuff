@@ -197,6 +197,13 @@ for (const [required, label] of [
 ]) {
     if (!html.includes(required)) errors.push("index.html is missing " + label + ".");
 }
+for (const [required, label] of [
+    ['class="skip-link"', "keyboard skip link"],
+    ['aria-label="File and verification actions"', "named action navigation"],
+    ['id="workspace" aria-label="Label authoring workspace"', "named authoring workspace"]
+]) {
+    if (!html.includes(required)) errors.push("index.html is missing " + label + ".");
+}
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
