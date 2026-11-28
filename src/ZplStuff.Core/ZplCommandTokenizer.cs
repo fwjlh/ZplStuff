@@ -68,9 +68,17 @@ public static class ZplCommandTokenizer
             }
 
             if (code == "CC" && index < source.Length)
+            {
                 commandPrefix = source[index];
+                Advance(source[index], ref line, ref column);
+                index++;
+            }
             else if (code == "CT" && index < source.Length)
+            {
                 controlPrefix = source[index];
+                Advance(source[index], ref line, ref column);
+                index++;
+            }
         }
 
         return new ZplTokenization(commands, diagnostics);
