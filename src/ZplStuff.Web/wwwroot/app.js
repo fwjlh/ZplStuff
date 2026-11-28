@@ -17,6 +17,12 @@ let renderedAltText="Locally rendered ZPL label";
 let labelaryLabelCount=1;
 let labelaryLabelIndex=0;
 const renderModeInput=document.querySelector("#render-mode");
+const exportPngButton=document.querySelector("#export-png-button");
+const exportJpgButton=document.querySelector("#export-jpg-button");
+const proofreadButton=document.querySelector("#proofread-button");
+const proofreadPanel=document.querySelector("#proofread-panel");
+const proofreadSummary=document.querySelector("#proofread-summary");
+const proofreadResults=document.querySelector("#proofread-results");
 const sample="^XA\n^FO40,35^A0N,42,42^FDZPL STUFF^FS\n^FO40,100^GB560,3,3^FS\n^FO40,130^A0N,26,26^FDYour label starts here^FS\n^FO40,185^A0N,20,20^FDLocal preview workspace^FS\n^FO40,250^GB560,110,2^FS\n^FO58,275^A0N,22,22^FDORDER: 100042^FS\n^FO58,315^A0N,18,18^FDHANDLE WITH CARE^FS\n^XZ";
 
 export function currentRequest(){
@@ -83,12 +89,28 @@ function renderDiagnostics(diagnostics,pending=false){
   results.append(item);
  }
 }
+function setOutputActionsEnabled(enabled){
+ exportPngButton.disabled=!enabled;
+ exportJpgButton.disabled=!enabled;
+ proofreadButton.disabled=!enabled;
+}
+function currentImageBase64(){
+ const image=preview.querySelector("img");
+ if(!image?.src.startsWith("data:image/png;base64,"))return null;
+ return image.src.slice("data:image/png;base64,".length);
+}
+function clearProofread(){
+ proofreadPanel.hidden=true;
+ proofreadSummary.textContent="";
+ proofreadResults.replaceChildren();
+}
 function displayRenderedLabel(altText){
  preview.replaceChildren();
  const image=document.createElement("img");
  image.alt=altText+" "+(currentLabelIndex+1);
  image.src="data:image/png;base64,"+renderedImages[currentLabelIndex];
  preview.append(image);
+ setOutputActionsEnabled(true);
  const navigation=document.querySelector("#label-navigation");
  navigation.hidden=renderedImages.length<2;
  document.querySelector("#label-position").textContent="Label "+(currentLabelIndex+1)+" of "+renderedImages.length;
@@ -115,6 +137,7 @@ function displayLabelaryImage(result){
  image.alt="Labelary-rendered ZPL label "+(labelaryLabelIndex+1);
  image.src="data:image/png;base64,"+result.imageBase64;
  preview.append(image);
+ setOutputActionsEnabled(true);
  labelaryLabelCount=Math.max(1,Number(result.labelCount)||1);
  const navigation=document.querySelector("#label-navigation");
  navigation.hidden=labelaryLabelCount<2;
@@ -123,6 +146,8 @@ function displayLabelaryImage(result){
  document.querySelector("#next-label").disabled=labelaryLabelIndex>=labelaryLabelCount-1;
 }
 function showError(message,diagnostics=[]){
+ setOutputActionsEnabled(false);
+ clearProofread();
  renderDiagnostics(diagnostics);
  renderedImages=[];
  document.querySelector("#label-navigation").hidden=true;
@@ -132,6 +157,70 @@ function showError(message,diagnostics=[]){
  notice.textContent=message;
  preview.append(notice);
  setInspection("Preview unavailable");
+}
+function exportPng(){
+ const image=preview.querySelector("img");
+ if(!image)return;
+ const link=document.createElement("a");
+ link.href=image.src;
+ link.download="label-"+(currentLabelIndex+1)+".png";
+ link.click();
+}
+async function exportJpg(){
+ const image=preview.querySelector("img");
+ if(!image)return;
+ const canvas=document.createElement("canvas");
+ canvas.width=image.naturalWidth;
+ canvas.height=image.naturalHeight;
+ const context=canvas.getContext("2d");
+ if(!context)return;
+ context.fillStyle="#ffffff";
+ context.fillRect(0,0,canvas.width,canvas.height);
+ context.drawImage(image,0,0);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
+ if(!blob){setInspection("Could not export JPG");return;}
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="label-"+(currentLabelIndex+1)+".jpg";
+ link.click();
+ URL.revokeObjectURL(url);
+}
+async function proofreadCurrentLabel(){
+ const imageBase64=currentImageBase64();
+ if(!imageBase64)return;
+ proofreadButton.disabled=true;
+ proofreadPanel.hidden=false;
+ proofreadSummary.textContent="Scanning rendered image…";
+ proofreadResults.replaceChildren();
+ try{
+  const response=await fetch("/api/preview/proofread",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({imageBase64})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Barcode proof-reading failed.");
+  proofreadSummary.textContent=result.isReadable
+   ?"Found "+result.barcodes.length+" barcode(s)"
+   :"No supported barcode could be decoded";
+  if(!result.barcodes.length){
+   const item=document.createElement("li");
+   item.textContent="No readable barcode found in this label image.";
+   proofreadResults.append(item);
+  }
+  for(const barcode of result.barcodes){
+   const item=document.createElement("li");
+   const format=document.createElement("strong");
+   format.textContent=barcode.format+": ";
+   item.append(format,document.createTextNode(barcode.value));
+   proofreadResults.append(item);
+  }
+ }catch(error){
+  proofreadSummary.textContent=error.message;
+ }finally{
+  proofreadButton.disabled=false;
+ }
 }
 function save(){
  downloadTextFile(editor.value,"label.zpl");
@@ -225,6 +314,7 @@ export async function render(){
  }
 }
 function scheduleEditorRender(){
+ clearProofread();
  labelaryLabelIndex=0;
  clearTimeout(editorRenderTimer);
  renderDiagnostics([],true);
@@ -271,6 +361,9 @@ document.addEventListener("keydown",event=>{
  }
 });
 verifyButton.addEventListener("click",verifyWithLabelary);
+exportPngButton.addEventListener("click",exportPng);
+exportJpgButton.addEventListener("click",()=>{void exportJpg();});
+proofreadButton.addEventListener("click",()=>{void proofreadCurrentLabel();});
 document.querySelector("#previous-label").addEventListener("click",()=>changeLabel(-1));
 document.querySelector("#next-label").addEventListener("click",()=>changeLabel(1));
 renderModeInput.addEventListener("change",()=>{labelaryLabelIndex=0;const pending=render();verifyButton.disabled=renderModeInput.value==="labelary";void pending;});
