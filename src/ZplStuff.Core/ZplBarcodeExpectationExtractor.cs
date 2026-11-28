@@ -78,7 +78,7 @@ public static class ZplBarcodeExpectationExtractor
             .Where(command => command.Offset >= labelRange.Start && command.Offset < labelRange.End)
             .ToArray();
 
-        for (var index = 0; index < commands.Count; index++)
+        for (var index = 0; index < commands.Length; index++)
         {
             var command = commands[index];
             if (!command.IsCommandPrefix || !BarcodeCommands.Contains(command.Code))
