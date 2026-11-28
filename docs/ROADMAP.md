@@ -18,7 +18,8 @@
 - [x] Health and local render endpoints with empty/null-source validation handled as client errors.
 - [x] BinaryKits.Zpl.Viewer local renderer integration.
 - [x] Initial renderer validation and PNG smoke tests written.
-- [ ] Run restore, build and all tests on .NET 10; verify golden images.
+- [x] Add direct structural-analyzer regressions and endpoint-route registration coverage alongside service-level unit tests.
+- [ ] Run restore, build and all tests on .NET 10; measure line/branch coverage, close remaining uncovered paths and verify golden images.
 
 ## ZPL correctness
 - [x] Multi-label rendering and Previous/Next navigation.
