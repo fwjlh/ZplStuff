@@ -86,6 +86,20 @@ public sealed class ZplCommandTokenizerTests
             diagnostic.Code == "ZPL006" && diagnostic.Message.Contains("incomplete header", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("^XA^GFB")]
+    [InlineData("^XA^GFB5,5,1,payload^FS^XZ")]
+    [InlineData("^XA^GFCpayload^FS^XZ")]
+    public void Tokenize_BinaryGraphicField_WithMalformedCompressionHeader_FailsClosed(string source)
+    {
+        var result = ZplCommandTokenizer.Tokenize(source);
+
+        Assert.Contains(result.Diagnostics, diagnostic =>
+            diagnostic.Code == "ZPL006" &&
+            diagnostic.Message.Contains("compression header", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Commands, command => command.Code == "FS" || command.Code == "XZ");
+    }
+
     [Fact]
     public void Tokenize_BinaryGraphicField_ReportsTruncatedPayload()
     {
