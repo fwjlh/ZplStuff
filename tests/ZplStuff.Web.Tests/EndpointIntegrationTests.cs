@@ -280,7 +280,9 @@ public sealed class EndpointIntegrationTests
             new { template, values, widthInches = 2, heightInches = 1, dpi = 203 });
         Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
         using var previewJson = JsonDocument.Parse(await preview.Content.ReadAsStringAsync());
-        Assert.True(previewJson.RootElement.GetProperty("imagesBase64").GetArrayLength() > 0);
+        Assert.True(previewJson.RootElement.GetProperty("imagesBase64").GetArrayLength() > 0
+            && previewJson.RootElement.GetProperty("renderedZpl").GetString()
+                == "^XA^FO20,20^A0N,30,30^FDPreview^FS^XZ");
         Assert.Equal("^XA^FO20,20^A0N,30,30^FDPreview^FS^XZ",
             previewJson.RootElement.GetProperty("renderedZpl").GetString());
 
