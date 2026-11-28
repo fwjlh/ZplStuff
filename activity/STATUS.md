@@ -36,6 +36,8 @@ Latest session-log commit: `7e647669bc2084dae24f573d7e2629bf166480cf`
 
 ## Latest hardening
 
+- Corrected ZPL tokenization for binary/compressed-binary `^GF` graphic fields. The tokenizer now reads the declared byte count and skips the exact payload length, rather than searching binary bytes for `^FS`; embedded command-like bytes therefore cannot create phantom commands or label boundaries. Incomplete headers, invalid counts, truncated payloads and non-single-byte source characters stop tokenization with a diagnostic. ASCII `^GFA` retains terminator-based handling. Regression coverage includes embedded `^FS`/control-prefix sequences, both binary compression types, custom command prefixes, malformed headers and truncated payloads. Tests are authored but not executed.
+
 - Printer test-print validation now uses parsed ZPL command tokens and structural analysis instead of raw regular expressions. It rejects malformed token streams, nested/multiple labels and unsafe print quantities while respecting custom command prefixes and ignoring command-like text inside field payloads. Regression tests added; execution remains deferred.
 - Added a three-second, TCP-only printer connection check that sends no data, with browser control, endpoint, zero-byte regression test and explicit limitations: port reachability does not establish printer model, ZPL support or readiness.
 - Added an explicit read-only Zebra SGD product-name probe with a three-second timeout, bounded response parsing and conservative identification outcomes. It is opt-in and does not modify printer settings or print; it does not establish firmware, readiness or print quality.
