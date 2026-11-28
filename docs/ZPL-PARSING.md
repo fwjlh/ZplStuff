@@ -6,7 +6,7 @@ The Core tokenizer currently:
 
 - Recognizes two-character caret (^) and tilde (~) command codes.
 - Tracks command and control prefixes changed by `^CC` and `^CT`.
-- Treats `^FD`, `^FV`, `^FX` and `^GF` content as opaque payload through the active `FS` terminator.
+- Treats `^FD`, `^FV`, `^FX` and ASCII `^GFA` content as opaque payload through the active `FS` terminator; binary/compressed-binary `^GFB` and `^GFC` payloads are skipped by their declared byte count, with malformed headers and truncated/non-byte-representable payloads reported as fatal tokenization diagnostics.
 - Normalizes command codes to uppercase and records zero-based UTF-16 offsets with one-based line/column coordinates.
 - Reports malformed introducers and unterminated field payloads as structured diagnostics with stable codes, severity, UTF-16 offsets and one-based line/column positions.
 - Checks that format starts and ends are correctly paired, while allowing multiple complete labels in one source.
@@ -25,7 +25,7 @@ It does not yet:
 
 - Validate parameter grammars and numeric ranges for commands other than `^FO`.
 - Decode `^FH` hexadecimal field escapes.
-- Validate barcode symbologies, font selection, graphic headers or downloaded resource references.
+- Validate barcode symbologies, font selection, complete graphic parameter semantics or downloaded resource references. Binary `^GFB`/`^GFC` framing is checked for safe tokenization, not full graphic validity.
 - Resolve printer models, firmware versions, resident fonts or stored formats.
 - Guarantee that a renderer supports every command accepted by a physical printer.
 
@@ -40,3 +40,8 @@ Do not use a successful inspection result as proof that a label is valid or prin
 5. Record unsupported syntax explicitly rather than silently treating it as valid.
 
 Tokenizer and validator tests live in `tests/ZplStuff.Core.Tests/`. Run the full solution verification described in [TESTING.md](TESTING.md) before release.
+
+
+### Binary graphic payload framing
+
+The tokenizer recognizes the fixed `B` and `C` compression selectors immediately after `^GF` and requires the following comma before attempting to read the four-part graphic header. It uses the declared binary byte count to skip the payload, so bytes that resemble `^FS`, `^XZ` or another active prefix remain data. A missing compression delimiter, incomplete header, invalid byte count, truncated payload or source character outside the single-byte range stops tokenization with `ZPL006`; the parser does not fall back to scanning malformed binary data for a terminator. ASCII `^GFA` continues to use the field terminator. This is framing protection, not validation of the compressed graphic contents.
