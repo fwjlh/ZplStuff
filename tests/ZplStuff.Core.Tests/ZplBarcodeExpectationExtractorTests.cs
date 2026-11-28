@@ -114,6 +114,17 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_UnsupportedBarcodeCommand_ReportsInconclusive()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^B1N,100,Y,N^FD123456^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("not yet compared", expectation.Limitation);
+    }
+
+    [Fact]
     public void Extract_NoBarcodeCommands_ReturnsEmpty()
     {
         var result = ZplBarcodeExpectationExtractor.Extract("^XA^FO10,10^FDPLAIN TEXT^FS^XZ");
