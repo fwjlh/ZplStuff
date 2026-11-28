@@ -679,3 +679,11 @@
 - Added documented Zebra command examples for Code 128 (^BC), QR Code (^BQ) and graphic boxes (^GB).
 - Extended fixture tests to assert exact command counts, sequences, balanced label structure and absence of diagnostics for each new valid example.
 - Updated parser documentation to distinguish lexical fixture coverage from actual printer/renderer conformance. Printer-originated hardware samples and golden-image comparison remain outstanding.
+
+
+## Template operation sequencing follow-up — 2026-11-28
+
+- Extended stale-response protection to template restore and deletion so a slow operation cannot overwrite the editor or status for a newer selection.
+- Corrected a misplaced import-sequence check in the save handler before it could cause a runtime ReferenceError after saving; the import completion guard now runs in the import handler where its sequence is defined.
+- Re-ran source-level JavaScript parsing, all 71 HTML selector checks, and focused template-handler scope checks. All passed.
+- These checks do not replace browser interaction tests or .NET build/test execution.
