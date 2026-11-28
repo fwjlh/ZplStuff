@@ -236,11 +236,6 @@ async function readBlobAsBase64(blob){
  });
  return dataUrl.slice(dataUrl.indexOf(",")+1);
 }
-async function proofreadCurrentLabel(){
- const imageBase64=currentImageBase64();
- const labelIndex=labelaryLabelIndex;
- return proofreadImage(imageBase64,renderedZplSource,labelIndex,"Label "+(labelIndex+1)+" PNG");
-}
 async function proofreadAllLabelary(){
  const sourceSnapshot=renderedZplSource;
  const pageCount=labelaryLabelCount;
