@@ -68,6 +68,23 @@ public sealed class BarcodeProofreaderTests
     }
 
     [Fact]
+    public void Scan_RenderedRepeatedBarcodeValues_PreservesEachPhysicalOccurrence()
+    {
+        const string value = "DUPLICATE123";
+        const string zpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDDUPLICATE123^FS"
+            + "^FO20,200^BY2,3,100^BCN,100,Y,N,N^FDDUPLICATE123^FS^XZ";
+        var rendered = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 4, 203));
+        var imageBase64 = Assert.Single(rendered.ImagesBase64);
+
+        var result = BarcodeProofreader.Scan(imageBase64);
+
+        var matches = result.Barcodes
+            .Where(barcode => barcode.Format == "CODE_128" && barcode.Value == value)
+            .ToArray();
+        Assert.Equal(2, matches.Length);
+    }
+
+    [Fact]
     public void Scan_EncodedImageAboveLimit_RejectsRequest()
     {
         var oversized = Convert.ToBase64String(new byte[7_500_001]);
