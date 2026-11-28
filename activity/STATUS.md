@@ -2,8 +2,8 @@
 
 Updated: 2026-11-28
 
-Latest implementation commit: `1fa9da12415c77e070d7a731789ef105a005bd58`
-Latest session-log commit: `78b4e9d4577bcae51c4e91bffbbe2bb200627956`
+Latest implementation commit: `1acab1e7afdebbe2c90d1bf8d28fa1c48da31eca`
+Latest session-log commit: `b965269ed4e42d714dae5091f32f3ca3fb4a0b8b`
 
 ## Active repository
 
@@ -156,3 +156,11 @@ Latest session-log commit: `78b4e9d4577bcae51c4e91bffbbe2bb200627956`
 
 
 - Follow-up source audit removed duplicated encoding-test tail left by an earlier insertion. The split is now 20 unique encoding tests plus 22 unique extractor tests, each with complete test attributes and no duplicate method names. Tests remain unexecuted.
+
+
+## Build and dependency warning fixes — 2026-11-28
+
+- Fixed the reported Core compiler error by using `Length` for the array of filtered ZPL command tokens. The missing Core/Web reference assemblies reported by Visual Studio were downstream of this compile failure.
+- Updated the Web dependency graph to patched `SixLabors.ImageSharp` 3.2.0 and the Web test dependency graph to patched `System.Security.Cryptography.Pkcs` / `System.Security.Cryptography.Xml` 10.0.13.
+- Removed redundant CodePages package references from Core and Web, and explicitly accepted the NPOI OSMF EULA in the Web test project.
+- Changes are committed, but NuGet restore/audit, build and xUnit tests have not yet been run against the user's local .NET 10 SDK. Treat this as source-level remediation pending local verification.
