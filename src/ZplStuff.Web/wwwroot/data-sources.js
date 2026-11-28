@@ -458,6 +458,9 @@ editor.addEventListener("input",()=>{
  batchButton.disabled=false;
  batchButton.textContent="Generate labels from database";
 });
+document.querySelector("#template-data").addEventListener("input",()=>{
+ localBatchSequence++;
+});
 ["#database-query","#database-parameters"].forEach(selector=>{
  document.querySelector(selector).addEventListener("input",()=>{
   invalidateDatabaseOperations();
