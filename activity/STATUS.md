@@ -32,11 +32,12 @@ Latest activity-log commit: `778659b5dc808b7e87232169e4f1a0538bc96ab2`
 - Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators; non-ASCII bytes are decoded using Zebra CP850 under `^CI13`, Windows-1252 under `^CI27`, and strict UTF-8 under `^CI28`. Invalid UTF-8, undefined Windows-1252 bytes, default/national character sets and other code pages remain inconclusive. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
 - Image decoding checks encoded byte length and image dimensions before bitmap allocation. Malformed or incomplete `^FH` hexadecimal escapes are explicitly inconclusive rather than being interpreted as literal data.
 - Expected-barcode findings identify their ordinal ZPL field number, making missing and inconclusive findings easier to locate on labels with multiple barcodes.
+- Decoded findings retain approximate ZXing image-pixel bounds (when supplied by the decoder) and show X/Y/width/height in the browser report to help locate symbols in dense labels.
 
 ## Latest hardening
 
 - Incomplete and malformed `^FH` escape sequences are reported as inconclusive; they are not guessed as literal barcode data.
-- Matched, missing and inconclusive expected-field findings now include the ZPL barcode field ordinal. Regression tests and documentation are committed for both improvements. Runtime execution remains deferred.
+- Matched, missing and inconclusive expected-field findings now include the ZPL barcode field ordinal. Decoded findings also carry approximate image-pixel bounds from ZXing result points, displayed in the browser report. Regression tests and documentation are committed; runtime execution remains deferred.
 
 ## Scanner project provenance
 
