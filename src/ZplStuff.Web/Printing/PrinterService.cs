@@ -68,7 +68,7 @@ public sealed partial class PrinterService(
         using var client = new TcpClient { NoDelay = true };
         await client.ConnectAsync(profile.Host, profile.Port, timeout.Token);
         await using var stream = client.GetStream();
-        var command = Encoding.ASCII.GetBytes("! U1 getvar \\"device.product_name\\"\\r\\n");
+        var command = Encoding.ASCII.GetBytes("! U1 getvar \"device.product_name\"\r\n");
         await stream.WriteAsync(command, timeout.Token);
         await stream.FlushAsync(timeout.Token);
 
@@ -79,7 +79,7 @@ public sealed partial class PrinterService(
             while (length < response.Length)
             {
                 var read = await stream.ReadAsync(response.AsMemory(length, 1), timeout.Token);
-                if (read == 0 || response[length] == (byte)\\n)
+                if (read == 0 || response[length] == (byte)'\n')
                     break;
                 length += read;
             }
@@ -94,10 +94,10 @@ public sealed partial class PrinterService(
         if (text.Length == 0)
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "no-response", null,
                 "The connection closed without returning a device product name.", DateTimeOffset.UtcNow);
-        if (text == "\\\"?\\\"")
+        if (text == String.Concat('"', "?", '"'))
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unsupported", null,
                 "The device did not recognise the device.product_name setting; Zebra Link-OS identity is not confirmed.", DateTimeOffset.UtcNow);
-        if (text.Length >= 2 && text[0] == \\" && text[^1] == \\")
+        if (text.Length >= 2 && text[0] == '"' && text[^1] == '"')
         {
             var productName = text[1..^1].Trim();
             if (productName.Length is > 0 and <= 128 && productName.All(character => !char.IsControl(character)))
