@@ -162,6 +162,16 @@ for (const [path, required, label] of [
     }
 }
 
+for (const [required, label] of [
+    ["function invalidateTemplateValidation()", "template validation invalidation handler"],
+    ['editor.addEventListener("input",invalidateTemplateValidation)', "template validation source-change recovery"],
+    ["output.textContent=\"Validation in progress…\";", "template validation stale-report clearing"]
+]) {
+    if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes(required)) {
+        errors.push("templates.js is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
