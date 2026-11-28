@@ -734,3 +734,13 @@
 
 
 - Accessibility/portability refinement: removed the external Google Fonts dependency so the interface remains self-contained/offline-friendly, added a keyboard skip link and named navigation/workspace landmarks, ensured mobile controls meet 44px touch sizing and 16px input text, and made the source pane scroll safely when its tool drawers expand.
+
+
+## Main preview: Local and Labelary rendering modes — 2026-11-28
+
+- Added a renderer selector directly above the main preview. Local rendering remains the default; Labelary online mode sends the current ZPL and label dimensions to the existing protected verification endpoint and displays the returned PNG in the primary canvas.
+- Added Labelary page-index requests so Previous/Next navigation works across multi-label ZPL jobs instead of only showing the first remote label. The server validates page indexes (0–99) before making a network request.
+- The existing Verify with Labelary action now switches the main preview to Labelary mode, rather than opening a second, detached image panel.
+- Added verifier unit tests for page-index URL selection and invalid indexes, and browser-source checks for mode switching and remote page navigation.
+- Local preview remains available offline; Labelary mode requires internet access and sends the ZPL to Labelary's public API.
+- JavaScript source checks and .NET tests still need to be executed in a .NET 10 environment; no build or runtime test result is claimed here.
