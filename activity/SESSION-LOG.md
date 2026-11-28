@@ -1022,3 +1022,11 @@
 - Extended fixture inspection and exact-token-sequence regression coverage.
 - Added fixture provenance documentation. These are deterministic hand-authored compatibility samples, not falsely labelled physical-printer captures. The roadmap keeps genuine printer-originated captures as a separate outstanding task pending model/firmware/source details.
 - Tests are authored but have not been executed in this environment.
+
+
+## Local API cross-origin request hardening — 2026-11-28
+
+- Extended loopback-only middleware to validate browser `Origin` values and reject non-loopback origins, including opaque `null` origins.
+- Rejects `Sec-Fetch-Site: cross-site` and other non-same-origin/non-`none` fetch contexts, reducing the risk of hostile websites triggering local actions such as printer test sends through a user's browser.
+- Preserves requests without an Origin header for local command-line/non-browser clients, while still enforcing Host and remote-address loopback checks.
+- Added middleware regression cases for hostile/opaque origins, loopback origins and cross-site Fetch Metadata. Tests are authored but not executed here.
