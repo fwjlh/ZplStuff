@@ -304,3 +304,14 @@ function statSyncSafe(path) {
         return false;
     }
 }
+
+const printerSource = readFileSync(join(webRoot, "printers.js"), "utf8");
+for (const required of [
+    '"/api/printers/inspect-zebra"',
+    'printer-inspect-zebra-button',
+    "inspectZebraPrinter"
+]) {
+    if (!printerSource.includes(required)) {
+        errors.push("printers.js is missing read-only printer inspection behaviour: " + required);
+    }
+}
