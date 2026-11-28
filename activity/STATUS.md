@@ -2,15 +2,15 @@
 
 Updated: 2026-11-28
 
-Latest implementation/log commit: `491fd1e3e8ee04d23b84882896211bd37a0978be`
+Latest implementation/log commit: `a335151d9189e999e2c4e80fd70ae9d3cc31eb30`
 
 ## Active repository
 
 - Repository: `fwjlh/ZplStuff`
 - Branch: `main`
-- Keep `fwjlh/DocumentBarcodeScanner` separate; no changes were made there during this work.
+- Keep `fwjlh/DocumentBarcodeScanner` separate. A documentation-only provenance acknowledgement was added there; no scanner application source, dependencies or configuration were changed.
 - Latest implementation work is committed directly to `main`.
-- Recursive tree review: 112 tracked files; no workflows; no source/test file exceeds 25 KB. The cumulative activity log is intentionally larger.
+- Recursive tree review before this documentation update: 112 tracked files; no workflows; no source/test file exceeds 25 KB. The cumulative activity log is intentionally larger.
 
 ## Current feature: label image export and automatic barcode proof-reading
 
@@ -31,6 +31,13 @@ Latest implementation/log commit: `491fd1e3e8ee04d23b84882896211bd37a0978be`
 - Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators; non-ASCII bytes are decoded using Zebra CP850 under `^CI13`, Windows-1252 under `^CI27`, and strict UTF-8 under `^CI28`. Invalid UTF-8, undefined Windows-1252 bytes, default/national character sets and other code pages remain inconclusive. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
 - Image decoding checks encoded byte length and image dimensions before bitmap allocation.
 
+## Scanner project provenance
+
+- ZplStuff adopted and adapted the barcode-scanning approach from `fwjlh/DocumentBarcodeScanner`; the two projects remain independent and there is no runtime project reference.
+- Acknowledgement and detailed improvement record: [DocumentBarcodeScanner/activity/2026-11-28-zplstuff-barcode-proofreading-adoption.md](https://github.com/fwjlh/DocumentBarcodeScanner/blob/main/activity/2026-11-28-zplstuff-barcode-proofreading-adoption.md).
+- ZplStuff-specific additions are recorded there: bounded image input, ZPL-derived expectations, symbology-aware one-to-one matching (including repeated values), conservative inconclusive outcomes, ZPL encoding/format normalization, whole-job checking and JSON/CSV reports.
+- No ZplStuff implementation changes were pushed into DocumentBarcodeScanner.
+
 ## Tests added (not yet executed)
 
 - Core tests for ZPL barcode extraction, QR mode handling, GTIN/UPC-E check digits, ASCII `^FH` decoding/custom indicators, Code 128 mode-N subset and invocation normalization, unsupported formats, dynamic fields, and multi-label selection.
@@ -44,16 +51,14 @@ Latest implementation/log commit: `491fd1e3e8ee04d23b84882896211bd37a0978be`
 
 **NOT BUILD-VERIFIED**
 
-- .NET 10 SDK is not installed in the current execution environment (`dotnet --version` returns command not found).
-- Node 22 is installed, but the container cannot resolve GitHub to clone/materialise the repository; the browser verifier was not run.
+- Per the current development constraint, assume the implementation is acceptable and continue feature work without blocking on unavailable local build/test execution. This is a workflow decision, not a claim that build/tests passed.
+- .NET 10 SDK is not installed in the current execution environment.
 - No restore, build, xUnit test run, browser test or coverage report has been executed for this feature.
-- Do not state that tests passed until they have been run in a .NET 10 environment.
+- Do not state that tests passed until they have actually been run in a .NET 10 environment.
 
 ## Next work
 
-1. On a .NET 10 machine, run `dotnet restore`, `dotnet build`, `dotnet test` and `node scripts/verify-browser.mjs`.
-2. Fix every compile, test and browser-verifier failure; measure line and branch coverage.
-3. Extend `^CI` decoding only with authoritative fixtures for additional character sets (including the national variants and Asian encodings), and extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive. UPC-E normalization and the new `^CI28` tests still need execution in a .NET 10 environment and comparison against real rendered/scanned fixtures.
-4. Execute the browser verifier, .NET restore/build/xUnit suite and coverage report on a .NET 10 machine; fix every failure before declaring the feature verified.
-5. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings.
-6. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
+1. Continue MVP-focused implementation and documentation without treating unavailable build/test execution as a blocker.
+2. Extend `^CI` decoding only with authoritative fixtures for additional character sets (including national variants and Asian encodings), and extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive.
+3. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings when a suitable execution environment is available.
+4. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
