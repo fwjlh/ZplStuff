@@ -54,6 +54,29 @@ public static class PrinterEndpoints
             }
         });
 
+        app.MapPost("/api/printers/test-connection", async (
+            PrinterConnectionTestRequest request,
+            PrinterService printers,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                return Results.Ok(await printers.TestConnectionAsync(request, cancellationToken));
+            }
+            catch (ArgumentException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+            catch (SocketException)
+            {
+                return Results.Problem("The printer TCP port could not be reached. Check the host, port and network.", statusCode: 502);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return Results.Problem("The printer connection check timed out after three seconds.", statusCode: 504);
+            }
+        });
+
         app.MapPost("/api/printers/test-print", async (
             PrinterTestPrintRequest request,
             PrinterService printers,
