@@ -18,7 +18,7 @@ The pin retains the ImageSharp 3.x API line used to build BinaryKits.Zpl.Label w
 6. The selected rendered label can be exported locally as PNG or JPEG.
 7. Every locally rendered PNG is proof-read automatically and can be re-checked with the button. The browser sends each image, its label index and the exact ZPL source used to render it to the local `/api/preview/proofread` endpoint. For template/database previews, the endpoint returns the substituted ZPL so comparisons use the actual data, not `{{Variable}}` placeholders. The image is not sent to an external service.
 
-No Labelary request is made in this flow. The separate **Verify with Labelary** action sends the current ZPL to `api.labelary.com` using the documented POST endpoint and requests a PNG. This is a deliberate external transfer, not part of live preview. The response is size-limited and is not written to disk or logged.
+No Labelary request is made in this flow. The separate **Verify with Labelary** action sends the current ZPL to `api.labelary.com` using the documented POST endpoint and requests a PNG. This is a deliberate external transfer, not part of live preview. Labelary states that its public API is free for commercial use without sign-up or an API key, subject to shared limits (currently 3 requests/second and 5,000 requests/day on the free tier). The free service has no SLA or privacy guarantees, so it must remain optional and must not be represented as an on-premises or confidential-data renderer. The response is size-limited and is not written to disk or logged.
 
 ## Image export and barcode proof-reading
 
