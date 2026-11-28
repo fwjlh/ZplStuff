@@ -422,6 +422,14 @@ function renderProofreadReport(report,imageDescription){
   const detail=document.createElement("span");
   detail.textContent=" — "+finding.message;
   item.append(detail);
+  if(finding.location){
+   const bounds=finding.location;
+   const location=document.createElement("small");
+   location.textContent=" Approx. image bounds: x="+Math.round(bounds.x)
+    +", y="+Math.round(bounds.y)+", width="+Math.round(bounds.width)
+    +", height="+Math.round(bounds.height)+" px.";
+   item.append(location);
+  }
   proofreadResults.append(item);
  }
 }
