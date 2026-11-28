@@ -24,7 +24,7 @@ public sealed class EndpointIntegrationTests
         await using var host = await TestHost.CreateAsync();
         using var success = await host.Client.PostAsJsonAsync(
             "/api/preview/render",
-            new { zpl = "^XA^FO10,10^FDHello^FS^XZ", widthInches = 2, heightInches = 1, dpi = 203 });
+            new { zpl = "^XA^FO20,20^A0N,30,30^FDHello^FS^XZ", widthInches = 2, heightInches = 1, dpi = 203 });
 
         Assert.Equal(HttpStatusCode.OK, success.StatusCode);
         using var payload = JsonDocument.Parse(await success.Content.ReadAsStringAsync());
@@ -143,6 +143,40 @@ public sealed class EndpointIntegrationTests
         Assert.Equal(3, payload.RootElement.GetProperty("labelCount").GetInt32());
     }
 
+
+    [Fact]
+    public async Task LabelaryEndpoint_MapsRemoteFailureToBadGateway()
+    {
+        await using var host = await TestHost.CreateAsync(HttpStatusCode.ServiceUnavailable);
+        using var response = await host.Client.PostAsJsonAsync(
+            "/api/verification/labelary",
+            new { zpl = "^XA^XZ", widthInches = 4, heightInches = 2, dpi = 203 });
+
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task LabelaryEndpoint_MapsRemoteTimeoutToGatewayTimeout()
+    {
+        await using var host = await TestHost.CreateAsync(timeout: true);
+        using var response = await host.Client.PostAsJsonAsync(
+            "/api/verification/labelary",
+            new { zpl = "^XA^XZ", widthInches = 4, heightInches = 2, dpi = 203 });
+
+        Assert.Equal(HttpStatusCode.GatewayTimeout, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task LabelaryEndpoint_RejectsOutOfRangeLabelIndexWithoutCallingRemoteService()
+    {
+        await using var host = await TestHost.CreateAsync(timeout: true);
+        using var response = await host.Client.PostAsJsonAsync(
+            "/api/verification/labelary?labelIndex=100",
+            new { zpl = "^XA^XZ", widthInches = 4, heightInches = 2, dpi = 203 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     private sealed record TemplatePayload(string Id, int Version, string Zpl);
 
     private sealed class TestHost : IAsyncDisposable
@@ -156,7 +190,7 @@ public sealed class EndpointIntegrationTests
             Client = app.GetTestClient();
         }
 
-        public static async Task<TestHost> CreateAsync()
+        public static async Task<TestHost> CreateAsync(HttpStatusCode labelaryStatus = HttpStatusCode.OK, bool timeout = false)
         {
             var directory = Path.Combine(Path.GetTempPath(), "ZplStuff.EndpointTests", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
@@ -167,7 +201,7 @@ public sealed class EndpointIntegrationTests
             });
             builder.WebHost.UseTestServer();
             builder.Services.AddSingleton(new TemplateDefinitionStore(directory));
-            builder.Services.AddHttpClient("Labelary").ConfigurePrimaryHttpMessageHandler(() => new FakeLabelaryHandler());
+            builder.Services.AddHttpClient("Labelary").ConfigurePrimaryHttpMessageHandler(() => new FakeLabelaryHandler(labelaryStatus, timeout));
             var app = builder.Build();
             app.UseMiddleware<LoopbackOnlyMiddleware>();
             app.MapTemplateEndpoints();
@@ -183,16 +217,19 @@ public sealed class EndpointIntegrationTests
         }
     }
 
-    private sealed class FakeLabelaryHandler : HttpMessageHandler
+    private sealed class FakeLabelaryHandler(HttpStatusCode status, bool timeout) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            if (timeout)
+                return Task.FromException<HttpResponseMessage>(new TaskCanceledException("Simulated Labelary timeout."));
+            var response = new HttpResponseMessage(status)
             {
                 Content = new ByteArrayContent(Convert.FromBase64String(ValidPng))
             };
             response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
-            response.Headers.Add("X-Total-Count", "3");
+            if (response.IsSuccessStatusCode)
+                response.Headers.Add("X-Total-Count", "3");
             return Task.FromResult(response);
         }
     }
