@@ -998,3 +998,11 @@
 - Labelary aggregate findings retain their page association but do not draw on the unrelated local preview. Findings from scans without decoder result points remain available in the report without a fabricated overlay.
 - Added browser static-verifier assertions for overlay wiring, page association and outcome styling, plus regression assertions for source image dimensions in scanner/comparator tests.
 - Runtime build and tests remain unexecuted under the agreed workflow constraint.
+
+
+## Token-aware printer test-print validation — 2026-11-28
+
+- Replaced raw-text `^XA`/`^XZ`/`^PQ` counting with `ZplCommandTokenizer` and `ZplStructureAnalyzer` for the physical test-print guard.
+- Validation now counts actual parsed command-prefix tokens, rejects tokenizer/structure diagnostics, enforces exactly one balanced label, and accepts only one `^PQ1` quantity command (or no quantity command).
+- This avoids rejecting harmless `^PQ`/`^XA` strings inside field payload data and correctly recognises labels using a custom `^CC` command prefix.
+- Added loopback printer-send regression cases for command-like field text and a custom command prefix. These tests are authored but not executed in the current environment.
