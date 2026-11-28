@@ -232,3 +232,6 @@ Latest session-log commit: `4d74ba86639325223e55025e0106654d42d825a3`
 - Commits: `397326d5a2605d322c2c8fba945f1de6aed302d0`, `772da57ce119290a65dbb91e8489d41b9281db72`.
 - Current GitHub main tree review: 144 entries, no source/test/script file above 25 KB, no NPOI-named tracked files, and no generated NuGet lock files yet.
 - No .NET SDK is available in this execution environment, so restore/build/test/publish and licence scripts remain unexecuted. Do not state that ZplStuff is commercially cleared until those gates pass on a real .NET 10 host.
+
+
+- Added the official ImageSharp 3.2.1 release-notes link to the dependency register so the same-major security-backport decision has a direct upstream reference. Commit: `ae034f809f654e241c99bf47b544d008f3f900a5`.
