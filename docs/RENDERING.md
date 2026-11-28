@@ -16,10 +16,10 @@ No Labelary request is made in this flow. The separate **Verify with Labelary** 
 
 ## Image export and barcode proof-reading
 
-- PNG export downloads the exact rendered PNG. JPEG export converts the selected preview locally in the browser with a white background.
+- PNG export downloads the exact rendered PNG. JPEG export converts the selected preview locally in the browser with a white background, then proof-reads that exact JPEG before starting the download.
 - Barcode proof-reading runs automatically after a render and when navigating between labels. It checks the currently selected page; visit every page in a multi-label job to check the complete job. It does not claim to prove print quality, printer firmware compatibility or a physical scan from a printed label.
 - Each static barcode `^FD` value is compared with decoded barcode content. QR mode prefixes are removed; EAN-8, EAN-13 and UPC-A check digits are calculated when the ZPL supplies the data digits without a check digit.
-- Reports distinguish matched, missing, unexpected and inconclusive fields. Dynamic `^FV` data, `^FH` hexadecimal data, Code 128 subset/function controls and barcode symbologies not yet supported by the comparison extractor are marked inconclusive rather than incorrectly failed. Comparison is exact and case-sensitive.
+- Reports distinguish matched, missing, unexpected and inconclusive fields. Dynamic `^FV` data, `^FH` hexadecimal data, Code 128 subset/function controls, UPC-E check-digit handling and barcode symbologies not yet supported by the comparison extractor are marked inconclusive rather than incorrectly failed. Comparison is exact and case-sensitive.
 - The proof-read endpoint accepts Base64 image data up to 7.5 MB and rejects invalid or oversized images. Decoding is local and supports UPC-A/E, EAN-8/13, Code 39/93/128, ITF, Codabar, QR Code, Data Matrix, PDF417 and Aztec.
 
 ## Units
