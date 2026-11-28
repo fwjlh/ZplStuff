@@ -41,7 +41,7 @@ public static class BarcodeProofreader
             throw new ArgumentException("The image exceeds the proof-read size limit.");
 
         var imageBytes = DecodeImageBytes(imageBase64);
-        using var stream = new MemoryStream(imageBytes, writable: false);
+        var stream = new MemoryStream(imageBytes, writable: false);
         using var codec = SKCodec.Create(stream);
         if (codec is null)
             throw new ArgumentException("The supplied data is not a supported image.");
