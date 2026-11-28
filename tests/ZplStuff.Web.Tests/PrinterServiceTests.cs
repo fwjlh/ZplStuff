@@ -101,8 +101,8 @@ public sealed class PrinterServiceTests
         {
             using var client = await listener.AcceptTcpClientAsync();
             await using var stream = client.GetStream();
-            var buffer = new byte[128];
-            while (await stream.ReadAsync(buffer) > 0 && !buffer.AsSpan().Contains((byte)'\\n')) { }
+            var buffer = new byte[1];
+            while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\n') { }
         });
 
         var result = await service.IdentifyZebraAsync(
