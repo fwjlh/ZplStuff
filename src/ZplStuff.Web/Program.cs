@@ -26,7 +26,7 @@ app.UseMiddleware<ZplStuff.Web.Security.LoopbackOnlyMiddleware>();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok", application = "ZplStuff" }));
+app.MapSystemEndpoints();
 app.MapTemplateEndpoints();
 app.MapDatabaseEndpoints();
 app.MapPrinterEndpoints();
