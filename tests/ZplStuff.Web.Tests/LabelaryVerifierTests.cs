@@ -114,7 +114,7 @@ public sealed class LabelaryVerifierTests
         var oversizedPng = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
         BinaryPrimitives.WriteUInt32BigEndian(oversizedPng.AsSpan(16, 4), 4_000);
         BinaryPrimitives.WriteUInt32BigEndian(oversizedPng.AsSpan(20, 4), 4_000);
-        WritePngChunkCrc(oversizedPng, 12, 13);
+        WritePngChunkCrc(oversizedPng, 8, 13);
         using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
         {
             var response = new HttpResponseMessage(HttpStatusCode.OK)
