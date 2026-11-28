@@ -105,6 +105,20 @@ public sealed class ZplBarcodeExpectationExtractorTests
         Assert.Equal(expected, Assert.Single(result).Value);
     }
 
+    [Theory]
+    [InlineData("ABC_GZ123", "malformed hexadecimal escape")]
+    [InlineData("ABC_2", "incomplete hexadecimal escape")]
+    public void Extract_HexadecimalFieldEncoding_MalformedEscapesRemainInconclusive(
+        string fieldValue, string expectedLimitation)
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BCN,100,Y,N,N^FH_^FD" + fieldValue + "^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains(expectedLimitation, expectation.Limitation ?? string.Empty);
+    }
+
     [Fact]
     public void Extract_HexadecimalFieldEncoding_IndicatorBeforeBarcodeAppliesToField()
     {
