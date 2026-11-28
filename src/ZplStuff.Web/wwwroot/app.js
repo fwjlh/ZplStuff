@@ -96,8 +96,8 @@ function changeLabel(direction){
  currentLabelIndex=nextIndex;
  displayRenderedLabel(renderedAltText);
 }
-function showError(message){
- renderDiagnostics([]);
+function showError(message,diagnostics=[]){
+ renderDiagnostics(diagnostics);
  renderedImages=[];
  document.querySelector("#label-navigation").hidden=true;
  preview.replaceChildren();
@@ -144,7 +144,7 @@ export async function render(){
   });
   const result=await response.json();
   if(requestId!==latestRequest)return;
-  if(!response.ok){showError(result.error||"The renderer could not process this label.");return;}
+  if(!response.ok){showError(result.error||"The renderer could not process this label.",result.diagnostics??[]);return;}
   renderDiagnostics(result.diagnostics??[]);
   if(!result.imagesBase64.length){showError(result.warnings.join(" ")||"No complete label was found.");return;}
   showRenderedImages(result.imagesBase64,"Locally rendered ZPL label");
