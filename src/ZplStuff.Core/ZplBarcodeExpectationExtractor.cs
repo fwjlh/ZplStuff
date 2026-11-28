@@ -338,6 +338,26 @@ public static class ZplBarcodeExpectationExtractor
         if (characterSet == 27)
             return DecodeWindows1252(payload, destination);
 
+        if (characterSet is 29 or 30)
+        {
+            if (payload.Length % 2 != 0)
+                return new FieldValueResult(null, "^FH contains an odd number of bytes for UTF-16 ^CI" + characterSet + ".");
+
+            try
+            {
+                var utf16 = new System.Text.UnicodeEncoding(
+                    bigEndian: characterSet == 29,
+                    byteOrderMark: false,
+                    throwOnInvalidBytes: true);
+                destination.Append(utf16.GetString(payload));
+                return new FieldValueResult(destination.ToString(), null);
+            }
+            catch (System.Text.DecoderFallbackException)
+            {
+                return new FieldValueResult(null, "^FH contains invalid UTF-16 bytes for ^CI" + characterSet + ".");
+            }
+        }
+
         if (characterSet != 28)
             return new FieldValueResult(
                 null, "^FH contains non-ASCII bytes; active ^CI code page is not yet compared.");
