@@ -10,6 +10,7 @@ let latestRequest=0;
 let verificationId=0;
 let renderedImages=[];
 let currentLabelIndex=0;
+let editorRenderTimer=null;
 let renderedAltText="Locally rendered ZPL label";
 const sample="^XA\n^FO40,35^A0N,42,42^FDZPL STUFF^FS\n^FO40,100^GB560,3,3^FS\n^FO40,130^A0N,26,26^FDYour label starts here^FS\n^FO40,185^A0N,20,20^FDLocal preview workspace^FS\n^FO40,250^GB560,110,2^FS\n^FO58,275^A0N,22,22^FDORDER: 100042^FS\n^FO58,315^A0N,18,18^FDHANDLE WITH CARE^FS\n^XZ";
 
@@ -136,6 +137,17 @@ export async function render(){
    showError("Could not reach the local rendering endpoint.");
  }
 }
+function scheduleEditorRender(){
+ clearTimeout(editorRenderTimer);
+ clearVerification();
+ invalidateRender();
+ updateLineCount();
+ setInspection("Edits pending preview…");
+ editorRenderTimer=setTimeout(()=>{
+  editorRenderTimer=null;
+  render();
+ },180);
+}
 async function verifyWithLabelary(){
  clearVerification();
  const requestId=verificationId;
@@ -166,7 +178,7 @@ async function verifyWithLabelary(){
  }
 }
 editor.value=sample;
-editor.addEventListener("input",render);
+editor.addEventListener("input",scheduleEditorRender);
 [widthInput,heightInput,dpiInput].forEach(control=>control.addEventListener("change",render));
 document.querySelector("#save-button").addEventListener("click",save);
 document.querySelector("#open-button").addEventListener("click",()=>document.querySelector("#file-input").click());
