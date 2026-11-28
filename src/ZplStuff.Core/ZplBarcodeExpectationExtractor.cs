@@ -116,6 +116,12 @@ public static class ZplBarcodeExpectationExtractor
             var value = zpl[(command.Offset + 3)..terminator.Offset];
             if (barcode.Code == "BC" && ContainsCode128Control(value))
                 return new ZplBarcodeExpectation(barcode.Code, null, "Code 128 field uses subset or function control codes.");
+            if (barcode.Code == "B9")
+            {
+                if (!TryNormalizeUpcE(value, out var upcEValue))
+                    return new ZplBarcodeExpectation(barcode.Code, null, "UPC-E ^B9 requires a valid 10-digit full UPC-A payload that can be zero-suppressed.");
+                return new ZplBarcodeExpectation(barcode.Code, upcEValue, null);
+            }
             return new ZplBarcodeExpectation(barcode.Code, NormalizeFieldValue(barcode.Code, value), null);
         }
 
@@ -151,6 +157,44 @@ public static class ZplBarcodeExpectationExtractor
         }
 
         return null;
+    }
+
+    private static bool TryNormalizeUpcE(string value, out string normalizedValue)
+    {
+        normalizedValue = string.Empty;
+        if (value.Length != 10 || value.Any(character => !char.IsAsciiDigit(character)))
+            return false;
+
+        var manufacturer = value[..5];
+        var product = value[5..];
+        string compressedValue;
+
+        if (manufacturer[2] is '0' or '1' or '2'
+            && manufacturer[3..] == "00"
+            && product[..2] == "00")
+        {
+            compressedValue = manufacturer[..2] + product[2..] + manufacturer[2];
+        }
+        else if (manufacturer[3..] == "00" && product[..3] == "000")
+        {
+            compressedValue = manufacturer[..3] + product[3..] + manufacturer[2];
+        }
+        else if (manufacturer[4] == '0' && product[..4] == "0000")
+        {
+            compressedValue = manufacturer[..4] + product[4] + manufacturer[3];
+        }
+        else if (manufacturer[4] != '0' && product[..4] == "0000" && product[4] is >= '5' and <= '9')
+        {
+            compressedValue = manufacturer + product[4];
+        }
+        else
+        {
+            return false;
+        }
+
+        var upcA = AppendCalculatedCheckDigit("BU", "0" + value);
+        normalizedValue = "0" + compressedValue + upcA[^1];
+        return true;
     }
 
     private static string NormalizeFieldValue(string barcodeCommand, string value)
