@@ -18,7 +18,7 @@ fi
 node "$root/scripts/verify-browser.mjs"
 dotnet restore "$root/ZplStuff.sln"
 dotnet build "$root/ZplStuff.sln" --no-restore
-dotnet test "$root/ZplStuff.sln" --no-build --no-restore --collect:"XPlat Code Coverage" --logger "console;verbosity=normal"
+dotnet test "$root/ZplStuff.sln" --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory "$root/TestResults" --logger "console;verbosity=normal"
 node "$root/scripts/report-coverage.mjs"
 
 echo "Build, tests and coverage reporting completed."
