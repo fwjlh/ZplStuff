@@ -119,13 +119,13 @@ public static class ZplCommandTokenizer
                 continue;
             }
 
-            if (code == "CC" && index < source.Length)
+            if (introducer == commandPrefix && code == "CC" && index < source.Length)
             {
                 commandPrefix = source[index];
                 Advance(source[index], ref line, ref column);
                 index++;
             }
-            else if (code == "CT" && index < source.Length)
+            else if (introducer == commandPrefix && code == "CT" && index < source.Length)
             {
                 controlPrefix = source[index];
                 Advance(source[index], ref line, ref column);
