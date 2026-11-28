@@ -9,6 +9,9 @@
 - [x] Split-pane ZPL editor and local PNG preview.
 - [x] Export the selected rendered label as PNG or JPEG.
 - [x] Add local ZXing.Net barcode proof-reading for the selected rendered image.
+- [x] Compare decoded barcode contents with static ZPL field data and report pass/fail/inconclusive findings.
+- [x] Scope comparison to the selected label in multi-label jobs and use substituted ZPL for template/database previews.
+- [x] Automatically proof-read the selected label after rendering and when navigating between pages.
 - [x] Width, height and DPI controls.
 - [x] Open local ZPL and save .zpl.
 - [x] Editor keyboard shortcuts for open, save and preview.
