@@ -230,6 +230,60 @@ public sealed class EndpointIntegrationTests
         Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
     }
 
+
+    [Fact]
+    public async Task TemplateProcessingEndpoints_InspectValidatePreviewAndBatchOverHttp()
+    {
+        await using var host = await TestHost.CreateAsync();
+        const string template = "^XA^FO20,20^A0N,30,30^FD{{Name}}^FS^XZ";
+        var values = new Dictionary<string, string?> { ["Name"] = "Preview" };
+
+        using var variables = await host.Client.PostAsJsonAsync(
+            "/api/templates/variables", new { zpl = template });
+        Assert.Equal(HttpStatusCode.OK, variables.StatusCode);
+
+        using var validation = await host.Client.PostAsJsonAsync(
+            "/api/templates/validate", new { template, values });
+        Assert.Equal(HttpStatusCode.OK, validation.StatusCode);
+
+        using var preview = await host.Client.PostAsJsonAsync(
+            "/api/templates/preview",
+            new { template, values, widthInches = 2, heightInches = 1, dpi = 203 });
+        Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
+        using var previewJson = JsonDocument.Parse(await preview.Content.ReadAsStringAsync());
+        Assert.True(previewJson.RootElement.GetProperty("imagesBase64").GetArrayLength() > 0);
+
+        using var invalidPreview = await host.Client.PostAsJsonAsync(
+            "/api/templates/preview",
+            new { template, values, widthInches = 0, heightInches = 1, dpi = 203 });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidPreview.StatusCode);
+
+        var rows = new[]
+        {
+            (IReadOnlyDictionary<string, string?>)new Dictionary<string, string?> { ["Name"] = "One" },
+            new Dictionary<string, string?> { ["Name"] = "Two" }
+        };
+        using var batch = await host.Client.PostAsJsonAsync(
+            "/api/templates/batch", new { template, rows });
+        Assert.Equal(HttpStatusCode.OK, batch.StatusCode);
+    }
+
+    [Fact]
+    public async Task ExcelAndPrinterEndpoints_ReturnClientErrorsForInvalidRequests()
+    {
+        await using var host = await TestHost.CreateAsync();
+        using var multipart = new MultipartFormDataContent();
+        var workbook = new ByteArrayContent([1, 2, 3, 4, 5, 6, 7, 8]);
+        multipart.Add(workbook, "file", "invalid.xlsx");
+        using var excel = await host.Client.PostAsync("/api/data/excel", multipart);
+        Assert.Equal(HttpStatusCode.BadRequest, excel.StatusCode);
+
+        using var print = await host.Client.PostAsJsonAsync(
+            "/api/printers/test-print",
+            new { profileName = "Office", zpl = "^XA^XZ", confirmed = false });
+        Assert.Equal(HttpStatusCode.BadRequest, print.StatusCode);
+    }
+
     private sealed record TemplatePayload(string Id, int Version, string Zpl);
 
     private sealed class TestHost : IAsyncDisposable
