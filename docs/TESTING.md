@@ -29,4 +29,4 @@ The repository also includes convenience scripts:
 - Windows PowerShell: `./scripts/verify.ps1`
 - Linux/macOS: `bash ./scripts/verify.sh`
 
-Each script checks for .NET 10, restores, builds, runs the full test suite and collects Coverlet coverage. Neither script uses GitHub Actions or another workflow.
+Each script checks for .NET 10 and Node.js, runs the browser source checks, restores, builds, runs the full test suite, collects Coverlet coverage and invokes `scripts/report-coverage.mjs`. The report prints aggregate line/branch percentages and lists uncovered source lines and partially covered branch lines; it deliberately does not claim 100% or hide uncovered code. Neither script uses GitHub Actions or another workflow.
