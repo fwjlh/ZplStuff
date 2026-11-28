@@ -1,0 +1,95 @@
+using Xunit;
+using ZplStuff.Core;
+using ZplStuff.Web.Proofreading;
+
+namespace ZplStuff.Web.Tests;
+
+public sealed class BarcodeProofreadComparatorTests
+{
+    [Fact]
+    public void Compare_AllExpectedValuesDecoded_ReturnsPassed()
+    {
+        var expected = new[]
+        {
+            new ZplBarcodeExpectation("BC", "ABC123", null),
+            new ZplBarcodeExpectation("BQ", "QR456", null)
+        };
+        var detected = new[]
+        {
+            new DetectedBarcode("CODE_128", "ABC123"),
+            new DetectedBarcode("QR_CODE", "QR456")
+        };
+
+        var report = BarcodeProofreadComparator.Compare(expected, detected);
+
+        Assert.Equal("passed", report.Verdict);
+        Assert.Equal(2, report.MatchedCount);
+        Assert.Equal(2, report.Findings.Count);
+        Assert.All(report.Findings, finding => Assert.Equal("matched", finding.Status));
+    }
+
+    [Fact]
+    public void Compare_ExpectedValueNotDecoded_ReturnsFailed()
+    {
+        var expected = new[] { new ZplBarcodeExpectation("BC", "EXPECTED", null) };
+
+        var report = BarcodeProofreadComparator.Compare(
+            expected, [new DetectedBarcode("CODE_128", "OTHER")]);
+
+        Assert.Equal("failed", report.Verdict);
+        Assert.Equal(1, report.MissingCount);
+        Assert.Equal(1, report.UnexpectedCount);
+        Assert.Contains(report.Findings, finding => finding.Status == "missing");
+        Assert.Contains(report.Findings, finding => finding.Status == "unexpected");
+    }
+
+    [Fact]
+    public void Compare_UnsupportedDynamicField_ReturnsInconclusive()
+    {
+        var expected = new[] { new ZplBarcodeExpectation("BC", null, "Field uses ^FV variable data.") };
+
+        var report = BarcodeProofreadComparator.Compare(expected, []);
+
+        Assert.Equal("inconclusive", report.Verdict);
+        Assert.Equal(1, report.InconclusiveCount);
+    }
+
+    [Fact]
+    public void Compare_NoBarcodeFields_ReturnsInconclusive()
+    {
+        var report = BarcodeProofreadComparator.Compare([], []);
+
+        Assert.Equal("inconclusive", report.Verdict);
+    }
+
+    [Fact]
+    public void Compare_DuplicateExpectedValues_RequiresDuplicateDecodedValues()
+    {
+        var expected = new[]
+        {
+            new ZplBarcodeExpectation("BC", "DUPLICATE", null),
+            new ZplBarcodeExpectation("B3", "DUPLICATE", null)
+        };
+
+        var report = BarcodeProofreadComparator.Compare(
+            expected, [new DetectedBarcode("CODE_128", "DUPLICATE")]);
+
+        Assert.Equal("failed", report.Verdict);
+        Assert.Equal(1, report.MatchedCount);
+        Assert.Equal(1, report.MissingCount);
+    }
+
+    [Fact]
+    public void Compare_UnexpectedDecodedBarcode_ReturnsFailed()
+    {
+        var report = BarcodeProofreadComparator.Compare(
+            [new ZplBarcodeExpectation("BC", "EXPECTED", null)],
+            [
+                new DetectedBarcode("CODE_128", "EXPECTED"),
+                new DetectedBarcode("QR_CODE", "EXTRA")
+            ]);
+
+        Assert.Equal("failed", report.Verdict);
+        Assert.Equal(1, report.UnexpectedCount);
+    }
+}
