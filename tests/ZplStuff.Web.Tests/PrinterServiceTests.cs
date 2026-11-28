@@ -105,6 +105,32 @@ public sealed class PrinterServiceTests
         }
     }
 
+    [Theory]
+    [InlineData("^XA^FO10,10^FDThis data says ^PQ9 and ^XA but is not a command^FS^XZ")]
+    [InlineData("^CC! !XA!FO10,10!FDCustom prefix^FS!XZ")]
+    public async Task SendTestLabelAsync_UsesParsedCommandsNotCommandLikeFieldText(string zpl)
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var receiveTask = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            await using var stream = client.GetStream();
+            using var received = new MemoryStream();
+            await stream.CopyToAsync(received);
+            return received.ToArray();
+        });
+
+        var result = await service.SendTestLabelAsync(
+            new PrinterTestPrintRequest("Test", zpl, true), CancellationToken.None);
+        var bytes = await receiveTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal(Encoding.UTF8.GetByteCount(zpl), result.BytesSent);
+        Assert.Equal(Encoding.UTF8.GetBytes(zpl), bytes);
+    }
+
     [Fact]
     public async Task SendTestLabelAsync_RequiresExplicitConfirmation()
     {
