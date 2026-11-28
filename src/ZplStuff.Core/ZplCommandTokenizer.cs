@@ -18,12 +18,15 @@ public static class ZplCommandTokenizer
         var index = 0;
         var line = 1;
         var column = 1;
+        var commandPrefix = '^';
+        var controlPrefix = '~';
 
         while (index < source.Length)
         {
-            if (source[index] is not ('^' or '~'))
+            var introducer = source[index];
+            if (introducer != commandPrefix && introducer != controlPrefix)
             {
-                Advance(source[index], ref line, ref column);
+                Advance(introducer, ref line, ref column);
                 index++;
                 continue;
             }
@@ -38,36 +41,43 @@ public static class ZplCommandTokenizer
                 continue;
             }
 
-            var introducer = source[index];
             commands.Add(new ZplCommandToken(introducer, code, index, line, column));
             Advance(source[index], ref line, ref column);
             Advance(source[index + 1], ref line, ref column);
             Advance(source[index + 2], ref line, ref column);
             index += 3;
 
-            if (introducer == '^' && IsFieldPayloadCommand(code))
+            if (introducer == commandPrefix && IsFieldPayloadCommand(code))
             {
-                var terminator = source.IndexOf("^FS", index, StringComparison.OrdinalIgnoreCase);
-                if (terminator < 0)
+                var terminator = string.Concat(commandPrefix, "FS");
+                var terminatorIndex = source.IndexOf(terminator, index, StringComparison.OrdinalIgnoreCase);
+                if (terminatorIndex < 0)
                 {
-                    diagnostics.Add($"Unterminated ^{code} field beginning at line {commandLine}, column {commandColumn}; expected ^FS.");
+                    diagnostics.Add($"Unterminated {commandPrefix}{code} field beginning at line {commandLine}, column {commandColumn}; expected {terminator}.");
                     AdvanceToEnd(source, ref index, ref line, ref column);
                     break;
                 }
 
-                while (index < terminator)
+                while (index < terminatorIndex)
                 {
                     Advance(source[index], ref line, ref column);
                     index++;
                 }
+
+                continue;
             }
+
+            if (code == "CC" && index < source.Length)
+                commandPrefix = source[index];
+            else if (code == "CT" && index < source.Length)
+                controlPrefix = source[index];
         }
 
         return new ZplTokenization(commands, diagnostics);
     }
 
     private static bool IsFieldPayloadCommand(string code) =>
-        code is "FD" or "FV" or "FX";
+        code is "FD" or "FV" or "FX" or "GF";
 
     private static void AdvanceToEnd(string source, ref int index, ref int line, ref int column)
     {
