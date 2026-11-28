@@ -18,6 +18,13 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="../../THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="third-party-licenses/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="CollectThirdPartyLicencesForPublish" BeforeTargets="PrepareForPublish">
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)/../../scripts/collect-licenses.mjs&quot; &quot;$(MSBuildProjectDirectory)/../..&quot;" />
+    <ItemGroup>
+      <Content Include="$(MSBuildProjectDirectory)/third-party-licenses/**/*"
+               Link="third-party-licenses/%(RecursiveDir)%(Filename)%(Extension)"
+               CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>
