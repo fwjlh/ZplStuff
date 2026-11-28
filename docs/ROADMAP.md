@@ -1,5 +1,9 @@
 # Roadmap
 
+## Interface quality
+- [x] Responsive studio shell with dedicated source and preview workspaces, refined label setup controls, keyboard guidance and accessible focus states.
+- [x] High-contrast dark design system with reduced-motion support, responsive mobile layout and consistent component styling.
+
 ## Foundation
 - [x] .NET 10 ASP.NET Core host and solution.
 - [x] Split-pane ZPL editor and local PNG preview.
