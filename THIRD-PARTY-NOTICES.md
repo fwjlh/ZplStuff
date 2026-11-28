@@ -7,6 +7,7 @@ ZplStuff uses the following third-party packages. Their licence texts and notice
 | Package | Version | Licence | Purpose |
 |---|---:|---|---|
 | BinaryKits.Zpl.Viewer | 1.3.1 | MIT | Local ZPL analysis and PNG rendering |
+| ZXing.Net.Bindings.SkiaSharp | 0.16.25 | Apache-2.0 | Local barcode decoding from rendered images |
 | Microsoft.Data.SqlClient | 6.1.8 | MIT | SQL Server connectivity |
 | Microsoft.Data.Sqlite | 10.0.15 | MIT | Read-only SQLite connectivity |
 | ExcelDataReader | 3.9.0 | MIT | XLS/XLSX workbook reading |
@@ -25,6 +26,8 @@ ZplStuff uses the following third-party packages. Their licence texts and notice
 ## Upstream references
 
 - [BinaryKits.Zpl source and licence](https://github.com/BinaryKits/BinaryKits.Zpl)
+- [ZXing.Net source and licence](https://github.com/micjahn/ZXing.Net)
+- [ZXing.Net.Bindings.SkiaSharp on NuGet](https://www.nuget.org/packages/ZXing.Net.Bindings.SkiaSharp)
 - [Microsoft.Data.SqlClient](https://github.com/dotnet/SqlClient)
 - [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore)
 - [ExcelDataReader](https://github.com/ExcelDataReader/ExcelDataReader)
