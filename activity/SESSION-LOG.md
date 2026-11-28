@@ -953,3 +953,14 @@
 
 
 - Follow-up hardening: active ^CI resolution now ignores tokens introduced by the ZPL control prefix, so only real command-prefix ^CI directives can change the barcode field decoder. Commit: 96c5646325243b6822087820498dc157c3193f45.
+
+
+## Barcode-scanner project attribution — 2026-11-28
+
+- Recorded the ZplStuff adoption of the DocumentBarcodeScanner barcode-scanning approach in the source repository: [fwjlh/DocumentBarcodeScanner activity note](https://github.com/fwjlh/DocumentBarcodeScanner/blob/main/activity/2026-11-28-zplstuff-barcode-proofreading-adoption.md).
+- The note acknowledges the scanner project's ZXing.Net decoding approach and relevant source files, then distinguishes what ZplStuff adapted from the additional ZPL-specific implementation.
+- Documented ZplStuff additions: bounded image decoding; ZPL-derived expectations and symbology-aware comparison; one-to-one duplicate detection matching; conservative inconclusive results; QR/GTIN/UPC-E/Code 128/^FH character-set normalization; whole-job local and Labelary proof-reading; JSON/CSV reports with formula-injection protection; and authored regression tests.
+- Explicitly recorded that the repositories remain independent, ZplStuff does not reference DocumentBarcodeScanner at runtime, and no code was merged back into the scanner project. The source repository received documentation-only changes (the provenance note and its status pointer); no scanner application source, dependencies or configuration were changed.
+- The source note also preserves the verification boundary: ZplStuff's .NET build and tests remain unexecuted, and digital image read-back is not physical barcode verification.
+- DocumentBarcodeScanner commits: provenance note `4f50e85edc3855200dd7a8f3b90f7d8fbc252c84`; source-project status update `a44f31a48a78ae567df8617397fc88fb2b548259`.
+- No build or tests were run; this was a documentation and project-handover update only.
