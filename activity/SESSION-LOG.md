@@ -981,3 +981,11 @@
 - Added comparator regression tests for field numbering on missing and inconclusive findings; updated rendering documentation.
 - Commits: comparator `12f9918939a5b8bfee3715c995f9e5fadc86f86e`; tests `5b113432cc4a3111e91e7faa16b416360ff80b5b`; docs `3c7b4eb64e9c11de45198019e5dbbb06f68d792b`.
 - Verification: source-level review and GitHub writes only. Build/tests remain unexecuted by current agreement; no passing result is claimed.
+
+
+## Barcode image-location diagnostics — 2026-11-28
+
+- Preserved ZXing result-point geometry for each decoded barcode as approximate image-pixel bounds.
+- Carried the bounds through matched and unmatched proof-read findings and displayed them in the browser report, making it easier to locate a decoded symbol in a dense label.
+- Added regression assertions for location propagation and non-zero decoded bounds; execution remains deferred under the agreed workflow constraint.
+- Bounds are approximate decoder geometry, not print-quality, quiet-zone or physical-measurement verification.
