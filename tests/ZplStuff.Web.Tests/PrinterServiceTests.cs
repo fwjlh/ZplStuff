@@ -102,7 +102,7 @@ public sealed class PrinterServiceTests
             using var client = await listener.AcceptTcpClientAsync();
             await using var stream = client.GetStream();
             var buffer = new byte[1];
-            while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\\n') { }
+            while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\n') { }
             await stream.WriteAsync(Encoding.ASCII.GetBytes("\"" + new string('A', 600) + "\"\\r\\n"));
         });
 
