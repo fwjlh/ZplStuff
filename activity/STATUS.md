@@ -2,7 +2,7 @@
 
 Updated: 2026-11-28
 
-Latest implementation/log commit: `a335151d9189e999e2c4e80fd70ae9d3cc31eb30`
+Latest implementation/log commit: `d6c99a3cb901bb24a72b8b2206fdb5976efefbad`
 
 ## Active repository
 
@@ -29,7 +29,11 @@ Latest implementation/log commit: `a335151d9189e999e2c4e80fd70ae9d3cc31eb30`
 - QR mode prefixes and generated EAN-8/EAN-13/UPC-A check digits are normalized.
 - Valid `^B9` UPC-E fields use Zebra's ten-digit full manufacturer/product payload; the four documented zero-suppression cases and UPC-A-derived check digit are normalized to the eight-digit UPC-E value returned by ZXing.
 - Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators; non-ASCII bytes are decoded using Zebra CP850 under `^CI13`, Windows-1252 under `^CI27`, and strict UTF-8 under `^CI28`. Invalid UTF-8, undefined Windows-1252 bytes, default/national character sets and other code pages remain inconclusive. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
-- Image decoding checks encoded byte length and image dimensions before bitmap allocation.
+- Image decoding checks encoded byte length and image dimensions before bitmap allocation. Malformed or incomplete `^FH` hexadecimal escapes are now explicitly inconclusive rather than being interpreted as literal data.
+
+## Latest hardening
+
+- Incomplete and malformed `^FH` escape sequences are reported as inconclusive; they are not guessed as literal barcode data. Implementation, regression tests and documentation are committed. Runtime execution remains deferred.
 
 ## Scanner project provenance
 
@@ -40,7 +44,7 @@ Latest implementation/log commit: `a335151d9189e999e2c4e80fd70ae9d3cc31eb30`
 
 ## Tests added (not yet executed)
 
-- Core tests for ZPL barcode extraction, QR mode handling, GTIN/UPC-E check digits, ASCII `^FH` decoding/custom indicators, Code 128 mode-N subset and invocation normalization, unsupported formats, dynamic fields, and multi-label selection.
+- Core tests for ZPL barcode extraction, QR mode handling, GTIN/UPC-E check digits, ASCII `^FH` decoding/custom indicators and malformed-escape handling, Code 128 mode-N subset and invocation normalization, unsupported formats, dynamic fields, and multi-label selection.
 - Web tests for pass/fail/inconclusive comparison, duplicate values, wrong symbology and unexpected barcodes.
 - Scanner tests for invalid input, oversize images, text-only labels, rendered Code 128 PNG and JPEG decoding.
 - Endpoint tests for a rendered Code 128 pass, content mismatch and selected-label handling in multi-label jobs.
