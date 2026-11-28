@@ -319,7 +319,7 @@ public static class ZplBarcodeExpectationExtractor
             return new FieldValueResult(destination.ToString(), null);
 
         var payload = bytes.ToArray();
-        if (payload.All(value => value <= 0x7f))
+        if (payload.All(value => value <= 0x7f) && characterSet is not (29 or 30))
         {
             if (characterSet is not (0 or 13 or 27 or 28))
                 return new FieldValueResult(
