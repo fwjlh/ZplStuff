@@ -1,4 +1,5 @@
 using BinaryKits.Zpl.Viewer;
+using ZplStuff.Core;
 
 namespace ZplStuff.Web.Rendering;
 
@@ -54,18 +55,9 @@ public static class LocalZplRenderer
         return new RenderResponse(images, analysis.Errors ?? [], analysis.UnknownCommands ?? []);
     }
 
-    private static int CountLabelStarts(string zpl)
-    {
-        var count = 0;
-        var index = 0;
-        while ((index = zpl.IndexOf("^XA", index, StringComparison.OrdinalIgnoreCase)) >= 0)
-        {
-            count++;
-            index += 3;
-        }
-
-        return count;
-    }
+    private static int CountLabelStarts(string zpl) =>
+        ZplCommandTokenizer.Tokenize(zpl).Commands.Count(command =>
+            command.IsCommandPrefix && command.Code == "XA");
 
     private static void ValidateRequest(RenderRequest request)
     {
