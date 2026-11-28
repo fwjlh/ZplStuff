@@ -37,6 +37,7 @@ Latest activity-log commit: `778659b5dc808b7e87232169e4f1a0538bc96ab2`
 ## Latest hardening
 
 - Printer test-print validation now uses parsed ZPL command tokens and structural analysis instead of raw regular expressions. It rejects malformed token streams, nested/multiple labels and unsafe print quantities while respecting custom command prefixes and ignoring command-like text inside field payloads. Regression tests added; execution remains deferred.
+- Added a three-second, TCP-only printer connection check that sends no data, with browser control, endpoint, zero-byte regression test and explicit limitations: port reachability does not establish printer model, ZPL support or readiness.
 
 - Incomplete and malformed `^FH` escape sequences are reported as inconclusive; they are not guessed as literal barcode data.
 - Matched, missing and inconclusive expected-field findings now include the ZPL barcode field ordinal. Decoded findings also carry approximate image-pixel bounds from ZXing result points, displayed in the browser report. Regression tests and documentation are committed; runtime execution remains deferred.
@@ -70,7 +71,7 @@ Latest activity-log commit: `778659b5dc808b7e87232169e4f1a0538bc96ab2`
 
 ## Next work
 
-1. Continue the roadmap, prioritising printer-originated ZPL compatibility fixtures, additional barcode encoding coverage, printer capability discovery and safe hosted-use controls without treating unavailable build/test execution as a blocker.
+1. Continue the roadmap, prioritising printer-originated ZPL compatibility fixtures, printer capability discovery beyond basic TCP reachability, additional barcode encoding coverage and safe hosted-use controls without treating unavailable build/test execution as a blocker.
 2. Extend `^CI` decoding only with authoritative fixtures for additional character sets (including national variants and Asian encodings), and extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive.
 3. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings when a suitable execution environment is available.
 4. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
