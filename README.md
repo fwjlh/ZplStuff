@@ -20,7 +20,8 @@ Open the local URL printed by ASP.NET Core. For a full restore/build/test run wi
 - Split ZPL editor and local PNG preview using BinaryKits.Zpl.Viewer.
 - Label width, height and DPI controls.
 - Open local .zpl/.txt files and save .zpl.
-- Detect `{{Variable}}` placeholders, build a variable catalogue with occurrence counts, and auto-populate missing sample-data entries.
+- Detect `{{Variable}}` placeholders, build a typed variable catalogue with occurrence counts and formatting rules, and auto-populate missing sample-data entries.
+- Format template values as invariant-culture text, decimal numbers or UTC-normalized dates.
 - Substitute placeholders from editable JSON data, with missing and unused variable diagnostics.
 - Preview populated templates locally through `/api/templates/preview`.
 - Generate downloadable multi-row ZPL batches from JSON records (up to 500 rows), with row-level missing/unused variable diagnostics.
