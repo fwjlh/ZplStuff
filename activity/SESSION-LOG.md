@@ -1167,3 +1167,12 @@
 - Audited the resulting Git tree: encoding test file 14,117 bytes; extractor test file 12,796 bytes; barcode extractor source 24,637 bytes. No `src/` or `tests/` file exceeds 25,000 bytes.
 - Refactor commits: `70c9cbb90fca9e64f86b99277fffd4de9a6073af`, `2ed45aeb465ed59ba9b6558f044cfa3c8ee8ccc9`.
 - Tests remain unexecuted; this was a structural source refactor only.
+
+
+## Finalize barcode test-suite split and remove duplicate cases — 2026-11-28
+
+- Reviewed the split test files and found that an earlier test insertion had duplicated the tail of the extractor test source. Removed the duplicate tail and retained one authoritative copy of each regression.
+- Rebuilt the encoding suite with complete `[Fact]`, `[Theory]` and `[InlineData]` attributes: 20 unique encoding tests in `ZplBarcodeExpectationEncodingTests.cs`; 22 unique extraction tests remain in `ZplBarcodeExpectationExtractorTests.cs`.
+- Final sizes: encoding suite 9,551 bytes; extractor suite 8,589 bytes. Both files have one test attribute per test method and no duplicate method names.
+- Cleanup commits: `73ed7e373200b678547a425c8d93a358e3b3140f`, `1fa9da12415c77e070d7a731789ef105a005bd58`.
+- Tests are still authored but unexecuted; this cleanup was source inspection only.
