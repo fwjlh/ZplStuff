@@ -19,6 +19,8 @@ let versionLoadSequence=0;
 let templateLoadSequence=0;
 let detectionSequence=0;
 let importSequence=0;
+let restoreSequence=0;
+let deleteSequence=0;
 
 
 async function detectTemplateVariables(){
@@ -356,16 +358,20 @@ async function restoreTemplateVersion(){
  const id=document.querySelector("#saved-template").value;
  const version=Number(document.querySelector("#template-version").value);
  if(!id||!version)return;
+ const sequence=++restoreSequence;
  try{
   const response=await fetch("/api/templates/"+encodeURIComponent(id)+"/restore/"+version,{method:"POST"});
   const definition=await response.json();
+  if(sequence!==restoreSequence||document.querySelector("#saved-template").value!==id)return;
   if(!response.ok)throw new Error(definition.error||"Template version could not be restored.");
   applyTemplateDefinition(definition);
   await refreshSavedTemplates(id);
+  if(sequence!==restoreSequence||document.querySelector("#saved-template").value!==id)return;
   document.querySelector("#template-version").value=String(definition.version);
   document.querySelector("#template-status").textContent="Restored version "+version+" as new version "+definition.version+".";
  }catch(error){
-  document.querySelector("#template-status").textContent=error.message;
+  if(sequence===restoreSequence)
+   document.querySelector("#template-status").textContent=error.message;
  }
 }
 
@@ -375,16 +381,20 @@ async function deleteSavedTemplate(){
  if(!id)return;
  const name=select.selectedOptions[0]?.textContent||id;
  if(!confirm("Delete "+name+" and all its saved versions?"))return;
+ const sequence=++deleteSequence;
  try{
   const response=await fetch("/api/templates/"+encodeURIComponent(id),{method:"DELETE"});
   const result=response.ok?await response.json():{};
   if(!response.ok)throw new Error(result.error||"Template could not be deleted.");
   if(currentTemplateId===id)currentTemplateId=null;
-  await refreshSavedTemplates();
-  document.querySelector("#template-status").textContent=
-   "Deleted template and its versions. The editor contents remain available as an unsaved copy.";
+  const selectedId=select.value===id?null:select.value;
+  await refreshSavedTemplates(selectedId);
+  if(sequence===deleteSequence)
+   document.querySelector("#template-status").textContent=
+    "Deleted template and its versions. The editor contents remain available as an unsaved copy.";
  }catch(error){
-  document.querySelector("#template-status").textContent=error.message;
+  if(sequence===deleteSequence)
+   document.querySelector("#template-status").textContent=error.message;
  }
 }
 
@@ -409,6 +419,8 @@ document.querySelector("#delete-template-button").addEventListener("click",delet
 document.querySelector("#saved-template").addEventListener("change",event=>{
  templateLoadSequence++;
  importSequence++;
+ restoreSequence++;
+ deleteSequence++;
  document.querySelector("#delete-template-button").disabled=!event.target.value;
  loadTemplateVersions(event.target.value);
 });
