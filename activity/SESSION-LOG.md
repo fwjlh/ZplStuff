@@ -922,3 +922,13 @@
 - Updated the browser static verifier to check export controls, report formats, aggregate summary and CSV safety.
 - Commits: UI/export `ce580d34d9f2ab072894079c7016ed92330e49b9`; markup `3e9957858236da6fcb966e2b70c5dd8ca5e785c2`; styles `459f3e85588063951a83ab00aa970488882dc4bb`; verifier `8269391bb6023e0bd981dfdbd5e5667b3b86be54`; stale-report and CSV safety fixes `5956894114984747cf30e804249b43c4a1a40562`, `63f0c433d95463faef25f1a888fecf88b72da049`, `e358d325f179b066e33b372389bd351089cb8d48`, `4168eb407c0c0efe9e0b17f085bd3860686e03f3`, `e7502f0e127d9b23a099e465eef1c4d399173682`, `a0ad36d6a4e19f78619e658aad1f94c88ef35c04`.
 - Verification: GitHub file writes and source-level consistency checks only. Browser verifier, .NET build/tests and coverage have NOT been run in this environment.
+
+
+## UTF-8 ^CI28 decoding for barcode ^FH fields — 2026-11-28
+
+- Implemented active ^CI tracking across the full token stream, including a ^CI command before ^XA and character-set changes between fields/labels.
+- Barcode ^FH escapes now collect their encoded bytes and decode strictly as UTF-8 when the active character set is ^CI28. ASCII escapes continue to work regardless of the selected character set. Invalid UTF-8 and non-ASCII bytes under unsupported/default character sets remain explicitly inconclusive; no CP850/CP1252 or Asian encoding guesses were introduced.
+- Added tests for ^CI28 UTF-8 decoding (including a command before ^XA), malformed UTF-8, and conservative fallback under ^CI27. Existing no-^CI high-byte test continues to guard the default behaviour.
+- Updated rendering documentation and linked Zebra's official ^CI reference, which defines value 28 as UTF-8.
+- Implementation commit: `af9a2c75ff6ce422a5c5ec4ae99cb7ec0c19c627`; tests: `4f268ca46fa1e1258f0ec8e637694fc5cff1bf22`; docs: `6d29aff8dc4f1b991327215f5ec4363ea22d113e`.
+- Verification: changes and GitHub writes inspected; .NET build/xUnit and browser verifier remain NOT RUN because this environment has no .NET 10 SDK or local checkout.
