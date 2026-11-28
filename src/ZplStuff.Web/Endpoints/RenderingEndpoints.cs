@@ -12,10 +12,10 @@ public static class RenderingEndpoints
     {
         app.MapPost("/api/preview/render", (RenderRequest request) =>
         {
+            var inspection = ZplInspector.Inspect(request.Zpl);
             try
             {
                 var rendering = LocalZplRenderer.Render(request);
-                var inspection = ZplInspector.Inspect(request.Zpl);
                 return Results.Ok(new
                 {
                     rendering.ImagesBase64,
@@ -26,12 +26,15 @@ public static class RenderingEndpoints
             }
             catch (ArgumentException exception)
             {
-                return Results.BadRequest(new { error = exception.Message });
+                return Results.BadRequest(new { error = exception.Message, diagnostics = inspection.Diagnostics });
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
                 app.Logger.LogError("Local ZPL rendering failed ({ExceptionType}).", exception.GetType().Name);
-                return Results.Problem("The local renderer could not process this label.", statusCode: 422);
+                return Results.Problem(
+                    "The local renderer could not process this label.",
+                    statusCode: 422,
+                    extensions: new Dictionary<string, object?> { ["diagnostics"] = inspection.Diagnostics });
             }
         });
 
