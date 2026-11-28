@@ -19,7 +19,8 @@
 - [x] BinaryKits.Zpl.Viewer local renderer integration.
 - [x] Initial renderer validation and PNG smoke tests written.
 - [x] Add direct structural-analyzer regressions and endpoint-route registration coverage alongside service-level unit tests.
-- [x] Add HTTP integration coverage for render, template lifecycle and processing, Labelary success/failure/timeout, database profiles, printer profiles, Excel rejection and printer test-print validation.
+- [x] Add HTTP integration coverage for health, render, template lifecycle and processing, Labelary success/failure/timeout, database profile workflows and validation, printer profiles, Excel rejection and printer test-print validation.
+- [x] Generate a Cobertura line/branch coverage summary after the full test run and list uncovered lines/partial branches without excluding application code.
 - [ ] Run restore, build and all tests on .NET 10; measure line/branch coverage, close remaining uncovered paths and verify golden images.
 
 ## ZPL correctness
