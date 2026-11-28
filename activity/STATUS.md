@@ -164,3 +164,10 @@ Latest session-log commit: `b965269ed4e42d714dae5091f32f3ca3fb4a0b8b`
 - Updated the Web dependency graph to patched `SixLabors.ImageSharp` 3.2.0 and the Web test dependency graph to patched `System.Security.Cryptography.Pkcs` / `System.Security.Cryptography.Xml` 10.0.13.
 - Removed redundant CodePages package references from Core and Web, and explicitly accepted the NPOI OSMF EULA in the Web test project.
 - Changes are committed, but NuGet restore/audit, build and xUnit tests have not yet been run against the user's local .NET 10 SDK. Treat this as source-level remediation pending local verification.
+
+
+## Windows build follow-up and ImageSharp licensing blocker — 2026-11-28
+
+- Fixed the encoding-test file syntax error reported by the user's Release build: removed two orphaned `InlineData` attributes and the extra closing brace.
+- Reverted the explicit ImageSharp 3.2.0 reference because that release enforces a Six Labors licence key at build time. The remaining transitive ImageSharp 3.1.12 dependency comes from `BinaryKits.Zpl.Label`; its reported NU1902/NU1903 advisories are unresolved. Do not suppress them or bypass licence enforcement. A durable fix requires replacing/updating the upstream renderer dependency or an appropriately licensed patched ImageSharp release.
+- The previous status note that ImageSharp was patched is superseded. Cryptography dependency pins, CodePages reference cleanup and NPOI EULA property remain applied. Build/test verification is pending another user-side Release build.
