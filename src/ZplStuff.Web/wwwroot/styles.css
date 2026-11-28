@@ -138,3 +138,5 @@ button.verify:hover:not(:disabled){background:#302a4b;border-color:#9580c7}
 .proofread-panel li span{font-family:inherit;color:var(--muted,#64748b)}
 
 .proofread-note{margin:8px 0 0;color:var(--muted,#64748b);font-size:.82rem}
+
+.proofread-panel[data-verdict="no-barcodes"]{border-color:var(--line,#dce3eb)}
