@@ -1,6 +1,6 @@
 # ZplStuff working instructions
 
-Read this file and `activity/SESSION-LOG.md` before every session.
+Read this file, `activity/STATUS.md` and `activity/SESSION-LOG.md` before every session.
 
 ## Product
 Portable .NET web application: ZPL editor and preview, dimensions/DPI, open/save ZPL, explicit Labelary verification, templates, database and Excel data, batch generation and printer profiles.
