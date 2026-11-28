@@ -65,6 +65,7 @@ export function showRenderedImages(images,altText,zplSource=editor.value){
  renderedZplSource=zplSource;
  currentLabelIndex=0;
  displayRenderedLabel(altText);
+ void proofreadAllLabels();
 }
 function updateLineCount(){
  document.querySelector("#line-count").textContent=editor.value.split("\n").length+" lines";
@@ -121,11 +122,10 @@ function displayRenderedLabel(altText){
  document.querySelector("#label-position").textContent="Label "+(currentLabelIndex+1)+" of "+renderedImages.length;
  document.querySelector("#previous-label").disabled=currentLabelIndex===0;
  document.querySelector("#next-label").disabled=currentLabelIndex===renderedImages.length-1;
- void proofreadCurrentLabel();
 }
 function changeLabel(direction){
- clearProofread();
  if(renderModeInput.value==="labelary"){
+  clearProofread();
   const nextIndex=labelaryLabelIndex+direction;
   if(nextIndex<0||nextIndex>=labelaryLabelCount)return;
   labelaryLabelIndex=nextIndex;
@@ -235,8 +235,58 @@ async function readBlobAsBase64(blob){
 }
 async function proofreadCurrentLabel(){
  const imageBase64=currentImageBase64();
- const labelIndex=renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex;
- return proofreadImage(imageBase64,renderedZplSource,labelIndex,"rendered PNG");
+ const labelIndex=labelaryLabelIndex;
+ return proofreadImage(imageBase64,renderedZplSource,labelIndex,"Label "+(labelIndex+1)+" PNG");
+}
+async function proofreadAllLabels(){
+ const images=[...renderedImages];
+ if(!images.length)return;
+ const sourceSnapshot=renderedZplSource;
+ const requestGeneration=++proofreadGeneration;
+ proofreadButton.disabled=true;
+ proofreadPanel.hidden=false;
+ proofreadResults.replaceChildren();
+ const totals={expectedCount:0,matchedCount:0,missingCount:0,unexpectedCount:0,inconclusiveCount:0,findings:[]};
+ let hasBarcodeFields=false;
+ try{
+  for(let index=0;index<images.length;index++){
+   if(requestGeneration!==proofreadGeneration)return;
+   proofreadSummary.textContent="Checking label "+(index+1)+" of "+images.length+"…";
+   try{
+    const report=await requestBarcodeReport(images[index],sourceSnapshot,index);
+    totals.expectedCount+=report.expectedCount;
+    totals.matchedCount+=report.matchedCount;
+    totals.missingCount+=report.missingCount;
+    totals.unexpectedCount+=report.unexpectedCount;
+    totals.inconclusiveCount+=report.inconclusiveCount;
+    hasBarcodeFields=hasBarcodeFields||report.expectedCount>0;
+    totals.findings.push(...report.findings.map(finding=>({
+     ...finding,
+     format:"Label "+(index+1)+" · "+finding.format
+    })));
+   }catch(error){
+    totals.inconclusiveCount++;
+    totals.findings.push({
+     status:"inconclusive",
+     format:"Label "+(index+1),
+     value:"",
+     message:error.message
+    });
+   }
+  }
+  if(requestGeneration!==proofreadGeneration)return;
+  totals.verdict=totals.missingCount||totals.unexpectedCount
+   ?"failed"
+   :totals.inconclusiveCount
+    ?"inconclusive"
+    :hasBarcodeFields
+     ?"passed"
+     :"no-barcodes";
+  renderProofreadReport(totals,"All "+images.length+" labels");
+ }finally{
+  if(requestGeneration===proofreadGeneration)
+   proofreadButton.disabled=false;
+ }
 }
 async function proofreadImage(imageBase64,zplSource,labelIndex,imageDescription){
  if(!imageBase64)return;
@@ -246,41 +296,9 @@ async function proofreadImage(imageBase64,zplSource,labelIndex,imageDescription)
  proofreadSummary.textContent="Scanning "+imageDescription+"…";
  proofreadResults.replaceChildren();
  try{
-  const response=await fetch("/api/preview/proofread",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({imageBase64,zpl:zplSource,labelIndex})
-  });
-  const result=await response.json();
+  const report=await requestBarcodeReport(imageBase64,zplSource,labelIndex);
   if(requestGeneration!==proofreadGeneration)return;
-  if(!response.ok)throw new Error(result.error||"Barcode proof-reading failed.");
-  const report=result.report;
-  const verdict=report.verdict.toUpperCase();
-  proofreadSummary.textContent=imageDescription+" · "+(report.verdict==="no-barcodes"
-   ?"NO BARCODE FIELDS · nothing to verify"
-   :verdict+" · "+report.matchedCount+"/"+report.expectedCount+" expected matched"
-    +(report.missingCount?" · "+report.missingCount+" missing":"")
-    +(report.unexpectedCount?" · "+report.unexpectedCount+" unexpected":"")
-    +(report.inconclusiveCount?" · "+report.inconclusiveCount+" needs review":""));
-  proofreadPanel.dataset.verdict=report.verdict;
-  if(!report.findings.length){
-   const item=document.createElement("li");
-   item.textContent="No barcode fields were found in the ZPL source.";
-   proofreadResults.append(item);
-  }
-  for(const finding of report.findings){
-   const item=document.createElement("li");
-   item.dataset.status=finding.status;
-   const heading=document.createElement("strong");
-   heading.textContent=finding.status.toUpperCase()+" · "+finding.format;
-   item.append(heading);
-   if(finding.value)
-    item.append(document.createTextNode(" · "+finding.value));
-   const detail=document.createElement("span");
-   detail.textContent=" — "+finding.message;
-   item.append(detail);
-   proofreadResults.append(item);
-  }
+  renderProofreadReport(report,imageDescription);
  }catch(error){
   if(requestGeneration===proofreadGeneration){
    proofreadPanel.dataset.verdict="inconclusive";
@@ -289,6 +307,46 @@ async function proofreadImage(imageBase64,zplSource,labelIndex,imageDescription)
  }finally{
   if(requestGeneration===proofreadGeneration)
    proofreadButton.disabled=false;
+ }
+}
+async function requestBarcodeReport(imageBase64,zplSource,labelIndex){
+ const response=await fetch("/api/preview/proofread",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({imageBase64,zpl:zplSource,labelIndex})
+ });
+ const result=await response.json();
+ if(!response.ok)throw new Error(result.error||"Barcode proof-reading failed.");
+ return result.report;
+}
+function renderProofreadReport(report,imageDescription){
+ const verdict=report.verdict.toUpperCase();
+ proofreadSummary.textContent=imageDescription+" · "+(report.verdict==="no-barcodes"
+  ?"NO BARCODE FIELDS · nothing to verify"
+  :verdict+" · "+report.matchedCount+"/"+report.expectedCount+" expected matched"
+   +(report.missingCount?" · "+report.missingCount+" missing":"")
+   +(report.unexpectedCount?" · "+report.unexpectedCount+" unexpected":"")
+   +(report.inconclusiveCount?" · "+report.inconclusiveCount+" needs review":""));
+ proofreadPanel.dataset.verdict=report.verdict;
+ proofreadResults.replaceChildren();
+ if(!report.findings.length){
+  const item=document.createElement("li");
+  item.textContent="No barcode fields were found in the ZPL source.";
+  proofreadResults.append(item);
+  return;
+ }
+ for(const finding of report.findings){
+  const item=document.createElement("li");
+  item.dataset.status=finding.status;
+  const heading=document.createElement("strong");
+  heading.textContent=finding.status.toUpperCase()+" · "+finding.format;
+  item.append(heading);
+  if(finding.value)
+   item.append(document.createTextNode(" · "+finding.value));
+  const detail=document.createElement("span");
+  detail.textContent=" — "+finding.message;
+  item.append(detail);
+  proofreadResults.append(item);
  }
 }
 function save(){
@@ -435,7 +493,10 @@ document.addEventListener("keydown",event=>{
 verifyButton.addEventListener("click",verifyWithLabelary);
 exportPngButton.addEventListener("click",exportPng);
 exportJpgButton.addEventListener("click",()=>{void exportJpg();});
-proofreadButton.addEventListener("click",()=>{void proofreadCurrentLabel();});
+proofreadButton.addEventListener("click",()=>{
+ if(renderModeInput.value==="labelary")void proofreadCurrentLabel();
+ else void proofreadAllLabels();
+});
 document.querySelector("#previous-label").addEventListener("click",()=>changeLabel(-1));
 document.querySelector("#next-label").addEventListener("click",()=>changeLabel(1));
 renderModeInput.addEventListener("change",()=>{labelaryLabelIndex=0;const pending=render();verifyButton.disabled=renderModeInput.value==="labelary";void pending;});
