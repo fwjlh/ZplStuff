@@ -1071,3 +1071,10 @@
 - Control-prefixed `~FD`, `~FV`, `~FH` and `~FS` are ignored when locating barcode field data and its terminator. Control-prefixed `~CT` no longer changes the control-prefix collision checks for `^FH`.
 - Added regression tests with decoy control tokens before the real `^FD` payload and with a control-prefixed `~CT` ahead of a valid hexadecimal field. These prevent false expected values and false inconclusive outcomes.
 - Tests are authored and committed but unexecuted; .NET 10 verification remains outstanding.
+
+
+## Barcode field-context boundary hardening — 2026-11-28
+
+- Completed the control-token handling in barcode extraction: when searching backward for the start of a field context (including a preceding `^FH`), the extractor now treats `^FS`, `^XA` and `^XZ` as boundaries only when they use the active command prefix.
+- Added a regression where a control-prefixed `~FS` appears between a valid `^FH` and barcode command. The hexadecimal indicator must remain in scope and decode the expected payload.
+- Tests are committed but remain unexecuted pending a .NET 10 environment.
