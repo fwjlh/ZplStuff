@@ -561,3 +561,8 @@
 - Fixed an editor error-path regression: a successful API response containing diagnostics but no renderable images was immediately passed through the generic error handler with an empty diagnostic list, clearing the issues just displayed.
 - The no-image path now forwards the response diagnostics into the error handler, keeping source errors visible and navigable even when the renderer returns no image.
 - Browser interaction verification remains pending; the JavaScript source check is part of `scripts/verify-browser.mjs`.
+
+## Prevent duplicate preview after manual render — 2026-11-28
+
+- Updated the render entry point to cancel any queued typing debounce before starting an immediate preview. Pressing the preview shortcut, changing label dimensions, or loading a sample while a debounce is pending no longer causes a second redundant request 180 ms later.
+- This keeps the editor's immediate actions immediate and avoids unnecessary local rendering work. Browser interaction checks remain pending.
