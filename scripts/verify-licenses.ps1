@@ -14,6 +14,15 @@ if ($lockFiles.Count -eq 0) {
     throw "No packages.lock.json files found. Run dotnet restore before auditing licences."
 }
 
+$directReferences = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+foreach ($projectFile in (Get-ChildItem -Path $RepositoryRoot -Filter "*.csproj" -Recurse -File)) {
+    [xml]$project = Get-Content -LiteralPath $projectFile.FullName -Raw
+    foreach ($reference in $project.SelectNodes("//*[local-name()='PackageReference']")) {
+        $include = $reference.GetAttribute("Include")
+        if (-not [string]::IsNullOrWhiteSpace($include)) { [void]$directReferences.Add($include) }
+    }
+}
+
 $resolved = @{}
 foreach ($lockFile in $lockFiles) {
     $lock = Get-Content -LiteralPath $lockFile.FullName -Raw | ConvertFrom-Json
@@ -47,6 +56,11 @@ foreach ($key in ($resolved.Keys | Sort-Object)) {
     }
 
     [xml]$metadata = Get-Content -LiteralPath $nuspec.FullName -Raw
+    if ($package.Id -eq "SixLabors.ImageSharp" -and $package.Version -eq "3.2.1" -and -not $directReferences.Contains($package.Id)) {
+        Write-Host "PASS SixLabors.ImageSharp 3.2.1 [Split License: Apache-2.0 grant for transitive dependency]"
+        continue
+    }
+
     $license = $metadata.SelectSingleNode("//*[local-name()='metadata']/*[local-name()='license']")
     $expression = $null
     if ($null -ne $license -and $license.GetAttribute("type") -eq "expression") {
