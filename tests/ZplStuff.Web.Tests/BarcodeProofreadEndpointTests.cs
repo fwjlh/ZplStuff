@@ -15,7 +15,7 @@ public sealed class BarcodeProofreadEndpointTests
     [Fact]
     public async Task BarcodeProofreadEndpoint_ReturnsPassedWhenRenderedBarcodeMatchesZpl()
     {
-        await using var host = await TestHost.CreateAsync();
+        await using var host = await ProofreadHost.CreateAsync();
         const string zpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDABC123456789^FS^XZ";
         var imageBase64 = Assert.Single(
             LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203)).ImagesBase64);
@@ -35,7 +35,7 @@ public sealed class BarcodeProofreadEndpointTests
     [Fact]
     public async Task BarcodeProofreadEndpoint_RejectsMismatchedBarcodeValue()
     {
-        await using var host = await TestHost.CreateAsync();
+        await using var host = await ProofreadHost.CreateAsync();
         const string renderedZpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDACTUAL123456^FS^XZ";
         const string sourceZpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDEXPECTED123456^FS^XZ";
         var imageBase64 = Assert.Single(
@@ -56,7 +56,7 @@ public sealed class BarcodeProofreadEndpointTests
     [Fact]
     public async Task BarcodeProofreadEndpoint_UsesOnlySelectedLabelFromMultiLabelZpl()
     {
-        await using var host = await TestHost.CreateAsync();
+        await using var host = await ProofreadHost.CreateAsync();
         const string firstLabel = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDFIRST123456^FS^XZ";
         const string secondLabel = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDSECOND12345^FS^XZ";
         var zpl = firstLabel + secondLabel;
