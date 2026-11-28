@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Text;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -58,7 +58,16 @@ public sealed class EndpointIntegrationTests
         Assert.NotNull(saved);
         Assert.Equal(1, saved.Version);
 
-        var second = first with { id = saved.Id, zpl = "^XA^FO10,10^FD{{Name}} v2^FS^XZ" };
+        var second = new
+        {
+            id = saved.Id,
+            name = first.name,
+            zpl = "^XA^FO10,10^FD{{Name}} v2^FS^XZ",
+            widthInches = first.widthInches,
+            heightInches = first.heightInches,
+            dpi = first.dpi,
+            sampleData = first.sampleData
+        };
         using var updatedResponse = await host.Client.PostAsJsonAsync("/api/templates", second);
         Assert.Equal(HttpStatusCode.OK, updatedResponse.StatusCode);
         var updated = await updatedResponse.Content.ReadFromJsonAsync<TemplatePayload>(JsonOptions);
@@ -150,6 +159,7 @@ public sealed class EndpointIntegrationTests
         public static async Task<TestHost> CreateAsync()
         {
             var directory = Path.Combine(Path.GetTempPath(), "ZplStuff.EndpointTests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
             var builder = WebApplication.CreateBuilder(new WebApplicationOptions
             {
                 EnvironmentName = "Development",
