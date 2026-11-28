@@ -164,7 +164,7 @@ public sealed partial class PrinterService(
         using var client = new TcpClient { NoDelay = true };
         await client.ConnectAsync(profile.Host, profile.Port, cancellationToken);
         await using var stream = client.GetStream();
-        var command = Encoding.ASCII.GetBytes("! U1 getvar \"" + setting + "\"\\r\\n");
+        var command = Encoding.ASCII.GetBytes("! U1 getvar \"" + setting + "\"\r\n");
         await stream.WriteAsync(command, cancellationToken);
         await stream.FlushAsync(cancellationToken);
 
@@ -173,7 +173,7 @@ public sealed partial class PrinterService(
         while (length < response.Length)
         {
             var read = await stream.ReadAsync(response.AsMemory(length, 1), cancellationToken);
-            if (read == 0 || response[length] == (byte)'\\n')
+            if (read == 0 || response[length] == (byte)'\n')
                 break;
             length += read;
         }
