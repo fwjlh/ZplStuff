@@ -123,6 +123,8 @@ function openFile(event){
  event.target.value="";
 }
 export async function render(){
+ clearTimeout(editorRenderTimer);
+ editorRenderTimer=null;
  updateLineCount();
  clearVerification();
  if(activeRequest)activeRequest.abort();
