@@ -85,6 +85,17 @@ for (const [required, label] of [
     }
 }
 
+for (const [path, required, label] of [
+    ["data-sources.js", "let databaseProfilesSequence=0;", "database profile-list sequencing"],
+    ["data-sources.js", "if(sequence!==databaseProfilesSequence)return;", "stale database profile-list rejection"],
+    ["printers.js", "let printerProfileLoadSequence=0;", "printer profile-list sequencing"],
+    ["printers.js", "if(sequence!==printerProfileLoadSequence)return;", "stale printer profile-list rejection"]
+]) {
+    if (!readFileSync(join(webRoot, path), "utf8").includes(required)) {
+        errors.push(path + " is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
