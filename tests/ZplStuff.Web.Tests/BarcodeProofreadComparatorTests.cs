@@ -87,7 +87,7 @@ public sealed class BarcodeProofreadComparatorTests
     {
         var report = BarcodeProofreadComparator.Compare([], []);
 
-        Assert.Equal("inconclusive", report.Verdict);
+        Assert.Equal("no-barcodes", report.Verdict);
     }
 
     [Fact]
