@@ -64,7 +64,8 @@
 ## Printing and packaging
 - [x] Saved/configured network printer profiles and explicitly confirmed single-label test print, validated against parsed ZPL commands and structure (including custom command prefixes and command-like field data).
 - [x] Add an explicit, read-only Zebra SGD `device.product_name` probe with bounded response parsing, conservative unsupported/no-response outcomes and UI/API regression coverage.
-- [ ] Broader printer capability/status discovery, USB and Windows spooler adapters.
+- [x] Add opt-in read-only Zebra model/firmware/resolution/memory/options discovery and raw system error/warning status query, with bounded responses and conservative unsupported outcomes.
+- [ ] USB and Windows spooler adapters, including device discovery, driver/spooler error reporting and cancellation.
 - [x] Cross-platform self-contained publish instructions.
 - [x] Add PowerShell/Bash self-contained publish scripts and browser-opening local launchers.
 - [ ] Validate published output on Windows, Linux and macOS; native renderer and desktop shortcut polish.
