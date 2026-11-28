@@ -601,3 +601,12 @@
 - Validated the returned PNG IHDR width × height against the same pixel-area ceiling before the browser is asked to decode the image. The 20 MB compressed-response limit alone was not sufficient to bound decompression memory.
 - Added regression tests for a valid-CRC PNG header declaring an oversized image and for an excessive request rejected before network access.
 - Tests are committed but NOT RUN because the .NET 10 SDK is unavailable in this environment.
+
+
+## PNG decoder input hardening — 2026-11-28
+
+- Extended PNG validation to reject invalid IHDR bit-depth/color-type combinations and unsupported compression/filter/interlace method values.
+- Rejected duplicate IHDR chunks and non-consecutive IDAT chunks, and required non-empty compressed image data rather than merely the presence of an empty IDAT chunk.
+- Added regressions for invalid IHDR encoding and duplicate header chunks. The oversized-dimension regression uses a recomputed valid IHDR CRC, ensuring it tests the pixel-area guard rather than failing checksum validation first.
+- Validation remains bounded to 20 MB compressed input and 12 million decoded pixels. Pixel decompression is still delegated to the browser's PNG decoder.
+- Tests remain committed but NOT RUN: this environment has no .NET 10 SDK.
