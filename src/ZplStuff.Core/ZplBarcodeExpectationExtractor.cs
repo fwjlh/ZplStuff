@@ -9,7 +9,7 @@ public static class ZplBarcodeExpectationExtractor
 {
     private static readonly HashSet<string> BarcodeCommands = new(StringComparer.Ordinal)
     {
-        "B1", "B2", "B3", "B7", "B8", "BA", "BC", "BD", "BE",
+        "B1", "B2", "B3", "B7", "B8", "B9", "BA", "BC", "BD", "BE",
         "BI", "BJ", "BK", "BL", "BM", "BO", "BP", "BQ", "BR", "BS",
         "BU", "BX", "BZ"
     };
