@@ -12,8 +12,6 @@ using ZplStuff.Web.Endpoints;
 using ZplStuff.Web.Data;
 using ZplStuff.Web.Excel;
 using ZplStuff.Web.Printing;
-using ZplStuff.Web.Proofreading;
-using ZplStuff.Web.Rendering;
 using ZplStuff.Web.Security;
 using ZplStuff.Web.Templates;
 
@@ -41,68 +39,6 @@ public sealed class EndpointIntegrationTests
             new { zpl = "^XA^XZ", widthInches = 0, heightInches = 1, dpi = 203 });
 
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
-    }
-
-    [Fact]
-    public async Task BarcodeProofreadEndpoint_ReturnsPassedWhenRenderedBarcodeMatchesZpl()
-    {
-        await using var host = await TestHost.CreateAsync();
-        const string zpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDABC123456789^FS^XZ";
-        var imageBase64 = Assert.Single(
-            LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203)).ImagesBase64);
-
-        using var response = await host.Client.PostAsJsonAsync(
-            "/api/preview/proofread",
-            new { imageBase64, zpl, labelIndex = 0 });
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        var report = payload.RootElement.GetProperty("report");
-        Assert.Equal("passed", report.GetProperty("verdict").GetString());
-        Assert.Equal(1, report.GetProperty("expectedCount").GetInt32());
-        Assert.Equal(1, report.GetProperty("matchedCount").GetInt32());
-    }
-
-    [Fact]
-    public async Task BarcodeProofreadEndpoint_RejectsMismatchedBarcodeValue()
-    {
-        await using var host = await TestHost.CreateAsync();
-        const string renderedZpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDACTUAL123456^FS^XZ";
-        const string sourceZpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDEXPECTED123456^FS^XZ";
-        var imageBase64 = Assert.Single(
-            LocalZplRenderer.Render(new RenderRequest(renderedZpl, 4, 2, 203)).ImagesBase64);
-
-        using var response = await host.Client.PostAsJsonAsync(
-            "/api/preview/proofread",
-            new { imageBase64, zpl = sourceZpl, labelIndex = 0 });
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        var report = payload.RootElement.GetProperty("report");
-        Assert.Equal("failed", report.GetProperty("verdict").GetString());
-        Assert.Equal(1, report.GetProperty("missingCount").GetInt32());
-        Assert.Equal(1, report.GetProperty("unexpectedCount").GetInt32());
-    }
-
-    [Fact]
-    public async Task BarcodeProofreadEndpoint_UsesOnlySelectedLabelFromMultiLabelZpl()
-    {
-        await using var host = await TestHost.CreateAsync();
-        const string firstLabel = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDFIRST123456^FS^XZ";
-        const string secondLabel = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDSECOND12345^FS^XZ";
-        var zpl = firstLabel + secondLabel;
-        var images = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203)).ImagesBase64;
-
-        using var response = await host.Client.PostAsJsonAsync(
-            "/api/preview/proofread",
-            new { imageBase64 = images[1], zpl, labelIndex = 1 });
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        var report = payload.RootElement.GetProperty("report");
-        Assert.Equal("passed", report.GetProperty("verdict").GetString());
-        Assert.Equal(1, report.GetProperty("expectedCount").GetInt32());
-        Assert.Equal("SECOND12345", report.GetProperty("findings")[0].GetProperty("value").GetString());
     }
 
     [Fact]
@@ -453,7 +389,6 @@ public sealed class EndpointIntegrationTests
             app.MapDatabaseEndpoints();
             app.MapPrinterEndpoints();
             app.MapRenderingEndpoints();
-            app.MapBarcodeProofreadEndpoints();
             app.MapSystemEndpoints();
             await app.StartAsync();
             return new TestHost(app, directory);
