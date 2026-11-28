@@ -16,7 +16,7 @@ public sealed class BarcodeProofreadComparatorTests
         };
         var detected = new[]
         {
-            new DetectedBarcode("CODE_128", "ABC123"),
+            new DetectedBarcode("CODE_128", "ABC123", new BarcodeImageLocation(12, 24, 180, 42)),
             new DetectedBarcode("QR_CODE", "QR456")
         };
 
@@ -26,6 +26,7 @@ public sealed class BarcodeProofreadComparatorTests
         Assert.Equal(2, report.MatchedCount);
         Assert.Equal(2, report.Findings.Count);
         Assert.All(report.Findings, finding => Assert.Equal("matched", finding.Status));
+        Assert.Equal(new BarcodeImageLocation(12, 24, 180, 42), report.Findings[0].Location);
     }
 
     [Fact]
