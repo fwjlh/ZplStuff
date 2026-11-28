@@ -1,0 +1,45 @@
+using Xunit;
+using ZplStuff.Core;
+
+namespace ZplStuff.Core.Tests;
+
+public sealed class ZplFixtureTests
+{
+    [Theory]
+    [InlineData("basic-text.zpl", 6)]
+    [InlineData("custom-command-prefix.zpl", 6)]
+    [InlineData("graphic-field.zpl", 4)]
+    [InlineData("multiple-labels.zpl", 10)]
+    public void Inspect_RealWorldFixture_HasExpectedCommandsAndValidStructure(string fixtureName, int expectedCommandCount)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
+        Assert.True(File.Exists(path), $"Fixture was not copied to test output: {path}");
+
+        var source = File.ReadAllText(path);
+        var result = ZplInspector.Inspect(source);
+
+        Assert.Equal(expectedCommandCount, result.CommandCount);
+        Assert.True(result.HasFormatStart);
+        Assert.True(result.HasFormatEnd);
+        Assert.Empty(result.Diagnostics);
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    public void Tokenize_FixtureCorpus_PreservesExpectedCommandSequences()
+    {
+        AssertCommandSequence("basic-text.zpl", ["XA", "FO", "A0", "FD", "FS", "XZ"]);
+        AssertCommandSequence("custom-command-prefix.zpl", ["XA", "CC", "FO", "FD", "FS", "XZ"]);
+        AssertCommandSequence("graphic-field.zpl", ["XA", "GF", "FS", "XZ"]);
+        AssertCommandSequence("multiple-labels.zpl", ["XA", "FO", "FD", "FS", "XZ", "XA", "FO", "FD", "FS", "XZ"]);
+    }
+
+    private static void AssertCommandSequence(string fixtureName, string[] expected)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
+        var result = ZplCommandTokenizer.Tokenize(File.ReadAllText(path));
+
+        Assert.Equal(expected, result.Commands.Select(command => command.Code));
+        Assert.Empty(result.Diagnostics);
+    }
+}
