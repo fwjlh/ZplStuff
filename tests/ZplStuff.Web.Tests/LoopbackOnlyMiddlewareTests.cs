@@ -96,6 +96,63 @@ public sealed class LoopbackOnlyMiddlewareTests
         Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("https://attacker.example")]
+    [InlineData("http://192.168.1.20")]
+    [InlineData("null")]
+    public async Task InvokeAsync_NonLoopbackOrigin_RejectsRequest(string origin)
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext("localhost", IPAddress.Loopback);
+        context.Request.Headers.Origin = origin;
+
+        await middleware.InvokeAsync(context);
+
+        Assert.False(nextCalled);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task InvokeAsync_LoopbackOrigin_AllowsRequest()
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext("localhost", IPAddress.Loopback);
+        context.Request.Headers.Origin = "http://localhost:5173";
+        context.Request.Headers["Sec-Fetch-Site"] = "same-origin";
+
+        await middleware.InvokeAsync(context);
+
+        Assert.True(nextCalled);
+    }
+
+    [Fact]
+    public async Task InvokeAsync_CrossSiteFetch_RejectsRequest()
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext("localhost", IPAddress.Loopback);
+        context.Request.Headers["Sec-Fetch-Site"] = "cross-site";
+
+        await middleware.InvokeAsync(context);
+
+        Assert.False(nextCalled);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+    }
+
     private static DefaultHttpContext CreateContext(string host, IPAddress? remoteAddress)
     {
         var context = new DefaultHttpContext();
