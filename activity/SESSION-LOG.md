@@ -744,3 +744,14 @@
 - Added verifier unit tests for page-index URL selection and invalid indexes, and browser-source checks for mode switching and remote page navigation.
 - Local preview remains available offline; Labelary mode requires internet access and sends the ZPL to Labelary's public API.
 - JavaScript source checks and .NET tests still need to be executed in a .NET 10 environment; no build or runtime test result is claimed here.
+
+
+## Regression coverage expansion — 2026-11-28
+
+- Added direct unit tests for the ZPL structure analyzer: balanced labels, nested starts, unexpected ends, missing ends, ignored control/payload text and null arguments.
+- Added endpoint route-registration coverage for rendering, Labelary, templates, database, Excel and printer endpoint groups.
+- Added Labelary page-index request tests and invalid-index rejection tests so the new remote multi-label navigation is covered independently of the UI.
+- Strengthened the browser source verifier to reject duplicate HTML IDs, missing selectors/imports, invalid JavaScript syntax and oversized interface files; it also asserts the Local/Labelary mode and remote page navigation are present.
+- In-session validation: all four browser modules and the verification script parse; all 76 HTML IDs are unique; every statically referenced querySelector ID resolves; Labelary page-index regression cases are present.
+- The repository has existing service-level tests for template, database, Excel, printer, local-renderer, parser and PNG-verifier components. This is not yet a measured 100% line/branch coverage result: endpoint route registration is tested, but endpoint response branches and full browser interactions still need execution/coverage measurement.
+- .NET 10 SDK is not installed in this execution environment, so restore, compilation and xUnit execution could not be performed here. Run scripts/verify.ps1 on the Windows development machine to execute restore, build, all tests and collect Coverlet coverage.
