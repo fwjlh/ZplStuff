@@ -29,7 +29,7 @@ The tables below list direct package references. This is not yet the complete tr
 
 | Package | Current resolved version previously reported | Licence position | Release status |
 |---|---:|---|---|
-| SixLabors.ImageSharp | 3.1.12 | Six Labors Split License; transitive dependency use is covered by its Apache-2.0 grant | **Blocked:** published security advisories affect this version; remove or resolve to a patched, licence-compatible dependency before release |
+| SixLabors.ImageSharp | 4.1.4 (central transitive pin) | Six Labors Split License; transitive dependency use is covered by its Apache-2.0 grant | Patched release selected; verify resolved version and NuGet audit on restore |
 
 ImageSharp is brought in transitively by BinaryKits.Zpl.Label, which is itself a dependency of BinaryKits.Zpl.Viewer. Do not add a direct ImageSharp package reference as a workaround: the direct-dependency licensing terms differ from the transitive-dependency grant. The current renderer dependency must be replaced, forked, or otherwise remediated without creating a paid-key obligation.
 
