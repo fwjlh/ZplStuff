@@ -192,11 +192,11 @@ public sealed class ZplBarcodeExpectationExtractorTests
     public void Extract_HexadecimalFieldEncoding_UnsupportedCharacterSetRemainsInconclusive()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
-            "^XA^CI27^BCN,100,Y,N,N^FH_^FDABC_E9123^FS^XZ");
+            "^XA^CI31^BCN,100,Y,N,N^FH_^FDABC_E9123^FS^XZ");
 
         var expectation = Assert.Single(result);
         Assert.Null(expectation.Value);
-        Assert.Contains("^CI28 UTF-8 only", expectation.Limitation ?? string.Empty);
+        Assert.Contains("active ^CI code page is not yet compared", expectation.Limitation ?? string.Empty);
     }
 
     [Fact]
