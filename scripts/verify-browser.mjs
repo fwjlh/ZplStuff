@@ -288,6 +288,18 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     }
 }
 
+
+const printerSource = readFileSync(join(webRoot, "printers.js"), "utf8");
+for (const required of [
+    '"/api/printers/inspect-zebra"',
+    'printer-inspect-zebra-button',
+    "inspectZebraPrinter"
+]) {
+    if (!printerSource.includes(required)) {
+        errors.push("printers.js is missing read-only printer inspection behaviour: " + required);
+    }
+}
+
 if (errors.length > 0) {
     for (const error of errors) {
         process.stderr.write("FAIL: " + error + "\n");
@@ -302,16 +314,5 @@ function statSyncSafe(path) {
         return statSync(path).isFile();
     } catch {
         return false;
-    }
-}
-
-const printerSource = readFileSync(join(webRoot, "printers.js"), "utf8");
-for (const required of [
-    '"/api/printers/inspect-zebra"',
-    'printer-inspect-zebra-button',
-    "inspectZebraPrinter"
-]) {
-    if (!printerSource.includes(required)) {
-        errors.push("printers.js is missing read-only printer inspection behaviour: " + required);
     }
 }
