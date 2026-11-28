@@ -840,3 +840,12 @@
 - Local multi-label proof-reading is now an aggregate pass over every rendered image; Labelary mode checks the displayed page as navigation occurs. JPEG export still checks its actual JPEG bytes before download.
 - Commits: `a0eb286`, `124b81c`.
 - No build, tests or browser verification were run; the .NET 10 SDK and container GitHub network access remain unavailable.
+
+
+## UPC-E expectation discovery fix — 2026-11-28
+
+- Static review found that the extractor's supported-command set included ZPL ^B9 (UPC-E), and the comparator already mapped it to ZXing UPC-E, but the initial barcode-command discovery set omitted B9. As a result, UPC-E fields were silently skipped instead of receiving the deliberately inconclusive result documented by the status handover.
+- Added B9 to the recognized barcode-command set. The existing Extract_UpcECommand_ReportsInconclusiveUntilCheckDigitHandlingExists test now exercises the full extraction path and will fail if the command is skipped again.
+- Kept UPC-E value comparison inconclusive until the ZPL-specific number-system/check-digit rules are implemented and covered by authoritative examples; no guessed normalization was added.
+- Commit: cbdd41f7034b81132789f164dffe13ec9abc5749.
+- Verification: not run. The current environment still lacks the .NET 10 SDK, so this is a source/test consistency fix, not a build-verified change.
