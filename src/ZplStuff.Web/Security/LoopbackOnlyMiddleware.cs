@@ -14,7 +14,7 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
     {
         if (!IsLoopbackHost(context.Request.Host.Host)
             || !IsLoopbackClient(context.Connection.RemoteIpAddress)
-            || !IsAllowedBrowserOrigin(context.Request.Headers.Origin)
+            || !IsAllowedBrowserOrigin(context.Request.Headers["Origin"].ToString())
             || IsCrossSiteFetch(context.Request.Headers))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
