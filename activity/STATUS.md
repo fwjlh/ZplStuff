@@ -36,6 +36,8 @@ Latest session-log commit: `1979558fbea5773ad74e4595587c6f007f9a22b7`
 
 ## Latest hardening
 
+- Tightened ZPL command-prefix state changes: only command-prefixed `^CC` and `^CT` now alter the active command/control introducers. Control-prefixed `~CC` and `~CT` are tokenized but cannot mutate parser state. Added regressions proving subsequent `^FO` and `~HS` retain their original introducers. Tests are committed but not executed.
+
 - Corrected ZPL tokenization for binary/compressed-binary `^GF` graphic fields. The tokenizer now reads the declared byte count and skips the exact payload length, rather than searching binary bytes for `^FS`; embedded command-like bytes therefore cannot create phantom commands or label boundaries. Incomplete headers, invalid counts, truncated payloads and non-single-byte source characters stop tokenization with a diagnostic. ASCII `^GFA` retains terminator-based handling. Regression coverage includes embedded `^FS`/control-prefix sequences, both binary compression types, custom command prefixes, malformed headers and truncated payloads. Tests are authored but not executed.
 
 - Printer test-print validation now uses parsed ZPL command tokens and structural analysis instead of raw regular expressions. It rejects malformed token streams, nested/multiple labels and unsafe print quantities while respecting custom command prefixes and ignoring command-like text inside field payloads. Regression tests added; execution remains deferred.
