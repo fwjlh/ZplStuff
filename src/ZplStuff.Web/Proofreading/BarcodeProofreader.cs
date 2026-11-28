@@ -41,12 +41,20 @@ public static class BarcodeProofreader
             throw new ArgumentException("The image exceeds the proof-read size limit.");
 
         var imageBytes = DecodeImageBytes(imageBase64);
-        using var bitmap = SKBitmap.Decode(imageBytes);
-        if (bitmap is null || bitmap.Width <= 0 || bitmap.Height <= 0)
+        using var stream = new MemoryStream(imageBytes, writable: false);
+        using var codec = SKCodec.Create(stream);
+        if (codec is null)
             throw new ArgumentException("The supplied data is not a supported image.");
 
-        if ((long)bitmap.Width * bitmap.Height > MaximumPixelCount)
+        var imageInfo = codec.Info;
+        if (imageInfo.Width <= 0 || imageInfo.Height <= 0)
+            throw new ArgumentException("The supplied image has invalid dimensions.");
+        if ((long)imageInfo.Width * imageInfo.Height > MaximumPixelCount)
             throw new ArgumentException("The image dimensions exceed the proof-read limit.");
+
+        using var bitmap = SKBitmap.Decode(codec);
+        if (bitmap is null)
+            throw new ArgumentException("The supplied image could not be decoded.");
 
         var reader = CreateReader();
         var results = reader.DecodeMultiple(bitmap) ?? [];
