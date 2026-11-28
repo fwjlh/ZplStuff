@@ -32,7 +32,7 @@ Latest activity-log commit: `778659b5dc808b7e87232169e4f1a0538bc96ab2`
 - Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators; non-ASCII bytes are decoded using Zebra CP850 under `^CI13`, Windows-1252 under `^CI27`, and strict UTF-8 under `^CI28`. Invalid UTF-8, undefined Windows-1252 bytes, default/national character sets and other code pages remain inconclusive. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
 - Image decoding checks encoded byte length and image dimensions before bitmap allocation. Malformed or incomplete `^FH` hexadecimal escapes are explicitly inconclusive rather than being interpreted as literal data.
 - Expected-barcode findings identify their ordinal ZPL field number, making missing and inconclusive findings easier to locate on labels with multiple barcodes.
-- Decoded findings retain approximate ZXing image-pixel bounds (when supplied by the decoder) and show X/Y/width/height in the browser report to help locate symbols in dense labels.
+- Decoded findings retain approximate ZXing image-pixel bounds and source image dimensions. The local preview now overlays matched, unexpected and inconclusive decoded locations, scaled to the scanned image and filtered to the selected page in multi-label jobs. Findings without decoder geometry remain visible in the report without invented coordinates.
 
 ## Latest hardening
 
@@ -51,7 +51,8 @@ Latest activity-log commit: `778659b5dc808b7e87232169e4f1a0538bc96ab2`
 - Core tests for ZPL barcode extraction, QR mode handling, GTIN/UPC-E check digits, ASCII `^FH` decoding/custom indicators and malformed-escape handling, Code 128 mode-N subset and invocation normalization, unsupported formats, dynamic fields, and multi-label selection.
 - Web tests for pass/fail/inconclusive comparison, duplicate values, wrong symbology, unexpected barcodes and ZPL field-number diagnostics.
 - Scanner tests for invalid input, oversize images, text-only labels, rendered Code 128 PNG and JPEG decoding, and approximate barcode image bounds.
-- Comparator tests for carrying decoded image bounds into matched findings.
+- Comparator tests for carrying decoded image bounds and source dimensions into matched findings.
+- Browser static-verifier checks for barcode overlay wiring, page scoping, coordinate scaling and outcome styling.
 - Endpoint tests for a rendered Code 128 pass, content mismatch and selected-label handling in multi-label jobs.
 - Template preview integration assertion that the endpoint returns the exact substituted ZPL.
 - Browser static verifier assertions for automatic checks, page selection, substituted source binding, JPEG proof-reading, whole-job Labelary scanning and safe JSON/CSV report exports.
@@ -67,7 +68,7 @@ Latest activity-log commit: `778659b5dc808b7e87232169e4f1a0538bc96ab2`
 
 ## Next work
 
-1. Continue MVP-focused implementation and documentation without treating unavailable build/test execution as a blocker.
+1. Continue the roadmap, prioritising printer-originated ZPL compatibility fixtures, additional barcode encoding coverage and safe hosted-use controls without treating unavailable build/test execution as a blocker.
 2. Extend `^CI` decoding only with authoritative fixtures for additional character sets (including national variants and Asian encodings), and extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive.
 3. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings when a suitable execution environment is available.
 4. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
