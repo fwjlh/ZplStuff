@@ -44,6 +44,19 @@ public sealed class BarcodeProofreadComparatorTests
     }
 
     [Fact]
+    public void Compare_ValueMatchesButSymbologyDiffers_ReturnsFailed()
+    {
+        var expected = new[] { new ZplBarcodeExpectation("BC", "ABC123", null) };
+        var detected = new[] { new DetectedBarcode("QR_CODE", "ABC123") };
+
+        var report = BarcodeProofreadComparator.Compare(expected, detected);
+
+        Assert.Equal("failed", report.Verdict);
+        Assert.Equal(1, report.MissingCount);
+        Assert.Equal(1, report.UnexpectedCount);
+    }
+
+    [Fact]
     public void Compare_UnsupportedDynamicField_ReturnsInconclusive()
     {
         var expected = new[] { new ZplBarcodeExpectation("BC", null, "Field uses ^FV variable data.") };
