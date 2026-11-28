@@ -229,6 +229,9 @@ if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelaryLabelI
 if (!appSource.includes('renderModeInput.addEventListener("change"')) errors.push("app.js is missing renderer mode switching.");
 if (!appSource.includes('function scheduleEditorRender(){\n clearProofread();\n labelaryLabelIndex=0;')) errors.push("app.js must clear proof-read results and reset remote label navigation after source edits.");
 if (!appSource.includes('"/api/preview/proofread"')) errors.push("app.js is missing the local barcode proof-read request.");
+if (!appSource.includes('labelIndex:renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex')) errors.push("app.js must compare the barcode against the currently selected label page.");
+if (!appSource.includes('report.verdict.toUpperCase()')) errors.push("app.js is missing the barcode comparison verdict.");
+if (!appSource.includes('finding.status.toUpperCase()')) errors.push("app.js is missing per-barcode proof-read findings.");
 if (!appSource.includes('canvas.toBlob(resolve,"image/jpeg",0.92)')) errors.push("app.js is missing local JPEG export.");
 if (!appSource.includes('control.addEventListener("change",()=>{labelaryLabelIndex=0;render();})')) errors.push("app.js must reset remote label navigation after dimension changes.");
 if (styles.includes("fonts.googleapis.com")) {
