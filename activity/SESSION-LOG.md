@@ -799,3 +799,24 @@
 - Verification limitation: Node 22 is available in this environment, but the source files could not be materialised here for execution. The .NET 10 SDK is not installed (`dotnet --version` reports command not found). No JavaScript verifier, restore, build or xUnit tests were run. Do not treat the new implementation as build-verified yet.
 - Commits on `main` (in order): `830f2a3`, `c70674c`, `0f80b1d`, `6bff7c8`, `346c9c2`, `04d36e6`, `e46d5f3`, `ef30c12`, `1579acea`, `39ff5d4`, `b5fc435`, `1962c7e`, `7822ff2`, `f425319`, `f400b4a`, `3bb2e4d`, `94a7f37`.
 - Next: run `dotnet restore`, `dotnet build`, `dotnet test` and `node scripts/verify-browser.mjs` on a .NET 10 machine; fix any compile/test failures; then add expected-barcode comparison against ZPL field data if the first scan workflow is working correctly.
+
+
+## Automatic ZPL barcode comparison and image proof-reading — 2026-11-28
+
+- Continued only in `fwjlh/ZplStuff` on `main`. Kept `fwjlh/DocumentBarcodeScanner` untouched.
+- Added a Core ZPL barcode expectation extractor based on the existing tokenizer. It selects the requested `^XA...` label, reads barcode `^FD` values and avoids parsing command-looking content inside field data.
+- Added supported ZPL command-to-ZXing format mapping. Comparison requires both the decoded symbology and value to match, not merely the text.
+- Added normalization for QR error-correction/input-mode prefixes and calculated check digits for EAN-8, EAN-13 and UPC-A when the ZPL field contains the data digits only.
+- Deliberately marks `^FV` dynamic fields, `^FH` hex fields, Code 128 subset/function controls, UPC-E check-digit handling and unsupported ZPL barcode commands as inconclusive. Unmatched decoded values remain inconclusive when unresolved ZPL fields could account for them; this avoids false failures.
+- Added report verdicts: passed, failed, inconclusive and no-barcodes. Findings show matched, missing, unexpected and inconclusive barcode fields. Duplicate values require the same number of decoded instances.
+- Extended `POST /api/preview/proofread` to accept ZPL and selected label index. Multi-label comparison now uses the selected label only.
+- Added exact substituted ZPL to template preview responses and passed it through template/database preview UI paths. This is essential: the scanner compares the image against the same substituted source that produced it, rather than the unresolved template placeholders.
+- Made proof-reading automatic after local/Labelary render and when navigating label pages. The re-check button remains available. Every page in a multi-label job is checked as the user visits it.
+- JPEG export now converts the actual selected PNG to JPEG, sends those exact JPEG bytes through the scanner/comparator, then starts the download. Added a JPEG decoding test.
+- Hardened image processing by using SkiaSharp codec metadata to check dimensions before allocating the bitmap. Raised the bounded request body/form limits to 12 MB so a maximum-sized image and its ZPL source can be submitted together.
+- Added Core extraction tests, comparator tests, end-to-end endpoint tests for a matching Code 128 image, mismatched content and selected multi-label page, and a template-preview assertion for exact substituted ZPL.
+- Updated README, rendering docs, roadmap, decision log and browser static-verification assertions. Added `activity/STATUS.md` and updated `_lookatMe.md` so the next session reads the status handover first.
+- Reviewed the Git tree after changes: no source/test/browser file exceeds 25 KB. `EndpointIntegrationTests.cs` is 20,089 bytes; the cumulative activity log is intentionally larger.
+- Verification limitation: .NET 10 SDK is not installed (`dotnet --version` returns command not found). Node 22 is installed, but the container cannot resolve GitHub to materialise/clone the repository, so `node scripts/verify-browser.mjs` was not run. No restore, build, xUnit tests, browser tests or coverage report were executed. All tests remain written but unverified.
+- Commits made on `main` during this phase (in order): `a004cfa`, `409fe9d`, `d68752f`, `848ec5c`, `d7a40e8`, `4d6b6fa`, `c06137c`, `08bf3a5`, `6b2570b`, `16bcfe2`, `1e75409`, `2ff862c`, `6dcab9c`, `97dc46b`, `ca59cf2`, `cca9b1f`, `5c419fc`, `1207e68`, `6779da6`, `27a0a63`, `935694c`, `ead47d2`, `154e702`, `a81608d`, `ee31a90`, `864d81f`, `3e742be`, `819403e`, `7b1bd74`, `6e6bbad`, `fdc14b7`, `1b526e9`, `8d6f9de`, `04fccd4`, `68c7e0f`, `04aa6fb`, `e4088e1`, `7153f84`, `d87bf03`, `dfd1764`, `6dde2c2`, `4263b0b`, `6a39212`, `1af6243`, `33313bd`, `dac3aa1`, `3a4d522`, `9b014f0`, `13ae0e0`, `07bc88b`, `34ff0b4`, `b56a2bb`, `11989e5`, `f39694c`, `c169255`.
+- Next: run restore/build/tests/browser verification on .NET 10; fix failures; measure line/branch coverage; then implement UPC-E and additional dynamic/hex data interpretation, whole-job multi-label reporting, and renderer/DPI/quiet-zone test coverage.
