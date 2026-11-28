@@ -124,6 +124,8 @@ button.verify:hover:not(:disabled){background:#302a4b;border-color:#9580c7}
 .preview-actions button:disabled{opacity:.45;cursor:not-allowed}
 .proofread-panel{margin:14px 18px;padding:14px 16px;border:1px solid var(--line,#dce3eb);border-radius:10px;background:var(--surface,#fff);color:var(--text,#172033)}
 .proofread-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.proofread-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.proofread-actions button{min-height:36px}
 .proofread-heading span{font-size:.85rem;color:var(--muted,#64748b)}
 .proofread-panel ul{display:grid;gap:6px;margin:10px 0 0;padding-left:20px;overflow-wrap:anywhere}
 .proofread-panel li{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem}
