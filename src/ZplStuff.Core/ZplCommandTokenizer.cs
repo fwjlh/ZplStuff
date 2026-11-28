@@ -1,10 +1,30 @@
 namespace ZplStuff.Core;
 
-public sealed record ZplCommandToken(char Introducer, string Code, int Offset, int Line, int Column);
+public enum ZplDiagnosticSeverity
+{
+    Warning,
+    Error
+}
+
+public sealed record ZplDiagnostic(
+    string Code,
+    string Message,
+    int Offset,
+    int Line,
+    int Column,
+    ZplDiagnosticSeverity Severity);
+
+public sealed record ZplCommandToken(
+    char Introducer,
+    string Code,
+    int Offset,
+    int Line,
+    int Column,
+    bool IsCommandPrefix);
 
 public sealed record ZplTokenization(
     IReadOnlyList<ZplCommandToken> Commands,
-    IReadOnlyList<string> Diagnostics);
+    IReadOnlyList<ZplDiagnostic> Diagnostics);
 
 public static class ZplCommandTokenizer
 {
@@ -14,7 +34,7 @@ public static class ZplCommandTokenizer
             return new ZplTokenization([], []);
 
         var commands = new List<ZplCommandToken>();
-        var diagnostics = new List<string>();
+        var diagnostics = new List<ZplDiagnostic>();
         var index = 0;
         var line = 1;
         var column = 1;
@@ -35,13 +55,20 @@ public static class ZplCommandTokenizer
             var commandColumn = column;
             if (!TryReadCode(source, index, out var code))
             {
-                diagnostics.Add($"Invalid command introducer at line {line}, column {column}.");
+                diagnostics.Add(new ZplDiagnostic(
+                    "ZPL001",
+                    $"Invalid command introducer at line {line}, column {column}.",
+                    index,
+                    line,
+                    column,
+                    ZplDiagnosticSeverity.Error));
                 Advance(source[index], ref line, ref column);
                 index++;
                 continue;
             }
 
-            commands.Add(new ZplCommandToken(introducer, code, index, line, column));
+            commands.Add(new ZplCommandToken(
+                introducer, code, index, line, column, introducer == commandPrefix));
             Advance(source[index], ref line, ref column);
             Advance(source[index + 1], ref line, ref column);
             Advance(source[index + 2], ref line, ref column);
@@ -53,7 +80,13 @@ public static class ZplCommandTokenizer
                 var terminatorIndex = source.IndexOf(terminator, index, StringComparison.OrdinalIgnoreCase);
                 if (terminatorIndex < 0)
                 {
-                    diagnostics.Add($"Unterminated {commandPrefix}{code} field beginning at line {commandLine}, column {commandColumn}; expected {terminator}.");
+                    diagnostics.Add(new ZplDiagnostic(
+                        "ZPL002",
+                        $"Unterminated {commandPrefix}{code} field beginning at line {commandLine}, column {commandColumn}; expected {terminator}.",
+                        index - 3,
+                        commandLine,
+                        commandColumn,
+                        ZplDiagnosticSeverity.Error));
                     AdvanceToEnd(source, ref index, ref line, ref column);
                     break;
                 }
