@@ -125,6 +125,15 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_UpcECommand_ReportsInconclusiveUntilCheckDigitHandlingExists()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^B9N,100,Y,N^FD123456^FS^XZ");
+
+        Assert.Contains("not yet compared", Assert.Single(result).Limitation ?? string.Empty);
+    }
+
+    [Fact]
     public void Extract_NoBarcodeCommands_ReturnsEmpty()
     {
         var result = ZplBarcodeExpectationExtractor.Extract("^XA^FO10,10^FDPLAIN TEXT^FS^XZ");
