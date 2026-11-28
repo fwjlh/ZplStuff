@@ -932,3 +932,12 @@
 - Updated rendering documentation and linked Zebra's official ^CI reference, which defines value 28 as UTF-8.
 - Implementation commit: `af9a2c75ff6ce422a5c5ec4ae99cb7ec0c19c627`; tests: `4f268ca46fa1e1258f0ec8e637694fc5cff1bf22`; docs: `6d29aff8dc4f1b991327215f5ec4363ea22d113e`.
 - Verification: changes and GitHub writes inspected; .NET build/xUnit and browser verifier remain NOT RUN because this environment has no .NET 10 SDK or local checkout.
+
+
+## Expanded ^CI byte decoding — CP850 and Windows-1252 — 2026-11-28
+
+- Extended the ^FH byte decoder beyond UTF-8 to support Zebra code page 850 under ^CI13 and Windows-1252 under ^CI27, using explicit, reviewed lookup tables rather than runtime-dependent code-page providers.
+- Undefined Windows-1252 control slots remain inconclusive. Unsupported/default character sets and national variants ^CI0–^CI12 remain inconclusive for non-ASCII bytes; malformed UTF-8 remains inconclusive. ASCII-only fields continue through a deliberately limited set of known-safe character sets.
+- Added regression tests for CP850 byte 0x82 → é, Windows-1252 byte 0x80 → €, and undefined Windows-1252 byte 0x81; retained UTF-8 and unsupported-character-set cases.
+- Implementation commits: `d19c2bc3f662599b9569803eb352d3dc32fc4fb8` (initial table/mapping), `aa05b549de5bb2a5ac39b59d35197faeb56ad0f2` (C# Unicode literal correction). Tests: `bcb127ce7acc6c40918b8579409e7ebfd3426284`, `5c3daa23fecc49a02085aa328cdecda357436ebb`. Documentation/roadmap: `58fcf7b7d68130a1ce50ccba74e09fa65336be88`, `0568f562b9a5e36cf8e4ffbf5ab60a84bb31cf55`, `283fbd4386efb22ee15916587f02e20b1260fc29`.
+- Verification: source review and table-length checks only. No .NET compile/test execution has been possible in this environment.
