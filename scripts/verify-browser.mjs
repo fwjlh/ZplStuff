@@ -192,7 +192,8 @@ for (const [required, label] of [
     ['id="label-height"', "label height control"],
     ['id="dpi"', "DPI control"],
     ['id="zpl-editor"', "ZPL editor"],
-    ['id="label-preview"', "label preview"]
+    ['id="label-preview"', "label preview"],
+    ['id="render-mode"', "local/Labelary renderer mode"]
 ]) {
     if (!html.includes(required)) errors.push("index.html is missing " + label + ".");
 }
@@ -216,6 +217,8 @@ for (const [required, label] of [
 ]) {
     if (!styles.includes(required)) errors.push("styles.css is missing " + label + ".");
 }
+if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelaryLabelIndex')) errors.push("app.js is missing Labelary preview mode label navigation.");
+if (!appSource.includes('renderModeInput.addEventListener("change"')) errors.push("app.js is missing renderer mode switching.");
 if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelaryLabelIndex')) errors.push("app.js is missing Labelary preview mode label navigation.");
 if (!appSource.includes('renderModeInput.addEventListener("change"')) errors.push("app.js is missing renderer mode switching.");
 if (styles.includes("fonts.googleapis.com")) {
