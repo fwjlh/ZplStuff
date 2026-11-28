@@ -122,6 +122,28 @@ public sealed class BarcodeProofreadComparatorTests
     }
 
     [Fact]
+    public void Compare_DuplicateExpectedValuesAndDetections_MatchesBothOccurrences()
+    {
+        var expected = new[]
+        {
+            new ZplBarcodeExpectation("BC", "DUPLICATE", null),
+            new ZplBarcodeExpectation("BC", "DUPLICATE", null)
+        };
+
+        var report = BarcodeProofreadComparator.Compare(
+            expected,
+            [
+                new DetectedBarcode("CODE_128", "DUPLICATE"),
+                new DetectedBarcode("CODE_128", "DUPLICATE")
+            ]);
+
+        Assert.Equal("passed", report.Verdict);
+        Assert.Equal(2, report.MatchedCount);
+        Assert.Equal(0, report.MissingCount);
+        Assert.Equal(0, report.UnexpectedCount);
+    }
+
+    [Fact]
     public void Compare_UnexpectedDecodedBarcode_ReturnsFailed()
     {
         var report = BarcodeProofreadComparator.Compare(
