@@ -16,7 +16,7 @@ public static class ZplInspector
         var tokenization = ZplCommandTokenizer.Tokenize(zpl);
         var hasStart = tokenization.Commands.Any(IsFormatStart);
         var hasEnd = tokenization.Commands.Any(IsFormatEnd);
-        var warnings = tokenization.Diagnostics.ToList();
+        var warnings = tokenization.Diagnostics.Select(diagnostic => diagnostic.Message).ToList();
 
         if (!hasStart)
             warnings.Add("Missing ^XA format start.");
@@ -27,8 +27,8 @@ public static class ZplInspector
     }
 
     private static bool IsFormatStart(ZplCommandToken command) =>
-        command.Introducer == '^' && command.Code == "XA";
+        command.IsCommandPrefix && command.Code == "XA";
 
     private static bool IsFormatEnd(ZplCommandToken command) =>
-        command.Introducer == '^' && command.Code == "XZ";
+        command.IsCommandPrefix && command.Code == "XZ";
 }
