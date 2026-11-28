@@ -61,7 +61,6 @@ public static class BarcodeProofreader
         var barcodes = results
             .Where(result => !string.IsNullOrWhiteSpace(result.Text))
             .Select(result => new DetectedBarcode(result.BarcodeFormat.ToString(), result.Text))
-            .Distinct()
             .OrderBy(result => result.Format, StringComparer.Ordinal)
             .ThenBy(result => result.Value, StringComparer.Ordinal)
             .ToArray();
