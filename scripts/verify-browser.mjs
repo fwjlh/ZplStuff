@@ -117,6 +117,16 @@ for (const [path, required, label] of [
     }
 }
 
+for (const [required, label] of [
+    ["async function lockDatabaseVault()", "database vault lock handler"],
+    ['button.disabled=true;\n try{\n  const response=await fetch("/api/data/profiles/lock"', "database vault lock busy state"],
+    ['if(document.querySelector("#database-profile").value!==name)return;', "stale database connection-test result rejection"]
+]) {
+    if (!readFileSync(join(webRoot, "data-sources.js"), "utf8").includes(required)) {
+        errors.push("data-sources.js is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
