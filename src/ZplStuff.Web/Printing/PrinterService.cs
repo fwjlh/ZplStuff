@@ -92,7 +92,7 @@ public sealed partial class PrinterService(
 
         if (length == response.Length)
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
-                "The endpoint response exceeded the 512-byte identification limit and was discarded.", DateTimeOffset.UtcNow);
+                "The endpoint response reached the 512-byte identification limit and was discarded.", DateTimeOffset.UtcNow);
 
         var text = Encoding.ASCII.GetString(response, 0, length).Trim();
         if (text.Length == 0)
