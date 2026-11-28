@@ -874,3 +874,13 @@
 
 
 - Cross-checked the four compression branches against the GS1 General Specifications UPC-E encoding algorithm and added its published UPC-A example as a regression fixture, plus an invalid-but-ten-digit payload test. Added the GS1 reference beside Zebra's ^B9 command documentation.
+
+
+## ASCII ^FH barcode field decoding — 2026-11-28
+
+- Checked Zebra's ^FH programming-guide definition: the command applies to the next field, defaults to underscore, accepts a one-character custom indicator, and encodes each byte with two hexadecimal digits.
+- Replaced the blanket ^FH inconclusive result with ASCII-byte decoding for barcode ^FD fields. Supports default and custom indicators, including ^FH before the barcode command; honours the current command/control-prefix collision rules; leaves non-hex indicator text literal; and keeps bytes above 0x7F inconclusive until ^CI character-set mapping is implemented.
+- Added tests for default indicator, explicit default indicator, custom backslash indicator, indicator before the barcode command, command/control-prefix collisions, high-byte inconclusive behaviour and fields without ^FH.
+- Updated rendering documentation and linked the official Zebra ^FH reference.
+- Implementation commit: ea45f0c9d83a9a92b20f1c21e707e28b1b871cdb. Test commits: 798c41070766a4b8c987cf43c2b178edcd02c684, 8fbcf9f0f3df70310fd7a372b3bd52f5824002e5 and b0672156867169d47877a2910a123cf563360d59; indicator validation: c45b481017cf943609ef1b0d90f9d7b4b392ccbe. Documentation commit: 961faa8439417fd46f9fec097a12cbd07c97104a.
+- Verification remains NOT RUN: .NET 10 SDK is unavailable. All new tests are written but not executed; non-ASCII ^FH bytes remain deliberately inconclusive pending ^CI/code-page support.
