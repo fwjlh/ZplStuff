@@ -849,3 +849,7 @@
 - Kept UPC-E value comparison inconclusive until the ZPL-specific number-system/check-digit rules are implemented and covered by authoritative examples; no guessed normalization was added.
 - Commit: cbdd41f7034b81132789f164dffe13ec9abc5749.
 - Verification: not run. The current environment still lacks the .NET 10 SDK, so this is a source/test consistency fix, not a build-verified change.
+
+
+- Follow-up review confirmed that recognizing B9 must not imply that UPC-E value normalization is implemented. Removed B9 from the static-comparison allow-list while retaining it in the recognized barcode-command set, so the extractor emits an explicit inconclusive expectation and the existing UPC-E regression test verifies that behaviour.
+- Follow-up commit: 94814aa4be03f94ee8be806ab4b72180e25e0e8b. Build/test execution remains blocked by the missing .NET 10 SDK.
