@@ -31,7 +31,7 @@ Do not use a successful tokenization result as proof that a label is valid or pr
 
 1. Build a versioned corpus of representative real-world ZPL samples with expected token streams and diagnostics.
 2. Add command-specific parsers for format boundaries, field origin, field data, barcode and graphic commands.
-3. Add structured diagnostics with stable codes, severity and source spans.
+3. Expand the structured diagnostic catalogue as command-specific validation is introduced.
 4. Compare supported render output against golden PNG fixtures and a reference printer/service where available.
 5. Record unsupported syntax explicitly rather than silently treating it as valid.
 
