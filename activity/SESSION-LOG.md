@@ -820,3 +820,14 @@
 - Verification limitation: .NET 10 SDK is not installed (`dotnet --version` returns command not found). Node 22 is installed, but the container cannot resolve GitHub to materialise/clone the repository, so `node scripts/verify-browser.mjs` was not run. No restore, build, xUnit tests, browser tests or coverage report were executed. All tests remain written but unverified.
 - Commits made on `main` during this phase (in order): `a004cfa`, `409fe9d`, `d68752f`, `848ec5c`, `d7a40e8`, `4d6b6fa`, `c06137c`, `08bf3a5`, `6b2570b`, `16bcfe2`, `1e75409`, `2ff862c`, `6dcab9c`, `97dc46b`, `ca59cf2`, `cca9b1f`, `5c419fc`, `1207e68`, `6779da6`, `27a0a63`, `935694c`, `ead47d2`, `154e702`, `a81608d`, `ee31a90`, `864d81f`, `3e742be`, `819403e`, `7b1bd74`, `6e6bbad`, `fdc14b7`, `1b526e9`, `8d6f9de`, `04fccd4`, `68c7e0f`, `04aa6fb`, `e4088e1`, `7153f84`, `d87bf03`, `dfd1764`, `6dde2c2`, `4263b0b`, `6a39212`, `1af6243`, `33313bd`, `dac3aa1`, `3a4d522`, `9b014f0`, `13ae0e0`, `07bc88b`, `34ff0b4`, `b56a2bb`, `11989e5`, `f39694c`, `c169255`.
 - Next: run restore/build/tests/browser verification on .NET 10; fix failures; measure line/branch coverage; then implement UPC-E and additional dynamic/hex data interpretation, whole-job multi-label reporting, and renderer/DPI/quiet-zone test coverage.
+
+
+## Whole-job automatic proof-read and JPEG conversion hardening — 2026-11-28
+
+- Improved local multi-label behaviour: the browser now sends every locally rendered PNG to the proof-read endpoint sequentially after a render, aggregates counts and verdicts, and prefixes each finding with its label number. Users no longer need to visit every local page to check a job.
+- Labelary mode remains explicit and checks the currently displayed remote page; navigating to another Labelary page checks that page.
+- Re-check runs the whole local job or the current Labelary page as appropriate.
+- JPEG export now waits for the preview image to finish loading before conversion, checks the exact JPEG bytes against the associated ZPL before downloading, and handles FileReader failures.
+- Updated README, rendering documentation, roadmap, workspace note and browser verifier. Updated the status handover to distinguish local whole-job scanning from Labelary page-by-page scanning.
+- Commits for this follow-up: `146c18d`, `8debb16`, `08423ab`, `502d2e5`, `dbee3df`, `cbb0cb3`, `907aeeb`, `0c35fd7`, `527e238`, `8d5ec54`.
+- Verification remains unexecuted: .NET 10 SDK is unavailable, and the container cannot access GitHub to materialise the source for the Node verifier. No build, tests, browser run or coverage report has been performed.
