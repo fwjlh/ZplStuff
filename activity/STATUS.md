@@ -51,7 +51,7 @@ Latest implementation/log commit: `ca1341b34e53c50b8986d8838841abb3edb35ec0`
 
 1. On a .NET 10 machine, run `dotnet restore`, `dotnet build`, `dotnet test` and `node scripts/verify-browser.mjs`.
 2. Fix every compile, test and browser-verifier failure; measure line and branch coverage.
-3. Add correct `^FH` and dynamic-field comparison support without guessing; expand command mapping tests from real ZPL samples. UPC-E normalization now has four zero-suppression branch tests, a GS1 published example and invalid-input tests; it still needs execution in a .NET 10 environment and comparison against real rendered/scanned fixtures.
+3. Add `^CI` code-page handling for non-ASCII `^FH` bytes and investigate Code 128 subset/function controls using documented examples. Keep unresolved `^FV` fields inconclusive. UPC-E normalization now has four zero-suppression branch tests, a GS1 published example and invalid-input tests; it still needs execution in a .NET 10 environment and comparison against real rendered/scanned fixtures.
 4. Extend whole-job proof-reading to Labelary mode and add an aggregate result export.
 5. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings.
 6. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
