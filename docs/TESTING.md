@@ -24,6 +24,8 @@ The suite now includes ASP.NET Core TestServer integration tests for real HTTP s
 
 The browser source verifier is mandatory in both convenience scripts and checks JavaScript syntax, imports, referenced HTML IDs, duplicate IDs, Local/Labelary mode wiring and the 25 KB source-file limit.
 
+NuGet central package versions and lock-file generation are configured in `Directory.Packages.props`. After the first restore, commit every generated `packages.lock.json`. NuGet vulnerability auditing covers transitive dependencies. The convenience scripts also run the fail-closed SPDX licence audit and collect runtime package LICENSE/NOTICE/COPYING files so the Web publish output carries the third-party notices. See [the commercial release gate](COMMERCIAL-RELEASE.md).
+
 The repository also includes convenience scripts:
 
 - Windows PowerShell: `./scripts/verify.ps1`
