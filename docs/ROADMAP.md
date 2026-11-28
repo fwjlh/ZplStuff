@@ -11,7 +11,7 @@
 - [x] Add local ZXing.Net barcode proof-reading for the selected rendered image.
 - [x] Compare decoded barcode contents with static ZPL field data and report pass/fail/inconclusive findings.
 - [x] Scope comparison to the selected label in multi-label jobs and use substituted ZPL for template/database previews.
-- [x] Automatically proof-read the selected label after rendering and when navigating between pages.
+- [x] Automatically proof-read every local rendered label in a multi-label job and report findings by page; proof-read each displayed Labelary page.
 - [x] Proof-read the exact generated JPEG bytes before downloading a JPEG export.
 - [x] Width, height and DPI controls.
 - [x] Open local ZPL and save .zpl.
