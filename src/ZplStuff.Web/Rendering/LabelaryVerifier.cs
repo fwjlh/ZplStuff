@@ -67,6 +67,7 @@ public static class LabelaryVerifier
         var offset = PngSignature.Length;
         var firstChunk = true;
         var hasImageData = false;
+        var hasImageDataEnded = false;
         while (offset <= image.Length - 12)
         {
             var chunkLength = BinaryPrimitives.ReadUInt32BigEndian(image.Slice(offset, 4));
@@ -80,19 +81,45 @@ public static class LabelaryVerifier
             if (CalculatePngCrc(image.Slice(offset + 4, length + 4)) != expectedCrc)
                 return false;
 
+            var isHeader = type.SequenceEqual("IHDR"u8);
+            var isImageData = type.SequenceEqual("IDAT"u8);
             if (firstChunk)
             {
-                if (!type.SequenceEqual("IHDR"u8) || length != 13)
+                if (!isHeader || length != 13)
                     return false;
                 var width = BinaryPrimitives.ReadUInt32BigEndian(chunkData[..4]);
                 var height = BinaryPrimitives.ReadUInt32BigEndian(chunkData.Slice(4, 4));
-                if (width == 0 || height == 0 || (double)width * height > MaximumPixelArea)
+                var bitDepth = chunkData[8];
+                var colorType = chunkData[9];
+                var validBitDepth = colorType switch
+                {
+                    0 => bitDepth is 1 or 2 or 4 or 8 or 16,
+                    2 => bitDepth is 8 or 16,
+                    3 => bitDepth is 1 or 2 or 4 or 8,
+                    4 => bitDepth is 8 or 16,
+                    6 => bitDepth is 8 or 16,
+                    _ => false
+                };
+                if (width == 0 || height == 0 || (double)width * height > MaximumPixelArea
+                    || !validBitDepth || chunkData[10] != 0 || chunkData[11] != 0 || chunkData[12] > 1)
                     return false;
                 firstChunk = false;
             }
+            else if (isHeader)
+            {
+                return false;
+            }
 
-            if (type.SequenceEqual("IDAT"u8))
-                hasImageData = true;
+            if (isImageData)
+            {
+                if (hasImageDataEnded)
+                    return false;
+                hasImageData |= length > 0;
+            }
+            else if (hasImageData)
+            {
+                hasImageDataEnded = true;
+            }
 
             offset += length + 12;
             if (type.SequenceEqual("IEND"u8))
