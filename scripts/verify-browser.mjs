@@ -200,6 +200,8 @@ for (const [required, label] of [
     ['id="export-jpg-button"', "JPEG label export"],
     ['id="proofread-button"', "barcode proof-reading action"],
     ['id="proofread-results"', "barcode proof-reading results"]
+    ,['id="export-proofread-json"', "JSON barcode report export"]
+    ,['id="export-proofread-csv"', "CSV barcode report export"]
 ]) {
     if (!html.includes(required)) errors.push("index.html is missing " + label + ".");
 }
@@ -222,6 +224,7 @@ for (const [required, label] of [
     ["overflow-y:auto", "scrollable source tool drawers"],
     [".preview-actions", "label export action layout"],
     [".proofread-panel", "barcode proof-read results panel"]
+    ,[".proofread-actions", "barcode report export controls"]
 ]) {
     if (!styles.includes(required)) errors.push("styles.css is missing " + label + ".");
 }
@@ -239,6 +242,10 @@ if (!appSource.includes('void proofreadAllLabelary();')) errors.push("app.js mus
 if (!appSource.includes('for(let index=0;index<pageCount;index++)')) errors.push("app.js must iterate through every Labelary page in a multi-label job.");
 if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelIndex')) errors.push("app.js must render each Labelary page for whole-job barcode proof-reading.");
 if (!appSource.includes('renderProofreadReport(totals,"All "+pageCount+" Labelary labels")')) errors.push("app.js must display one aggregate Labelary proof-read report.");
+if (!appSource.includes('function exportProofreadJson()')) errors.push("app.js is missing JSON proof-read report export.");
+if (!appSource.includes('function exportProofreadCsv()')) errors.push("app.js is missing CSV proof-read report export.");
+if (!appSource.includes('schemaVersion:1')) errors.push("JSON proof-read exports must include a schema version.");
+if (!appSource.includes('function csvCell(value)')) errors.push("CSV proof-read exports must escape cell values.");
 if (!appSource.includes('for(let index=0;index<images.length;index++)')) errors.push("app.js must iterate through every image in a multi-label render.");
 if (!appSource.includes('Label "+(index+1)+" · "+finding.format')) errors.push("app.js must identify the label page for each finding.");
 if (!appSource.includes('renderedZplSource')) errors.push("app.js must retain the exact ZPL source associated with the rendered image.");
