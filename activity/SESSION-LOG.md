@@ -458,3 +458,11 @@
 - Added an explicit token flag distinguishing format-command prefixes from control-command prefixes. The format inspector now recognizes ^XA/^XZ after a ^CC delimiter change rather than hard-coding the original caret.
 - Updated tests to assert diagnostic codes, severity and exact source spans, and added custom-prefix format-boundary cases, including a check that a control command named XA is not mistaken for a format start.
 - Updated the parsing guide to describe the structured diagnostic contract. The .NET SDK is unavailable here, so compilation and xUnit execution remain unverified.
+
+
+## ZPL format-structure diagnostics — 2026-11-28
+
+- Added a separate structure analyzer for format-boundary sequencing. It reports nested ^XA starts, ^XZ ends without an open format, and formats left open at end of input.
+- Integrated structure diagnostics into ZPL inspection while preserving the existing warning strings used by the UI.
+- Added regression tests for each invalid boundary case and for multiple valid labels in one source.
+- The analyzer intentionally validates only format boundaries at this stage; command-specific parameter and field-state validation remain future work. .NET execution remains unavailable in this environment.
