@@ -68,7 +68,7 @@ public sealed class ZplCommandTokenizerTests
     public void Tokenize_BinaryGraphicField_WithCustomPrefix_SkipsPayloadByByteCount()
     {
         const string payload = "!XZ!DG";
-        var source = "^CC!^XA!GFB," + payload.Length + "," + payload.Length + ",1," +
+        var source = "^CC!!XA!GFB," + payload.Length + "," + payload.Length + ",1," +
             payload + "!FS!XZ";
 
         var result = ZplCommandTokenizer.Tokenize(source);
