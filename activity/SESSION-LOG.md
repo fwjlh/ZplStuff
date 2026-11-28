@@ -663,3 +663,11 @@
 - Editing template data or ZPL invalidates pending local batch generation and restores the batch button so the user can immediately generate a fresh batch.
 - Added browser verification assertions for these guards and control recovery.
 - Executed an in-session JavaScript parse and HTML-selector audit against all four browser modules: all parsed successfully and all 71 queried HTML IDs resolved. This is a source-level check, not a browser integration run or .NET test run.
+
+
+## Database vault and connection-test UI resilience — 2026-11-28
+
+- Added a busy state and explicit error handling to the vault lock action, preventing unhandled fetch failures and repeated lock clicks.
+- Database connection-test responses are now ignored if the user has selected a different profile while the test was running.
+- Added static browser verification assertions for the vault lock and stale connection-test guards.
+- Re-ran the in-session JavaScript parse and HTML-selector audit after these changes: all four browser modules parse and all 71 referenced HTML IDs resolve.
