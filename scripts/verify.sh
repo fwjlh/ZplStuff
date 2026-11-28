@@ -11,11 +11,11 @@ if [[ "$sdk_major" -lt 10 ]]; then
 fi
 
 echo "Using .NET SDK $sdk_version"
-if command -v node >/dev/null 2>&1; then
-  node "$root/scripts/verify-browser.mjs"
-else
-  echo "Node.js is not installed; browser source checks skipped."
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js is required to run the browser source checks." >&2
+  exit 1
 fi
+node "$root/scripts/verify-browser.mjs"
 dotnet restore "$root/ZplStuff.sln"
 dotnet build "$root/ZplStuff.sln" --no-restore
 dotnet test "$root/ZplStuff.sln" --no-build --no-restore --collect:"XPlat Code Coverage" --logger "console;verbosity=normal"
