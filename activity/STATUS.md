@@ -2,7 +2,7 @@
 
 Updated: 2026-11-28
 
-Latest implementation/log commit: `c32f2e7211b4d193effda80b25eaf5d354461669`
+Latest implementation/log commit: `eae4712e2fb2915faf8fc0f1e02fe13d7f0dede2`
 
 ## Active repository
 
@@ -23,7 +23,7 @@ Latest implementation/log commit: `c32f2e7211b4d193effda80b25eaf5d354461669`
 - Report verdicts: `passed`, `failed`, `inconclusive`, and `no-barcodes`.
 - Findings distinguish matched, missing, unexpected and inconclusive values.
 - Local renderer proof-reading automatically scans every returned image and reports findings by label. Labelary online mode checks the currently displayed page as the user navigates.
-- Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A and Data Matrix command mappings.
+- Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A, UPC-E and Data Matrix command mappings.
 - QR mode prefixes and generated EAN-8/EAN-13/UPC-A check digits are normalized.
 - Valid `^B9` UPC-E fields use Zebra's ten-digit full manufacturer/product payload; the four documented zero-suppression cases and UPC-A-derived check digit are normalized to the eight-digit UPC-E value returned by ZXing.
 - Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. Dynamic `^FV`, `^FH` hexadecimal data, Code 128 subset/function control sequences and unimplemented barcode commands also remain inconclusive rather than false failures.
@@ -51,7 +51,7 @@ Latest implementation/log commit: `c32f2e7211b4d193effda80b25eaf5d354461669`
 
 1. On a .NET 10 machine, run `dotnet restore`, `dotnet build`, `dotnet test` and `node scripts/verify-browser.mjs`.
 2. Fix every compile, test and browser-verifier failure; measure line and branch coverage.
-3. Add correct `^FH` and dynamic-field comparison support without guessing; expand command mapping tests from real ZPL samples. UPC-E normalization now has focused tests, but still needs execution in a .NET 10 environment and comparison against real rendered/scanned fixtures.
+3. Add correct `^FH` and dynamic-field comparison support without guessing; expand command mapping tests from real ZPL samples. UPC-E normalization now has four zero-suppression branch tests, a GS1 published example and invalid-input tests; it still needs execution in a .NET 10 environment and comparison against real rendered/scanned fixtures.
 4. Extend whole-job proof-reading to Labelary mode and add an aggregate result export.
 5. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings.
 6. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
