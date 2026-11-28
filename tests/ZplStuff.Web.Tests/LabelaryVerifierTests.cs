@@ -285,7 +285,20 @@ public sealed class LabelaryVerifierTests
         Assert.Contains("height", exception.Message);
     }
 
-    private static void WritePngChunkCrc(byte[] png, int chunkOffset, int dataLength)\n    {\n        var crc = uint.MaxValue;\n        for (var index = chunkOffset + 4; index < chunkOffset + 8 + dataLength; index++)\n        {\n            crc ^= png[index];\n            for (var bit = 0; bit < 8; bit++)\n                crc = (crc & 1) == 1 ? 0xedb88320 ^ (crc >> 1) : crc >> 1;\n        }\n\n        BinaryPrimitives.WriteUInt32BigEndian(png.AsSpan(chunkOffset + 8 + dataLength, 4), crc ^ uint.MaxValue);\n    }\n\n    private sealed class StubHttpMessageHandler(
+    private static void WritePngChunkCrc(byte[] png, int chunkOffset, int dataLength)
+    {
+        var crc = uint.MaxValue;
+        for (var index = chunkOffset + 4; index < chunkOffset + 8 + dataLength; index++)
+        {
+            crc ^= png[index];
+            for (var bit = 0; bit < 8; bit++)
+                crc = (crc & 1) == 1 ? 0xedb88320 ^ (crc >> 1) : crc >> 1;
+        }
+
+        BinaryPrimitives.WriteUInt32BigEndian(png.AsSpan(chunkOffset + 8 + dataLength, 4), crc ^ uint.MaxValue);
+    }
+
+    private sealed class StubHttpMessageHandler(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(
