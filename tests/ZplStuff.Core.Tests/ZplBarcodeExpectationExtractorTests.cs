@@ -84,6 +84,28 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_ControlPrefixedFieldCommands_DoNotBecomeBarcodeDataOrTerminators()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BCN,100,Y,N,N~FDDECOY~FS^FDREAL_VALUE^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Equal("REAL_VALUE", expectation.Value);
+        Assert.Null(expectation.Limitation);
+    }
+
+    [Fact]
+    public void Extract_ControlPrefixedCt_DoesNotChangeHexIndicatorPrefixValidation()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BCN,100,Y,N,N~CT#^FH_^FDABC_2D123^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Equal("ABC-123", expectation.Value);
+        Assert.Null(expectation.Limitation);
+    }
+
+    [Fact]
     public void Extract_MultipleBarcodes_ReturnsEachExpectedValue()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
