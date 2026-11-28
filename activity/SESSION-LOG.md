@@ -1078,3 +1078,11 @@
 - Completed the control-token handling in barcode extraction: when searching backward for the start of a field context (including a preceding `^FH`), the extractor now treats `^FS`, `^XA` and `^XZ` as boundaries only when they use the active command prefix.
 - Added a regression where a control-prefixed `~FS` appears between a valid `^FH` and barcode command. The hexadecimal indicator must remain in scope and decode the expected payload.
 - Tests are committed but remain unexecuted pending a .NET 10 environment.
+
+
+## Label-external ZPL prefix state in barcode decoding — 2026-11-28
+
+- Fixed `^FH` indicator validation to evaluate the active control prefix from the complete token stream, not only commands inside the selected label. A `^CT` declared before `^XA` therefore correctly participates in indicator-collision checks.
+- Removed unconditional rejection of the historical `^` and `~` characters as indicators. They are rejected when they are active command/control prefixes; after both prefixes are changed, they may be used as ordinary indicators. The active command prefix recorded on the `^FH` token and the resolved control prefix are used for the check.
+- Added regression cases for `^CT` before the label and for both prefixes changed before a label that uses `~` as its hex indicator.
+- Tests are committed but unexecuted; no .NET 10 runtime verification has been performed.
