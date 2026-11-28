@@ -195,7 +195,11 @@ for (const [required, label] of [
     ['id="dpi"', "DPI control"],
     ['id="zpl-editor"', "ZPL editor"],
     ['id="label-preview"', "label preview"],
-    ['id="render-mode"', "local/Labelary renderer mode"]
+    ['id="render-mode"', "local/Labelary renderer mode"],
+    ['id="export-png-button"', "PNG label export"],
+    ['id="export-jpg-button"', "JPEG label export"],
+    ['id="proofread-button"', "barcode proof-reading action"],
+    ['id="proofread-results"', "barcode proof-reading results"]
 ]) {
     if (!html.includes(required)) errors.push("index.html is missing " + label + ".");
 }
@@ -215,13 +219,17 @@ for (const [required, label] of [
     ["@media(prefers-reduced-motion:reduce)", "reduced-motion support"],
     ["min-height:44px", "mobile touch target sizing"],
     ["font-size:16px", "mobile input text sizing"],
-    ["overflow-y:auto", "scrollable source tool drawers"]
+    ["overflow-y:auto", "scrollable source tool drawers"],
+    [".preview-actions", "label export action layout"],
+    [".proofread-panel", "barcode proof-read results panel"]
 ]) {
     if (!styles.includes(required)) errors.push("styles.css is missing " + label + ".");
 }
 if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelaryLabelIndex')) errors.push("app.js is missing Labelary preview mode label navigation.");
 if (!appSource.includes('renderModeInput.addEventListener("change"')) errors.push("app.js is missing renderer mode switching.");
-if (!appSource.includes('function scheduleEditorRender(){\n labelaryLabelIndex=0;')) errors.push("app.js must reset remote label navigation after source edits.");
+if (!appSource.includes('function scheduleEditorRender(){\n clearProofread();\n labelaryLabelIndex=0;')) errors.push("app.js must clear proof-read results and reset remote label navigation after source edits.");
+if (!appSource.includes('"/api/preview/proofread"')) errors.push("app.js is missing the local barcode proof-read request.");
+if (!appSource.includes('canvas.toBlob(resolve,"image/jpeg",0.92)')) errors.push("app.js is missing local JPEG export.");
 if (!appSource.includes('control.addEventListener("change",()=>{labelaryLabelIndex=0;render();})')) errors.push("app.js must reset remote label navigation after dimension changes.");
 if (styles.includes("fonts.googleapis.com")) {
     errors.push("styles.css must not require an external font service.");
