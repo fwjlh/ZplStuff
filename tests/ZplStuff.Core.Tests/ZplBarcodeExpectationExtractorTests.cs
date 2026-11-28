@@ -206,6 +206,34 @@ public sealed class ZplBarcodeExpectationExtractorTests
         Assert.Contains("non-ASCII", expectation.Limitation ?? string.Empty);
     }
 
+    [Theory]
+    [InlineData(31, "A5", "Ą")]
+    [InlineData(33, "C0", "А")]
+    [InlineData(34, "C1", "Α")]
+    [InlineData(35, "D0", "Ğ")]
+    [InlineData(36, "E0", "א")]
+    public void Extract_HexadecimalFieldEncoding_Ci31AndCi33ToCi36DecodeDocumentedCodePages(
+        int characterSet, string encodedByte, string expected)
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^CI" + characterSet + "^BCN,100,Y,N,N^FH_^FDVALUE_" + encodedByte + "^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Equal("VALUE" + expected, expectation.Value);
+        Assert.Null(expectation.Limitation);
+    }
+
+    [Fact]
+    public void Extract_HexadecimalFieldEncoding_Ci33UndefinedByteRemainsInconclusive()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^CI33^BCN,100,Y,N,N^FH_^FDVALUE_98^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("undefined or invalid byte", expectation.Limitation ?? string.Empty);
+    }
+
     [Fact]
     public void Extract_HexadecimalFieldEncoding_Ci28DecodesUtf8Bytes()
     {
