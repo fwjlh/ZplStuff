@@ -26,3 +26,6 @@
 - Portable template imports always create a new template ID; explicit deletion removes the definition and its version history.
 
 - Template values reject ZPL control introducers (`^` and `~`) so database, Excel and sample data cannot inject ZPL commands through placeholder substitution. Literal control characters require deliberate field-hex encoding in the template.
+
+- Export the selected local preview as PNG or JPEG in the browser; JPEG conversion uses a white background and does not require an external service.
+- Integrate barcode proof-reading inside ZplStuff using ZXing.Net with its SkiaSharp binding, matching the scanner repository's ZXing decoding approach while avoiding a runtime dependency on DocumentBarcodeScanner or platform-specific OpenCV native runtimes. Proof-reading is an explicit action against the selected rendered image and reports decoded values; it is not a print-quality guarantee.
