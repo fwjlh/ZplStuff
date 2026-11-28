@@ -246,7 +246,7 @@ public static class ZplBarcodeExpectationExtractor
             var command = commands[index];
             if (command.Offset >= fieldOffset)
                 break;
-            if (command.Code != "CI")
+            if (!command.IsCommandPrefix || command.Code != "CI")
                 continue;
 
             var end = index + 1 < commands.Count ? commands[index + 1].Offset : source.Length;
