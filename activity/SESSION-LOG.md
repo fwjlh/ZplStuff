@@ -653,3 +653,13 @@
 - Added request generations to database and printer profile loading so older overlapping responses cannot replace newer profile lists or vault status.
 - Refreshing database profiles invalidates cached query rows and any in-flight query, first-label preview or database batch response.
 - Added static browser checks for both profile-list generation guards.
+
+
+## Template data editing and batch-control recovery — 2026-11-28
+
+- Template-variable detection now snapshots both the ZPL and sample-data JSON and refuses to overwrite sample data changed while the request was running.
+- Template data preview now snapshots source, sample data and label dimensions, and rejects responses if any of them change or a newer preview supersedes the request.
+- Import completion is sequenced and ignored if a newer import, saved-template selection or New-template action supersedes it.
+- Editing template data or ZPL invalidates pending local batch generation and restores the batch button so the user can immediately generate a fresh batch.
+- Added browser verification assertions for these guards and control recovery.
+- Executed an in-session JavaScript parse and HTML-selector audit against all four browser modules: all parsed successfully and all 71 queried HTML IDs resolved. This is a source-level check, not a browser integration run or .NET test run.
