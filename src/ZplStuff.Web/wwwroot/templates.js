@@ -195,7 +195,7 @@ async function previewWithData(){
   if(!response.ok)throw new Error(result.error||"Template preview failed.");
   if(!result.imagesBase64.length)
    throw new Error(result.warnings.join(" ")||"No complete label was produced.");
-  showRenderedImages(result.imagesBase64,"Locally rendered ZPL template with sample data");
+  showRenderedImages(result.imagesBase64,"Locally rendered ZPL template with sample data",result.renderedZpl);
   const diagnostics=[
    ...result.missingVariables.map(name=>"Missing variable: "+name),
    ...result.unusedVariables.map(name=>"Unused variable: "+name),
