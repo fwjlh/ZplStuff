@@ -1176,3 +1176,14 @@
 - Final sizes: encoding suite 9,551 bytes; extractor suite 8,589 bytes. Both files have one test attribute per test method and no duplicate method names.
 - Cleanup commits: `73ed7e373200b678547a425c8d93a358e3b3140f`, `1fa9da12415c77e070d7a731789ef105a005bd58`.
 - Tests are still authored but unexecuted; this cleanup was source inspection only.
+
+
+## Repair reported build and NuGet audit warnings — 2026-11-28
+
+- Fixed the Core compilation failure in `ZplBarcodeExpectationExtractor.Extract`: the filtered command collection is an array, so the loop now uses its `Length` property rather than resolving `Count` as a method group. The downstream missing-reference errors were consequences of this first compile failure.
+- Pinned the transitive `SixLabors.ImageSharp` dependency to patched 3.2.0 in the Web project. This is the patched 3.x release for the reported 2026 TIFF/ICC/histogram advisories and avoids an unnecessary major-version jump.
+- Pinned `System.Security.Cryptography.Pkcs` and `System.Security.Cryptography.Xml` to patched 10.0.13 in the Web test project, addressing the reported high/moderate October 2026 advisories.
+- Removed redundant `System.Text.Encoding.CodePages` package references from Core and Web; the .NET 10 target provides the API and NuGet explicitly reported these references as unprunable.
+- Added `AcceptNPOIOSMFLicense=true` to the Web test project to explicitly accept the NPOI OSMF EULA required by its build targets.
+- Source changes are committed, but restore/build/test and the resulting NuGet audit graph still require verification on the user's .NET 10 machine. No test pass is claimed.
+- Commits: `1acab1e7afdebbe2c90d1bf8d28fa1c48da31eca` (compile fix), `f306387ecc8f05b745b253ac64e352bbce60c840` (Core package cleanup), `5a0ef3493d208f24905d2ee1d46ba1f92631a35e` (ImageSharp pin/Web cleanup), `2c477cae08c81f8d8361ba9f0fb90d19d0fe8918` (cryptography/NPOI settings).
