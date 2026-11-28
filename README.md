@@ -31,7 +31,7 @@ Open the local URL printed by ASP.NET Core. For a full restore/build/test run wi
 - Manage password-encrypted SQL Server and SQLite connection profiles, test connections, and run parameterized read-only queries to generate labels from returned rows.
 - Import legacy `.xls` and modern `.xlsx` workbooks into the same template/batch workflow.
 - Save complete template definitions locally, with version snapshots, restore, deletion and portable JSON import/export.
-- Manage local network printer profiles and send an explicitly confirmed one-label test print over TCP.
+- Manage local network printer profiles, test TCP reachability without sending data, identify Zebra devices, inspect model/firmware/resolution/memory/options and raw system-status flags through opt-in read-only SGD queries, and send an explicitly confirmed one-label test print over TCP.
 - Publish self-contained Windows, Linux or macOS folders with included scripts; launch the local web app and open its browser automatically.
 - Switch the main preview between the fast local renderer and Labelary online mode; Labelary mode sends the current ZPL to the external service and supports multi-label navigation. The **Verify with Labelary** action switches the main preview into online mode.
 - `/health` endpoint and local PNG rendering API.
