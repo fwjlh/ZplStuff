@@ -18,13 +18,14 @@ public static class LabelaryVerifier
     public static async Task<LabelaryVerification> VerifyAsync(
         HttpClient client,
         RenderRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        int labelIndex = 0)
     {
-        ValidateRequest(request);
+        ValidateRequest(request, labelIndex);
         var dpmm = request.Dpi switch { 203 => 8, 300 => 12, 600 => 24, _ => 0 };
         var width = request.WidthInches.ToString("0.###", CultureInfo.InvariantCulture);
         var height = request.HeightInches.ToString("0.###", CultureInfo.InvariantCulture);
-        var address = $"https://api.labelary.com/v1/printers/{dpmm}dpmm/labels/{width}x{height}/0";
+        var address = $"https://api.labelary.com/v1/printers/{dpmm}dpmm/labels/{width}x{height}/{labelIndex}";
 
         using var message = new HttpRequestMessage(HttpMethod.Post, address);
         message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("image/png"));
@@ -169,8 +170,10 @@ public static class LabelaryVerifier
         return destination.ToArray();
     }
 
-    private static void ValidateRequest(RenderRequest request)
+    private static void ValidateRequest(RenderRequest request, int labelIndex)
     {
+        if (labelIndex is < 0 or > 99)
+            throw new ArgumentException("Labelary label index must be between 0 and 99.");
         if (string.IsNullOrWhiteSpace(request.Zpl))
             throw new ArgumentException("Enter some ZPL before requesting verification.");
         if (request.Zpl.Length > MaximumZplCharacters)
