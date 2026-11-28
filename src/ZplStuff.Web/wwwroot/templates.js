@@ -37,6 +37,7 @@ async function detectTemplateVariables(){
   return;
  }
 
+ const sourceSnapshot=editor.value;
  const button=document.querySelector("#detect-variables-button");
  button.disabled=true;
  button.textContent="Detecting…";
@@ -44,10 +45,14 @@ async function detectTemplateVariables(){
   const response=await fetch("/api/templates/variables",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({zpl:editor.value})
+   body:JSON.stringify({zpl:sourceSnapshot})
   });
   const variables=await response.json();
   if(!response.ok)throw new Error(variables.error||"Could not inspect the ZPL variables.");
+  if(editor.value!==sourceSnapshot){
+   status.textContent="The ZPL changed while variables were being detected. Run detection again for the latest source.";
+   return;
+  }
   let added=0;
   for(const variable of variables){
    const normalized=variable.name.toLocaleLowerCase("en-US");
