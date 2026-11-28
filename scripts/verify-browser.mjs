@@ -8,7 +8,7 @@ const webRoot = join(root, "src", "ZplStuff.Web", "wwwroot");
 const html = readFileSync(join(webRoot, "index.html"), "utf8");
 const elementIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
 const sourceFiles = readdirSync(webRoot).filter(file => file.endsWith(".js"));
-const errors = [];
+const errors = [];\nconst appSource = readFileSync(join(webRoot, "app.js"), "utf8");
 
 for (const file of sourceFiles) {
     const path = join(webRoot, file);
