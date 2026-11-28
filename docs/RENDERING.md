@@ -24,6 +24,8 @@ No Labelary request is made in this flow. The separate **Verify with Labelary** 
 
 ## ZPL command tokenization and graphic payloads
 
+- `^CC` changes the command prefix and `^CT` changes the control prefix only when they are themselves introduced by the active command prefix. A control-prefixed `~CC` or command-like `~CT` does not mutate tokenizer state. This distinction prevents malformed or adversarial streams from silently changing how later commands are interpreted.
+
 - The command tokenizer treats `^GFB` and `^GFC` payloads as length-delimited binary data. It reads the declared `b` byte count after the fourth comma and skips exactly that many single-byte source characters before resuming command parsing. This prevents byte sequences such as `^FS`, `^XA` or control-prefix text inside a graphic from being mistaken for ZPL commands. Incomplete headers, invalid/out-of-range byte counts, truncated payloads and source characters outside the single-byte range produce a structural error and stop further tokenization rather than guessing where the next command begins. `^GFA` remains terminator-delimited ASCII data. The implementation is based on Zebra's documented `^GFa,b,c,d,data` syntax and its distinction between ASCII and binary payloads.
 
 ## Units
