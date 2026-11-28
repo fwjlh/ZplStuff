@@ -1132,3 +1132,10 @@
 - Added a TCP regression where the identity query stays silent past its deadline and the status query subsequently succeeds. The test fixture was reviewed and corrected to emit a valid quoted status line.
 - Documented partial-result behavior and preserved the exact raw response framing. Tests remain unexecuted.
 - Commits: `435b92dbc63dfad1b90e91f9f9b9923dfc0e4620`, `467b42ff5e66f0b8ea4054aa7e4a13b0e8f27895`, `c260eb39767ac5eabdb19f3bdde5d7a0833d7868`.
+
+
+## Zebra status response framing and diagnostics — 2026-11-28
+
+- Refined the inspection detail to distinguish an oversized model-identification response from an oversized system-status response instead of reporting both as a generic missing status.
+- Updated the valid system-status TCP fixture to use seven individually quoted fields as shown in Zebra's SGD documentation. The returned raw string is asserted unchanged, including quotes and commas.
+- Commits: `f989cc7c185a634b99045c7027a4504236b00265`, `bf7f545406944299539b120599233d0a000e3d81`.
