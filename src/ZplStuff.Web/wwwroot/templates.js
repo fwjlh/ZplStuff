@@ -281,7 +281,6 @@ async function saveTemplateVersion(){
   currentTemplateId=definition.id;
   document.querySelector("#template-name").value=definition.name;
   await refreshSavedTemplates(definition.id);
-  if(sequence!==importSequence)return;
   document.querySelector("#template-version").value=String(definition.version);
   document.querySelector("#template-status").textContent="Saved version "+definition.version+" to disk.";
  }catch(error){
@@ -342,6 +341,7 @@ async function importTemplateDefinition(event){
   if(!response.ok)throw new Error(definition.error||definition.detail||"Template import failed.");
   applyTemplateDefinition(definition);
   await refreshSavedTemplates(definition.id);
+  if(sequence!==importSequence)return;
   document.querySelector("#template-version").value=String(definition.version);
   document.querySelector("#template-status").textContent="Imported as a new template: "+definition.name+".";
  }catch(error){
