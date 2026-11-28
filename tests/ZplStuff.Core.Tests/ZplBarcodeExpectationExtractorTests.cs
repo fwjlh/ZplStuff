@@ -235,7 +235,8 @@ public sealed class ZplBarcodeExpectationExtractorTests
 
     [Theory]
     [InlineData(29, "004100")]
-    [InlineData(30, "4100D800")]
+    [InlineData(29, "D800")]
+    [InlineData(30, "410000D8")]
     public void Extract_HexadecimalFieldEncoding_InvalidUtf16RemainsInconclusive(
         int characterSet, string encoded)
     {
