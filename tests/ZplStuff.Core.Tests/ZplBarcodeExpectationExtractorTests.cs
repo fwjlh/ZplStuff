@@ -151,6 +151,26 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_UpcECommand_MatchesGs1ZeroSuppressionExample()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^B9N,100,Y,N,Y^FD1234500005^FS^XZ");
+
+        Assert.Equal("01234558", Assert.Single(result).Value);
+    }
+
+    [Fact]
+    public void Extract_UpcECommand_RejectsInvalidZeroSuppressionPayloadAsInconclusive()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^B9N,100,Y,N,Y^FD1234500004^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.NotNull(expectation.Limitation);
+    }
+
+    [Fact]
     public void Extract_UpcECommand_RejectsSixDigitCompressedInputAsInconclusive()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
