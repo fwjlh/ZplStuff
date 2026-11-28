@@ -66,6 +66,7 @@ function updatePrinterButton(){
  document.querySelector("#printer-test-button").disabled=
   !hasProfile||!document.querySelector("#printer-confirm").checked;
  document.querySelector("#printer-connection-test-button").disabled=!hasProfile;
+ document.querySelector("#printer-identify-zebra-button").disabled=!hasProfile;
 }
 
 async function savePrinterProfile(){
@@ -129,6 +130,34 @@ async function testPrinterConnection(){
   updatePrinterButton();
  }
 }
+
+async function identifyZebraPrinter(){
+ const button=document.querySelector("#printer-identify-zebra-button");
+ button.disabled=true;
+ button.textContent="Querying…";
+ try{
+  const response=await fetch("/api/printers/identify-zebra",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({profileName:document.querySelector("#printer-profile").value})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||result.detail||"Printer identification failed.");
+  if(result.outcome==="identified"){
+   document.querySelector("#printer-status").textContent=
+    "Zebra SGD response: "+result.productName+". "+result.detail;
+  }else{
+   document.querySelector("#printer-status").textContent=
+    "Zebra identification: "+result.outcome+". "+result.detail;
+  }
+ }catch(error){
+  document.querySelector("#printer-status").textContent=error.message;
+ }finally{
+  button.textContent="Identify Zebra (read-only)";
+  updatePrinterButton();
+ }
+}
+
 async function sendTestPrint(){
  if(!document.querySelector("#printer-confirm").checked){
   document.querySelector("#printer-status").textContent="Tick the confirmation box before printing.";
@@ -178,4 +207,5 @@ document.querySelector("#printer-save-profile-button").addEventListener("click",
 document.querySelector("#printer-delete-profile-button").addEventListener("click",deletePrinterProfile);
 document.querySelector("#printer-test-button").addEventListener("click",sendTestPrint);
 document.querySelector("#printer-connection-test-button").addEventListener("click",testPrinterConnection);
+document.querySelector("#printer-identify-zebra-button").addEventListener("click",identifyZebraPrinter);
 loadPrinterProfiles();
