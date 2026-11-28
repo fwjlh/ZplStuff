@@ -502,3 +502,12 @@
 - Kept explicit sample and file-open actions immediate.
 - Marked the preview inspection status as a polite, atomic live region so assistive technology can announce render and verification state changes.
 - Updated the roadmap. Browser execution and accessibility testing remain outstanding.
+
+
+## First command-specific ZPL validation — 2026-11-28
+
+- Added a dedicated parameter analyzer for `^FO` field origins. It validates integer X/Y coordinates and the optional justification value (0, 1 or 2), and emits structured error ZPL006 at the command's source location.
+- Integrated parameter diagnostics into normal ZPL inspection without changing the tokenizer's lexical responsibilities or hiding structure diagnostics.
+- Added positive and negative tests for missing coordinates, non-numeric values, invalid justification, excess parameters, signed coordinates, and custom command prefixes.
+- Updated the parsing guide and roadmap to identify exactly which command grammar is currently validated. Broader command grammars remain explicitly unsupported until implemented.
+- Tests are committed but NOT RUN: .NET 10 SDK is unavailable in this environment.
