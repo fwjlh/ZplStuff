@@ -11,9 +11,7 @@ public sealed class ExcelWorkbookReaderTests
         using var stream = OpenXmlTestWorkbook.Create(
             new[] { "OrderId", "Customer" },
             new[] { "10042", "Example Customer" });
-
         var result = new ExcelWorkbookReader().Read(stream, "orders.xlsx");
-
         Assert.Equal("Labels", result.SheetName);
         Assert.Equal(new[] { "OrderId", "Customer" }, result.Columns);
         var data = Assert.Single(result.Rows);
