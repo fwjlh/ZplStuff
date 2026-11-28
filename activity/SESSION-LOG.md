@@ -555,3 +555,9 @@
 - Replaced the renderer's raw substring count of `^XA` with the shared ZPL tokenizer's command tokens. Text inside `^FD` field payloads, comments and other opaque payloads can no longer be mistaken for additional labels when enforcing the 20-label preview limit.
 - Added a renderer regression test with more than 20 literal `^XA` sequences inside one field-data payload; it must still render as one label.
 - This is a correctness and denial-of-service boundary fix: the preview limit now counts actual format-start commands rather than arbitrary source text. Test execution remains pending an environment with the .NET 10 SDK.
+
+## Preserve diagnostics when preview has no image — 2026-11-28
+
+- Fixed an editor error-path regression: a successful API response containing diagnostics but no renderable images was immediately passed through the generic error handler with an empty diagnostic list, clearing the issues just displayed.
+- The no-image path now forwards the response diagnostics into the error handler, keeping source errors visible and navigable even when the renderer returns no image.
+- Browser interaction verification remains pending; the JavaScript source check is part of `scripts/verify-browser.mjs`.
