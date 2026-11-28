@@ -10,14 +10,16 @@ ZplStuff uses [BinaryKits.Zpl.Viewer](https://github.com/BinaryKits/BinaryKits.Z
 4. The drawer renders each parsed label to PNG.
 5. The browser displays the first PNG and reports the number of labels and any warnings.
 6. The selected rendered label can be exported locally as PNG or JPEG.
-7. The **Proof-read barcodes** action sends the selected rendered PNG to the local `/api/preview/proofread` endpoint. ZXing.Net decodes supported linear and 2D formats; the results show the decoded format and value. The image is not sent to an external service.
+7. The current rendered label is proof-read automatically and can be re-checked with the button. The browser sends the selected PNG and the exact ZPL source used to render it to the local `/api/preview/proofread` endpoint. For template/database previews, the endpoint returns the substituted ZPL so comparisons use the actual data, not `{{Variable}}` placeholders. The image is not sent to an external service.
 
 No Labelary request is made in this flow. The separate **Verify with Labelary** action sends the current ZPL to `api.labelary.com` using the documented POST endpoint and requests a PNG. This is a deliberate external transfer, not part of live preview. The response is size-limited and is not written to disk or logged.
 
 ## Image export and barcode proof-reading
 
 - PNG export downloads the exact rendered PNG. JPEG export converts the selected preview locally in the browser with a white background.
-- Barcode proof-reading is opt-in and runs against the selected preview image. It reports decoded values; it does not claim to prove print quality, printer firmware compatibility or a physical scan from a printed label.
+- Barcode proof-reading runs automatically after a render and when navigating between labels. It checks the currently selected page; visit every page in a multi-label job to check the complete job. It does not claim to prove print quality, printer firmware compatibility or a physical scan from a printed label.
+- Each static barcode `^FD` value is compared with decoded barcode content. QR mode prefixes are removed; EAN-8, EAN-13 and UPC-A check digits are calculated when the ZPL supplies the data digits without a check digit.
+- Reports distinguish matched, missing, unexpected and inconclusive fields. Dynamic `^FV` data, `^FH` hexadecimal data, Code 128 subset/function controls and barcode symbologies not yet supported by the comparison extractor are marked inconclusive rather than incorrectly failed. Comparison is exact and case-sensitive.
 - The proof-read endpoint accepts Base64 image data up to 7.5 MB and rejects invalid or oversized images. Decoding is local and supports UPC-A/E, EAN-8/13, Code 39/93/128, ITF, Codabar, QR Code, Data Matrix, PDF417 and Aztec.
 
 ## Units
@@ -38,7 +40,7 @@ These limits protect the local web process from accidental oversized requests. R
 
 ## Known limitations
 
-- The first label is displayed when input contains multiple labels; all rendered images are returned by the API.
+- The first label is displayed when input contains multiple labels; all rendered images are returned by the API. Barcode proof-reading checks the selected page when displayed.
 - The viewer documents support for text, graphic shapes, images, Codabar, Code 39, Code 128, EAN-13, Interleaved 2 of 5 and QR codes; this is not full ZPL II coverage.
 - Downloaded font commands are not supported by the viewer. Font mapping depends on fonts installed on the host, so Windows, Linux and macOS can render text differently. A successful local preview is not proof of printer-identical output.
 - Downloaded graphics and printer-resident resources may differ from a physical printer's installed resources.
