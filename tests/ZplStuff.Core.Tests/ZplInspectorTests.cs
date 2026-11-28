@@ -64,6 +64,16 @@ public sealed class ZplInspectorTests
     }
 
     [Fact]
+    public void Inspect_ControlPrefixXa_DoesNotCountAsFormatStart()
+    {
+        var result = ZplInspector.Inspect("^CT# #XA^XZ");
+
+        Assert.False(result.HasFormatStart);
+        Assert.True(result.HasFormatEnd);
+        Assert.Contains("Missing ^XA format start.", result.Warnings);
+    }
+
+    [Fact]
     public void Inspect_InvalidIntroducer_IncludesPositionDiagnostic()
     {
         var result = ZplInspector.Inspect("^XA^?^XZ");
