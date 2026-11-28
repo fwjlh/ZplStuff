@@ -11,7 +11,7 @@ public sealed class LabelaryVerifierTests
     public async Task Verify_ValidRequest_PostsZplAndReturnsRemotePng()
     {
         const string zpl = "^XA^FO20,20^A0N,30,30^FDVERIFY^FS^XZ";
-        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5ZkAAAAASUVORK5CYII=");
+        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
         HttpMethod? method = null;
         string? address = null;
         string? body = null;
@@ -110,7 +110,7 @@ public sealed class LabelaryVerifierTests
     [Fact]
     public async Task Verify_PngMissingTerminalEndChunk_RejectsResponse()
     {
-        var pngWithoutEnd = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5ZkAAAAASUVORK5CYII=");
+        var pngWithoutEnd = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
         pngWithoutEnd = pngWithoutEnd[..^12];
         using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
         {
@@ -127,10 +127,30 @@ public sealed class LabelaryVerifierTests
     }
 
 
+
+    [Fact]
+    public async Task Verify_PngChunkWithInvalidCrc_RejectsResponse()
+    {
+        var malformedPng = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
+        malformedPng[malformedPng.Length - 17] ^= 0xff;
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(malformedPng)
+            };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            return Task.FromResult(response);
+        }));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            LabelaryVerifier.VerifyAsync(client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
+    }
+
     [Fact]
     public async Task Verify_PngChunkLengthBeyondResponse_RejectsResponse()
     {
-        var malformedPng = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5ZkAAAAASUVORK5CYII=");
+        var malformedPng = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
         malformedPng[8] = 0x7f;
         malformedPng[9] = 0xff;
         malformedPng[10] = 0xff;
@@ -182,7 +202,7 @@ public sealed class LabelaryVerifierTests
     [Fact]
     public async Task Verify_MissingLabelCountHeader_DefaultsToOne()
     {
-        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5ZkAAAAASUVORK5CYII=");
+        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
         using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
         {
             var response = new HttpResponseMessage(HttpStatusCode.OK)
