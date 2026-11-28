@@ -941,3 +941,12 @@
 - Added regression tests for CP850 byte 0x82 → é, Windows-1252 byte 0x80 → €, and undefined Windows-1252 byte 0x81; retained UTF-8 and unsupported-character-set cases.
 - Implementation commits: `d19c2bc3f662599b9569803eb352d3dc32fc4fb8` (initial table/mapping), `aa05b549de5bb2a5ac39b59d35197faeb56ad0f2` (C# Unicode literal correction). Tests: `bcb127ce7acc6c40918b8579409e7ebfd3426284`, `5c3daa23fecc49a02085aa328cdecda357436ebb`. Documentation/roadmap: `58fcf7b7d68130a1ce50ccba74e09fa65336be88`, `0568f562b9a5e36cf8e4ffbf5ab60a84bb31cf55`, `283fbd4386efb22ee15916587f02e20b1260fc29`.
 - Verification: source review and table-length checks only. No .NET compile/test execution has been possible in this environment.
+
+
+## Preserve repeated barcode occurrences — 2026-11-28
+
+- Removed value-based Distinct filtering from scanner results. Two physically separate barcodes with the same symbology and data must remain two detections so the comparator can verify duplicate fields accurately.
+- Added a rendered-label scanner regression with two identical Code 128 symbols and a comparator regression proving two expected duplicate fields match two detections.
+- The comparator already consumes each detection once; this change fixes the scanner layer that previously collapsed duplicates before comparison.
+- Commits: scanner 3480f3b4c8eb862130c20dfe09582f59e3a5eb71; scanner regression a1dcce901c151db75f203deac70ec294e67fcd34; comparator regression 5273d0c81d22dd222404f6164715a9fc02d502ff.
+- Verification: source-level review only; the rendered scanner test and full .NET suite have not been executed because .NET 10 is unavailable in this environment.
