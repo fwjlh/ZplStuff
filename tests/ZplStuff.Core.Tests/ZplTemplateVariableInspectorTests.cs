@@ -94,6 +94,16 @@ public sealed class ZplTemplateVariableInspectorTests
     }
 
     [Fact]
+    public void Inspect_PlainAndTypedUseOfSameVariable_IsMarkedMixed()
+    {
+        var variable = Assert.Single(ZplTemplateVariableInspector.Inspect("{{Value}} {{Value|number:N2}}"));
+
+        Assert.Equal("Mixed", variable.Type);
+        Assert.Equal(2, variable.Occurrences);
+        Assert.Equal(new[] { "number:N2" }, variable.Formats);
+    }
+
+    [Fact]
     public void Inspect_MoreThanFiveHundredUniqueVariables_RejectsTemplate()
     {
         var template = string.Join(
