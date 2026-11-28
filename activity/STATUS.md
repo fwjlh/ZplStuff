@@ -122,3 +122,6 @@ Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
 - Official command reference: https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-ci.html
 - Implementation commits: `ea9bb1d9979390a60d3a14d475800cc02b5f4dfe`, `4bf2bc90e520d5fddea9219a3f686f88998f522b`; tests: `44e89977b2228de546f942b5bccab0347dd5bf16`, `fcff441c47d3395d7a37519fdf522746f166aa53`.
 - Tests have not been executed in this environment.
+
+
+- Follow-up response-framing review now preserves the exact quoted SGD system-status response for display and unquotes only the model-identification scalar before parsing. Unsupported status is detected without mutating the raw response. Regression assertions cover both quoted forms. Commits: `df32cc51805f1f2b3b059643a13652590fb495ef`, `16f0a8d887414728db94713b44bb5fc42e9c7886`.
