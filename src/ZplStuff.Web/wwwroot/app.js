@@ -107,6 +107,7 @@ function clearProofread(){
  proofreadPanel.hidden=true;
  proofreadSummary.textContent="";
  proofreadResults.replaceChildren();
+ delete proofreadPanel.dataset.verdict;
 }
 function displayRenderedLabel(altText){
  preview.replaceChildren();
@@ -217,10 +218,12 @@ async function proofreadCurrentLabel(){
   if(!response.ok)throw new Error(result.error||"Barcode proof-reading failed.");
   const report=result.report;
   const verdict=report.verdict.toUpperCase();
-  proofreadSummary.textContent=verdict+" · "+report.matchedCount+"/"+report.expectedCount+" expected matched"
-   +(report.missingCount?" · "+report.missingCount+" missing":"")
-   +(report.unexpectedCount?" · "+report.unexpectedCount+" unexpected":"")
-   +(report.inconclusiveCount?" · "+report.inconclusiveCount+" needs review":"");
+  proofreadSummary.textContent=report.verdict==="no-barcodes"
+   ?"NO BARCODE FIELDS · nothing to verify"
+   :verdict+" · "+report.matchedCount+"/"+report.expectedCount+" expected matched"
+    +(report.missingCount?" · "+report.missingCount+" missing":"")
+    +(report.unexpectedCount?" · "+report.unexpectedCount+" unexpected":"")
+    +(report.inconclusiveCount?" · "+report.inconclusiveCount+" needs review":"");
   proofreadPanel.dataset.verdict=report.verdict;
   if(!report.findings.length){
    const item=document.createElement("li");
@@ -242,8 +245,10 @@ async function proofreadCurrentLabel(){
    proofreadResults.append(item);
   }
  }catch(error){
-  if(requestGeneration===proofreadGeneration)
+  if(requestGeneration===proofreadGeneration){
+   proofreadPanel.dataset.verdict="inconclusive";
    proofreadSummary.textContent=error.message;
+  }
  }finally{
   if(requestGeneration===proofreadGeneration)
    proofreadButton.disabled=false;
