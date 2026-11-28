@@ -28,7 +28,7 @@ function walk(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const full = path.join(directory, entry.name);
     if (entry.isDirectory()) matches.push(...walk(full));
-    else if (/^(license|notice|copying|copyright|third.party)/i.test(entry.name)) matches.push(full);
+    else if (/^(license|notice|copying|copyright|third.party)/i.test(entry.name) || /(^|[\\/])(licenses?|notices?)([\\/]|$)/i.test(full)) matches.push(full);
   }
   return matches;
 }
