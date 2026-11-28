@@ -185,6 +185,67 @@ public sealed class PrinterServiceTests
     }
 
     [Fact]
+    public async Task InspectZebraAsync_ReportsUnsupportedAndMalformedDetailsWithoutGuessing()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var peerTask = Task.Run(async () =>
+        {
+            foreach (var response in new[] { "\"?\"\r\n", "\"?\"\r\n" })
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                await using var stream = client.GetStream();
+                var buffer = new byte[1];
+                while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\n') { }
+                await stream.WriteAsync(Encoding.ASCII.GetBytes(response));
+            }
+        });
+
+        var result = await service.InspectZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("unsupported", result.Outcome);
+        Assert.Null(result.Model);
+        Assert.Null(result.Firmware);
+        Assert.Equal("?", result.SystemStatusRaw);
+        Assert.Contains("does not expose", result.Detail);
+    }
+
+    [Fact]
+    public async Task InspectZebraAsync_RejectsOversizedIdentityResponse()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var peerTask = Task.Run(async () =>
+        {
+            foreach (var response in new[]
+            {
+                "\"" + new string('A', 600) + "\"\r\n",
+                "\"0,0,00000000,00000000,0,00000000,00000000\"\r\n"
+            })
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                await using var stream = client.GetStream();
+                var buffer = new byte[1];
+                while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\n') { }
+                await stream.WriteAsync(Encoding.ASCII.GetBytes(response));
+            }
+        });
+
+        var result = await service.InspectZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("unexpected-response", result.Outcome);
+        Assert.Null(result.Model);
+    }
+
+    [Fact]
     public async Task SendTestLabelAsync_SendsExactlyOneConfirmedLabel()
     {
         const string zpl = "^XA^FO10,10^FDTEST^FS^PQ1^XZ";
