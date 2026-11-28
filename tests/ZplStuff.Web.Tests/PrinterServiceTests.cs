@@ -148,7 +148,7 @@ public sealed class PrinterServiceTests
             foreach (var response in new[]
             {
                 "\"ZT411,V75.20.19Z,12,8192KB,Cutter\"\r\n",
-                "\"1,1,00000000,00000004,0,00000000,00000000\"\r\n"
+                "\"1\",\"1\",\"00000000\",\"00000004\",\"0\",\"00000000\",\"00000000\"\r\n"
             })
             {
                 using var client = await listener.AcceptTcpClientAsync();
@@ -181,7 +181,7 @@ public sealed class PrinterServiceTests
         Assert.Equal("12", result.PrintheadDotsPerMm);
         Assert.Equal("8192KB", result.Memory);
         Assert.Equal("Cutter", result.Options);
-        Assert.Equal("\"1,1,00000000,00000004,0,00000000,00000000\"", result.SystemStatusRaw);
+        Assert.Equal("\"1\",\"1\",\"00000000\",\"00000004\",\"0\",\"00000000\",\"00000000\"", result.SystemStatusRaw);
     }
 
     [Fact]
