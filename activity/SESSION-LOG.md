@@ -1187,3 +1187,12 @@
 - Added `AcceptNPOIOSMFLicense=true` to the Web test project to explicitly accept the NPOI OSMF EULA required by its build targets.
 - Source changes are committed, but restore/build/test and the resulting NuGet audit graph still require verification on the user's .NET 10 machine. No test pass is claimed.
 - Commits: `1acab1e7afdebbe2c90d1bf8d28fa1c48da31eca` (compile fix), `f306387ecc8f05b745b253ac64e352bbce60c840` (Core package cleanup), `5a0ef3493d208f24905d2ee1d46ba1f92631a35e` (ImageSharp pin/Web cleanup), `2c477cae08c81f8d8361ba9f0fb90d19d0fe8918` (cryptography/NPOI settings).
+
+
+## Follow-up to Windows build report — 2026-11-28
+
+- The user's Release build exposed an extra closing brace and two orphaned `InlineData` attributes at the end of `ZplBarcodeExpectationEncodingTests.cs`. Removed the stray attributes and corrected the class closure; all preceding complete regression methods were retained.
+- The user's build also showed that ImageSharp 3.2.0 runs Six Labors' build-time licence-key check. Reverted the explicit direct package pin rather than requiring the user to obtain or configure a licence. This leaves the ImageSharp 3.1.12 transitive dependency (from BinaryKits.Zpl.Label) and its NU1902/NU1903 advisories unresolved. This is now a known dependency/security blocker: resolve upstream renderer dependency, replace that dependency, or obtain an appropriate Six Labors licence before moving to a patched ImageSharp release. Do not suppress the advisories or bypass the licence check.
+- The earlier activity entry claiming the ImageSharp vulnerability was remediated by pinning 3.2.0 is superseded by this correction. Cryptography package updates, redundant CodePages removal and NPOI licence property remain in place.
+- Commits: `91d55694c9d106ba532c393ccdd58064f7fe2048` (test syntax repair), `e981b1efbf6d6823b9795465abfdb4adeee05ca2` (remove direct ImageSharp pin).
+- User must pull and rerun restore/build/test; no test pass is claimed.
