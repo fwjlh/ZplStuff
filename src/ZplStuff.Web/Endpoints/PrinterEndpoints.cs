@@ -104,6 +104,33 @@ public static class PrinterEndpoints
             }
         });
 
+        app.MapPost("/api/printers/inspect-zebra", async (
+            PrinterConnectionTestRequest request,
+            PrinterService printers,
+            CancellationToken cancellationToken) =>
+        {
+            try
+            {
+                return Results.Ok(await printers.InspectZebraAsync(request, cancellationToken));
+            }
+            catch (ArgumentException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+            catch (SocketException)
+            {
+                return Results.Problem("The printer TCP port could not be reached. Check the host, port and network.", statusCode: 502);
+            }
+            catch (IOException)
+            {
+                return Results.Problem("The printer connection ended while reading the read-only inspection response.", statusCode: 502);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return Results.Problem("The Zebra inspection timed out after five seconds.", statusCode: 504);
+            }
+        });
+
         app.MapPost("/api/printers/test-print", async (
             PrinterTestPrintRequest request,
             PrinterService printers,
