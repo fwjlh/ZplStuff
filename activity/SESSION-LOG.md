@@ -419,3 +419,12 @@
 - Invalid or truncated command introducers now produce source-position diagnostics instead of being silently ignored.
 - Updated ZPL inspection to use tokenized commands, making format-start/end detection case-insensitive and including tokenizer diagnostics.
 - Added focused tests for caret/tilde commands, multiline positions, lowercase codes, empty input and malformed introducers. Tests are committed but have not been run because this environment does not provide the .NET 10 SDK.
+
+
+## ZPL tokenizer field-data correctness — 2026-11-28
+
+- Corrected the tokenizer so command-looking sequences inside ^FD, ^FV and ^FX payloads are treated as data/comments rather than executable commands.
+- The scanner now advances through multiline field payloads while preserving exact one-based line/column positions for the terminating ^FS token.
+- Unterminated field payloads produce a diagnostic at the original field command location and stop token scanning rather than guessing where command parsing should resume.
+- Added regression cases for embedded caret/tilde sequences, field variables, comments, unterminated payloads and multiline terminator positions.
+- This remains a deliberately bounded first lexical layer: custom command delimiters, ^FH escape decoding and full command parameter grammar are not yet implemented. .NET build/tests remain NOT RUN in this environment.
