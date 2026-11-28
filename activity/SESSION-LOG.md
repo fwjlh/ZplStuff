@@ -715,3 +715,6 @@
 - Validation is non-rendering and non-printing; stale responses are ignored when the ZPL or sample data changes.
 - Added Core tests for malformed formatting rules, exact locations, missing/unused values, ZPL structure errors, invalid typed values and valid templates.
 - Static browser syntax/selector checks remain required; .NET 10 compilation and xUnit execution are unavailable in this environment.
+
+
+- Follow-up: added 1 MB template and 500-sample-value guards before validation analysis, made stale validation reports visibly invalidate on source/sample edits, restored the Validate button immediately when inputs change, and extended browser-source assertions for this recovery.
