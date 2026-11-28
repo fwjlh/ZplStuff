@@ -201,7 +201,11 @@ async function proofreadCurrentLabel(){
   const response=await fetch("/api/preview/proofread",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({imageBase64,zpl:editor.value})
+   body:JSON.stringify({
+    imageBase64,
+    zpl:editor.value,
+    labelIndex:renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex
+   })
   });
   const result=await response.json();
   if(requestGeneration!==proofreadGeneration)return;
