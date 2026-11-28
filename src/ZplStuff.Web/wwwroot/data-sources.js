@@ -2,6 +2,8 @@ import { editor, downloadTextFile, setInspection, currentRequest, showRenderedIm
 
 async function generateBatch(){
  let rows;
+ const sourceSnapshot=editor.value;
+ const sequence=++localBatchSequence;
  try{
   rows=JSON.parse(document.querySelector("#template-data").value);
   if(!Array.isArray(rows))throw new Error("Batch data must be a JSON array of objects.");
@@ -27,6 +29,7 @@ async function generateBatch(){
    body:JSON.stringify({template:editor.value,rows})
   });
   const result=await response.json();
+  if(sequence!==localBatchSequence||sourceSnapshot!==editor.value)return;
   if(!response.ok)throw new Error(result.error||"Batch generation failed.");
   downloadTextFile(result.zpl,"label-batch.zpl");
   const diagnostics=result.diagnostics.map(item=>"Row "+item.rowNumber+": "+[
@@ -48,6 +51,10 @@ async function generateBatch(){
 let databaseVaultUnlocked=false;
 let databaseVaultExists=false;
 let databasePreviewRows=[];
+let databaseQuerySequence=0;
+let databaseLabelSequence=0;
+let databaseBatchSequence=0;
+let localBatchSequence=0;
 
 async function loadDatabaseProfiles(){
  databasePreviewRows=[];
@@ -244,6 +251,7 @@ function readDatabaseQueryRequest(){
 }
 
 async function previewDatabaseQuery(){
+ const sequence=++databaseQuerySequence;
  const button=document.querySelector("#database-preview-button");
  const output=document.querySelector("#database-query-preview");
  button.disabled=true;
@@ -253,12 +261,15 @@ async function previewDatabaseQuery(){
  output.textContent="Running a read-only query…";
  try{
   const request=readDatabaseQueryRequest();
+  const requestSnapshot=JSON.stringify(request);
   const response=await fetch("/api/data/query",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify(request)
   });
   const result=await response.json();
+  if(sequence!==databaseQuerySequence)return;
+  if(JSON.stringify(readDatabaseQueryRequest())!==requestSnapshot)return;
   if(!response.ok)throw new Error(result.error||result.detail||"Database query failed.");
   const rows=result.rows||[];
   databasePreviewRows=rows;
@@ -271,16 +282,24 @@ async function previewDatabaseQuery(){
     +(rows.length>previewRows.length?"\n… "+(rows.length-previewRows.length)+" additional rows are available for batch generation.":"");
   document.querySelector("#database-status").textContent="Read-only query preview completed.";
  }catch(error){
-  output.textContent=error.message;
-  document.querySelector("#database-status").textContent=error.message;
+  if(sequence===databaseQuerySequence){
+   output.textContent=error.message;
+   document.querySelector("#database-status").textContent=error.message;
+  }
  }finally{
-  button.disabled=false;
-  button.textContent="Preview query results";
+  if(sequence===databaseQuerySequence){
+   button.disabled=false;
+   button.textContent="Preview query results";
+  }
  }
 }
 
 async function previewFirstDatabaseLabel(){
  if(databasePreviewRows.length===0)return;
+ const sequence=++databaseLabelSequence;
+ const rowsSnapshot=databasePreviewRows;
+ const sourceSnapshot=editor.value;
+ const dimensionsSnapshot=currentRequest();
  const button=document.querySelector("#database-preview-label-button");
  button.disabled=true;
  button.textContent="Rendering…";
@@ -290,14 +309,17 @@ async function previewFirstDatabaseLabel(){
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
-    template:editor.value,
-    values:databasePreviewRows[0],
+    template:sourceSnapshot,
+    values:rowsSnapshot[0],
     widthInches:dimensions.widthInches,
     heightInches:dimensions.heightInches,
     dpi:dimensions.dpi
    })
   });
   const result=await response.json();
+  if(sequence!==databaseLabelSequence||sourceSnapshot!==editor.value
+   ||JSON.stringify(currentRequest())!==JSON.stringify(dimensionsSnapshot)
+   ||rowsSnapshot!==databasePreviewRows)return;
   if(!response.ok)throw new Error(result.error||"The first database row could not be rendered.");
   if(!result.imagesBase64?.length)
    throw new Error((result.warnings||[]).join(" ")||"No complete label was rendered.");
@@ -310,14 +332,19 @@ async function previewFirstDatabaseLabel(){
   ];
   setInspection("Previewing first database row"+(warnings.length?" · "+warnings.length+" warning(s)":""),warnings.join("\n"));
  }catch(error){
-  document.querySelector("#database-status").textContent=error.message;
+  if(sequence===databaseLabelSequence)
+   document.querySelector("#database-status").textContent=error.message;
  }finally{
-  button.disabled=databasePreviewRows.length===0;
-  button.textContent="Preview first label";
+  if(sequence===databaseLabelSequence){
+   button.disabled=databasePreviewRows.length===0;
+   button.textContent="Preview first label";
+  }
  }
 }
 
 async function generateFromDatabase(){
+ const sequence=++databaseBatchSequence;
+ const sourceSnapshot=editor.value;
  let databaseRequest;
  try{
   databaseRequest=readDatabaseQueryRequest();
@@ -341,6 +368,7 @@ async function generateFromDatabase(){
    body:JSON.stringify(request)
   });
   const result=await response.json();
+  if(sequence!==databaseBatchSequence||sourceSnapshot!==editor.value)return;
   if(!response.ok)throw new Error(result.error||result.detail||"Database label generation failed.");
   if(result.rowCount===0)throw new Error("The query returned no rows.");
   downloadTextFile(result.zpl,"database-label-batch.zpl");
@@ -350,10 +378,13 @@ async function generateFromDatabase(){
   setInspection("Database batch generated · "+result.rowCount+" label(s)",
    result.diagnostics.map(item=>"Row "+item.rowNumber+": missing "+item.missingVariables.join(", ")+"; unused "+item.unusedVariables.join(", ")).join("\n"));
  }catch(error){
-  document.querySelector("#database-status").textContent=error.message;
+  if(sequence===databaseBatchSequence)
+   document.querySelector("#database-status").textContent=error.message;
  }finally{
-  button.disabled=false;
-  button.textContent="Generate labels from database";
+  if(sequence===databaseBatchSequence){
+   button.disabled=false;
+   button.textContent="Generate labels from database";
+  }
  }
 }
 
@@ -389,7 +420,26 @@ document.querySelector("#database-lock-button").addEventListener("click",lockDat
 document.querySelector("#database-save-profile-button").addEventListener("click",saveDatabaseProfile);
 document.querySelector("#database-delete-profile-button").addEventListener("click",deleteDatabaseProfile);
 document.querySelector("#database-test-profile-button").addEventListener("click",testDatabaseProfile);
-document.querySelector("#database-profile").addEventListener("change",updateDatabaseProfileButtons);
+document.querySelector("#database-profile").addEventListener("change",()=>{
+ databaseQuerySequence++;
+ databaseLabelSequence++;
+ databasePreviewRows=[];
+ document.querySelector("#database-preview-label-button").disabled=true;
+ updateDatabaseProfileButtons();
+});
+editor.addEventListener("input",()=>{
+ localBatchSequence++;
+ databaseLabelSequence++;
+ databaseBatchSequence++;
+});
+["#database-query","#database-parameters"].forEach(selector=>{
+ document.querySelector(selector).addEventListener("input",()=>{
+  databaseQuerySequence++;
+  databaseLabelSequence++;
+  databasePreviewRows=[];
+  document.querySelector("#database-preview-label-button").disabled=true;
+ });
+});
 document.querySelector("#batch-button").addEventListener("click",generateBatch);
 document.querySelector("#database-batch-button").addEventListener("click",generateFromDatabase);
 document.querySelector("#database-preview-button").addEventListener("click",previewDatabaseQuery);
