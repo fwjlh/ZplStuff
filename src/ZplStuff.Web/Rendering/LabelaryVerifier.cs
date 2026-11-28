@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
@@ -44,8 +45,8 @@ public static class LabelaryVerifier
         }
 
         var image = await ReadLimitedAsync(response, cancellationToken);
-        if (image.Length < PngSignature.Length || !image.AsSpan(0, PngSignature.Length).SequenceEqual(PngSignature))
-            throw new HttpRequestException("Labelary's response did not contain a valid PNG signature.");
+        if (!IsStructurallyValidPng(image))
+            throw new HttpRequestException("Labelary's response did not contain a complete PNG image.");
 
         var count = response.Headers.TryGetValues("X-Total-Count", out var values)
             && int.TryParse(values.FirstOrDefault(), out var parsedCount)
@@ -53,6 +54,37 @@ public static class LabelaryVerifier
                 ? parsedCount
                 : 1;
         return new LabelaryVerification(Convert.ToBase64String(image), count);
+    }
+
+    private static bool IsStructurallyValidPng(ReadOnlySpan<byte> image)
+    {
+        if (image.Length < PngSignature.Length + 25
+            || !image[..PngSignature.Length].SequenceEqual(PngSignature))
+            return false;
+
+        var offset = PngSignature.Length;
+        var firstChunk = true;
+        while (offset <= image.Length - 12)
+        {
+            var chunkLength = BinaryPrimitives.ReadUInt32BigEndian(image.Slice(offset, 4));
+            if (chunkLength > int.MaxValue || chunkLength > (uint)(image.Length - offset - 12))
+                return false;
+
+            var length = (int)chunkLength;
+            var type = image.Slice(offset + 4, 4);
+            if (firstChunk)
+            {
+                if (!type.SequenceEqual("IHDR"u8) || length != 13)
+                    return false;
+                firstChunk = false;
+            }
+
+            offset += length + 12;
+            if (type.SequenceEqual("IEND"u8))
+                return length == 0 && offset == image.Length;
+        }
+
+        return false;
     }
 
     private static async Task<byte[]> ReadLimitedAsync(HttpResponseMessage response, CancellationToken cancellationToken)
