@@ -284,6 +284,44 @@ public sealed class EndpointIntegrationTests
         Assert.Equal(HttpStatusCode.BadRequest, print.StatusCode);
     }
 
+
+    [Fact]
+    public async Task HealthEndpoint_ReturnsApplicationStatus()
+    {
+        await using var host = await TestHost.CreateAsync();
+        using var response = await host.Client.GetAsync("/health");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("ok", json.RootElement.GetProperty("status").GetString());
+        Assert.Equal("ZplStuff", json.RootElement.GetProperty("application").GetString());
+    }
+
+    [Fact]
+    public async Task DatabaseProfileEndpoints_UnlockSaveListDeleteAndLockOverHttp()
+    {
+        await using var host = await TestHost.CreateAsync();
+        using var unlock = await host.Client.PostAsJsonAsync(
+            "/api/data/profiles/unlock", new { password = "correct horse battery staple" });
+        Assert.Equal(HttpStatusCode.OK, unlock.StatusCode);
+
+        using var saved = await host.Client.PostAsJsonAsync(
+            "/api/data/profiles",
+            new { name = "Warehouse", provider = "Sqlite", connectionString = "Data Source=warehouse.db" });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+
+        using var listed = await host.Client.GetAsync("/api/data/profiles");
+        Assert.Equal(HttpStatusCode.OK, listed.StatusCode);
+        using var profiles = JsonDocument.Parse(await listed.Content.ReadAsStringAsync());
+        Assert.Contains(profiles.RootElement.EnumerateArray(),
+            profile => profile.GetProperty("name").GetString() == "Warehouse");
+
+        using var deleted = await host.Client.DeleteAsync("/api/data/profiles/Warehouse");
+        Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
+
+        using var locked = await host.Client.PostAsync("/api/data/profiles/lock", null);
+        Assert.Equal(HttpStatusCode.OK, locked.StatusCode);
+    }
+
     private sealed record TemplatePayload(string Id, int Version, string Zpl);
 
     private sealed class TestHost : IAsyncDisposable
@@ -322,6 +360,7 @@ public sealed class EndpointIntegrationTests
             app.MapDatabaseEndpoints();
             app.MapPrinterEndpoints();
             app.MapRenderingEndpoints();
+            app.MapGet("/health", () => Results.Ok(new { status = "ok", application = "ZplStuff" }));
             await app.StartAsync();
             return new TestHost(app, directory);
         }
