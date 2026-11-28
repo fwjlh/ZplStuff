@@ -1047,3 +1047,12 @@
 - Added API route, browser control, route/static-verifier checks and TCP-listener regression tests for the request bytes, a valid product-name reply, unsupported-setting reply and oversized response.
 - Documented the opt-in network request and limits. A product name is not firmware identification, printer readiness, ZPL compatibility or print-quality verification.
 - Tests remain authored but unexecuted because the current environment has no .NET 10 SDK.
+
+
+## Length-aware binary graphic-field tokenization — 2026-11-28
+
+- Reviewed Zebra's official `^GF` command reference and confirmed the `^GFB`/`^GFC` payloads are binary and framed by the declared byte count, unlike ASCII `^GFA` data.
+- Updated `ZplCommandTokenizer` to parse the four-parameter header and skip exactly the declared binary payload length. Embedded `^FS`, `^XZ`, command prefixes and control-looking bytes are treated as graphic data, not commands.
+- Malformed/incomplete headers, invalid counts, truncated payloads and characters outside the single-byte range now stop tokenization with `ZPL006` instead of guessing at the next command. ASCII `^GFA` behavior remains unchanged.
+- Added regression cases for B/C payloads, embedded terminators and command-like bytes, custom command prefixes, incomplete headers and truncated data.
+- Source: [Zebra ^GF Programming Guide](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-gf.html). Tests remain authored but unexecuted; no .NET 10 SDK is available in this environment.
