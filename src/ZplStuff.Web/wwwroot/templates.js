@@ -125,7 +125,12 @@ async function validateTemplate(){
    body:JSON.stringify({template:sourceSnapshot,values})
   });
   const result=await response.json();
-  if(sequence!==validationSequence||editor.value!==sourceSnapshot||dataInput.value!==dataSnapshot)return;
+  if(sequence!==validationSequence)return;
+  if(editor.value!==sourceSnapshot||dataInput.value!==dataSnapshot){
+   status.textContent="Template or sample data changed; validate again.";
+   output.textContent="The outdated validation result was discarded.";
+   return;
+  }
   if(!response.ok)throw new Error(result.error||"Template validation failed.");
   const entries=[
    ...result.formatDiagnostics.map(item=>item.code+" · line "+item.line+", column "+item.column+" · "+item.message),
