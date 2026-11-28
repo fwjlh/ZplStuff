@@ -895,3 +895,10 @@
 - Updated rendering documentation and linked the official Zebra ^BC reference.
 - Implementation commit: 376c9130fcaf167e92baa4dd898a10825c9889f4. Test commits: 7a5bf1e3f98c86ec7a342789c28c4dc89ed0212f, f57310e75a9f3b785339de0f43cd4a50ce57fe84, aab56a9342799e66f2a17a8ccb2389c7c2ba6319 and f0860c0859dd8773b50b01c834c767aca14646b1. Documentation commit: a9fe9139cda779af01a50317ea23b8435dec48c8.
 - Verification remains NOT RUN: .NET 10 SDK is unavailable. Tests are written but not executed; mode N selector handling needs comparison against actual rendered and scanned Code 128 fixtures before being treated as verified.
+
+
+## Repository hygiene check — 2026-11-28
+
+- Re-read the current recursive Git tree on main after the UPC-E, ^FH and Code 128 changes. Confirmed 112 tracked files, no GitHub Actions workflow files, and no source/test file above 25 KB. The largest source/test files remain `templates.js` (21,023 bytes), `data-sources.js` (20,622 bytes) and `EndpointIntegrationTests.cs` (20,089 bytes). The activity log is the only tracked file above 25 KB by design.
+- Current verified tree head before this log entry: 0a0827a52466bee2e1328fc8501da87eb65f1de5.
+- No build/test result is inferred from this tree inspection.
