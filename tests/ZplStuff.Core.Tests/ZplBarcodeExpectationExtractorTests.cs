@@ -43,13 +43,34 @@ public sealed class ZplBarcodeExpectationExtractorTests
         Assert.Equal(expected, Assert.Single(result).Value);
     }
 
-    [Fact]
-    public void Extract_Code128SubsetControl_ReportsLimitation()
+    [Theory]
+    [InlineData("^FD>;123456", "123456")]
+    [InlineData("^FD>9ABC>6DEF>7GHI", "ABCDEFGHI")]
+    [InlineData("^FD>8ABC", "\\u001dABC")]
+    [InlineData("^FD>0ABC", ">ABC")]
+    [InlineData("^FD>=ABC", "~ABC")]
+    public void Extract_Code128SubsetAndSupportedInvocationCodes_NormalizesData(
+        string fieldData, string expected)
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
-            "^XA^BCN,100,Y,N,N^FD>;123456^FS^XZ");
+            "^XA^BCN,100,Y,N,N" + fieldData + "^FS^XZ");
 
-        Assert.Contains("Code 128", Assert.Single(result).Limitation ?? string.Empty);
+        Assert.Equal(expected, Assert.Single(result).Value);
+    }
+
+    [Theory]
+    [InlineData("^BCN,100,Y,N,N^FD>1ABC^FS")]
+    [InlineData("^BCN,100,Y,N,N^FDABC>;123456^FS")]
+    [InlineData("^BCN,100,Y,N,N,A^FD123456^FS")]
+    [InlineData("^BCN,100,Y,N,N,U^FD123456^FS")]
+    [InlineData("^BCN,100,Y,N,N,D^FD123456^FS")]
+    public void Extract_Code128UnsupportedInvocationOrMode_RemainsInconclusive(string field)
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract("^XA" + field + "^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("Code 128", expectation.Limitation ?? string.Empty);
     }
 
     [Fact]
