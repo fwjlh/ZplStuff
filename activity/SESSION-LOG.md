@@ -1159,3 +1159,11 @@
 - Updated the roadmap and parser guide with the exact support boundary and official PDF reference.
 - Commits: `2837885576c2ced4d57d19006ee5fe55ca94f058`, `cf15b3a14d322e2bf3dda966c8b490770deb1bd8`, `f84d42a7bb64f0cedd02ea365c0b1e136edaca39`.
 - Tests remain unexecuted in this environment.
+
+
+## Keep barcode test files below the 25 KB limit — 2026-11-28
+
+- The expanded `^FH`/`^CI` regression coverage pushed the combined extractor test file above the project's 25 KB source/test limit. Split all 30 encoding-focused tests into `tests/ZplStuff.Core.Tests/ZplBarcodeExpectationEncodingTests.cs`, preserving their full `[Fact]`, `[Theory]` and `[InlineData]` attributes. The original `ZplBarcodeExpectationExtractorTests.cs` now retains command/field extraction tests.
+- Audited the resulting Git tree: encoding test file 14,117 bytes; extractor test file 12,796 bytes; barcode extractor source 24,637 bytes. No `src/` or `tests/` file exceeds 25,000 bytes.
+- Refactor commits: `70c9cbb90fca9e64f86b99277fffd4de9a6073af`, `2ed45aeb465ed59ba9b6558f044cfa3c8ee8ccc9`.
+- Tests remain unexecuted; this was a structural source refactor only.
