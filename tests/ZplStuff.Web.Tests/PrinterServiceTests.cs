@@ -35,6 +35,62 @@ public sealed class PrinterServiceTests
         Assert.Equal(0, receivedBytes);
     }
     [Fact]
+    public async Task IdentifyZebraAsync_SendsReadOnlyProductNameQueryAndParsesResponse()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var peerTask = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            await using var stream = client.GetStream();
+            using var received = new MemoryStream();
+            var buffer = new byte[1];
+            while (await stream.ReadAsync(buffer) > 0)
+            {
+                received.WriteByte(buffer[0]);
+                if (buffer[0] == (byte)'\n')
+                    break;
+            }
+            await stream.WriteAsync(Encoding.ASCII.GetBytes("\"ZT411\"\r\n"));
+            return Encoding.ASCII.GetString(received.ToArray());
+        });
+
+        var result = await service.IdentifyZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        var command = await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("! U1 getvar \"device.product_name\"\r\n", command);
+        Assert.Equal("identified", result.Outcome);
+        Assert.Equal("ZT411", result.ProductName);
+    }
+
+    [Fact]
+    public async Task IdentifyZebraAsync_ReportsUnsupportedSettingWithoutGuessingDevice()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var peerTask = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            await using var stream = client.GetStream();
+            var buffer = new byte[128];
+            await stream.ReadAsync(buffer);
+            await stream.WriteAsync(Encoding.ASCII.GetBytes("\"?\"\r\n"));
+        });
+
+        var result = await service.IdentifyZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("unsupported", result.Outcome);
+        Assert.Null(result.ProductName);
+    }
+
+    [Fact]
     public async Task SendTestLabelAsync_SendsExactlyOneConfirmedLabel()
     {
         const string zpl = "^XA^FO10,10^FDTEST^FS^PQ1^XZ";
