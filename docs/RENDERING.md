@@ -2,6 +2,12 @@
 
 ZplStuff uses [BinaryKits.Zpl.Viewer](https://github.com/BinaryKits/BinaryKits.Zpl) through the `BinaryKits.Zpl.Viewer` NuGet package (1.3.1). It analyses ZPL and draws a PNG locally using SkiaSharp. Its published examples show text, graphic shapes, barcodes and QR support. The package is MIT-licensed.
 
+## ImageSharp licensing and dependency policy
+
+The application must not add a direct `SixLabors.ImageSharp` or other Six Labors package reference. The current `BinaryKits.Zpl.Viewer` dependency brings `SixLabors.ImageSharp` in transitively through `BinaryKits.Zpl.Label`. Under the Six Labors Split License, a transitive package dependency is licensed under Apache 2.0; the build-time license-key enforcement described by Six Labors applies to direct package references. This is why the direct ImageSharp package reference was removed rather than adding a key or bypassing the build target.
+
+Keep the renderer package as the owner of this transitive dependency. Do not add ImageSharp APIs or a direct PackageReference to application or test projects. If the renderer is replaced or upgraded, inspect the complete restored dependency graph and current upstream license terms again. This dependency arrangement avoids a Six Labors build-time key; it does not waive unrelated third-party license obligations.
+
 ## Request flow
 
 1. The browser sends the editor contents and physical label dimensions to this application's own `/api/preview/render` endpoint.
