@@ -1,19 +1,19 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
-
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const webRoot = join(root, "src", "ZplStuff.Web", "wwwroot");
 const html = readFileSync(join(webRoot, "index.html"), "utf8");
-const allIds = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+const errors = [];
+const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 const elementIds = new Set(allIds);
 if (elementIds.size !== allIds.length) errors.push("index.html contains duplicate element IDs.");
 const sourceFiles = readdirSync(webRoot).filter(file => file.endsWith(".js"));
-const errors = [];
 const appSource = readFileSync(join(webRoot, "app.js"), "utf8");
 
-for (const file of ["index.html", "styles.css", ...sourceFiles]) {\n    const path = join(webRoot, file);\n    if (statSync(path).size > 25_000) errors.push(file + " exceeds the 25 KB file-size limit.");\n}\n\nfor (const file of sourceFiles) {
+for (const file of ["index.html", "styles.css", ...sourceFiles]) {
+    const path = join(webRoot, file);
+    if (statSync(path).size > 25_000) errors.push(file + " exceeds the 25 KB file-size limit.");
+}
+
+for (const file of sourceFiles) {
     const path = join(webRoot, file);
     const source = readFileSync(path, "utf8");
     const bytes = statSync(path).size;
