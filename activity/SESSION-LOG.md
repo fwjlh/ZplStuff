@@ -1139,3 +1139,13 @@
 - Refined the inspection detail to distinguish an oversized model-identification response from an oversized system-status response instead of reporting both as a generic missing status.
 - Updated the valid system-status TCP fixture to use seven individually quoted fields as shown in Zebra's SGD documentation. The returned raw string is asserted unchanged, including quotes and commas.
 - Commits: `f989cc7c185a634b99045c7027a4504236b00265`, `bf7f545406944299539b120599233d0a000e3d81`.
+
+
+## Additional Zebra single-byte code pages — 2026-11-28
+
+- Expanded strict `^FH` barcode-byte decoding to Zebra Code Page 1250 (`^CI31`), 1251 (`^CI33`), 1253 (`^CI34`), 1254 (`^CI35`) and 1255 (`^CI36`) using `System.Text.Encoding.CodePages` 10.0.0 and exception fallbacks. Undefined or invalid byte mappings return inconclusive findings.
+- Added tests for representative Central European, Cyrillic, Greek, Turkish and Hebrew characters and an undefined CP1251 byte. The mappings were cross-checked against the corresponding standard code-page tables.
+- Documented Zebra's firmware/font restrictions: CI31 is G-Series-only with scalable-font limitations; CI33-36 require supported x.16-or-later firmware. This is byte-decoding support, not a guarantee of model/font rendering compatibility.
+- Updated the roadmap and parser guide. National remapping sets CI0-12 and Asian conversion-table encodings remain unsupported pending authoritative mapping tables and fixtures.
+- Commits: `6f00a817667f401b3a1e0ab3fa18d32b4964d1db`, `12b5e9304b42cbb2edcb900f6a41df0192a5e9e3`, `8e85b29f9226169a20454b553a91d945dd6c6235`.
+- Tests remain unexecuted because the .NET 10 SDK is unavailable in this environment.
