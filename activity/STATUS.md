@@ -2,7 +2,7 @@
 
 Updated: 2026-11-28
 
-Latest implementation/log commit: `7ce2a2651a34334d32a19e3e7f676ef0268b042a`
+Latest implementation/log commit: `2ef5e77cca55dd8dd1ac2207b7f240c6021f8973`
 
 ## Active repository
 
@@ -17,7 +17,7 @@ Latest implementation/log commit: `7ce2a2651a34334d32a19e3e7f676ef0268b042a`
 - Local renderer produces PNG images for each label.
 - Selected label can be exported as PNG or JPEG.
 - JPEG bytes are proof-read before the download starts.
-- The selected rendered page is proof-read automatically after rendering and when navigating between pages.
+- Every rendered page is proof-read automatically after rendering; Labelary pages are individually rendered and scanned as one multi-label job.
 - Scanner uses ZXing.Net with the SkiaSharp binding.
 - Decoded symbology and value are compared with the exact ZPL used to render the image.
 - Template/database preview endpoints return substituted ZPL so the comparison checks the actual row/sample values, not unresolved placeholders.
