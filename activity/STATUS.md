@@ -2,7 +2,7 @@
 
 Updated: 2026-11-28
 
-Latest implementation commit: `2338c5772c21ebc9a4f40376d4098b7d156ac12f`
+Latest implementation commit: `98ff457d1938e7234aaa9b0613417b303edbf55e`
 Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
 
 ## Active repository
@@ -84,3 +84,12 @@ Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
 2. Extend `^CI` decoding only with authoritative fixtures for additional character sets (including national variants and Asian encodings), and extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive.
 3. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings when a suitable execution environment is available.
 4. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
+
+
+## Additional parser hardening — 2026-11-28
+
+- Closed a malformed binary graphic header gap. Once `^GFB` or `^GFC` is detected, the required comma after the one-character compression selector must be present. Missing delimiters now produce `ZPL006` and stop tokenization; malformed binary data cannot fall back to terminator scanning and expose command-looking bytes as ZPL.
+- Added regression cases for a selector with no header, a missing selector delimiter and a malformed compressed header. Existing valid B/C, custom-prefix, embedded-command-byte and truncated-payload cases remain in place.
+- Updated the lexical-analysis guide to distinguish binary framing safety from full graphic semantic validation.
+- Commits: `4155b9e0b391cd2d14a8def42493708bb847158e` (implementation), `98ff457d1938e7234aaa9b0613417b303edbf55e` (tests).
+- Tests have not been executed; this change is source-reviewed only.
