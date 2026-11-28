@@ -70,7 +70,7 @@ public sealed class ZplTemplateRendererTests
     {
         var exception = Assert.Throws<ArgumentException>(() =>
             ZplTemplateRenderer.Render(
-                "{{Total|number:Q}}",
+                "{{Total|number:N9999999999999999999999999999}}",
                 new Dictionary<string, string?> { ["Total"] = "12.5" }));
 
         Assert.Contains("Total", exception.Message);
