@@ -178,6 +178,9 @@ function exportPng(){
 async function exportJpg(){
  const image=preview.querySelector("img");
  if(!image)return;
+ const labelIndex=renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex;
+ const sourceSnapshot=renderedZplSource;
+ const generation=proofreadGeneration;
  const canvas=document.createElement("canvas");
  canvas.width=image.naturalWidth;
  canvas.height=image.naturalHeight;
@@ -188,42 +191,54 @@ async function exportJpg(){
  context.drawImage(image,0,0);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
  if(!blob){setInspection("Could not export JPG");return;}
+ const imageBase64=await readBlobAsBase64(blob);
+ if(generation!==proofreadGeneration)return;
+ await proofreadImage(imageBase64,sourceSnapshot,labelIndex,"JPEG export");
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
  link.href=url;
- link.download="label-"+(currentLabelIndex+1)+".jpg";
+ link.download="label-"+(labelIndex+1)+".jpg";
  link.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+async function readBlobAsBase64(blob){
+ const dataUrl=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.addEventListener("load",()=>resolve(String(reader.result??"")));
+  reader.addEventListener("error",()=>reject(new Error("Could not read the JPEG export.")));
+  reader.readAsDataURL(blob);
+ });
+ return dataUrl.slice(dataUrl.indexOf(",")+1);
+}
 async function proofreadCurrentLabel(){
  const imageBase64=currentImageBase64();
+ const labelIndex=renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex;
+ return proofreadImage(imageBase64,renderedZplSource,labelIndex,"rendered PNG");
+}
+async function proofreadImage(imageBase64,zplSource,labelIndex,imageDescription){
  if(!imageBase64)return;
  const requestGeneration=++proofreadGeneration;
  proofreadButton.disabled=true;
  proofreadPanel.hidden=false;
- proofreadSummary.textContent="Scanning rendered image…";
+ proofreadSummary.textContent="Scanning "+imageDescription+"…";
  proofreadResults.replaceChildren();
  try{
   const response=await fetch("/api/preview/proofread",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    imageBase64,
-    zpl:renderedZplSource,
-    labelIndex:renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex
-   })
+   body:JSON.stringify({imageBase64,zpl:zplSource,labelIndex})
   });
   const result=await response.json();
   if(requestGeneration!==proofreadGeneration)return;
   if(!response.ok)throw new Error(result.error||"Barcode proof-reading failed.");
   const report=result.report;
   const verdict=report.verdict.toUpperCase();
-  proofreadSummary.textContent=report.verdict==="no-barcodes"
+  proofreadSummary.textContent=imageDescription+" · "+(report.verdict==="no-barcodes"
    ?"NO BARCODE FIELDS · nothing to verify"
    :verdict+" · "+report.matchedCount+"/"+report.expectedCount+" expected matched"
     +(report.missingCount?" · "+report.missingCount+" missing":"")
     +(report.unexpectedCount?" · "+report.unexpectedCount+" unexpected":"")
-    +(report.inconclusiveCount?" · "+report.inconclusiveCount+" needs review":"");
+    +(report.inconclusiveCount?" · "+report.inconclusiveCount+" needs review":""));
   proofreadPanel.dataset.verdict=report.verdict;
   if(!report.findings.length){
    const item=document.createElement("li");
@@ -236,9 +251,8 @@ async function proofreadCurrentLabel(){
    const heading=document.createElement("strong");
    heading.textContent=finding.status.toUpperCase()+" · "+finding.format;
    item.append(heading);
-   if(finding.value){
+   if(finding.value)
     item.append(document.createTextNode(" · "+finding.value));
-   }
    const detail=document.createElement("span");
    detail.textContent=" — "+finding.message;
    item.append(detail);
