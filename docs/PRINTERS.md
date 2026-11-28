@@ -24,7 +24,7 @@ The profile name shown in the browser is `PackingBench`. `GET /api/printers` ret
 4. Tick the explicit confirmation checkbox.
 5. Select **Send one test label**.
 
-The API requires `confirmed: true`, exactly one `^XA...^XZ` label and either no `^PQ` command or `^PQ1`. Multi-label input and print quantities above one are rejected. Template placeholders must be resolved before using the UI test-print action.
+The API requires `confirmed: true`, exactly one structurally valid label and either no `^PQ` command or a single `^PQ1`. Validation uses the ZPL tokenizer and structure analyser, so commands inside `^FD`/other field payloads are not mistaken for executable commands and custom `^CC` command prefixes are respected. Malformed command streams, nested/multiple labels, duplicate quantity commands and quantities other than one are rejected. Template placeholders must be resolved before using the UI test-print action.
 
 The send operation has a five-second connection/write timeout and sends UTF-8 ZPL without a byte-order mark. The UI reports the byte count sent to the TCP socket.
 
