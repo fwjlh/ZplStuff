@@ -731,3 +731,6 @@
 - Kept all existing template, database, Excel, diagnostics, printer and verification workflows in place; no feature controls were removed.
 - Extended the browser verification script to assert the redesigned shell and critical editor/preview controls.
 - External Google Fonts are an optional enhancement; system fallbacks remain available offline.
+
+
+- Accessibility/portability refinement: removed the external Google Fonts dependency so the interface remains self-contained/offline-friendly, added a keyboard skip link and named navigation/workspace landmarks, ensured mobile controls meet 44px touch sizing and 16px input text, and made the source pane scroll safely when its tool drawers expand.
