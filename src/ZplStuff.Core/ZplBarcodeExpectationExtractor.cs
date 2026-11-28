@@ -14,6 +14,11 @@ public static class ZplBarcodeExpectationExtractor
         "BU", "BX", "BZ"
     };
 
+    private static readonly HashSet<string> SupportedBarcodeCommands = new(StringComparer.Ordinal)
+    {
+        "B2", "B3", "B7", "B8", "B9", "BA", "BC", "BE", "BK", "BO", "BQ", "BU", "BX"
+    };
+
     public static IReadOnlyList<ZplBarcodeExpectation> Extract(string? zpl, int labelIndex = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(labelIndex);
@@ -34,8 +39,14 @@ public static class ZplBarcodeExpectationExtractor
             if (!command.IsCommandPrefix || !BarcodeCommands.Contains(command.Code))
                 continue;
 
-            var expectation = ReadBarcodeField(zpl, commands, index);
-            expectations.Add(expectation);
+            if (!SupportedBarcodeCommands.Contains(command.Code))
+            {
+                expectations.Add(new ZplBarcodeExpectation(
+                    command.Code, null, "ZPL barcode command " + command.Code + " is not yet compared."));
+                continue;
+            }
+
+            expectations.Add(ReadBarcodeField(zpl, commands, index));
         }
 
         return expectations;
@@ -110,15 +121,17 @@ public static class ZplBarcodeExpectationExtractor
         int barcodeIndex,
         int fieldIndex)
     {
-        for (var index = fieldIndex - 1; index > 0; index--)
+        var fieldStart = barcodeIndex;
+        while (fieldStart > 0 && commands[fieldStart - 1].Code is not ("FS" or "XA" or "XZ"))
+            fieldStart--;
+
+        for (var index = fieldStart; index < fieldIndex; index++)
         {
-            if (commands[index].Code is "FS" or "XA" or "XZ")
-                return false;
             if (commands[index].Code == "FH")
                 return true;
         }
 
-        return commands.Take(fieldIndex).Any(command => command.Code == "FH");
+        return false;
     }
 
     private static ZplCommandToken? FindFieldTerminator(
