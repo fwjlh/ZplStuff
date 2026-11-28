@@ -12,6 +12,7 @@
 - [x] Compare decoded barcode contents with static ZPL field data and report pass/fail/inconclusive findings.
 - [x] Scope comparison to the selected label in multi-label jobs and use substituted ZPL for template/database previews.
 - [x] Automatically proof-read the selected label after rendering and when navigating between pages.
+- [x] Proof-read the exact generated JPEG bytes before downloading a JPEG export.
 - [x] Width, height and DPI controls.
 - [x] Open local ZPL and save .zpl.
 - [x] Editor keyboard shortcuts for open, save and preview.
