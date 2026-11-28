@@ -576,3 +576,10 @@
 ## Null-source preview request hardening — 2026-11-28
 
 - Made preview inspection tolerate a JSON request whose ZPL property is explicitly null. The local renderer's existing request validation now returns the normal client-facing validation response instead of the inspector throwing before the endpoint's error handling.
+
+## Validate complete Labelary PNG structure — 2026-11-28
+
+- Tightened remote verification image validation. A response with the eight-byte PNG signature alone is no longer accepted as an image; the verifier now requires a correctly positioned 13-byte IHDR chunk, bounded chunk lengths, and a zero-length IEND chunk at the exact end of the response.
+- Updated successful verifier tests to use a complete 1×1 PNG fixture and added rejection tests for signature-only and truncated PNG responses.
+- This is structural validation, not a full PNG decoder: chunk CRCs and pixel decompression remain the responsibility of the image decoder used by the UI.
+- .NET tests remain unexecuted in this environment because the .NET 10 SDK is not installed.
