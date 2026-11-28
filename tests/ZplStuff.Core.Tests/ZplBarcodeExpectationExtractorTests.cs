@@ -49,7 +49,7 @@ public sealed class ZplBarcodeExpectationExtractorTests
         var result = ZplBarcodeExpectationExtractor.Extract(
             "^XA^BCN,100,Y,N,N^FD>;123456^FS^XZ");
 
-        Assert.Contains("Code 128", Assert.Single(result).Limitation);
+        Assert.Contains("Code 128", Assert.Single(result).Limitation ?? string.Empty);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class ZplBarcodeExpectationExtractorTests
 
         var expectation = Assert.Single(result);
         Assert.Null(expectation.Value);
-        Assert.Contains("^FH", expectation.Limitation);
+        Assert.Contains("^FH", expectation.Limitation ?? string.Empty);
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class ZplBarcodeExpectationExtractorTests
 
         var expectation = Assert.Single(result);
         Assert.Null(expectation.Value);
-        Assert.Contains("^FV", expectation.Limitation);
+        Assert.Contains("^FV", expectation.Limitation ?? string.Empty);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class ZplBarcodeExpectationExtractorTests
 
         var expectation = Assert.Single(result);
         Assert.Null(expectation.Value);
-        Assert.Contains("not yet compared", expectation.Limitation);
+        Assert.Contains("not yet compared", expectation.Limitation ?? string.Empty);
     }
 
     [Fact]
