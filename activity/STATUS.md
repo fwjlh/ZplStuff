@@ -131,3 +131,12 @@ Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
 
 
 - Refined Zebra inspection diagnostics so oversized identity and system-status responses are distinguished, and updated the regression fixture to match Zebra's individually quoted seven-field system-status CSV representation. Raw response framing is preserved verbatim. Commits: `f989cc7c185a634b99045c7027a4504236b00265`, `bf7f545406944299539b120599233d0a000e3d81`.
+
+
+## Additional Zebra national code-page decoding — 2026-11-28
+
+- Added strict decoding for documented Zebra `^CI31` (Code Page 1250), `^CI33` (1251), `^CI34` (1253), `^CI35` (1254) and `^CI36` (1255), using the .NET CodePages provider with exception fallbacks. Undefined bytes remain inconclusive rather than becoming replacement characters.
+- Added an explicit `System.Text.Encoding.CodePages` 10.0.0 dependency to ZplStuff.Core and regression cases for Central European, Cyrillic, Greek, Turkish and Hebrew mappings, plus an undefined-byte case.
+- Official Zebra caveats are retained: `^CI31` is G-Series-only and scalable-font support is recommended; `^CI33`-`^CI36` require supported x.16-or-later firmware. The decoder's data mapping does not guarantee that every printer model/font renders a given barcode identically.
+- Commits: `6f00a817667f401b3a1e0ab3fa18d32b4964d1db` (decoder), `12b5e9304b42cbb2edcb900f6a41df0192a5e9e3` (tests), `8e85b29f9226169a20454b553a91d945dd6c6235` (dependency).
+- Tests have not been executed in this environment.
