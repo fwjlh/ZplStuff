@@ -361,7 +361,7 @@ public sealed class EndpointIntegrationTests
             app.MapDatabaseEndpoints();
             app.MapPrinterEndpoints();
             app.MapRenderingEndpoints();
-            app.MapGet("/health", () => Results.Ok(new { status = "ok", application = "ZplStuff" }));
+            app.MapSystemEndpoints();
             await app.StartAsync();
             return new TestHost(app, directory);
         }
