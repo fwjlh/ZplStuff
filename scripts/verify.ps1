@@ -23,7 +23,7 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
 & dotnet build $solution --no-restore
 if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
 
-& dotnet test $solution --no-build --no-restore --collect:"XPlat Code Coverage" --logger "console;verbosity=normal"
+& dotnet test $solution --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory (Join-Path (Split-Path -Parent $PSScriptRoot) "TestResults") --logger "console;verbosity=normal"
 if ($LASTEXITCODE -ne 0) { throw "dotnet test failed." }
 & node (Join-Path $PSScriptRoot "report-coverage.mjs")
 if ($LASTEXITCODE -ne 0) { throw "Coverage report generation failed." }
