@@ -159,6 +159,7 @@ async function refreshSavedTemplates(selectedId){
   select.value=selectedId||templates[0].id;
   document.querySelector("#delete-template-button").disabled=!select.value;
   await loadTemplateVersions(select.value);
+  if(sequence!==templateListSequence)return;
   document.querySelector("#template-status").textContent=templates.length+" saved template(s) on disk.";
  }catch(error){
   if(sequence===templateListSequence)
@@ -211,6 +212,7 @@ async function loadSavedTemplate(){
   if(!response.ok)throw new Error(definition.error||"Could not load template.");
   applyTemplateDefinition(definition);
   await loadTemplateVersions(id);
+  if(sequence!==templateLoadSequence||document.querySelector("#saved-template").value!==id)return;
   document.querySelector("#template-version").value=String(definition.version);
   document.querySelector("#template-status").textContent="Loaded "+definition.name+" version "+definition.version+".";
  }catch(error){
