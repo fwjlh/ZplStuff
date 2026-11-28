@@ -14,7 +14,7 @@
 ## ZPL correctness
 - [x] Multi-label rendering and Previous/Next navigation.
 - [x] Explicit Labelary verification with timeout and bounded response.
-- [ ] Tokenise commands and report source-position diagnostics.
+- [x] Tokenise commands and report source-position diagnostics.
 - [ ] Expand command/font/graphic compatibility fixtures.
 
 ## Templates and data
