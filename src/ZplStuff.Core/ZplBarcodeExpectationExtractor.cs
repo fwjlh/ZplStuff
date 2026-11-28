@@ -22,6 +22,25 @@ public static class ZplBarcodeExpectationExtractor
         "\u02C6\u2030\u0160\u2039\u0152\uFFFD\u017D\uFFFD" +
         "\uFFFD\u2018\u2019\u201C\u201D\u2022\u2013\u2014" +
         "\u02DC\u2122\u0161\u203A\u0153\uFFFD\u017E\u0178";
+    private static readonly int[] ZebraNationalSetBytePositions =
+        [0x23, 0x30, 0x40, 0x5b, 0x5c, 0x5d, 0x5e, 0x60, 0x7b, 0x7c, 0x7d, 0x7e];
+    private static readonly string[] ZebraNationalSetOverrides =
+    [
+        "#0@[¢]^'{|}~",
+        "#0@¼¢¾^'¼½¾~",
+        "£0@[¢]^'{|}~",
+        "£0§[¦]^'{¦}~",
+        "#0@ÆØÅ^'æøå~",
+        "Ü0ÉÄÖÅÜéäöåü",
+        "#0§ÄÖÜ^'äöüß",
+        "£0à[ç]^'é|ùè",
+        "#0àáçêîôéùèù",
+        "£0§[çé^'ùàòè",
+        "#0§ìÑ¿^'{ñç~",
+        "£0ÉÄÖÜ^'äëïö",
+        "#0@[¥]^'{|}~"
+    ];
+
     private static readonly IReadOnlyDictionary<int, int> ZebraWindowsCodePages = new Dictionary<int, int>
     {
         [31] = 1250,
@@ -268,14 +287,17 @@ public static class ZplBarcodeExpectationExtractor
                 continue;
 
             var end = index + 1 < commands.Count ? commands[index + 1].Offset : source.Length;
-            var parameter = source[(command.Offset + 3)..end].Split(',')[0].Trim();
-            characterSet = int.TryParse(
-                parameter,
-                System.Globalization.NumberStyles.Integer,
-                System.Globalization.CultureInfo.InvariantCulture,
-                out var parsed)
-                ? parsed
-                : -1;
+            var parameters = source[(command.Offset + 3)..end].Split(',');
+            var parameter = parameters[0].Trim();
+            characterSet = parameters.Skip(1).Any(value => !string.IsNullOrWhiteSpace(value))
+                ? -1
+                : int.TryParse(
+                    parameter,
+                    System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out var parsed)
+                    ? parsed
+                    : -1;
         }
 
         return characterSet;
@@ -328,7 +350,7 @@ public static class ZplBarcodeExpectationExtractor
             return new FieldValueResult(destination.ToString(), null);
 
         var payload = bytes.ToArray();
-        if (payload.All(value => value <= 0x7f) && characterSet is not (29 or 30))
+        if (payload.All(value => value <= 0x7f) && characterSet is not (29 or 30) && characterSet is not (>= 0 and <= 12))
         {
             if (characterSet is not (0 or 13 or 27 or 28 or 31 or 33 or 34 or 35 or 36))
                 return new FieldValueResult(
@@ -341,6 +363,20 @@ public static class ZplBarcodeExpectationExtractor
         {
             foreach (var value in payload)
                 destination.Append(value <= 0x7f ? (char)value : CodePage850Extended[value - 0x80]);
+            return new FieldValueResult(destination.ToString(), null);
+        }
+
+        if (characterSet is >= 0 and <= 12)
+        {
+            var overrides = ZebraNationalSetOverrides[characterSet];
+            foreach (var value in payload)
+            {
+                var replacementIndex = Array.IndexOf(ZebraNationalSetBytePositions, (int)value);
+                if (replacementIndex >= 0)
+                    destination.Append(overrides[replacementIndex]);
+                else
+                    destination.Append(value <= 0x7f ? (char)value : CodePage850Extended[value - 0x80]);
+            }
             return new FieldValueResult(destination.ToString(), null);
         }
 
