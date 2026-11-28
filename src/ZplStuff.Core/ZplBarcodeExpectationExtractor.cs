@@ -48,7 +48,7 @@ public static class ZplBarcodeExpectationExtractor
                 continue;
             }
 
-            expectations.Add(ReadBarcodeField(zpl, commands, index));
+            expectations.Add(ReadBarcodeField(zpl, commands, tokenization.Commands, index));
         }
 
         return expectations;
@@ -89,6 +89,7 @@ public static class ZplBarcodeExpectationExtractor
     private static ZplBarcodeExpectation ReadBarcodeField(
         string zpl,
         IReadOnlyList<ZplCommandToken> commands,
+        IReadOnlyList<ZplCommandToken> allCommands,
         int barcodeIndex)
     {
         var barcode = commands[barcodeIndex];
@@ -111,7 +112,7 @@ public static class ZplBarcodeExpectationExtractor
                 return new ZplBarcodeExpectation(barcode.Code, null, "Field terminator ^FS is missing.");
 
             var value = zpl[(command.Offset + 3)..terminator.Offset];
-            var decodedField = DecodeHexField(new FieldDataContext(zpl, commands, barcodeIndex, index, value));
+            var decodedField = DecodeHexField(new FieldDataContext(zpl, commands, allCommands, barcodeIndex, index, value));
             if (decodedField.Limitation is not null)
                 return new ZplBarcodeExpectation(barcode.Code, null, decodedField.Limitation);
             value = decodedField.Value!;
@@ -137,6 +138,7 @@ public static class ZplBarcodeExpectationExtractor
     private sealed record FieldDataContext(
         string Source,
         IReadOnlyList<ZplCommandToken> Commands,
+        IReadOnlyList<ZplCommandToken> AllCommands,
         int BarcodeIndex,
         int FieldIndex,
         string Value);
@@ -160,7 +162,9 @@ public static class ZplBarcodeExpectationExtractor
         if (indicator.Limitation is not null)
             return indicator;
 
-        return DecodeHexEscapes(context.Value, indicator.Value![0]);
+        var characterSet = ReadCharacterSet(
+            context.Source, context.AllCommands, context.Commands[context.FieldIndex].Offset);
+        return DecodeHexEscapes(context.Value, indicator.Value![0], characterSet);
     }
 
     private static int FindFieldStart(
@@ -216,27 +220,97 @@ public static class ZplBarcodeExpectationExtractor
         return controlPrefix;
     }
 
-    private static FieldValueResult DecodeHexEscapes(string value, char indicator)
+    private static int ReadCharacterSet(
+        string source,
+        IReadOnlyList<ZplCommandToken> commands,
+        int fieldOffset)
+    {
+        var characterSet = 0;
+        for (var index = 0; index < commands.Count; index++)
+        {
+            var command = commands[index];
+            if (command.Offset >= fieldOffset)
+                break;
+            if (command.Code != "CI")
+                continue;
+
+            var end = index + 1 < commands.Count ? commands[index + 1].Offset : source.Length;
+            var parameter = source[(command.Offset + 3)..end].Split(',')[0].Trim();
+            characterSet = int.TryParse(
+                parameter,
+                System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out var parsed)
+                ? parsed
+                : -1;
+        }
+
+        return characterSet;
+    }
+
+    private static FieldValueResult DecodeHexEscapes(string value, char indicator, int characterSet)
     {
         var decoded = new System.Text.StringBuilder(value.Length);
+        var bytes = new List<byte>();
         for (var index = 0; index < value.Length; index++)
         {
-            if (value[index] != indicator
-                || index + 2 >= value.Length
-                || !TryReadHexByte(value, index + 1, out var decodedByte))
+            if (value[index] == indicator
+                && index + 2 < value.Length
+                && TryReadHexByte(value, index + 1, out var decodedByte))
             {
+                bytes.Add(decodedByte);
+                index += 2;
+                continue;
+            }
+
+            if (value[index] > 0x7f)
+            {
+                var flushed = DecodeFieldBytes(bytes, characterSet, decoded);
+                if (flushed.Limitation is not null)
+                    return flushed;
+                bytes.Clear();
                 decoded.Append(value[index]);
                 continue;
             }
 
-            if (decodedByte > 0x7f)
-                return new FieldValueResult(null, "^FH contains a non-ASCII byte; the active ^CI character encoding must be interpreted first.");
-
-            decoded.Append((char)decodedByte);
-            index += 2;
+            bytes.Add((byte)value[index]);
         }
 
-        return new FieldValueResult(decoded.ToString(), null);
+        var result = DecodeFieldBytes(bytes, characterSet, decoded);
+        return result.Limitation is not null
+            ? result
+            : new FieldValueResult(decoded.ToString(), null);
+    }
+
+    private static FieldValueResult DecodeFieldBytes(
+        IReadOnlyCollection<byte> bytes,
+        int characterSet,
+        System.Text.StringBuilder destination)
+    {
+        if (bytes.Count == 0)
+            return new FieldValueResult(destination.ToString(), null);
+
+        var payload = bytes.ToArray();
+        if (payload.All(value => value <= 0x7f))
+        {
+            destination.Append(System.Text.Encoding.ASCII.GetString(payload));
+            return new FieldValueResult(destination.ToString(), null);
+        }
+
+        if (characterSet != 28)
+            return new FieldValueResult(
+                null, "^FH contains non-ASCII bytes; comparison currently supports ^CI28 UTF-8 only.");
+
+        try
+        {
+            var utf8 = new System.Text.UTF8Encoding(false, true);
+            destination.Append(utf8.GetString(payload));
+            return new FieldValueResult(destination.ToString(), null);
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            return new FieldValueResult(null, "^FH contains invalid UTF-8 bytes for ^CI28.");
+        }
     }
 
     private static bool TryReadHexByte(string value, int offset, out byte decodedByte)
