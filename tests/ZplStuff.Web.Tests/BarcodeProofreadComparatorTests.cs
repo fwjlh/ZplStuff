@@ -29,6 +29,20 @@ public sealed class BarcodeProofreadComparatorTests
     }
 
     [Fact]
+    public void Compare_ValidZplUpcEField_MatchesDecodedUpcEValue()
+    {
+        var expected = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^B9N,100,Y,N,Y^FD1200000123^FS^XZ");
+
+        var report = BarcodeProofreadComparator.Compare(
+            expected, [new DetectedBarcode("UPC_E", "01212309")]);
+
+        Assert.Equal("passed", report.Verdict);
+        Assert.Equal(1, report.MatchedCount);
+        Assert.Null(Assert.Single(expected).Limitation);
+    }
+
+    [Fact]
     public void Compare_ExpectedValueNotDecoded_ReturnsFailed()
     {
         var expected = new[] { new ZplBarcodeExpectation("BC", "EXPECTED", null) };
