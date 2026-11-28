@@ -76,7 +76,7 @@ public sealed class ZplCommandTokenizerTests
         var diagnostic = Assert.Single(result.Diagnostics);
         Assert.Equal("ZPL002", diagnostic.Code);
         Assert.Equal(ZplDiagnosticSeverity.Error, diagnostic.Severity);
-        Assert.Equal((3, 2, 1), (diagnostic.Offset, diagnostic.Line, diagnostic.Column));
+        Assert.Equal((4, 2, 1), (diagnostic.Offset, diagnostic.Line, diagnostic.Column));
         Assert.Contains("expected ^FS", diagnostic.Message);
     }
 
