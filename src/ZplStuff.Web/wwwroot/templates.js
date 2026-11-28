@@ -116,6 +116,7 @@ async function validateTemplate(){
  button.disabled=true;
  button.textContent="Validating…";
  status.textContent="Checking placeholders, data and ZPL structure…";
+ output.textContent="Validation in progress…";
  try{
   const response=await fetch("/api/templates/validate",{
    method:"POST",
