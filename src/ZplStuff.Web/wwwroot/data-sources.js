@@ -56,10 +56,12 @@ let databasePreviewRows=[];
 let databaseQuerySequence=0;
 let databaseLabelSequence=0;
 let databaseBatchSequence=0;
+let databaseProfilesSequence=0;
 let localBatchSequence=0;
 
 async function loadDatabaseProfiles(){
- databasePreviewRows=[];
+ const sequence=++databaseProfilesSequence;
+ invalidateDatabaseOperations();
  const select=document.querySelector("#database-profile");
  const button=document.querySelector("#database-batch-button");
  try{
@@ -70,6 +72,7 @@ async function loadDatabaseProfiles(){
   if(!profilesResponse.ok||!statusResponse.ok)throw new Error("Could not load database profiles.");
   const profiles=await profilesResponse.json();
   const status=await statusResponse.json();
+  if(sequence!==databaseProfilesSequence)return;
   databaseVaultUnlocked=status.isUnlocked;
   databaseVaultExists=status.hasEncryptedStore;
   select.replaceChildren();
@@ -104,10 +107,12 @@ async function loadDatabaseProfiles(){
   document.querySelector("#database-save-profile-button").disabled=!status.isUnlocked;
   updateDatabaseProfileButtons();
  }catch(error){
-  button.disabled=true;
-  document.querySelector("#database-preview-button").disabled=true;
-  document.querySelector("#database-preview-label-button").disabled=true;
-  document.querySelector("#database-status").textContent=error.message;
+  if(sequence===databaseProfilesSequence){
+   button.disabled=true;
+   document.querySelector("#database-preview-button").disabled=true;
+   document.querySelector("#database-preview-label-button").disabled=true;
+   document.querySelector("#database-status").textContent=error.message;
+  }
  }
 }
 
