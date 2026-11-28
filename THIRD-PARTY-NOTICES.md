@@ -51,7 +51,7 @@ These are known renderer/scanner transitive dependencies, not a complete resolve
 |---|---:|---|---|
 | SixLabors.ImageSharp | 3.2.1 (central transitive pin) | Six Labors Split License; transitive dependency use is covered by its Apache-2.0 grant | Same-major security backport selected; verify resolved version and audit metadata on restore |
 
-ImageSharp is brought in transitively by BinaryKits.Zpl.Label, which is itself a dependency of BinaryKits.Zpl.Viewer. Do not add a direct ImageSharp package reference as a workaround: the direct-dependency licensing terms differ from the transitive-dependency grant. The current renderer dependency must be replaced, forked, or otherwise remediated without creating a paid-key obligation.
+ImageSharp is brought in transitively by BinaryKits.Zpl.Label, which is itself a dependency of BinaryKits.Zpl.Viewer. Do not add a direct ImageSharp package reference as a workaround: the direct-dependency licensing terms differ from the transitive-dependency grant. The ImageSharp version is centrally pinned as a transitive dependency to retain the renderer's 3.x API line and avoid the direct-dependency key path. Keep the transitive boundary intact and confirm the actual resolved version, advisory status and runtime compatibility during restore/build.
 
 ## Removed dependency
 
