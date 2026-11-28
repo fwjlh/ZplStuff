@@ -26,6 +26,16 @@ public sealed class ZplFixtureTests
     }
 
     [Fact]
+    public void Inspect_MalformedFixture_ReportsFieldOriginDiagnostic()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "invalid-field-origin.zpl");
+        var result = ZplInspector.Inspect(File.ReadAllText(path));
+
+        var diagnostic = Assert.Single(result.Diagnostics.Where(item => item.Code == "ZPL006"));
+        Assert.Equal((3, 1, 4), (diagnostic.Offset, diagnostic.Line, diagnostic.Column));
+    }
+
+    [Fact]
     public void Tokenize_FixtureCorpus_PreservesExpectedCommandSequences()
     {
         AssertCommandSequence("basic-text.zpl", ["XA", "FO", "A0", "FD", "FS", "XZ"]);
