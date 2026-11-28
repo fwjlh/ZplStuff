@@ -536,3 +536,10 @@
 - Added regression cases for omitted X/Y values, each supported justification value, negative and out-of-range coordinates, non-numeric input and excess parameters.
 - Linked the official Zebra command reference from the parsing guide. The `^FT` command is intentionally not treated as identical: its omitted-coordinate behavior has different stateful defaults and needs its own validator.
 - Tests remain committed but NOT RUN because the .NET 10 SDK is unavailable here.
+
+
+## Malformed ZPL fixture and coordinate assertions — 2026-11-28
+
+- Added a malformed field-origin fixture to the checked-in corpus and a fixture test that asserts the stable ZPL006 diagnostic and exact command offset, line and column.
+- Added a multiline regression test proving that the parameter analyzer reports the field-origin command's exact source location after a newline.
+- The fixture copy rule already covers all `Fixtures/**/*.zpl` files, so the new sample is included automatically in test output.
