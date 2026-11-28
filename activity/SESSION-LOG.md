@@ -755,3 +755,15 @@
 - In-session validation: all four browser modules and the verification script parse; all 76 HTML IDs are unique; every statically referenced querySelector ID resolves; Labelary page-index regression cases are present.
 - The repository has existing service-level tests for template, database, Excel, printer, local-renderer, parser and PNG-verifier components. This is not yet a measured 100% line/branch coverage result: endpoint route registration is tested, but endpoint response branches and full browser interactions still need execution/coverage measurement.
 - .NET 10 SDK is not installed in this execution environment, so restore, compilation and xUnit execution could not be performed here. Run scripts/verify.ps1 on the Windows development machine to execute restore, build, all tests and collect Coverlet coverage.
+
+
+## HTTP integration coverage — 2026-11-28
+
+- Added ASP.NET Core TestServer to the web test project and created an isolated loopback-hosted integration harness with temporary per-test data directories and a fake Labelary HTTP handler.
+- Added real HTTP request/response tests for local PNG rendering and invalid dimensions; template save, update, list versions, read historical version, restore, get, delete, invalid IDs and missing records; template variable inspection, validation, preview, invalid preview dimensions and batch generation.
+- Added Labelary HTTP tests for selected page success and returned image/count metadata, upstream failure mapped to 502, timeout mapped to 504 and invalid page index mapped to 400 without contacting the upstream service.
+- Added database profile status, weak master-password rejection, locked-store conflict and profile-list endpoint checks.
+- Added printer profile validation, save/list/delete and missing-delete checks, plus invalid test-print confirmation handling.
+- Added invalid Excel upload handling through the multipart HTTP endpoint.
+- Temporary profile/template data is isolated per test and removed during asynchronous host disposal. Labelary calls are intercepted; no external network calls or physical printer actions are made by these tests.
+- These tests are committed but not executed here: this environment has no .NET 10 SDK. Build and runtime results must be confirmed by running scripts/verify.ps1 or scripts/verify.sh on a .NET 10 machine; coverage percentage remains unmeasured.
