@@ -55,12 +55,12 @@ export function showRenderedImages(images,altText){
 function updateLineCount(){
  document.querySelector("#line-count").textContent=editor.value.split("\n").length+" lines";
 }
-function renderDiagnostics(diagnostics){
+function renderDiagnostics(diagnostics,pending=false){
  const panel=document.querySelector("#diagnostics-panel");
  const results=document.querySelector("#diagnostic-results");
  const count=document.querySelector("#diagnostics-count");
  results.replaceChildren();
- count.textContent=diagnostics.length
+ count.textContent=pending?"Checking source…":diagnostics.length
   ? diagnostics.length+" issue"+(diagnostics.length===1?"":"s")
   : "No issues reported";
  panel.open=diagnostics.length>0;
@@ -164,6 +164,7 @@ export async function render(){
 }
 function scheduleEditorRender(){
  clearTimeout(editorRenderTimer);
+ renderDiagnostics([],true);
  clearVerification();
  invalidateRender();
  updateLineCount();
