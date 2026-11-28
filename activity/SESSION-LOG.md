@@ -950,3 +950,6 @@
 - The comparator already consumes each detection once; this change fixes the scanner layer that previously collapsed duplicates before comparison.
 - Commits: scanner 3480f3b4c8eb862130c20dfe09582f59e3a5eb71; scanner regression a1dcce901c151db75f203deac70ec294e67fcd34; comparator regression 5273d0c81d22dd222404f6164715a9fc02d502ff.
 - Verification: source-level review only; the rendered scanner test and full .NET suite have not been executed because .NET 10 is unavailable in this environment.
+
+
+- Follow-up hardening: active ^CI resolution now ignores tokens introduced by the ZPL control prefix, so only real command-prefix ^CI directives can change the barcode field decoder. Commit: 96c5646325243b6822087820498dc157c3193f45.
