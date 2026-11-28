@@ -90,6 +90,10 @@ public sealed partial class PrinterService(
                 "No response was received to the read-only Zebra SGD query before the three-second timeout.", DateTimeOffset.UtcNow);
         }
 
+        if (length == response.Length)
+            return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
+                "The endpoint response exceeded the 512-byte identification limit and was discarded.", DateTimeOffset.UtcNow);
+
         var text = Encoding.ASCII.GetString(response, 0, length).Trim();
         if (text.Length == 0)
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "no-response", null,
@@ -100,7 +104,8 @@ public sealed partial class PrinterService(
         if (text.Length >= 2 && text[0] == '"' && text[^1] == '"')
         {
             var productName = text[1..^1].Trim();
-            if (productName.Length is > 0 and <= 128 && productName.All(character => !char.IsControl(character)))
+            if (productName.Length is > 0 and <= 128
+                && productName.All(character => character is >= ' ' and <= '~' && character != '"' ))
                 return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "identified", productName,
                     "The device returned a product name to the read-only Zebra SGD query. This is not a firmware, readiness or print-quality check.", DateTimeOffset.UtcNow);
         }
