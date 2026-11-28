@@ -199,9 +199,9 @@ for (const [required, label] of [
     ['id="export-png-button"', "PNG label export"],
     ['id="export-jpg-button"', "JPEG label export"],
     ['id="proofread-button"', "barcode proof-reading action"],
-    ['id="proofread-results"', "barcode proof-reading results"]
-    ,['id="export-proofread-json"', "JSON barcode report export"]
-    ,['id="export-proofread-csv"', "CSV barcode report export"]
+    ['id="proofread-results"', "barcode proof-reading results"],
+    ['id="export-proofread-json"', "JSON barcode report export"],
+    ['id="export-proofread-csv"', "CSV barcode report export"]
 ]) {
     if (!html.includes(required)) errors.push("index.html is missing " + label + ".");
 }
@@ -223,8 +223,8 @@ for (const [required, label] of [
     ["font-size:16px", "mobile input text sizing"],
     ["overflow-y:auto", "scrollable source tool drawers"],
     [".preview-actions", "label export action layout"],
-    [".proofread-panel", "barcode proof-read results panel"]
-    ,[".proofread-actions", "barcode report export controls"]
+    [".proofread-panel", "barcode proof-read results panel"],
+    [".proofread-actions", "barcode report export controls"]
 ]) {
     if (!styles.includes(required)) errors.push("styles.css is missing " + label + ".");
 }
@@ -246,6 +246,8 @@ if (!appSource.includes('function exportProofreadJson()')) errors.push("app.js i
 if (!appSource.includes('function exportProofreadCsv()')) errors.push("app.js is missing CSV proof-read report export.");
 if (!appSource.includes('schemaVersion:1')) errors.push("JSON proof-read exports must include a schema version.");
 if (!appSource.includes('function csvCell(value)')) errors.push("CSV proof-read exports must escape cell values.");
+if (!appSource.includes('recordType:"summary"')) errors.push("CSV proof-read exports must include aggregate summary metrics.");
+if (!appSource.includes('["=","+","@","-","\\t","\\r"].includes(text[0])')) errors.push("CSV proof-read exports must guard against spreadsheet formula injection.");
 if (!appSource.includes('for(let index=0;index<images.length;index++)')) errors.push("app.js must iterate through every image in a multi-label render.");
 if (!appSource.includes('Label "+(index+1)+" · "+finding.format')) errors.push("app.js must identify the label page for each finding.");
 if (!appSource.includes('renderedZplSource')) errors.push("app.js must retain the exact ZPL source associated with the rendered image.");
