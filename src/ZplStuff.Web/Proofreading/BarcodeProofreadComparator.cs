@@ -65,7 +65,8 @@ public static class BarcodeProofreadComparator
             matchedCount++;
             findings.Add(new BarcodeProofreadFinding(
                 "matched", expectedFormat, item.Value ?? string.Empty,
-                $"ZPL barcode field #{fieldNumber}: decoded value matches the ZPL field data."));
+                $"ZPL barcode field #{fieldNumber}: decoded value matches the ZPL field data.",
+                matched.Location));
         }
 
         var hasUnresolvedExpectations = inconclusiveCount > 0;
