@@ -181,7 +181,9 @@ public static class ZplBarcodeExpectationExtractor
 
         var indicator = specified[0];
         var controlPrefix = GetControlPrefix(context, hexIndex);
-        if (char.IsControl(indicator)
+        if (indicator > 0x7f
+            || char.IsControl(indicator)
+            || char.IsWhiteSpace(indicator)
             || indicator is '^' or '~'
             || indicator == command.Introducer
             || indicator == controlPrefix)
