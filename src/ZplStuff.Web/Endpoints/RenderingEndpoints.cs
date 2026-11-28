@@ -50,6 +50,18 @@ public static class RenderingEndpoints
             }
         });
 
+        app.MapPost("/api/templates/validate", (TemplateValidationRequest request) =>
+        {
+            try
+            {
+                return Results.Ok(ZplTemplateValidator.Validate(request.Template, request.Values));
+            }
+            catch (ArgumentException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+        });
+
         app.MapPost("/api/templates/preview", (TemplatePreviewRequest request) =>
         {
             try
