@@ -1006,3 +1006,11 @@
 - Validation now counts actual parsed command-prefix tokens, rejects tokenizer/structure diagnostics, enforces exactly one balanced label, and accepts only one `^PQ1` quantity command (or no quantity command).
 - This avoids rejecting harmless `^PQ`/`^XA` strings inside field payload data and correctly recognises labels using a custom `^CC` command prefix.
 - Added loopback printer-send regression cases for command-like field text and a custom command prefix. These tests are authored but not executed in the current environment.
+
+
+## Non-printing printer connectivity check — 2026-11-28
+
+- Added a profile-based TCP connection check with a three-second timeout. It opens and closes the configured printer socket without sending ZPL or any payload.
+- Added a browser action labelled `Test connection (no print)` and clear reporting that TCP reachability does not prove printer model, ZPL support, readiness or physical printing.
+- Added a service regression test that accepts the TCP connection and verifies that the peer receives zero bytes, route registration coverage and browser static-verifier assertions.
+- Documented the distinction between network reachability and printer capability. Runtime tests remain unexecuted.
