@@ -45,3 +45,8 @@ Tokenizer and validator tests live in `tests/ZplStuff.Core.Tests/`. Run the full
 ### Binary graphic payload framing
 
 The tokenizer recognizes the fixed `B` and `C` compression selectors immediately after `^GF` and requires the following comma before attempting to read the four-part graphic header. It uses the declared binary byte count to skip the payload, so bytes that resemble `^FS`, `^XZ` or another active prefix remain data. A missing compression delimiter, incomplete header, invalid byte count, truncated payload or source character outside the single-byte range stops tokenization with `ZPL006`; the parser does not fall back to scanning malformed binary data for a terminator. ASCII `^GFA` continues to use the field terminator. This is framing protection, not validation of the compressed graphic contents.
+
+
+## Barcode field character-set decoding
+
+For static barcode field data using `^FH`, the expectation extractor currently decodes ASCII escapes and non-ASCII bytes for Zebra Code Page 850 (`^CI13`), Windows-1252 (`^CI27`), UTF-8 (`^CI28`), UTF-16 big-endian (`^CI29`) and UTF-16 little-endian (`^CI30`). UTF-8 and UTF-16 use strict decoders: malformed byte sequences, odd UTF-16 byte counts and unpaired surrogates are reported as inconclusive. Other national single-byte remapping sets, Asian conversion-table encodings and unsupported code pages remain inconclusive; the extractor does not substitute a host machine's default code page. Zebra's documented `^CI` values and firmware caveats are described in the [official ^CI reference](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-ci.html).
