@@ -232,7 +232,9 @@ if (!appSource.includes('"/api/preview/proofread"')) errors.push("app.js is miss
 if (!appSource.includes('const labelIndex=renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex')) errors.push("app.js must compare the barcode against the currently selected label page.");
 if (!appSource.includes('report.verdict.toUpperCase()')) errors.push("app.js is missing the barcode comparison verdict.");
 if (!appSource.includes('finding.status.toUpperCase()')) errors.push("app.js is missing per-barcode proof-read findings.");
-if (!appSource.includes('void proofreadCurrentLabel();')) errors.push("app.js must automatically proof-read rendered labels.");
+if (!appSource.includes('void proofreadAllLabels();')) errors.push("app.js must automatically proof-read every local rendered label.");
+if (!appSource.includes('for(let index=0;index<images.length;index++)')) errors.push("app.js must iterate through every image in a multi-label render.");
+if (!appSource.includes('Label "+(index+1)+" · "+finding.format')) errors.push("app.js must identify the label page for each finding.");
 if (!appSource.includes('renderedZplSource')) errors.push("app.js must retain the exact ZPL source associated with the rendered image.");
 if (!appSource.includes('proofreadImage(imageBase64,sourceSnapshot,labelIndex,"JPEG export")')) errors.push("app.js must proof-read the actual JPEG export before download.");
 if (!appSource.includes('readBlobAsBase64(blob)')) errors.push("app.js is missing JPEG image data conversion for proof-reading.");
