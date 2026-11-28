@@ -2,7 +2,7 @@
 
 Updated: 2026-11-28
 
-Latest implementation/log commit: `2ef5e77cca55dd8dd1ac2207b7f240c6021f8973`
+Latest implementation/log commit: `50a7263ae3ca7ef97764152f06f665ce64e0a909`
 
 ## Active repository
 
@@ -28,7 +28,7 @@ Latest implementation/log commit: `2ef5e77cca55dd8dd1ac2207b7f240c6021f8973`
 - Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A, UPC-E and Data Matrix command mappings.
 - QR mode prefixes and generated EAN-8/EAN-13/UPC-A check digits are normalized.
 - Valid `^B9` UPC-E fields use Zebra's ten-digit full manufacturer/product payload; the four documented zero-suppression cases and UPC-A-derived check digit are normalized to the eight-digit UPC-E value returned by ZXing.
-- Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators; non-ASCII bytes remain inconclusive until `^CI` code-page handling is implemented. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
+- Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators; non-ASCII bytes are decoded as strict UTF-8 under active `^CI28`. Invalid UTF-8 and unsupported/default character sets remain inconclusive; CP850, CP1252 and Asian code pages are not yet decoded. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
 - Image decoding checks encoded byte length and image dimensions before bitmap allocation.
 
 ## Tests added (not yet executed)
@@ -53,7 +53,7 @@ Latest implementation/log commit: `2ef5e77cca55dd8dd1ac2207b7f240c6021f8973`
 
 1. On a .NET 10 machine, run `dotnet restore`, `dotnet build`, `dotnet test` and `node scripts/verify-browser.mjs`.
 2. Fix every compile, test and browser-verifier failure; measure line and branch coverage.
-3. Add `^CI` code-page handling for non-ASCII `^FH` bytes and extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive. UPC-E normalization now has four zero-suppression branch tests, a GS1 published example and invalid-input tests; it still needs execution in a .NET 10 environment and comparison against real rendered/scanned fixtures.
+3. Extend `^CI` decoding to documented single-byte sets (CP850/CP1252) only with authoritative mapping fixtures, and extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive. UPC-E normalization and the new `^CI28` tests still need execution in a .NET 10 environment and comparison against real rendered/scanned fixtures.
 4. Execute the browser verifier, .NET restore/build/xUnit suite and coverage report on a .NET 10 machine; fix every failure before declaring the feature verified.
 5. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings.
 6. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
