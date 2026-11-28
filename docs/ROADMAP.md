@@ -24,7 +24,7 @@
 - [x] Validate `^FO` field-origin coordinate and justification syntax.
 - [x] Show structured ZPL diagnostics beside the editor with clickable source locations.
 - [x] Preserve diagnostics when source analysis succeeds but no renderable label image is returned.
-- [x] Add initial fixture-driven coverage for text, custom delimiters, graphic fields and multiple labels.
+- [x] Add fixture-driven coverage for text, custom delimiters, graphic fields, Code 128 and QR barcodes, graphic boxes and multiple labels.
 - [ ] Expand command/font/graphic compatibility fixtures with printer-originated samples.
 
 ## Templates and data
