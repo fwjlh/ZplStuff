@@ -13,6 +13,7 @@ public sealed class EndpointRouteTests
         var builder = WebApplication.CreateBuilder();
         using var app = builder.Build();
 
+        app.MapSystemEndpoints();
         app.MapRenderingEndpoints();
         app.MapTemplateEndpoints();
         app.MapDatabaseEndpoints();
@@ -24,6 +25,7 @@ public sealed class EndpointRouteTests
             .Select(endpoint => endpoint.RoutePattern.RawText)
             .ToHashSet(StringComparer.Ordinal);
 
+        Assert.Contains("/health", routes);
         Assert.Contains("/api/preview/render", routes);
         Assert.Contains("/api/verification/labelary", routes);
         Assert.Contains("/api/templates/variables", routes);
