@@ -1,4 +1,4 @@
-using System.Net;
+using System.Buffers.Binary;\nusing System.Net;
 using System.Net.Http.Headers;
 using Xunit;
 using ZplStuff.Web.Rendering;
@@ -107,6 +107,40 @@ public sealed class LabelaryVerifierTests
             LabelaryVerifier.VerifyAsync(client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
     }
 
+
+    [Fact]
+    public async Task Verify_PngPixelAreaAboveLimit_RejectsResponse()
+    {
+        var oversizedPng = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
+        BinaryPrimitives.WriteUInt32BigEndian(oversizedPng.AsSpan(16, 4), 4_000);
+        BinaryPrimitives.WriteUInt32BigEndian(oversizedPng.AsSpan(20, 4), 4_000);
+        WritePngChunkCrc(oversizedPng, 12, 13);
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(oversizedPng)
+            };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            return Task.FromResult(response);
+        }));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            LabelaryVerifier.VerifyAsync(client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Verify_ExcessiveRequestedPixelArea_RejectsBeforeNetwork()
+    {
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+            throw new InvalidOperationException("The network must not be called.")));
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+            LabelaryVerifier.VerifyAsync(
+                client, new RenderRequest("^XA^XZ", 12, 12, 600), CancellationToken.None));
+
+        Assert.Contains("excessively large", exception.Message);
+    }
 
     [Fact]
     public async Task Verify_PngWithoutImageData_RejectsResponse()
@@ -251,7 +285,7 @@ public sealed class LabelaryVerifierTests
         Assert.Contains("height", exception.Message);
     }
 
-    private sealed class StubHttpMessageHandler(
+    private static void WritePngChunkCrc(byte[] png, int chunkOffset, int dataLength)\n    {\n        var crc = uint.MaxValue;\n        for (var index = chunkOffset + 4; index < chunkOffset + 8 + dataLength; index++)\n        {\n            crc ^= png[index];\n            for (var bit = 0; bit < 8; bit++)\n                crc = (crc & 1) == 1 ? 0xedb88320 ^ (crc >> 1) : crc >> 1;\n        }\n\n        BinaryPrimitives.WriteUInt32BigEndian(png.AsSpan(chunkOffset + 8 + dataLength, 4), crc ^ uint.MaxValue);\n    }\n\n    private sealed class StubHttpMessageHandler(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(
