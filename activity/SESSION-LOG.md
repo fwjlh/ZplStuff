@@ -884,3 +884,14 @@
 - Updated rendering documentation and linked the official Zebra ^FH reference.
 - Implementation commit: ea45f0c9d83a9a92b20f1c21e707e28b1b871cdb. Test commits: 798c41070766a4b8c987cf43c2b178edcd02c684, 8fbcf9f0f3df70310fd7a372b3bd52f5824002e5 and b0672156867169d47877a2910a123cf563360d59; indicator validation: c45b481017cf943609ef1b0d90f9d7b4b392ccbe. Documentation commit: 961faa8439417fd46f9fec097a12cbd07c97104a.
 - Verification remains NOT RUN: .NET 10 SDK is unavailable. All new tests are written but not executed; non-ASCII ^FH bytes remain deliberately inconclusive pending ^CI/code-page support.
+
+
+## Code 128 subset normalization — 2026-11-28
+
+- Checked Zebra's official ^BC command reference for subset start/switch invocation codes and the FNC1 mapping.
+- Replaced the previous blanket Code 128 inconclusive rule with comparison support for mode N: start subsets A/B/C, switch to A/B/C, FNC1 as ASCII group separator, and the documented `>0`/`>=` literal characters where valid for the active subset.
+- Other invocation/function codes and modes A/U/D remain inconclusive; the extractor does not guess at their runtime encoding or inserted check digits.
+- Added tests for start codes, subset switches, FNC1, literal special characters, unsupported function codes, invalid selector placement, incomplete invocation codes and unsupported modes.
+- Updated rendering documentation and linked the official Zebra ^BC reference.
+- Implementation commit: 376c9130fcaf167e92baa4dd898a10825c9889f4. Test commits: 7a5bf1e3f98c86ec7a342789c28c4dc89ed0212f, f57310e75a9f3b785339de0f43cd4a50ce57fe84, aab56a9342799e66f2a17a8ccb2389c7c2ba6319 and f0860c0859dd8773b50b01c834c767aca14646b1. Documentation commit: a9fe9139cda779af01a50317ea23b8435dec48c8.
+- Verification remains NOT RUN: .NET 10 SDK is unavailable. Tests are written but not executed; mode N selector handling needs comparison against actual rendered and scanned Code 128 fixtures before being treated as verified.
