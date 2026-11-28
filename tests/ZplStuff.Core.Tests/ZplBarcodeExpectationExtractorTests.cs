@@ -64,7 +64,7 @@ public sealed class ZplBarcodeExpectationExtractorTests
     [Theory]
     [InlineData("^FH^FDABC_2D123", "ABC-123")]
     [InlineData("^FH_^FDABC_2D123", "ABC-123")]
-    [InlineData("^FH\\\\^FDABC\\\\2D123", "ABC-123")]
+    [InlineData("^FH\\^FDABC\\2D123", "ABC-123")]
     public void Extract_HexadecimalFieldEncoding_DecodesAsciiBytes(
         string fieldCommands, string expected)
     {
