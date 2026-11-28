@@ -61,14 +61,19 @@ public static class BarcodeProofreadComparator
                 "Decoded value matches the ZPL field data."));
         }
 
+        var hasUnresolvedExpectations = inconclusiveCount > 0;
         foreach (var barcode in unmatched)
         {
-            findings.Add(new BarcodeProofreadFinding(
-                "unexpected", barcode.Format, barcode.Value,
-                "A barcode was decoded but no matching static ZPL value was found."));
+            var status = hasUnresolvedExpectations ? "inconclusive" : "unexpected";
+            var message = hasUnresolvedExpectations
+                ? "Decoded value could belong to a ZPL field whose value cannot be statically interpreted."
+                : "A barcode was decoded but no matching static ZPL value was found.";
+            findings.Add(new BarcodeProofreadFinding(status, barcode.Format, barcode.Value, message));
         }
 
-        var unexpectedCount = unmatched.Count;
+        if (hasUnresolvedExpectations)
+            inconclusiveCount += unmatched.Count;
+        var unexpectedCount = hasUnresolvedExpectations ? 0 : unmatched.Count;
         var verdict = GetVerdict(expected.Count, matchedCount, missingCount, unexpectedCount, inconclusiveCount);
         return new BarcodeProofreadReport(
             verdict, expected.Count, matchedCount, missingCount,
