@@ -11,7 +11,15 @@ public static class BarcodeProofreadEndpoints
         {
             try
             {
-                return Results.Ok(BarcodeProofreader.Scan(request.ImageBase64));
+                var scan = BarcodeProofreader.Scan(request.ImageBase64);
+                var expected = ZplStuff.Core.ZplBarcodeExpectationExtractor.Extract(request.Zpl);
+                var report = BarcodeProofreadComparator.Compare(expected, scan.Barcodes);
+                return Results.Ok(new
+                {
+                    scan.IsReadable,
+                    scan.Barcodes,
+                    Report = report
+                });
             }
             catch (ArgumentException exception)
             {
@@ -30,4 +38,4 @@ public static class BarcodeProofreadEndpoints
     }
 }
 
-public sealed record BarcodeProofreadRequest(string ImageBase64);
+public sealed record BarcodeProofreadRequest(string ImageBase64, string? Zpl);
