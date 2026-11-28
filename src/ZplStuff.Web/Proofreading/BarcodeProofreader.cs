@@ -1,0 +1,95 @@
+using SkiaSharp;
+using ZXing;
+using ZXing.Common;
+using ZXing.SkiaSharp;
+
+namespace ZplStuff.Web.Proofreading;
+
+public sealed record DetectedBarcode(string Format, string Value);
+
+public sealed record BarcodeProofreadResponse(
+    bool IsReadable,
+    IReadOnlyList<DetectedBarcode> Barcodes);
+
+public static class BarcodeProofreader
+{
+    private const int MaximumEncodedLength = 10_000_000;
+    private const int MaximumImageBytes = 7_500_000;
+    private const long MaximumPixelCount = 12_000_000;
+
+    private static readonly BarcodeFormat[] SupportedFormats =
+    [
+        BarcodeFormat.UPC_A,
+        BarcodeFormat.UPC_E,
+        BarcodeFormat.EAN_8,
+        BarcodeFormat.EAN_13,
+        BarcodeFormat.CODE_39,
+        BarcodeFormat.CODE_93,
+        BarcodeFormat.CODE_128,
+        BarcodeFormat.ITF,
+        BarcodeFormat.CODABAR,
+        BarcodeFormat.QR_CODE,
+        BarcodeFormat.DATA_MATRIX,
+        BarcodeFormat.PDF_417,
+        BarcodeFormat.AZTEC
+    ];
+
+    public static BarcodeProofreadResponse Scan(string imageBase64)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(imageBase64);
+        if (imageBase64.Length > MaximumEncodedLength)
+            throw new ArgumentException("The image exceeds the proof-read size limit.");
+
+        var imageBytes = DecodeImageBytes(imageBase64);
+        using var bitmap = SKBitmap.Decode(imageBytes);
+        if (bitmap is null || bitmap.Width <= 0 || bitmap.Height <= 0)
+            throw new ArgumentException("The supplied data is not a supported image.");
+
+        if ((long)bitmap.Width * bitmap.Height > MaximumPixelCount)
+            throw new ArgumentException("The image dimensions exceed the proof-read limit.");
+
+        var reader = CreateReader();
+        var results = reader.DecodeMultiple(bitmap) ?? [];
+        var barcodes = results
+            .Where(result => !string.IsNullOrWhiteSpace(result.Text))
+            .Select(result => new DetectedBarcode(result.BarcodeFormat.ToString(), result.Text))
+            .Distinct()
+            .OrderBy(result => result.Format, StringComparer.Ordinal)
+            .ThenBy(result => result.Value, StringComparer.Ordinal)
+            .ToArray();
+
+        return new BarcodeProofreadResponse(barcodes.Length > 0, barcodes);
+    }
+
+    private static byte[] DecodeImageBytes(string imageBase64)
+    {
+        byte[] imageBytes;
+        try
+        {
+            imageBytes = Convert.FromBase64String(imageBase64);
+        }
+        catch (FormatException)
+        {
+            throw new ArgumentException("The image data is not valid Base64.");
+        }
+
+        if (imageBytes.Length == 0 || imageBytes.Length > MaximumImageBytes)
+            throw new ArgumentException("The image exceeds the proof-read size limit.");
+
+        return imageBytes;
+    }
+
+    private static BarcodeReader CreateReader()
+    {
+        return new BarcodeReader
+        {
+            AutoRotate = true,
+            Options = new DecodingOptions
+            {
+                TryHarder = true,
+                TryInverted = true,
+                PossibleFormats = [.. SupportedFormats]
+            }
+        };
+    }
+}
