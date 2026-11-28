@@ -1086,3 +1086,13 @@
 - Removed unconditional rejection of the historical `^` and `~` characters as indicators. They are rejected when they are active command/control prefixes; after both prefixes are changed, they may be used as ordinary indicators. The active command prefix recorded on the `^FH` token and the resolved control prefix are used for the check.
 - Added regression cases for `^CT` before the label and for both prefixes changed before a label that uses `~` as its hex indicator.
 - Tests are committed but unexecuted; no .NET 10 runtime verification has been performed.
+
+
+## Malformed binary graphic header fail-closed correction — 2026-11-28
+
+- Follow-up review found that a `^GFB`/`^GFC` selector without its required comma could fall through to the generic graphic-field terminator scan. That was unsafe because malformed binary framing must never be recovered by searching for command-looking bytes.
+- The tokenizer now recognizes the B/C selector immediately after `^GF`, requires its comma, and emits `ZPL006` while stopping at end-of-source when the header delimiter is absent.
+- Added regression cases for bare `^GFB`, `^GFB5,...` and `^GFCpayload...`, asserting that later `^FS`/`^XZ` tokens are not exposed.
+- Updated `docs/ZPL-PARSING.md` to document the fail-closed boundary and clarify that framing validation is not full graphic semantic validation.
+- Implementation commit: `4155b9e0b391cd2d14a8def42493708bb847158e`. Regression commit: `98ff457d1938e7234aaa9b0613417b303edbf55e`.
+- Tests are authored but not executed in the current environment.
