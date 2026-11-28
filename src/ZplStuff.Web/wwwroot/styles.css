@@ -536,3 +536,6 @@ footer {
 
 .database-query-actions{display:flex;flex-wrap:wrap;gap:8px}
 .database-query-preview{max-height:240px;overflow:auto;padding:12px;border:1px solid #35415a;border-radius:8px;background:#121c30;color:#9aa9c2;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.template-validation-results{max-height:180px;overflow:auto;margin:8px 0 0;padding:10px;border:1px solid #35415a;border-radius:6px;background:#0d1525;color:#aebbd0;font:10px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#template-validation-status{margin:8px 0 0;color:#aebbd0;font-size:10px}
