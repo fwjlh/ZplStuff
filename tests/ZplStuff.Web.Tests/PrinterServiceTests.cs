@@ -11,6 +11,30 @@ namespace ZplStuff.Web.Tests;
 public sealed class PrinterServiceTests
 {
     [Fact]
+    public async Task TestConnectionAsync_ConnectsWithoutSendingPrinterData()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var acceptTask = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            await using var stream = client.GetStream();
+            var buffer = new byte[1];
+            return await stream.ReadAsync(buffer);
+        });
+
+        var result = await service.TestConnectionAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        var receivedBytes = await acceptTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("Test", result.ProfileName);
+        Assert.Equal("127.0.0.1", result.Host);
+        Assert.Equal(port, result.Port);
+        Assert.Equal(0, receivedBytes);
+    }
+    [Fact]
     public async Task SendTestLabelAsync_SendsExactlyOneConfirmedLabel()
     {
         const string zpl = "^XA^FO10,10^FDTEST^FS^PQ1^XZ";
