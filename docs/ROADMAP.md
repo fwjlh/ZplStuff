@@ -14,7 +14,7 @@
 
 ## ZPL correctness
 - [x] Multi-label rendering and Previous/Next navigation.
-- [x] Explicit Labelary verification with timeout and bounded response.
+- [x] Explicit Labelary verification with timeout, bounded response and PNG chunk-structure validation.
 - [x] Tokenise commands and report source-position diagnostics.
 - [x] Count actual `^XA` commands for preview limits without mistaking field-data text for extra labels.
 - [x] Validate `^FO` field-origin coordinate and justification syntax.
