@@ -23,6 +23,13 @@ let restoreSequence=0;
 let deleteSequence=0;
 let validationSequence=0;
 
+function invalidateTemplateValidation(){
+ validationSequence++;
+ const button=document.querySelector("#validate-template-button");
+ button.disabled=false;
+ button.textContent="Validate template";
+ document.querySelector("#template-validation-status").textContent="Template or sample data changed; validate again.";
+}
 
 async function detectTemplateVariables(){
  const status=document.querySelector("#variable-catalogue-status");
@@ -258,7 +265,7 @@ async function loadTemplateVersions(id){
 }
 
 function applyTemplateDefinition(definition){
- validationSequence++;
+ invalidateTemplateValidation();
  currentTemplateId=definition.id;
  document.querySelector("#delete-template-button").disabled=false;
  document.querySelector("#template-name").value=definition.name;
@@ -474,7 +481,7 @@ document.querySelector("#restore-template-button").addEventListener("click",rest
 document.querySelector("#delete-template-button").addEventListener("click",deleteSavedTemplate);
 document.querySelector("#saved-template").addEventListener("change",event=>{
  templateLoadSequence++;
- validationSequence++;
+ invalidateTemplateValidation();
  importSequence++;
  restoreSequence++;
  deleteSequence++;
@@ -488,6 +495,7 @@ document.querySelector("#new-template-button").addEventListener("click",()=>{
 document.querySelector("#template-data").addEventListener("input",()=>{
  detectionSequence++;
  previewSequence++;
- validationSequence++;
+ invalidateTemplateValidation();
 });
+editor.addEventListener("input",invalidateTemplateValidation);
 refreshSavedTemplates();
