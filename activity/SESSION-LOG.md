@@ -699,3 +699,6 @@
 
 
 - Follow-up: normalized date/time values to UTC before formatting, making offset-bearing and zone-less date inputs deterministic across machine time zones; added an offset-normalization regression test.
+
+
+- Updated the saved-template guide and README to describe the new placeholder formatting syntax, UTC date handling and type inference; added a regression test for an invalid numeric format string and a browser-source assertion for the typed catalogue display.
