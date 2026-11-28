@@ -10,10 +10,12 @@ The Core tokenizer currently:
 - Normalizes command codes to uppercase and records zero-based UTF-16 offsets with one-based line/column coordinates.
 - Reports malformed introducers and unterminated field payloads as structured diagnostics with stable codes, severity, UTF-16 offsets and one-based line/column positions.
 - Checks that format starts and ends are correctly paired, while allowing multiple complete labels in one source.
-- Validates `^FO` field-origin syntax: integer X/Y coordinates and an optional justification value of 0, 1 or 2.
+- Validates `^FO` field-origin syntax against Zebra's documented parameter defaults: optional X/Y coordinates from 0 to 32000 and optional justification 0, 1 or 2. Empty coordinates retain their documented defaults.
 - Returns structured inspection diagnostics with local preview responses so the editor can display errors with source locations, including when the renderer rejects a label.
 
 A small checked-in fixture corpus exercises ordinary text, custom command delimiters, graphic-field payloads and multiple labels. Each fixture has an expected command sequence and is also checked through the format-structure inspector. The fixtures are regression examples, not an exhaustive printer compatibility suite.
+
+The `^FO` parameter contract follows the [official Zebra ^FO reference](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-fo.html). This validation is deliberately limited to syntax and documented parameter bounds; printer firmware support for newer justification options is device-specific.
 
 ## Important boundaries
 
