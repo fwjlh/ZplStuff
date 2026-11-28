@@ -26,7 +26,7 @@ public sealed class BarcodeProofreadComparatorTests
         Assert.Equal(2, report.MatchedCount);
         Assert.Equal(2, report.Findings.Count);
         Assert.All(report.Findings, finding => Assert.Equal("matched", finding.Status));
-        Assert.Equal(new BarcodeImageLocation(12, 24, 180, 42), report.Findings[0].Location);
+        Assert.Equal(new BarcodeImageLocation(12, 24, 180, 42, 800, 600), report.Findings[0].Location);
     }
 
     [Fact]
