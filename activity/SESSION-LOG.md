@@ -1096,3 +1096,14 @@
 - Updated `docs/ZPL-PARSING.md` to document the fail-closed boundary and clarify that framing validation is not full graphic semantic validation.
 - Implementation commit: `4155b9e0b391cd2d14a8def42493708bb847158e`. Regression commit: `98ff457d1938e7234aaa9b0613417b303edbf55e`.
 - Tests are authored but not executed in the current environment.
+
+
+## Read-only Zebra model and system-status discovery — 2026-11-28
+
+- Researched Zebra's official SGD references for `device.host_identification` (model, firmware, printhead dots/mm, memory and detected options) and `zpl.system_status` (system error/warning flags).
+- Added `/api/printers/inspect-zebra` and an opt-in browser action. It sends each GET as a separate command on its own TCP connection, with a 512-byte response bound and five-second overall timeout. No setting mutation, label data or print command is sent.
+- The identity parser accepts only the documented five-field response. The system status is retained raw rather than applying an incomplete bit-flag interpretation. Unsupported, malformed, missing and oversized responses remain conservative and do not invent a printer identity.
+- Added TCP listener tests for the exact commands and valid response parsing, unsupported settings and oversized identity response; registered the route and browser verifier assertions.
+- Updated `docs/PRINTERS.md` and split the roadmap item: read-only identity/status discovery is complete; USB and Windows spooler adapters remain open.
+- Source references: https://docs.zebra.com/us/en/printers/software/zpl-pg/c-sgd-printer-commands/r-sgd-device-host-identification.html ; https://docs.zebra.com/us/en/printers/software/zpl-pg/c-sgd-commands-from-a-to-d/r-sgd-zpl-system-status.html ; https://docs.zebra.com/us/en/printers/software/zpl-pg/r-sgd-sgd-printer-commands.html
+- Tests and browser verifier remain unexecuted; no physical printer was available for hardware confirmation.
