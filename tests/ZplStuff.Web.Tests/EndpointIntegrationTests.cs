@@ -202,6 +202,24 @@ public sealed class EndpointIntegrationTests
         using var profiles = await host.Client.GetAsync("/api/data/profiles");
         Assert.Equal(HttpStatusCode.OK, profiles.StatusCode);
 
+        using var invalidTest = await host.Client.PostAsJsonAsync(
+            "/api/data/profiles/test", new { name = "" });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidTest.StatusCode);
+
+        using var invalidQuery = await host.Client.PostAsJsonAsync(
+            "/api/data/query", new { connectionName = "", query = "", parameters = new Dictionary<string, string?>() });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidQuery.StatusCode);
+
+        using var invalidDatabaseBatch = await host.Client.PostAsJsonAsync(
+            "/api/templates/from-database", new
+            {
+                connectionName = "",
+                query = "",
+                parameters = new Dictionary<string, string?>(),
+                template = "^XA^XZ"
+            });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidDatabaseBatch.StatusCode);
+
         using var locked = await host.Client.PostAsync("/api/data/profiles/lock", null);
         Assert.Equal(HttpStatusCode.OK, locked.StatusCode);
     }
