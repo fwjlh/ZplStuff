@@ -109,7 +109,9 @@ public static class BarcodeProofreadComparator
     {
         if (missingCount > 0 || unexpectedCount > 0)
             return "failed";
-        if (expectedCount == 0 || inconclusiveCount > 0)
+        if (expectedCount == 0 && inconclusiveCount == 0)
+            return "no-barcodes";
+        if (inconclusiveCount > 0)
             return "inconclusive";
         return matchedCount == expectedCount ? "passed" : "inconclusive";
     }
