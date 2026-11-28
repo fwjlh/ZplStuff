@@ -38,6 +38,15 @@ public sealed class ZplParameterAnalyzerTests
     }
 
     [Fact]
+    public void Inspect_InvalidFieldOrigin_AfterNewline_ReportsExactSourceLocation()
+    {
+        var result = ZplInspector.Inspect("^XA\n^FOx,20^FDText^FS^XZ");
+
+        var diagnostic = Assert.Single(result.Diagnostics.Where(item => item.Code == "ZPL006"));
+        Assert.Equal((4, 2, 1), (diagnostic.Offset, diagnostic.Line, diagnostic.Column));
+    }
+
+    [Fact]
     public void Inspect_CustomCommandPrefix_ValidatesFieldOriginParameters()
     {
         var result = ZplInspector.Inspect("^CC!!XA!FO10,20!FDText!FS!XZ");
