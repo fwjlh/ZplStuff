@@ -45,7 +45,8 @@ public sealed class ZplBarcodeExpectationExtractorTests
 
     [Theory]
     [InlineData("^FD>;123456", "123456")]
-    [InlineData("^FD>9ABC>6DEF>7GHI", "ABCDEFGHI")]
+    [InlineData("^FD>:ABC", "ABC")]
+    [InlineData("^FD>9ABC>5 1234>6XYZ>7GHI", "ABC 1234XYZGHI")]
     [InlineData("^FD>8ABC", "\u001dABC")]
     [InlineData("^FD>0ABC", ">ABC")]
     [InlineData("^FD>=ABC", "~ABC")]
@@ -56,6 +57,15 @@ public sealed class ZplBarcodeExpectationExtractorTests
             "^XA^BCN,100,Y,N,N" + fieldData + "^FS^XZ");
 
         Assert.Equal(expected, Assert.Single(result).Value);
+    }
+
+    [Fact]
+    public void Extract_Code128IncompleteInvocation_RemainsInconclusive()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BCN,100,Y,N,N^FDABC>^FS^XZ");
+
+        Assert.Contains("incomplete invocation", Assert.Single(result).Limitation ?? string.Empty);
     }
 
     [Theory]
