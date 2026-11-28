@@ -777,3 +777,10 @@
 - Added scripts/report-coverage.mjs. The full PowerShell and Bash verification scripts now use a shared ignored TestResults directory, collect Coverlet Cobertura output, then report aggregate line and branch percentages and list uncovered lines/partial branches. The reporter does not hide uncovered code or claim a threshold has been met.
 - Static recheck: browser module and script syntax parsing, 76 unique HTML IDs, all static querySelector references resolving, no tracked files above 25 KB except the cumulative activity log. No GitHub Actions workflows.
 - The .NET 10 SDK remains unavailable in this execution environment. The newly added HTTP tests, package restore, build and actual line/branch coverage report remain unexecuted; the roadmap keeps this work explicitly open until run on a .NET 10 machine.
+
+
+## Labelary preview navigation regression — 2026-11-28
+
+- Fixed a remote-preview edge case: changing the ZPL source, opening a file, loading the sample or changing label dimensions/DPI now resets the Labelary page index to the first label. This prevents stale page indexes from causing errors when a multi-label job is replaced by a shorter job.
+- Added browser-source assertions for page-index reset after editor and dimension changes.
+- The change is committed with the rest of the direct-to-main work. JavaScript syntax and selector checks are re-run below; browser interaction and .NET integration tests still require execution in the user's .NET 10 environment.
