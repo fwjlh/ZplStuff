@@ -619,3 +619,11 @@
 - Added explicit file-read failure feedback.
 - Fixed the interaction where clicking Labelary verification during the 180 ms preview debounce allowed the later preview to abort the verification. A pending preview is now flushed immediately before verification starts.
 - Extended the browser source verification script to check these safety behaviours are present.
+
+
+## Saved-template navigation race protection — 2026-11-28
+
+- Added independent request generations for saved-template list refreshes, version-list loads and saved-template definition loads.
+- Older responses are now discarded before they can replace a newer selection or overwrite the active editor when users click between templates quickly.
+- Version responses are additionally checked against the currently selected template ID.
+- Added browser verification assertions for the generation guards.
