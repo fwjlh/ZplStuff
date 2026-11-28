@@ -127,3 +127,12 @@ button.verify:hover:not(:disabled){background:#302a4b;border-color:#9580c7}
 .proofread-heading span{font-size:.85rem;color:var(--muted,#64748b)}
 .proofread-panel ul{display:grid;gap:6px;margin:10px 0 0;padding-left:20px;overflow-wrap:anywhere}
 .proofread-panel li{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem}
+
+
+.proofread-panel[data-verdict="passed"]{border-color:#25845b}
+.proofread-panel[data-verdict="failed"]{border-color:#c44b4b}
+.proofread-panel[data-verdict="inconclusive"]{border-color:#b8872d}
+.proofread-panel li[data-status="matched"] strong{color:#25845b}
+.proofread-panel li[data-status="missing"] strong,.proofread-panel li[data-status="unexpected"] strong{color:#c44b4b}
+.proofread-panel li[data-status="inconclusive"] strong{color:#9a6a12}
+.proofread-panel li span{font-family:inherit;color:var(--muted,#64748b)}
