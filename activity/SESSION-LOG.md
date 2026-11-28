@@ -696,3 +696,6 @@
 - Variable detection now reports inferred Text, Number, Date or Mixed types, occurrence counts and the distinct formatting rules used by each variable.
 - Updated the browser variable catalogue summary and template documentation, and added Core regression tests for formatting, mixed-type usage, missing formatted values and invalid typed data.
 - The .NET SDK is unavailable in this environment; these C# changes are committed but have not been compiled or executed.
+
+
+- Follow-up: normalized date/time values to UTC before formatting, making offset-bearing and zone-less date inputs deterministic across machine time zones; added an offset-normalization regression test.
