@@ -107,6 +107,16 @@ for (const [path, required, label] of [
     }
 }
 
+for (const [path, required, label] of [
+    ["templates.js", "if(sequence!==importSequence)return;", "stale import completion rejection"],
+    ["templates.js", 'document.querySelector("#template-data").addEventListener("input"', "template data preview invalidation"],
+    ["data-sources.js", 'const localBatchButton=document.querySelector("#batch-button")', "local batch control recovery"]
+]) {
+    if (!readFileSync(join(webRoot, path), "utf8").includes(required)) {
+        errors.push(path + " is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
