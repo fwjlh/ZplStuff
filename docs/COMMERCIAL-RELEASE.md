@@ -17,6 +17,7 @@ ZplStuff must be distributable as a paid product without mandatory third-party l
 3. NuGet vulnerability auditing is enabled for all dependency levels.
 4. `scripts/verify-licenses.mjs` reads every generated lock file, checks the local package nuspec licence expression against a narrow allowlist and fails closed on unknown/custom licences.
 5. Both `scripts/verify.ps1` and `scripts/verify.sh` run the licence audit after restore and before build/test.
+6. `scripts/collect-licenses.mjs` copies runtime package LICENSE/NOTICE/COPYING files into the Web publish folder and creates a package/version manifest. The Web project runs this collector before publish and copies the generated bundle alongside `THIRD-PARTY-NOTICES.md`.
 
 The automated check is intentionally conservative. A package with a file-based licence or missing SPDX expression requires manual review; do not widen the allowlist merely to make the script pass.
 
