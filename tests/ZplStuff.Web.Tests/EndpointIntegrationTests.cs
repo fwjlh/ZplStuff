@@ -1,0 +1,189 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+using ZplStuff.Web.Endpoints;
+using ZplStuff.Web.Security;
+using ZplStuff.Web.Templates;
+
+namespace ZplStuff.Web.Tests;
+
+public sealed class EndpointIntegrationTests
+{
+    private const string ValidPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==";
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+    [Fact]
+    public async Task RenderEndpoint_ReturnsImageForValidRequest_AndBadRequestForInvalidDimensions()
+    {
+        await using var host = await TestHost.CreateAsync();
+        using var success = await host.Client.PostAsJsonAsync(
+            "/api/preview/render",
+            new { zpl = "^XA^FO10,10^FDHello^FS^XZ", widthInches = 2, heightInches = 1, dpi = 203 });
+
+        Assert.Equal(HttpStatusCode.OK, success.StatusCode);
+        using var payload = JsonDocument.Parse(await success.Content.ReadAsStringAsync());
+        Assert.True(payload.RootElement.GetProperty("imagesBase64").GetArrayLength() > 0);
+
+        using var invalid = await host.Client.PostAsJsonAsync(
+            "/api/preview/render",
+            new { zpl = "^XA^XZ", widthInches = 0, heightInches = 1, dpi = 203 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+    }
+
+    [Fact]
+    public async Task TemplateEndpoints_SaveReadVersionRestoreAndDeleteOverHttp()
+    {
+        await using var host = await TestHost.CreateAsync();
+        var first = new
+        {
+            id = (string?)null,
+            name = "Integration template",
+            zpl = "^XA^FO10,10^FD{{Name}}^FS^XZ",
+            widthInches = 4,
+            heightInches = 2,
+            dpi = 203,
+            sampleData = new Dictionary<string, string?> { ["Name"] = "First" }
+        };
+
+        using var savedResponse = await host.Client.PostAsJsonAsync("/api/templates", first);
+        Assert.Equal(HttpStatusCode.OK, savedResponse.StatusCode);
+        var saved = await savedResponse.Content.ReadFromJsonAsync<TemplatePayload>(JsonOptions);
+        Assert.NotNull(saved);
+        Assert.Equal(1, saved.Version);
+
+        var second = first with { id = saved.Id, zpl = "^XA^FO10,10^FD{{Name}} v2^FS^XZ" };
+        using var updatedResponse = await host.Client.PostAsJsonAsync("/api/templates", second);
+        Assert.Equal(HttpStatusCode.OK, updatedResponse.StatusCode);
+        var updated = await updatedResponse.Content.ReadFromJsonAsync<TemplatePayload>(JsonOptions);
+        Assert.NotNull(updated);
+        Assert.Equal(2, updated.Version);
+
+        using var versionsResponse = await host.Client.GetAsync($"/api/templates/{saved.Id}/versions");
+        Assert.Equal(HttpStatusCode.OK, versionsResponse.StatusCode);
+        var versions = await versionsResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(2, versions.GetArrayLength());
+
+        using var historicalResponse = await host.Client.GetAsync($"/api/templates/{saved.Id}/versions/1");
+        Assert.Equal(HttpStatusCode.OK, historicalResponse.StatusCode);
+        var historical = await historicalResponse.Content.ReadFromJsonAsync<TemplatePayload>(JsonOptions);
+        Assert.NotNull(historical);
+        Assert.Contains("First", historical.Zpl);
+
+        using var restoreResponse = await host.Client.PostAsync($"/api/templates/{saved.Id}/restore/1", null);
+        Assert.Equal(HttpStatusCode.OK, restoreResponse.StatusCode);
+        var restored = await restoreResponse.Content.ReadFromJsonAsync<TemplatePayload>(JsonOptions);
+        Assert.NotNull(restored);
+        Assert.Equal(3, restored.Version);
+        Assert.Equal(historical.Zpl, restored.Zpl);
+
+        using var getResponse = await host.Client.GetAsync($"/api/templates/{saved.Id}");
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+
+        using var deleteResponse = await host.Client.DeleteAsync($"/api/templates/{saved.Id}");
+        Assert.Equal(HttpStatusCode.OK, deleteResponse.StatusCode);
+        using var missingResponse = await host.Client.GetAsync($"/api/templates/{saved.Id}");
+        Assert.Equal(HttpStatusCode.NotFound, missingResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task TemplateEndpoints_RejectInvalidInputAndReturnNotFoundForUnknownIds()
+    {
+        await using var host = await TestHost.CreateAsync();
+        using var invalidSave = await host.Client.PostAsJsonAsync("/api/templates", new
+        {
+            id = "not-a-guid",
+            name = "",
+            zpl = "^XA^XZ",
+            widthInches = 4,
+            heightInches = 2,
+            dpi = 203,
+            sampleData = new Dictionary<string, string?>()
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidSave.StatusCode);
+
+        using var invalidId = await host.Client.GetAsync("/api/templates/not-a-guid");
+        Assert.Equal(HttpStatusCode.BadRequest, invalidId.StatusCode);
+
+        var missingId = Guid.NewGuid().ToString("N");
+        using var missing = await host.Client.GetAsync($"/api/templates/{missingId}");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        using var missingVersion = await host.Client.GetAsync($"/api/templates/{missingId}/versions/1");
+        Assert.Equal(HttpStatusCode.NotFound, missingVersion.StatusCode);
+        using var missingDelete = await host.Client.DeleteAsync($"/api/templates/{missingId}");
+        Assert.Equal(HttpStatusCode.NotFound, missingDelete.StatusCode);
+    }
+
+    [Fact]
+    public async Task LabelaryEndpoint_UsesFakeServiceAndReturnsPngMetadata()
+    {
+        await using var host = await TestHost.CreateAsync();
+        using var response = await host.Client.PostAsJsonAsync(
+            "/api/verification/labelary?labelIndex=2",
+            new { zpl = "^XA^XZ", widthInches = 4, heightInches = 2, dpi = 203 });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(ValidPng, payload.RootElement.GetProperty("imageBase64").GetString());
+        Assert.Equal(3, payload.RootElement.GetProperty("labelCount").GetInt32());
+    }
+
+    private sealed record TemplatePayload(string Id, int Version, string Zpl);
+
+    private sealed class TestHost : IAsyncDisposable
+    {
+        private readonly WebApplication app;
+        public HttpClient Client { get; }
+
+        private TestHost(WebApplication app)
+        {
+            this.app = app;
+            Client = app.GetTestClient();
+        }
+
+        public static async Task<TestHost> CreateAsync()
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "ZplStuff.EndpointTests", Guid.NewGuid().ToString("N"));
+            var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+            {
+                EnvironmentName = "Development",
+                ContentRootPath = directory
+            });
+            builder.WebHost.UseTestServer();
+            builder.Services.AddSingleton(new TemplateDefinitionStore(directory));
+            builder.Services.AddHttpClient("Labelary").ConfigurePrimaryHttpMessageHandler(() => new FakeLabelaryHandler());
+            var app = builder.Build();
+            app.UseMiddleware<LoopbackOnlyMiddleware>();
+            app.MapTemplateEndpoints();
+            app.MapRenderingEndpoints();
+            await app.StartAsync();
+            return new TestHost(app);
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            Client.Dispose();
+            await app.DisposeAsync();
+        }
+    }
+
+    private sealed class FakeLabelaryHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(Convert.FromBase64String(ValidPng))
+            };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            response.Headers.Add("X-Total-Count", "3");
+            return Task.FromResult(response);
+        }
+    }
+}
