@@ -281,6 +281,7 @@ async function saveTemplateVersion(){
   currentTemplateId=definition.id;
   document.querySelector("#template-name").value=definition.name;
   await refreshSavedTemplates(definition.id);
+  if(sequence!==importSequence)return;
   document.querySelector("#template-version").value=String(definition.version);
   document.querySelector("#template-status").textContent="Saved version "+definition.version+" to disk.";
  }catch(error){
@@ -407,8 +408,16 @@ document.querySelector("#restore-template-button").addEventListener("click",rest
 document.querySelector("#delete-template-button").addEventListener("click",deleteSavedTemplate);
 document.querySelector("#saved-template").addEventListener("change",event=>{
  templateLoadSequence++;
+ importSequence++;
  document.querySelector("#delete-template-button").disabled=!event.target.value;
  loadTemplateVersions(event.target.value);
 });
-document.querySelector("#new-template-button").addEventListener("click",startNewTemplate);
+document.querySelector("#new-template-button").addEventListener("click",()=>{
+ importSequence++;
+ startNewTemplate();
+});
+document.querySelector("#template-data").addEventListener("input",()=>{
+ detectionSequence++;
+ previewSequence++;
+});
 refreshSavedTemplates();
