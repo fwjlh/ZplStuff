@@ -106,7 +106,10 @@ public sealed class BarcodeProofreaderTests
         var result = BarcodeProofreader.Scan(imageBase64);
 
         Assert.True(result.IsReadable);
-        Assert.Contains(result.Barcodes, barcode =>
+        var detected = Assert.Single(result.Barcodes, barcode =>
             barcode.Format == "CODE_128" && barcode.Value == value);
+        Assert.NotNull(detected.Location);
+        Assert.True(detected.Location.Width > 0);
+        Assert.True(detected.Location.Height > 0);
     }
 }
