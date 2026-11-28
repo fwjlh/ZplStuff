@@ -687,3 +687,12 @@
 - Corrected a misplaced import-sequence check in the save handler before it could cause a runtime ReferenceError after saving; the import completion guard now runs in the import handler where its sequence is defined.
 - Re-ran source-level JavaScript parsing, all 71 HTML selector checks, and focused template-handler scope checks. All passed.
 - These checks do not replace browser interaction tests or .NET build/test execution.
+
+
+## Typed template variables and invariant formatting — 2026-11-28
+
+- Extended placeholder syntax with upper, lower, number and date formatting rules while preserving the original {{Name}} syntax.
+- Number and date formatting use invariant culture for consistent output across operating systems; number/date values that cannot be parsed produce actionable errors naming the variable.
+- Variable detection now reports inferred Text, Number, Date or Mixed types, occurrence counts and the distinct formatting rules used by each variable.
+- Updated the browser variable catalogue summary and template documentation, and added Core regression tests for formatting, mixed-type usage, missing formatted values and invalid typed data.
+- The .NET SDK is unavailable in this environment; these C# changes are committed but have not been compiled or executed.
