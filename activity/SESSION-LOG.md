@@ -702,3 +702,6 @@
 
 
 - Updated the saved-template guide and README to describe the new placeholder formatting syntax, UTC date handling and type inference; added a regression test for an invalid numeric format string and a browser-source assertion for the typed catalogue display.
+
+
+- Refinement: variables used both without a format and with a typed number/date format are now classified as Mixed, rather than hiding the unformatted use. Added a regression test for this case.
