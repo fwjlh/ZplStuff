@@ -3,7 +3,7 @@
 Updated: 2026-11-28
 
 Latest implementation commit: `98ff457d1938e7234aaa9b0613417b303edbf55e`
-Latest session-log commit: `523e38c19ea648bfd8a059877735f2583f641a78`
+Latest session-log commit: `78b4e9d4577bcae51c4e91bffbbe2bb200627956`
 
 ## Active repository
 
@@ -153,3 +153,6 @@ Latest session-log commit: `523e38c19ea648bfd8a059877735f2583f641a78`
 
 
 - Split the barcode expectation encoding regression suite into `ZplBarcodeExpectationEncodingTests.cs` so every source/test file remains below the 25 KB limit. All 30 `^FH`/`^CI` encoding tests were moved with their complete Fact/Theory/InlineData attributes; the original extractor tests now focus on command and field behavior. Final file sizes: encoding tests 14.1 KB; extractor tests 12.8 KB. Tests remain unexecuted.
+
+
+- Follow-up source audit removed duplicated encoding-test tail left by an earlier insertion. The split is now 20 unique encoding tests plus 22 unique extractor tests, each with complete test attributes and no duplicate method names. Tests remain unexecuted.
