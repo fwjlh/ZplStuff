@@ -2,8 +2,8 @@
 
 Updated: 2026-11-28
 
-Latest repository commit: `94c11ff096d3d2c911ce84c755e7384a86f23720`
-Latest activity-log commit: `778659b5dc808b7e87232169e4f1a0538bc96ab2`
+Latest implementation commit: `16b0ca242c8d01d093f69a82aba929ae2c86611c`
+Latest session-log commit: `7e647669bc2084dae24f573d7e2629bf166480cf`
 
 ## Active repository
 
@@ -11,7 +11,7 @@ Latest activity-log commit: `778659b5dc808b7e87232169e4f1a0538bc96ab2`
 - Branch: `main`
 - Keep `fwjlh/DocumentBarcodeScanner` separate. A documentation-only provenance acknowledgement was added there; no scanner application source, dependencies or configuration were changed.
 - Latest implementation work is committed directly to `main`.
-- Latest recursive tree review: 133 tracked files; no workflows; no source/test file exceeds 25 KB. The cumulative activity log is intentionally larger.
+- Latest recursive tree review: 116 tracked files; no GitHub Actions workflows; no source/test file exceeds 25 KB. The cumulative activity log is intentionally larger.
 
 ## Current feature: label image export and automatic barcode proof-reading
 
