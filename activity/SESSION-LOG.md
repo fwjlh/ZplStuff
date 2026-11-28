@@ -610,3 +610,12 @@
 - Added regressions for invalid IHDR encoding and duplicate header chunks. The oversized-dimension regression uses a recomputed valid IHDR CRC, ensuring it tests the pixel-area guard rather than failing checksum validation first.
 - Validation remains bounded to 20 MB compressed input and 12 million decoded pixels. Pixel decompression is still delegated to the browser's PNG decoder.
 - Tests remain committed but NOT RUN: this environment has no .NET 10 SDK.
+
+
+## Editor file-loading and verification race fixes — 2026-11-28
+
+- Added a 4 MB file-size guard before reading ZPL files and a second 1-million-character guard after decoding, matching the server-side source limit without replacing the current editor content on rejection.
+- Cancelled a previous FileReader when another file is selected and ignored stale reader completions, preventing a slower earlier read from overwriting a newer selection.
+- Added explicit file-read failure feedback.
+- Fixed the interaction where clicking Labelary verification during the 180 ms preview debounce allowed the later preview to abort the verification. A pending preview is now flushed immediately before verification starts.
+- Extended the browser source verification script to check these safety behaviours are present.
