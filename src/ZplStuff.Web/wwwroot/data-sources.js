@@ -161,14 +161,18 @@ async function unlockDatabaseVault(){
 }
 
 async function lockDatabaseVault(){
- const response=await fetch("/api/data/profiles/lock",{method:"POST"});
- if(!response.ok){
-  document.querySelector("#database-vault-status").textContent="The profile vault could not be locked.";
-  return;
+ const button=document.querySelector("#database-lock-button");
+ button.disabled=true;
+ try{
+  const response=await fetch("/api/data/profiles/lock",{method:"POST"});
+  if(!response.ok)throw new Error("The profile vault could not be locked.");
+  document.querySelector("#database-master-password").value="";
+  document.querySelector("#database-master-password-confirm").value="";
+  await loadDatabaseProfiles();
+ }catch(error){
+  document.querySelector("#database-vault-status").textContent=error.message;
+  button.disabled=!databaseVaultUnlocked;
  }
- document.querySelector("#database-master-password").value="";
- document.querySelector("#database-master-password-confirm").value="";
- await loadDatabaseProfiles();
 }
 
 async function saveDatabaseProfile(){
@@ -227,10 +231,12 @@ async function testDatabaseProfile(){
    body:JSON.stringify({name})
   });
   const result=await response.json();
+  if(document.querySelector("#database-profile").value!==name)return;
   if(!response.ok)throw new Error(result.error||result.detail||"Connection test failed.");
   document.querySelector("#database-status").textContent=name+": "+result.message;
  }catch(error){
-  document.querySelector("#database-status").textContent=error.message;
+  if(document.querySelector("#database-profile").value===name)
+   document.querySelector("#database-status").textContent=error.message;
  }finally{
   button.textContent="Test selected connection";
   updateDatabaseProfileButtons();
