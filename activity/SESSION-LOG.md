@@ -480,3 +480,10 @@
 
 - Marked the initial fixture-driven regression coverage complete and kept the broader printer-originated command/font/graphic compatibility corpus open as follow-up work.
 - Repository audit after the fixture commits: 89 tracked files, 61 source/script files, no source file above 25 KB, and no GitHub Actions workflow files.
+
+
+## ZPL source-coordinate regression coverage — 2026-11-28
+
+- Added a focused tokenizer regression test covering Windows CRLF input and a supplementary Unicode character inside field data.
+- Pinned the public coordinate contract: offsets count UTF-16 code units, while line and column positions remain one-based and the field terminator retains its exact position after the surrogate pair.
+- Test is committed but NOT RUN because the .NET 10 SDK is unavailable in this environment.
