@@ -268,6 +268,9 @@ if (!appSource.includes('control.addEventListener("change",()=>{labelaryLabelInd
 if (!html.includes('id="printer-connection-test-button"')) errors.push("index.html is missing the non-printing printer connection button.");
 if (!readFileSync(join(webRoot, "printers.js"), "utf8").includes('addEventListener("click",testPrinterConnection)')) errors.push("printers.js is missing the printer connection button handler.");
 if (!readFileSync(join(webRoot, "printers.js"), "utf8").includes('"/api/printers/test-connection"')) errors.push("printers.js is missing the non-printing TCP connectivity check.");
+if (!html.includes('id="printer-identify-zebra-button"')) errors.push("index.html is missing the explicit Zebra identity control.");
+if (!readFileSync(join(webRoot, "printers.js"), "utf8").includes('"/api/printers/identify-zebra"')) errors.push("printers.js is missing the opt-in Zebra identity request.");
+if (!readFileSync(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoints.cs"), "utf8").includes('"/api/printers/identify-zebra"')) errors.push("PrinterEndpoints is missing the Zebra identity route.");
 if (!readFileSync(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoints.cs"), "utf8").includes('"/api/printers/test-connection"')) errors.push("PrinterEndpoints is missing the non-printing connectivity route.");
 const loopbackMiddleware = readFileSync(join(root, "src", "ZplStuff.Web", "Security", "LoopbackOnlyMiddleware.cs"), "utf8");
 if (!loopbackMiddleware.includes('IsAllowedBrowserOrigin(context.Request.Headers["Origin"].ToString())')) errors.push("Loopback middleware must validate browser Origin headers.");
