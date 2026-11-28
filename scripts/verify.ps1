@@ -12,13 +12,11 @@ if ($sdkMajor -lt 10) {
 }
 
 Write-Host "Using .NET SDK $sdkVersion"
-if (Get-Command node -ErrorAction SilentlyContinue) {
-    & node (Join-Path $PSScriptRoot "verify-browser.mjs")
-    if ($LASTEXITCODE -ne 0) { throw "Browser source verification failed." }
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    throw "Node.js is required to run the browser source checks."
 }
-else {
-    Write-Host "Node.js is not installed; browser source checks skipped."
-}
+& node (Join-Path $PSScriptRoot "verify-browser.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Browser source verification failed." }
 & dotnet restore $solution
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
 
