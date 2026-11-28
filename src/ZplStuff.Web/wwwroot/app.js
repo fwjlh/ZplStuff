@@ -450,7 +450,7 @@ function exportProofreadCsv(){
 }
 function csvCell(value){
  let text=String(value);
- if(["=","+","@","-","\\t","\\r"].includes(text[0]))text="'"+text;
+ if(["=","+","@","-","\t","\r"].includes(text[0]))text="'"+text;
  return '"'+text.replaceAll('"','""')+'"';
 }
 function downloadReport(content,fileName,contentType){
