@@ -182,11 +182,13 @@ public sealed class EndpointIntegrationTests
     private sealed class TestHost : IAsyncDisposable
     {
         private readonly WebApplication app;
+        private readonly string dataDirectory;
         public HttpClient Client { get; }
 
-        private TestHost(WebApplication app)
+        private TestHost(WebApplication app, string dataDirectory)
         {
             this.app = app;
+            this.dataDirectory = dataDirectory;
             Client = app.GetTestClient();
         }
 
@@ -207,13 +209,15 @@ public sealed class EndpointIntegrationTests
             app.MapTemplateEndpoints();
             app.MapRenderingEndpoints();
             await app.StartAsync();
-            return new TestHost(app);
+            return new TestHost(app, directory);
         }
 
         public async ValueTask DisposeAsync()
         {
             Client.Dispose();
             await app.DisposeAsync();
+            if (Directory.Exists(dataDirectory))
+                Directory.Delete(dataDirectory, recursive: true);
         }
     }
 
