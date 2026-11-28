@@ -572,3 +572,7 @@
 - Variable detection now captures the exact editor source sent to the API and compares it with the current source before modifying the sample-data JSON.
 - If the user edits the ZPL while detection is in flight, the response is discarded with a clear prompt to rerun detection. This prevents an old response from silently adding variables from a previous editor state.
 - The request payload uses the captured source snapshot, ensuring the comparison corresponds exactly to what the server inspected.
+
+## Null-source preview request hardening — 2026-11-28
+
+- Made preview inspection tolerate a JSON request whose ZPL property is explicitly null. The local renderer's existing request validation now returns the normal client-facing validation response instead of the inspector throwing before the endpoint's error handling.
