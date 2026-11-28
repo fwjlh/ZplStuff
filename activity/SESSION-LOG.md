@@ -718,3 +718,7 @@
 
 
 - Follow-up: added 1 MB template and 500-sample-value guards before validation analysis, made stale validation reports visibly invalidate on source/sample edits, restored the Validate button immediately when inputs change, and extended browser-source assertions for this recovery.
+
+
+- Follow-up: validation is invalidated when the ZPL editor or sample-data JSON changes, including programmatic updates from variable detection and Excel import. The Validate button is restored immediately and outdated responses now explain why they were discarded.
+- Re-ran the in-session JavaScript parse and HTML selector audit after the validation UI work: all four modules parse and all 74 referenced HTML IDs resolve.
