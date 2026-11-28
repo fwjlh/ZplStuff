@@ -13,7 +13,9 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
     public async Task InvokeAsync(HttpContext context)
     {
         if (!IsLoopbackHost(context.Request.Host.Host)
-            || !IsLoopbackClient(context.Connection.RemoteIpAddress))
+            || !IsLoopbackClient(context.Connection.RemoteIpAddress)
+            || !IsAllowedBrowserOrigin(context.Request.Headers.Origin)
+            || IsCrossSiteFetch(context.Request.Headers))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
@@ -21,6 +23,24 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
 
         await next(context);
     }
+
+    private static bool IsAllowedBrowserOrigin(string origin)
+    {
+        if (string.IsNullOrWhiteSpace(origin))
+            return true;
+
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out var parsed)
+            || (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps))
+            return false;
+
+        return IsLoopbackHost(parsed.Host);
+    }
+
+    private static bool IsCrossSiteFetch(IHeaderDictionary headers) =>
+        headers.TryGetValue("Sec-Fetch-Site", out var fetchSite)
+        && fetchSite.Count > 0
+        && !string.Equals(fetchSite[0], "same-origin", StringComparison.OrdinalIgnoreCase)
+        && !string.Equals(fetchSite[0], "none", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsLoopbackHost(string host)
     {
