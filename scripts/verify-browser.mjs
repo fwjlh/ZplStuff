@@ -127,6 +127,17 @@ for (const [required, label] of [
     }
 }
 
+for (const [required, label] of [
+    ["let restoreSequence=0;", "template restore sequencing"],
+    ["let deleteSequence=0;", "template deletion sequencing"],
+    ["sequence!==restoreSequence", "stale template restore rejection"],
+    ["if(sequence===deleteSequence)", "stale template deletion status rejection"]
+]) {
+    if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes(required)) {
+        errors.push("templates.js is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
