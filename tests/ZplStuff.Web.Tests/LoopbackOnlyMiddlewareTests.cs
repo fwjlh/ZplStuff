@@ -126,7 +126,7 @@ public sealed class LoopbackOnlyMiddlewareTests
             nextCalled = true;
             return Task.CompletedTask;
         });
-        var context = CreateContext("localhost", IPAddress.Loopback);
+        var context = CreateContext("localhost:5173", IPAddress.Loopback);
         context.Request.Headers["Origin"] = "http://localhost:5173";
         context.Request.Headers["Sec-Fetch-Site"] = "same-origin";
 
@@ -135,6 +135,27 @@ public sealed class LoopbackOnlyMiddlewareTests
         Assert.True(nextCalled);
     }
 
+    [Theory]
+    [InlineData("http://localhost:5174")]
+    [InlineData("https://localhost:5173")]
+    [InlineData("http://127.0.0.1:5173")]
+    public async Task InvokeAsync_DifferentLoopbackOrigin_RejectsRequest(string origin)
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext("localhost:5173", IPAddress.Loopback);
+        context.Request.Headers["Origin"] = origin;
+        context.Request.Headers["Sec-Fetch-Site"] = "same-site";
+
+        await middleware.InvokeAsync(context);
+
+        Assert.False(nextCalled);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+    }
     [Fact]
     public async Task InvokeAsync_CrossSiteFetch_RejectsRequest()
     {
