@@ -14,6 +14,9 @@ import {
 let currentTemplateId=null;
 let previewRequest=null;
 let previewSequence=0;
+let templateListSequence=0;
+let versionLoadSequence=0;
+let templateLoadSequence=0;
 
 
 async function detectTemplateVariables(){
@@ -130,10 +133,12 @@ async function previewWithData(){
 
 async function refreshSavedTemplates(selectedId){
  const select=document.querySelector("#saved-template");
+ const sequence=++templateListSequence;
  try{
   const response=await fetch("/api/templates");
   if(!response.ok)throw new Error("Could not load saved templates.");
   const templates=await response.json();
+  if(sequence!==templateListSequence)return;
   select.replaceChildren();
   if(templates.length===0){
    const option=document.createElement("option");
@@ -156,18 +161,21 @@ async function refreshSavedTemplates(selectedId){
   await loadTemplateVersions(select.value);
   document.querySelector("#template-status").textContent=templates.length+" saved template(s) on disk.";
  }catch(error){
-  document.querySelector("#template-status").textContent=error.message;
+  if(sequence===templateListSequence)
+   document.querySelector("#template-status").textContent=error.message;
  }
 }
 
 async function loadTemplateVersions(id){
  const select=document.querySelector("#template-version");
+ const sequence=++versionLoadSequence;
  select.replaceChildren();
  if(!id)return;
  try{
   const response=await fetch("/api/templates/"+encodeURIComponent(id)+"/versions");
   if(!response.ok)throw new Error("Could not load template versions.");
   const versions=await response.json();
+  if(sequence!==versionLoadSequence||document.querySelector("#saved-template").value!==id)return;
   for(const version of versions){
    const option=document.createElement("option");
    option.value=version.version;
@@ -175,7 +183,8 @@ async function loadTemplateVersions(id){
    select.append(option);
   }
  }catch(error){
-  document.querySelector("#template-status").textContent=error.message;
+  if(sequence===versionLoadSequence)
+   document.querySelector("#template-status").textContent=error.message;
  }
 }
 
@@ -194,16 +203,19 @@ function applyTemplateDefinition(definition){
 async function loadSavedTemplate(){
  const id=document.querySelector("#saved-template").value;
  if(!id)return;
+ const sequence=++templateLoadSequence;
  try{
   const response=await fetch("/api/templates/"+encodeURIComponent(id));
   const definition=await response.json();
+  if(sequence!==templateLoadSequence||document.querySelector("#saved-template").value!==id)return;
   if(!response.ok)throw new Error(definition.error||"Could not load template.");
   applyTemplateDefinition(definition);
   await loadTemplateVersions(id);
   document.querySelector("#template-version").value=String(definition.version);
   document.querySelector("#template-status").textContent="Loaded "+definition.name+" version "+definition.version+".";
  }catch(error){
-  document.querySelector("#template-status").textContent=error.message;
+  if(sequence===templateLoadSequence)
+   document.querySelector("#template-status").textContent=error.message;
  }
 }
 
@@ -376,6 +388,7 @@ document.querySelector("#load-template-button").addEventListener("click",loadSav
 document.querySelector("#restore-template-button").addEventListener("click",restoreTemplateVersion);
 document.querySelector("#delete-template-button").addEventListener("click",deleteSavedTemplate);
 document.querySelector("#saved-template").addEventListener("change",event=>{
+ templateLoadSequence++;
  document.querySelector("#delete-template-button").disabled=!event.target.value;
  loadTemplateVersions(event.target.value);
 });
