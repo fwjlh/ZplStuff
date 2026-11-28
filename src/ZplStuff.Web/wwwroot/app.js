@@ -191,7 +191,13 @@ async function exportJpg(){
  context.drawImage(image,0,0);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
  if(!blob){setInspection("Could not export JPG");return;}
- const imageBase64=await readBlobAsBase64(blob);
+ let imageBase64;
+ try{
+  imageBase64=await readBlobAsBase64(blob);
+ }catch(error){
+  setInspection(error.message);
+  return;
+ }
  if(generation!==proofreadGeneration)return;
  await proofreadImage(imageBase64,sourceSnapshot,labelIndex,"JPEG export");
  const url=URL.createObjectURL(blob);
