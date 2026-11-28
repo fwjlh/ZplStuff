@@ -328,6 +328,46 @@ public sealed class LabelaryVerifierTests
         Assert.Contains("height", exception.Message);
     }
 
+
+    [Theory]
+    [InlineData(0, "/labels/4x6/0")]
+    [InlineData(1, "/labels/4x6/1")]
+    [InlineData(9, "/labels/4x6/9")]
+    public async Task Verify_LabelIndexRequestsTheSelectedLabel(int labelIndex, string expectedPath)
+    {
+        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
+        string? address = null;
+        using var client = new HttpClient(new StubHttpMessageHandler((request, _) =>
+        {
+            address = request.RequestUri?.ToString();
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(png) };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            response.Headers.Add("X-Total-Count", "10");
+            return Task.FromResult(response);
+        }));
+
+        var result = await LabelaryVerifier.VerifyAsync(
+            client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None, labelIndex);
+
+        Assert.Contains(expectedPath, address ?? string.Empty);
+        Assert.Equal(10, result.LabelCount);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(100)]
+    public async Task Verify_InvalidLabelIndexRejectsBeforeNetwork(int labelIndex)
+    {
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+            throw new InvalidOperationException("The network must not be called.")));
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+            LabelaryVerifier.VerifyAsync(
+                client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None, labelIndex));
+
+        Assert.Contains("index", exception.Message);
+    }
+
     private static void WritePngChunkCrc(byte[] png, int chunkOffset, int dataLength)
     {
         var crc = uint.MaxValue;
