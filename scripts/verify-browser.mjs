@@ -51,6 +51,18 @@ for (const required of [
     }
 }
 
+for (const [required, label] of [
+    ["let templateListSequence=0;", "saved-template list sequencing"],
+    ["let versionLoadSequence=0;", "template-version sequencing"],
+    ["let templateLoadSequence=0;", "template-definition sequencing"],
+    ["sequence!==versionLoadSequence", "stale template-version response rejection"],
+    ["sequence!==templateLoadSequence", "stale template-definition response rejection"]
+]) {
+    if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes(required)) {
+        errors.push("templates.js is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
