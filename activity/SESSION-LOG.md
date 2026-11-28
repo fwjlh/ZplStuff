@@ -1149,3 +1149,13 @@
 - Updated the roadmap and parser guide. National remapping sets CI0-12 and Asian conversion-table encodings remain unsupported pending authoritative mapping tables and fixtures.
 - Commits: `6f00a817667f401b3a1e0ab3fa18d32b4964d1db`, `12b5e9304b42cbb2edcb900f6a41df0192a5e9e3`, `8e85b29f9226169a20454b553a91d945dd6c6235`.
 - Tests remain unexecuted because the .NET 10 SDK is unavailable in this environment.
+
+
+## Zebra national character-set replacement mappings — 2026-11-28
+
+- Consulted Zebra's official Programming Guide international-character-set table (page 135). Added the documented replacement characters at byte positions 23, 30, 40, 5B, 5C, 5D, 5E, 60, 7B, 7C, 7D and 7E for every `^CI0` through `^CI12` mode.
+- Other bytes in those modes continue through the Zebra CP850 table. Custom `^CI` source/destination remapping pairs are detected and reported inconclusive instead of silently ignored.
+- Added table-driven expected-value tests for all 13 national sets, a non-ASCII CP850 extended byte under a national set, and a custom-remap limitation.
+- Updated the roadmap and parser guide with the exact support boundary and official PDF reference.
+- Commits: `2837885576c2ced4d57d19006ee5fe55ca94f058`, `cf15b3a14d322e2bf3dda966c8b490770deb1bd8`, `f84d42a7bb64f0cedd02ea365c0b1e136edaca39`.
+- Tests remain unexecuted in this environment.
