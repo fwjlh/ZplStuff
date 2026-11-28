@@ -155,7 +155,7 @@ function displayLabelaryImage(result){
  document.querySelector("#label-position").textContent="Label "+(labelaryLabelIndex+1)+" of "+labelaryLabelCount+" · Labelary";
  document.querySelector("#previous-label").disabled=labelaryLabelIndex===0;
  document.querySelector("#next-label").disabled=labelaryLabelIndex>=labelaryLabelCount-1;
- void proofreadCurrentLabel();
+ void proofreadAllLabelary();
 }
 function showError(message,diagnostics=[]){
  setOutputActionsEnabled(false);
@@ -240,6 +240,66 @@ async function proofreadCurrentLabel(){
  const imageBase64=currentImageBase64();
  const labelIndex=labelaryLabelIndex;
  return proofreadImage(imageBase64,renderedZplSource,labelIndex,"Label "+(labelIndex+1)+" PNG");
+}
+async function proofreadAllLabelary(){
+ const sourceSnapshot=renderedZplSource;
+ const pageCount=labelaryLabelCount;
+ const requestGeneration=++proofreadGeneration;
+ proofreadButton.disabled=true;
+ proofreadPanel.hidden=false;
+ proofreadResults.replaceChildren();
+ const totals={expectedCount:0,matchedCount:0,missingCount:0,unexpectedCount:0,inconclusiveCount:0,findings:[]};
+ let hasBarcodeFields=false;
+ try{
+  for(let index=0;index<pageCount;index++){
+   if(requestGeneration!==proofreadGeneration)return;
+   proofreadSummary.textContent="Checking Labelary page "+(index+1)+" of "+pageCount+"…";
+   try{
+    const imageBase64=await requestLabelaryImage(index);
+    const report=await requestBarcodeReport(imageBase64,sourceSnapshot,index);
+    totals.expectedCount+=report.expectedCount;
+    totals.matchedCount+=report.matchedCount;
+    totals.missingCount+=report.missingCount;
+    totals.unexpectedCount+=report.unexpectedCount;
+    totals.inconclusiveCount+=report.inconclusiveCount;
+    hasBarcodeFields=hasBarcodeFields||report.expectedCount>0;
+    totals.findings.push(...report.findings.map(finding=>({
+     ...finding,
+     format:"Label "+(index+1)+" · "+finding.format
+    })));
+   }catch(error){
+    totals.inconclusiveCount++;
+    totals.findings.push({
+     status:"inconclusive",
+     format:"Label "+(index+1)+" · Labelary",
+     value:"",
+     message:error.message
+    });
+   }
+  }
+  if(requestGeneration!==proofreadGeneration)return;
+  totals.verdict=totals.missingCount||totals.unexpectedCount
+   ?"failed"
+   :totals.inconclusiveCount
+    ?"inconclusive"
+    :hasBarcodeFields
+     ?"passed"
+     :"no-barcodes";
+  renderProofreadReport(totals,"All "+pageCount+" Labelary labels");
+ }finally{
+  if(requestGeneration===proofreadGeneration)
+   proofreadButton.disabled=false;
+ }
+}
+async function requestLabelaryImage(labelIndex){
+ const response=await fetch("/api/verification/labelary?labelIndex="+labelIndex,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(currentRequest())
+ });
+ const result=await response.json();
+ if(!response.ok)throw new Error(result.error||"Labelary could not render label "+(labelIndex+1)+".");
+ return result.imageBase64;
 }
 async function proofreadAllLabels(){
  const images=[...renderedImages];
@@ -497,7 +557,7 @@ verifyButton.addEventListener("click",verifyWithLabelary);
 exportPngButton.addEventListener("click",exportPng);
 exportJpgButton.addEventListener("click",()=>{void exportJpg();});
 proofreadButton.addEventListener("click",()=>{
- if(renderModeInput.value==="labelary")void proofreadCurrentLabel();
+ if(renderModeInput.value==="labelary")void proofreadAllLabelary();
  else void proofreadAllLabels();
 });
 document.querySelector("#previous-label").addEventListener("click",()=>changeLabel(-1));
