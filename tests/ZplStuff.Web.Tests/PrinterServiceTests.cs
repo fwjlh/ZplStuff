@@ -91,6 +91,28 @@ public sealed class PrinterServiceTests
     }
 
     [Fact]
+    public async Task IdentifyZebraAsync_ReportsNoResponseWhenPeerClosesConnection()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var peerTask = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            await using var stream = client.GetStream();
+            var buffer = new byte[128];
+            while (await stream.ReadAsync(buffer) > 0 && !buffer.AsSpan().Contains((byte)'\\n')) { }
+        });
+
+        var result = await service.IdentifyZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("no-response", result.Outcome);
+        Assert.Null(result.ProductName);
+    }
+    [Fact]
     public async Task IdentifyZebraAsync_RejectsOversizedResponseWithoutTruncatingIdentity()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
