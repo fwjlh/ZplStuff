@@ -161,28 +161,37 @@ public sealed partial class PrinterService(
         string setting,
         CancellationToken cancellationToken)
     {
-        using var client = new TcpClient { NoDelay = true };
-        await client.ConnectAsync(profile.Host, profile.Port, cancellationToken);
-        await using var stream = client.GetStream();
-        var command = Encoding.ASCII.GetBytes("! U1 getvar \"" + setting + "\"\r\n");
-        await stream.WriteAsync(command, cancellationToken);
-        await stream.FlushAsync(cancellationToken);
-
-        var response = new byte[512];
-        var length = 0;
-        while (length < response.Length)
+        using var responseTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        responseTimeout.CancelAfter(TimeSpan.FromSeconds(2));
+        try
         {
-            var read = await stream.ReadAsync(response.AsMemory(length, 1), cancellationToken);
-            if (read == 0 || response[length] == (byte)'\n')
-                break;
-            length += read;
+            using var client = new TcpClient { NoDelay = true };
+            await client.ConnectAsync(profile.Host, profile.Port, responseTimeout.Token);
+            await using var stream = client.GetStream();
+            var command = Encoding.ASCII.GetBytes("! U1 getvar \"" + setting + "\"\r\n");
+            await stream.WriteAsync(command, responseTimeout.Token);
+            await stream.FlushAsync(responseTimeout.Token);
+
+            var response = new byte[512];
+            var length = 0;
+            while (length < response.Length)
+            {
+                var read = await stream.ReadAsync(response.AsMemory(length, 1), responseTimeout.Token);
+                if (read == 0 || response[length] == (byte)'\n')
+                    break;
+                length += read;
+            }
+
+            if (length == response.Length)
+                return (null, true);
+
+            var value = Encoding.ASCII.GetString(response, 0, length).Trim();
+            return (value.Length == 0 ? null : value, false);
         }
-
-        if (length == response.Length)
-            return (null, true);
-
-        var value = Encoding.ASCII.GetString(response, 0, length).Trim();
-        return (value.Length == 0 ? null : value, false);
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return (null, false);
+        }
     }
 
     private static string? UnquoteSgdValue(string? value)
