@@ -65,6 +65,7 @@ public static class LabelaryVerifier
 
         var offset = PngSignature.Length;
         var firstChunk = true;
+        var hasImageData = false;
         while (offset <= image.Length - 12)
         {
             var chunkLength = BinaryPrimitives.ReadUInt32BigEndian(image.Slice(offset, 4));
@@ -88,9 +89,12 @@ public static class LabelaryVerifier
                 firstChunk = false;
             }
 
+            if (type.SequenceEqual("IDAT"u8))
+                hasImageData = true;
+
             offset += length + 12;
             if (type.SequenceEqual("IEND"u8))
-                return length == 0 && offset == image.Length;
+                return length == 0 && hasImageData && offset == image.Length;
         }
 
         return false;
