@@ -301,6 +301,51 @@ main {
   opacity:.35;
   cursor:default
 }
+.diagnostics-panel {
+  border-top:1px solid #29354d;
+  background:#111a2c;
+  max-height:150px;
+  overflow:auto
+}
+.diagnostics-panel summary {
+  padding:9px 14px;
+  color:#cbd5e1;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  list-style-position:inside
+}
+.diagnostics-panel summary small {
+  margin-left:8px;
+  color:#8293b1;
+  font-weight:500
+}
+.diagnostic-results {
+  display:grid;
+  gap:5px;
+  padding:0 10px 10px
+}
+.diagnostic-item {
+  width:100%;
+  padding:7px 9px;
+  border-radius:5px;
+  text-align:left;
+  font:11px/1.5 Consolas,monospace;
+  overflow-wrap:anywhere
+}
+.diagnostic-item.error {
+  border-color:#8b3b4a;
+  background:#351b2a;
+  color:#fecaca
+}
+.diagnostic-item.warning {
+  border-color:#806b35;
+  background:#302a1b;
+  color:#fde68a
+}
+.diagnostic-item:hover {
+  filter:brightness(1.2)
+}
 .foot {
   height:36px;
   display:flex;
