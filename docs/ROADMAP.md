@@ -8,7 +8,7 @@
 - [x] Editor keyboard shortcuts for open, save and preview.
 - [x] Debounced live preview with stale-request cancellation, duplicate-timer prevention and accessible status announcements.
 - [x] Safe ZPL file loading with size limits, read-error handling and stale-reader cancellation; verification flushes a pending preview instead of cancelling itself.
-- [x] Ignore stale saved-template, version-list and template-load responses when users change selections quickly.
+- [x] Ignore stale saved-template, version-list, template-load, restore and delete responses when users change selections quickly.
 - [x] Discard stale database query, first-row preview and batch results when the query, profile or label source changes.
 - [x] Ignore stale database and printer profile-list responses after overlapping save, delete, unlock or refresh operations.
 - [x] Health and local render endpoints with empty/null-source validation handled as client errors.
