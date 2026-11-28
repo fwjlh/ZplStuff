@@ -19,6 +19,7 @@ public static class ZplInspector
         var hasEnd = tokenization.Commands.Any(IsFormatEnd);
         var diagnostics = tokenization.Diagnostics
             .Concat(ZplStructureAnalyzer.Analyze(tokenization.Commands))
+            .Concat(ZplParameterAnalyzer.Analyze(zpl!, tokenization.Commands))
             .ToList();
         var warnings = diagnostics.Select(diagnostic => diagnostic.Message).Distinct().ToList();
 
