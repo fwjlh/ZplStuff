@@ -46,7 +46,7 @@ public static class ZplBarcodeExpectationExtractor
                 continue;
             }
 
-            expectations.Add(ReadBarcodeField(zpl, commands, index));
+            expectations.Add(ReadBarcodeField(selectedLabel, commands, index));
         }
 
         return expectations;
