@@ -7,6 +7,8 @@
 ## Foundation
 - [x] .NET 10 ASP.NET Core host and solution.
 - [x] Split-pane ZPL editor and local PNG preview.
+- [x] Export the selected rendered label as PNG or JPEG.
+- [x] Add local ZXing.Net barcode proof-reading for the selected rendered image.
 - [x] Width, height and DPI controls.
 - [x] Open local ZPL and save .zpl.
 - [x] Editor keyboard shortcuts for open, save and preview.
@@ -21,7 +23,7 @@
 - [x] Add direct structural-analyzer regressions and endpoint-route registration coverage alongside service-level unit tests.
 - [x] Add HTTP integration coverage for health, render, template lifecycle and processing, Labelary success/failure/timeout, database profile workflows and validation, printer profiles, Excel rejection and printer test-print validation.
 - [x] Generate a Cobertura line/branch coverage summary after the full test run and list uncovered lines/partial branches without excluding application code.
-- [ ] Run restore, build and all tests on .NET 10; measure line/branch coverage, close remaining uncovered paths and verify golden images.
+- [ ] Run restore, build and all tests on .NET 10; measure line/branch coverage, close remaining uncovered paths and verify golden images, including the new barcode decoder.
 
 ## ZPL correctness
 - [x] Multi-label rendering and Previous/Next navigation.
