@@ -487,3 +487,10 @@
 - Added a focused tokenizer regression test covering Windows CRLF input and a supplementary Unicode character inside field data.
 - Pinned the public coordinate contract: offsets count UTF-16 code units, while line and column positions remain one-based and the field terminator retains its exact position after the surrogate pair.
 - Test is committed but NOT RUN because the .NET 10 SDK is unavailable in this environment.
+
+
+## Editor preview request workflow — 2026-11-28
+
+- Debounced source-editor preview requests by 180 ms so normal typing no longer starts a render for every keystroke.
+- On each edit, immediately cancels any in-flight local render and external Labelary verification, updates the line count, and marks the preview as pending. This prevents a slower response for old source from replacing the current edit.
+- Explicit sample loading and file opening continue to request an immediate preview. Browser integration checks and runtime behaviour still need execution in a browser.
