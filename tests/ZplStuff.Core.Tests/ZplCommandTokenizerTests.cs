@@ -116,6 +116,27 @@ public sealed class ZplCommandTokenizerTests
     }
 
     [Fact]
+    public void Tokenize_ControlPrefixCc_DoesNotChangeCommandPrefix()
+    {
+        var result = ZplCommandTokenizer.Tokenize("^XA~CC!^FO10,10^FS^XZ");
+
+        Assert.Equal(["XA", "CC", "FO", "FS", "XZ"], result.Commands.Select(command => command.Code));
+        Assert.Equal('~', result.Commands[1].Introducer);
+        Assert.Equal('^', result.Commands[2].Introducer);
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
+    public void Tokenize_CommandPrefixCt_DoesNotChangeControlPrefix()
+    {
+        var result = ZplCommandTokenizer.Tokenize("^XA^CT#~HS^XZ");
+
+        Assert.Equal(["XA", "CT", "HS", "XZ"], result.Commands.Select(command => command.Code));
+        Assert.Equal('~', result.Commands[2].Introducer);
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
     public void Tokenize_CustomControlPrefix_IsUsedAfterCt()
     {
         var result = ZplCommandTokenizer.Tokenize("^XA^CT# #DG");
