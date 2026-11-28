@@ -1029,4 +1029,4 @@
 - Extended loopback-only middleware to validate browser `Origin` values and reject non-loopback origins, including opaque `null` origins.
 - Rejects `Sec-Fetch-Site: cross-site` and other non-same-origin/non-`none` fetch contexts, reducing the risk of hostile websites triggering local actions such as printer test sends through a user's browser.
 - Preserves requests without an Origin header for local command-line/non-browser clients, while still enforcing Host and remote-address loopback checks.
-- Added middleware regression cases for hostile/opaque origins, loopback origins and cross-site Fetch Metadata. Tests are authored but not executed here.
+- Added middleware regression cases for hostile/opaque origins, loopback origins and cross-site Fetch Metadata, plus static-verifier assertions that guard the middleware checks. Tests/verifier are authored but not executed here.
