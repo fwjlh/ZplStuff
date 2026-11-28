@@ -97,6 +97,8 @@ public static class ZplBarcodeExpectationExtractor
                 return new ZplBarcodeExpectation(barcode.Code, null, "Field terminator ^FS is missing.");
 
             var value = zpl[(command.Offset + 3)..terminator.Offset];
+            if (barcode.Code == "BC" && ContainsCode128Control(value))
+                return new ZplBarcodeExpectation(barcode.Code, null, "Code 128 field uses subset or function control codes.");
             return new ZplBarcodeExpectation(barcode.Code, NormalizeFieldValue(barcode.Code, value), null);
         }
 
@@ -108,13 +110,15 @@ public static class ZplBarcodeExpectationExtractor
         int barcodeIndex,
         int fieldIndex)
     {
-        for (var index = barcodeIndex + 1; index < fieldIndex; index++)
+        for (var index = fieldIndex - 1; index > 0; index--)
         {
+            if (commands[index].Code is "FS" or "XA" or "XZ")
+                return false;
             if (commands[index].Code == "FH")
                 return true;
         }
 
-        return false;
+        return commands.Take(fieldIndex).Any(command => command.Code == "FH");
     }
 
     private static ZplCommandToken? FindFieldTerminator(
@@ -132,9 +136,53 @@ public static class ZplBarcodeExpectationExtractor
 
     private static string NormalizeFieldValue(string barcodeCommand, string value)
     {
-        if (barcodeCommand == "BQ" && value.StartsWith("LA,", StringComparison.Ordinal))
+        if (barcodeCommand == "BQ" && IsQrModePrefix(value))
             return value[3..];
+        if (barcodeCommand is "B8" or "BE" or "BU")
+            return AppendCalculatedCheckDigit(barcodeCommand, value);
 
         return value;
+    }
+
+    private static bool IsQrModePrefix(string value) =>
+        value.Length >= 3
+        && value[1] == 'A'
+        && value[2] == ','
+        && value[0] is 'L' or 'M' or 'Q' or 'H';
+
+    private static string AppendCalculatedCheckDigit(string command, string value)
+    {
+        var baseLength = command switch
+        {
+            "B8" => 7,
+            "BE" => 12,
+            "BU" => 11,
+            _ => 0
+        };
+        if (value.Length != baseLength || value.Any(character => !char.IsAsciiDigit(character)))
+            return value;
+
+        var sum = 0;
+        for (var index = value.Length - 1; index >= 0; index--)
+        {
+            var distanceFromRight = value.Length - 1 - index;
+            var weight = distanceFromRight % 2 == 0 ? 3 : 1;
+            sum += (value[index] - '0') * weight;
+        }
+
+        var checkDigit = (10 - sum % 10) % 10;
+        return string.Concat(value, checkDigit.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    private static bool ContainsCode128Control(string value)
+    {
+        for (var index = 0; index < value.Length - 1; index++)
+        {
+            if (value[index] == '>' && (value[index + 1] == ':' || value[index + 1] == ';'
+                || char.IsAsciiDigit(value[index + 1])))
+                return true;
+        }
+
+        return false;
     }
 }
