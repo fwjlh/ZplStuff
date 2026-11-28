@@ -1,0 +1,76 @@
+using Xunit;
+
+namespace ZplStuff.Core.Tests;
+
+public sealed class ZplBarcodeExpectationExtractorTests
+{
+    [Fact]
+    public void Extract_Code128Field_ReturnsExpectedValue()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^FO20,20^BCN,100,Y,N,N^FDABC123^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Equal("BC", expectation.Command);
+        Assert.Equal("ABC123", expectation.Value);
+        Assert.Null(expectation.Limitation);
+    }
+
+    [Fact]
+    public void Extract_QrField_RemovesQrErrorCorrectionPrefix()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^FO20,20^BQ,2,10^FDLA,HELLO123^FS^XZ");
+
+        Assert.Equal("HELLO123", Assert.Single(result).Value);
+    }
+
+    [Fact]
+    public void Extract_MultipleBarcodes_ReturnsEachExpectedValue()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BCN,100,Y,N,N^FDONE^FS^FO10,150^BQN,2,5^FDLA,TWO^FS^XZ");
+
+        Assert.Equal(["ONE", "TWO"], result.Select(item => item.Value));
+    }
+
+    [Fact]
+    public void Extract_HexadecimalFieldEncoding_ReportsLimitation()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BCN,100,Y,N,N^FH_^FDABC_2D123^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("^FH", expectation.Limitation);
+    }
+
+    [Fact]
+    public void Extract_VariableFieldData_ReportsLimitation()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BCN,100,Y,N,N^FVORDER^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("^FV", expectation.Limitation);
+    }
+
+    [Fact]
+    public void Extract_BarcodeWithoutData_ReportsLimitation()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract("^XA^BCN,100,Y,N,N^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.NotNull(expectation.Limitation);
+    }
+
+    [Fact]
+    public void Extract_NoBarcodeCommands_ReturnsEmpty()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract("^XA^FO10,10^FDPLAIN TEXT^FS^XZ");
+
+        Assert.Empty(result);
+    }
+}
