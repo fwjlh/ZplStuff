@@ -902,3 +902,13 @@
 - Re-read the current recursive Git tree on main after the UPC-E, ^FH and Code 128 changes. Confirmed 112 tracked files, no GitHub Actions workflow files, and no source/test file above 25 KB. The largest source/test files remain `templates.js` (21,023 bytes), `data-sources.js` (20,622 bytes) and `EndpointIntegrationTests.cs` (20,089 bytes). The activity log is the only tracked file above 25 KB by design.
 - Current verified tree head before this log entry: 0a0827a52466bee2e1328fc8501da87eb65f1de5.
 - No build/test result is inferred from this tree inspection.
+
+
+## Whole-job Labelary barcode proof-reading — 2026-11-28
+
+- Extended automatic barcode proof-reading in Labelary mode from only the displayed page to every page in the multi-label job. Each page is rendered at its own Labelary page index, scanned by the existing local ZXing endpoint, and compared against the matching label's ZPL fields.
+- Aggregated matched, missing, unexpected and inconclusive counts into one report, with each finding tagged by its label number. Per-page render/scan errors are surfaced as inconclusive findings rather than silently ignored.
+- Manual proof-read now repeats the whole Labelary job, matching local-renderer behaviour. Removed the superseded selected-page-only helper.
+- Added browser-verifier source guards for whole-job Labelary iteration, per-page Labelary requests and aggregate reporting.
+- Commits: UI implementation `59919f7dc6af04a4815ec164efc73a019e520d11`; verifier `32b6895ee0175fc71a7d7ac198f969165a48eac9`; dead-code cleanup `4402cb1b8d7a360edf941aee8e1719d8d8a4d18c`.
+- Verification: source changes and repository writes confirmed. Node browser verifier, .NET restore/build/xUnit and coverage have NOT been run; the current execution environment still has no repository checkout/.NET 10 SDK. Do not treat this as runtime-verified.
