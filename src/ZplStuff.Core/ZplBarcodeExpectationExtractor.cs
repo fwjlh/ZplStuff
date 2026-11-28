@@ -269,10 +269,14 @@ public static class ZplBarcodeExpectationExtractor
         var bytes = new List<byte>();
         for (var index = 0; index < value.Length; index++)
         {
-            if (value[index] == indicator
-                && index + 2 < value.Length
-                && TryReadHexByte(value, index + 1, out var decodedByte))
+            if (value[index] == indicator)
             {
+                if (index + 2 >= value.Length)
+                    return new FieldValueResult(null, "The ^FH field ends with an incomplete hexadecimal escape.");
+
+                if (!TryReadHexByte(value, index + 1, out var decodedByte))
+                    return new FieldValueResult(null, "The ^FH field contains a malformed hexadecimal escape.");
+
                 bytes.Add(decodedByte);
                 index += 2;
                 continue;
