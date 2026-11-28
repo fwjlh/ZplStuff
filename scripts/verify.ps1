@@ -21,6 +21,8 @@ if ($LASTEXITCODE -ne 0) { throw "Browser source verification failed." }
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
 & node (Join-Path $PSScriptRoot "verify-licenses.mjs")
 if ($LASTEXITCODE -ne 0) { throw "Third-party licence audit failed." }
+& node (Join-Path $PSScriptRoot "collect-licenses.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Third-party licence collection failed." }
 
 & dotnet build $solution --no-restore
 if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
