@@ -450,3 +450,11 @@
 - Documented current support for standard and configurable delimiters, opaque field payloads, source coordinates and malformed-input diagnostics.
 - Recorded the next conformance stages: a versioned fixture corpus, command-specific grammar, structured diagnostics and golden-image comparison.
 - Linked the guide from README to prevent the initial tokenizer from being mistaken for a complete ZPL parser.
+
+
+## Structured ZPL diagnostics and active format delimiters — 2026-11-28
+
+- Replaced free-form tokenizer diagnostic strings with structured diagnostics carrying stable codes (ZPL001/ZPL002), severity, zero-based UTF-16 source offsets and one-based line/column coordinates.
+- Added an explicit token flag distinguishing format-command prefixes from control-command prefixes. The format inspector now recognizes ^XA/^XZ after a ^CC delimiter change rather than hard-coding the original caret.
+- Updated tests to assert diagnostic codes, severity and exact source spans, and added custom-prefix format-boundary cases, including a check that a control command named XA is not mistaken for a format start.
+- Updated the parsing guide to describe the structured diagnostic contract. The .NET SDK is unavailable here, so compilation and xUnit execution remain unverified.
