@@ -16,7 +16,7 @@ public sealed class BarcodeProofreadComparatorTests
         };
         var detected = new[]
         {
-            new DetectedBarcode("CODE_128", "ABC123", new BarcodeImageLocation(12, 24, 180, 42)),
+            new DetectedBarcode("CODE_128", "ABC123", new BarcodeImageLocation(12, 24, 180, 42, 800, 600)),
             new DetectedBarcode("QR_CODE", "QR456")
         };
 
