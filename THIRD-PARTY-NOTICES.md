@@ -31,6 +31,20 @@ The tables below list direct package references. This is not yet the complete tr
 |---|---|---|---|
 | `ZplGS.ttf` | BinaryKits.Zpl.Viewer 1.3.1 embedded resource | MIT repository licence | The upstream repository has a root MIT licence and no separate font licence file or notice. Preserve the upstream MIT notice; confirm the font's provenance before a production release if the vendor can provide it. |
 
+## Known transitive runtime dependencies
+
+| Package | Version | Licence | Scope |
+|---|---:|---|---|
+| BinaryKits.Zpl.Label | 3.3.1 | MIT | ZPL element model and image conversion; dependency of BinaryKits.Zpl.Viewer |
+| SkiaSharp.HarfBuzz | 3.119.1 | MIT | Text shaping for the local renderer |
+| SkiaSharp | 3.119.1 | MIT | 2D rendering engine |
+| ZXing.Net | 0.16.11 | Apache-2.0 | Barcode decoding engine |
+| HarfBuzzSharp | 8.3.1.2 | MIT | Text shaping engine |
+| SkiaSharp.NativeAssets.Linux.NoDependencies | 3.119.1 | MIT | Linux native Skia runtime asset |
+| HarfBuzzSharp.NativeAssets.Linux | 8.3.1.2 | MIT | Linux native HarfBuzz runtime asset |
+
+These are known renderer/scanner transitive dependencies, not a complete resolved inventory. The committed lock files and automated audit must supply the authoritative final list for each target platform.
+
 ## Known transitive dependency requiring release review
 
 | Package | Current resolved version previously reported | Licence position | Release status |
