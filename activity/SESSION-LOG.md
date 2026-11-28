@@ -566,3 +566,9 @@
 
 - Updated the render entry point to cancel any queued typing debounce before starting an immediate preview. Pressing the preview shortcut, changing label dimensions, or loading a sample while a debounce is pending no longer causes a second redundant request 180 ms later.
 - This keeps the editor's immediate actions immediate and avoids unnecessary local rendering work. Browser interaction checks remain pending.
+
+## Reject stale template-variable detection results — 2026-11-28
+
+- Variable detection now captures the exact editor source sent to the API and compares it with the current source before modifying the sample-data JSON.
+- If the user edits the ZPL while detection is in flight, the response is discarded with a clear prompt to rerun detection. This prevents an old response from silently adding variables from a previous editor state.
+- The request payload uses the captured source snapshot, ensuring the comparison corresponds exactly to what the server inspected.
