@@ -2,7 +2,7 @@
 
 Updated: 2026-11-28
 
-Latest implementation/log commit: `eae4712e2fb2915faf8fc0f1e02fe13d7f0dede2`
+Latest implementation/log commit: `ca1341b34e53c50b8986d8838841abb3edb35ec0`
 
 ## Active repository
 
@@ -26,12 +26,12 @@ Latest implementation/log commit: `eae4712e2fb2915faf8fc0f1e02fe13d7f0dede2`
 - Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A, UPC-E and Data Matrix command mappings.
 - QR mode prefixes and generated EAN-8/EAN-13/UPC-A check digits are normalized.
 - Valid `^B9` UPC-E fields use Zebra's ten-digit full manufacturer/product payload; the four documented zero-suppression cases and UPC-A-derived check digit are normalized to the eight-digit UPC-E value returned by ZXing.
-- Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. Dynamic `^FV`, `^FH` hexadecimal data, Code 128 subset/function control sequences and unimplemented barcode commands also remain inconclusive rather than false failures.
+- Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators; non-ASCII bytes remain inconclusive until `^CI` code-page handling is implemented. Dynamic `^FV`, Code 128 subset/function control sequences and unimplemented barcode commands also remain inconclusive rather than false failures.
 - Image decoding checks encoded byte length and image dimensions before bitmap allocation.
 
 ## Tests added (not yet executed)
 
-- Core tests for ZPL barcode extraction, QR mode handling, GTIN check digits, unsupported formats, dynamic/hex fields, and multi-label selection.
+- Core tests for ZPL barcode extraction, QR mode handling, GTIN/UPC-E check digits, ASCII `^FH` decoding and custom indicators, unsupported formats, dynamic fields, and multi-label selection.
 - Web tests for pass/fail/inconclusive comparison, duplicate values, wrong symbology and unexpected barcodes.
 - Scanner tests for invalid input, oversize images, text-only labels, rendered Code 128 PNG and JPEG decoding.
 - Endpoint tests for a rendered Code 128 pass, content mismatch and selected-label handling in multi-label jobs.
