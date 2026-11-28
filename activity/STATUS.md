@@ -112,3 +112,13 @@ Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
 - Physical print quality validation requires representative printers, media, ribbons and scanner hardware; image decoding is not a substitute.
 - Cross-platform published-output validation requires Windows, Linux and macOS test hosts. USB and Windows spooler adapters also require appropriate OS/device test environments.
 - Hosted multi-user deployment remains blocked until a concrete authentication provider, authorization model, HTTPS termination and deployment boundary are selected and tested. The current host intentionally remains loopback-only.
+
+
+## Strict UTF-16 barcode expectation decoding — 2026-11-28
+
+- Extended static `^FH` barcode expectation decoding to Zebra `^CI29` (UTF-16 big-endian) and `^CI30` (UTF-16 little-endian), using strict .NET Unicode decoders without BOM assumptions.
+- Odd byte counts, invalid UTF-16 sequences and unpaired surrogates remain inconclusive. The decoder does not use a host default encoding. Existing national remapping and Asian encodings remain unsupported until authoritative conversion-table mappings and fixtures are available.
+- Added regression coverage for both endian modes, valid ASCII payloads represented as UTF-16 bytes, odd byte counts and invalid surrogate sequences.
+- Official command reference: https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-ci.html
+- Implementation commits: `ea9bb1d9979390a60d3a14d475800cc02b5f4dfe`, `4bf2bc90e520d5fddea9219a3f686f88998f522b`; tests: `44e89977b2228de546f942b5bccab0347dd5bf16`, `fcff441c47d3395d7a37519fdf522746f166aa53`.
+- Tests have not been executed in this environment.
