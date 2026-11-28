@@ -258,11 +258,11 @@ public sealed class EndpointIntegrationTests
             new { template, values, widthInches = 0, heightInches = 1, dpi = 203 });
         Assert.Equal(HttpStatusCode.BadRequest, invalidPreview.StatusCode);
 
-        var rows = new[]
-        {
-            (IReadOnlyDictionary<string, string?>)new Dictionary<string, string?> { ["Name"] = "One" },
+        IReadOnlyList<IReadOnlyDictionary<string, string?>> rows =
+        [
+            new Dictionary<string, string?> { ["Name"] = "One" },
             new Dictionary<string, string?> { ["Name"] = "Two" }
-        };
+        ];
         using var batch = await host.Client.PostAsJsonAsync(
             "/api/templates/batch", new { template, rows });
         Assert.Equal(HttpStatusCode.OK, batch.StatusCode);
@@ -273,7 +273,7 @@ public sealed class EndpointIntegrationTests
     {
         await using var host = await TestHost.CreateAsync();
         using var multipart = new MultipartFormDataContent();
-        var workbook = new ByteArrayContent([1, 2, 3, 4, 5, 6, 7, 8]);
+        var workbook = new ByteArrayContent(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 });
         multipart.Add(workbook, "file", "invalid.xlsx");
         using var excel = await host.Client.PostAsync("/api/data/excel", multipart);
         Assert.Equal(HttpStatusCode.BadRequest, excel.StatusCode);
