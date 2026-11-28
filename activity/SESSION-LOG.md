@@ -973,3 +973,11 @@
 - Updated rendering documentation to explain the conservative handling.
 - Commits: extractor `29e29f107c1040784e2a2b6acea04ec75fd4f6fa`; tests `8adb36d0d5d1ab2b831f945b47f925c92d06322c`; docs `fdde22ed6c0a37a45f0a566d0b2010ed4a77c42f`.
 - Verification: source changes and repository writes inspected. .NET build and automated tests were not run; this work is recorded as unverified rather than passing.
+
+
+## More actionable proof-read findings — 2026-11-28
+
+- Expected-barcode findings now identify the ordinal ZPL barcode field, e.g. `ZPL barcode field #2`, for matched, missing and inconclusive results. This gives users a direct starting point when a label contains several barcodes.
+- Added comparator regression tests for field numbering on missing and inconclusive findings; updated rendering documentation.
+- Commits: comparator `12f9918939a5b8bfee3715c995f9e5fadc86f86e`; tests `5b113432cc4a3111e91e7faa16b416360ff80b5b`; docs `3c7b4eb64e9c11de45198019e5dbbb06f68d792b`.
+- Verification: source-level review and GitHub writes only. Build/tests remain unexecuted by current agreement; no passing result is claimed.
