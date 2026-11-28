@@ -93,3 +93,22 @@ Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
 - Updated the lexical-analysis guide to distinguish binary framing safety from full graphic semantic validation.
 - Commits: `4155b9e0b391cd2d14a8def42493708bb847158e` (implementation), `98ff457d1938e7234aaa9b0613417b303edbf55e` (tests).
 - Tests have not been executed; this change is source-reviewed only.
+
+
+## Read-only Zebra printer inspection — 2026-11-28
+
+- Added an opt-in inspection endpoint and browser action that issues two separate SGD GET requests over separate TCP connections: `device.host_identification` and `zpl.system_status`.
+- The model-identification response is accepted only when it matches the documented five-field shape (model, firmware, dots/mm, memory, options). Unsupported or malformed responses are not guessed. The system-status value is returned raw because firmware flag meanings and availability vary; the UI does not turn it into an oversimplified ready/not-ready claim.
+- Each response is limited to 512 bytes, and the complete inspection has a five-second timeout. No `setvar`, `do`, ZPL format, print request or configuration change is sent.
+- Added loopback TCP regression tests for the exact two commands, valid model/firmware/status response, unsupported settings and oversized identity responses; added route and browser static-verifier assertions.
+- Official sources: Zebra `device.host_identification`, `zpl.system_status` and SGD firmware support documentation (linked in `docs/PRINTERS.md`).
+- Implementation commits include `1cf2413a5ef3abcb355cd3bc268441e19e0a6c42`, `ad75d05fe42ac11d74a9b015185a1d15361b564e`, `55014a9fe3607aaba1b3147ac07a1741a4395c3d`; regression coverage is in `1238f2cd323e6799924d2a786796539a49717db5` and `17dd8d4e475d7adc3563d91ed98cd7e8a65e52f0`.
+- Tests and browser verifier are authored but not executed in this environment. No printer hardware was available for physical validation.
+
+## Outstanding external verification and hardware dependencies
+
+- .NET 10 restore/build/test and coverage must be run on a machine with the .NET 10 SDK; this environment cannot verify C# compilation or xUnit execution.
+- Genuine printer-originated ZPL capture fixtures require access to named printer models and firmware, plus permission to capture their output. Hand-authored samples remain labelled as such.
+- Physical print quality validation requires representative printers, media, ribbons and scanner hardware; image decoding is not a substitute.
+- Cross-platform published-output validation requires Windows, Linux and macOS test hosts. USB and Windows spooler adapters also require appropriate OS/device test environments.
+- Hosted multi-user deployment remains blocked until a concrete authentication provider, authorization model, HTTPS termination and deployment boundary are selected and tested. The current host intentionally remains loopback-only.
