@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Xunit;
 using ZplStuff.Web.Endpoints;
+using ZplStuff.Web.Proofreading;
 
 namespace ZplStuff.Web.Tests;
 
@@ -18,6 +19,7 @@ public sealed class EndpointRouteTests
         app.MapTemplateEndpoints();
         app.MapDatabaseEndpoints();
         app.MapPrinterEndpoints();
+        app.MapBarcodeProofreadEndpoints();
 
         var routes = app.DataSources
             .SelectMany(source => source.Endpoints)
@@ -27,6 +29,7 @@ public sealed class EndpointRouteTests
 
         Assert.Contains("/health", routes);
         Assert.Contains("/api/preview/render", routes);
+        Assert.Contains("/api/preview/proofread", routes);
         Assert.Contains("/api/verification/labelary", routes);
         Assert.Contains("/api/templates/variables", routes);
         Assert.Contains("/api/templates/validate", routes);
