@@ -110,15 +110,18 @@ function currentImageBase64(){
 function selectedLabelIndex(){
  return renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex;
 }
+function clearProofreadExport(){
+ latestProofreadReport=null;
+ latestProofreadDescription="";
+ exportProofreadJsonButton.disabled=true;
+ exportProofreadCsvButton.disabled=true;
+}
 function clearProofread(){
  proofreadGeneration++;
  proofreadPanel.hidden=true;
  proofreadSummary.textContent="";
  proofreadResults.replaceChildren();
- latestProofreadReport=null;
- latestProofreadDescription="";
- exportProofreadJsonButton.disabled=true;
- exportProofreadCsvButton.disabled=true;
+ clearProofreadExport();
  delete proofreadPanel.dataset.verdict;
 }
 function displayRenderedLabel(altText){
@@ -251,6 +254,7 @@ async function proofreadAllLabelary(){
  proofreadButton.disabled=true;
  proofreadPanel.hidden=false;
  proofreadResults.replaceChildren();
+ clearProofreadExport();
  const totals={expectedCount:0,matchedCount:0,missingCount:0,unexpectedCount:0,inconclusiveCount:0,findings:[]};
  let hasBarcodeFields=false;
  try{
@@ -312,6 +316,7 @@ async function proofreadAllLabels(){
  proofreadButton.disabled=true;
  proofreadPanel.hidden=false;
  proofreadResults.replaceChildren();
+ clearProofreadExport();
  const totals={expectedCount:0,matchedCount:0,missingCount:0,unexpectedCount:0,inconclusiveCount:0,findings:[]};
  let hasBarcodeFields=false;
  try{
@@ -361,6 +366,7 @@ async function proofreadImage(imageBase64,zplSource,labelIndex,imageDescription)
  proofreadPanel.hidden=false;
  proofreadSummary.textContent="Scanning "+imageDescription+"…";
  proofreadResults.replaceChildren();
+ clearProofreadExport();
  try{
   const report=await requestBarcodeReport(imageBase64,zplSource,labelIndex);
   if(requestGeneration!==proofreadGeneration)return;
@@ -443,7 +449,8 @@ function exportProofreadCsv(){
  downloadReport("\uFEFF"+csv,"barcode-proofread-report.csv","text/csv;charset=utf-8");
 }
 function csvCell(value){
- const text=String(value);
+ let text=String(value);
+ if(/^[=+@-\\t\\r]/.test(text))text="'"+text;
  return '"'+text.replaceAll('"','""')+'"';
 }
 function downloadReport(content,fileName,contentType){
