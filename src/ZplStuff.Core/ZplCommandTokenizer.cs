@@ -74,6 +74,25 @@ public static class ZplCommandTokenizer
             Advance(source[index + 2], ref line, ref column);
             index += 3;
 
+            if (introducer == commandPrefix && code == "GF"
+                && TrySkipBinaryGraphicPayload(source, ref index, ref line, ref column, out var graphicError))
+            {
+                if (graphicError is not null)
+                {
+                    diagnostics.Add(new ZplDiagnostic(
+                        "ZPL006",
+                        graphicError,
+                        index,
+                        line,
+                        column,
+                        ZplDiagnosticSeverity.Error));
+                    AdvanceToEnd(source, ref index, ref line, ref column);
+                    break;
+                }
+
+                continue;
+            }
+
             if (introducer == commandPrefix && IsFieldPayloadCommand(code))
             {
                 var terminator = string.Concat(commandPrefix, "FS");
@@ -115,6 +134,66 @@ public static class ZplCommandTokenizer
         }
 
         return new ZplTokenization(commands, diagnostics);
+    }
+
+    private static bool TrySkipBinaryGraphicPayload(
+        string source,
+        ref int index,
+        ref int line,
+        ref int column,
+        out string? error)
+    {
+        error = null;
+        var commaOffsets = new int[4];
+        var searchFrom = index;
+        for (var comma = 0; comma < commaOffsets.Length; comma++)
+        {
+            commaOffsets[comma] = source.IndexOf(',', searchFrom);
+            if (commaOffsets[comma] < 0)
+                return false;
+            searchFrom = commaOffsets[comma] + 1;
+        }
+
+        var compression = source[index..commaOffsets[0]].Trim();
+        if (!compression.Equals("B", StringComparison.OrdinalIgnoreCase)
+            && !compression.Equals("C", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        var byteCountText = source[(commaOffsets[0] + 1)..commaOffsets[1]].Trim();
+        if (!int.TryParse(
+                byteCountText,
+                System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out var byteCount)
+            || byteCount is < 1 or > 99999)
+        {
+            error = "Binary ^GF graphic data has an invalid byte count; the remaining source cannot be tokenized safely.";
+            return true;
+        }
+
+        var payloadStart = commaOffsets[3] + 1;
+        if (source.Length - payloadStart < byteCount)
+        {
+            error = "Binary ^GF graphic data is shorter than its declared byte count; the remaining source cannot be tokenized safely.";
+            return true;
+        }
+
+        for (var offset = payloadStart; offset < payloadStart + byteCount; offset++)
+        {
+            if (source[offset] > 0xff)
+            {
+                error = "Binary ^GF payload contains a character outside the single-byte range; byte-accurate tokenization is unavailable.";
+                return true;
+            }
+        }
+
+        while (index < payloadStart + byteCount)
+        {
+            Advance(source[index], ref line, ref column);
+            index++;
+        }
+
+        return true;
     }
 
     private static bool IsFieldPayloadCommand(string code) =>
