@@ -784,3 +784,18 @@
 - Fixed a remote-preview edge case: changing the ZPL source, opening a file, loading the sample or changing label dimensions/DPI now resets the Labelary page index to the first label. This prevents stale page indexes from causing errors when a multi-label job is replaced by a shorter job.
 - Added browser-source assertions for page-index reset after editor and dimension changes.
 - The change is committed with the rest of the direct-to-main work. JavaScript syntax and selector checks are re-run below; browser interaction and .NET integration tests still require execution in the user's .NET 10 environment.
+
+
+## Local label publishing and barcode proof-reading — 2026-11-28
+
+- Confirmed the active target is `fwjlh/ZplStuff`; reviewed its working instructions, recent session log, local renderer, UI, tests and rendering documentation. Reviewed `fwjlh/DocumentBarcodeScanner` to identify its ZXing-based decoding approach. No files were changed in DocumentBarcodeScanner.
+- Added the ZXing.Net SkiaSharp binding to ZplStuff and implemented a local proof-reader for the selected rendered PNG. It supports UPC-A/E, EAN-8/13, Code 39/93/128, ITF, Codabar, QR Code, Data Matrix, PDF417 and Aztec, with image byte/pixel limits and no external image transfer.
+- Added `POST /api/preview/proofread`; mapped the endpoint into the application and added route-registration coverage.
+- Added PNG export and browser-side JPEG export controls for the currently selected preview label. Added a proof-read results panel showing each detected format and decoded value.
+- Added stale-result protection so proof-read results are discarded when the preview changes.
+- Added proof-reader tests for empty data, malformed Base64, non-image bytes, oversized input, text-only labels and a rendered Code 128 barcode. These tests are committed but not executed.
+- Updated rendering documentation, README, roadmap and third-party notices; recorded the architecture decision to reuse ZXing through SkiaSharp without a runtime project dependency on DocumentBarcodeScanner or platform-specific OpenCV.
+- Updated the browser static verification script to check the new controls and export/proof-read behaviour.
+- Verification limitation: Node 22 is available in this environment, but the source files could not be materialised here for execution. The .NET 10 SDK is not installed (`dotnet --version` reports command not found). No JavaScript verifier, restore, build or xUnit tests were run. Do not treat the new implementation as build-verified yet.
+- Commits on `main` (in order): `830f2a3`, `c70674c`, `0f80b1d`, `6bff7c8`, `346c9c2`, `04d36e6`, `e46d5f3`, `ef30c12`, `1579acea`, `39ff5d4`, `b5fc435`, `1962c7e`, `7822ff2`, `f425319`, `f400b4a`, `3bb2e4d`, `94a7f37`.
+- Next: run `dotnet restore`, `dotnet build`, `dotnet test` and `node scripts/verify-browser.mjs` on a .NET 10 machine; fix any compile/test failures; then add expected-barcode comparison against ZPL field data if the first scan workflow is working correctly.
