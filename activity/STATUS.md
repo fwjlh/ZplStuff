@@ -128,3 +128,6 @@ Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
 
 
 - Improved partial-result reliability for Zebra inspection: each SGD query now has its own two-second timeout within a five-second overall ceiling. A silent model-identification query is reported as unavailable while the independent system-status query still runs. Added a loopback TCP regression for this recovery path. The exact raw status payload remains preserved. Tests authored, not executed.
+
+
+- Refined Zebra inspection diagnostics so oversized identity and system-status responses are distinguished, and updated the regression fixture to match Zebra's individually quoted seven-field system-status CSV representation. Raw response framing is preserved verbatim. Commits: `f989cc7c185a634b99045c7027a4504236b00265`, `bf7f545406944299539b120599233d0a000e3d81`.
