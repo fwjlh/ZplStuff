@@ -1124,3 +1124,11 @@
 - A follow-up protocol review found that stripping one outer quote pair from every SGD result could alter the documented seven-field `zpl.system_status` CSV response when individual fields are quoted. The transport helper now preserves the exact trimmed response; only the model-identification parser unwraps its single quoted scalar. Unsupported status detection uses a separate normalized comparison while the UI receives the untouched response.
 - Updated service tests to assert exact quoted status payloads for both supported and unsupported replies. Updated README and security guidance for the new inspection action.
 - Commits: `df32cc51805f1f2b3b059643a13652590fb495ef` and `16f0a8d887414728db94713b44bb5fc42e9c7886`.
+
+
+## Zebra inspection partial-result timeout handling — 2026-11-28
+
+- Bounded each independent SGD query to two seconds while retaining a five-second overall inspection ceiling. A silent `device.host_identification` response now produces an unavailable identity field and does not prevent the separate `zpl.system_status` query from being attempted.
+- Added a TCP regression where the identity query stays silent past its deadline and the status query subsequently succeeds. The test fixture was reviewed and corrected to emit a valid quoted status line.
+- Documented partial-result behavior and preserved the exact raw response framing. Tests remain unexecuted.
+- Commits: `435b92dbc63dfad1b90e91f9f9b9923dfc0e4620`, `467b42ff5e66f0b8ea4054aa7e4a13b0e8f27895`, `c260eb39767ac5eabdb19f3bdde5d7a0833d7868`.
