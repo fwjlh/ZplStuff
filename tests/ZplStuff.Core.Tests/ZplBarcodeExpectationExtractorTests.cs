@@ -46,7 +46,7 @@ public sealed class ZplBarcodeExpectationExtractorTests
     [Theory]
     [InlineData("^FD>;123456", "123456")]
     [InlineData("^FD>9ABC>6DEF>7GHI", "ABCDEFGHI")]
-    [InlineData("^FD>8ABC", "\\u001dABC")]
+    [InlineData("^FD>8ABC", "\u001dABC")]
     [InlineData("^FD>0ABC", ">ABC")]
     [InlineData("^FD>=ABC", "~ABC")]
     public void Extract_Code128SubsetAndSupportedInvocationCodes_NormalizesData(
