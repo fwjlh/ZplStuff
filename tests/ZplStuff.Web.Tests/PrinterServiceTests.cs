@@ -147,8 +147,8 @@ public sealed class PrinterServiceTests
             var commands = new List<string>();
             foreach (var response in new[]
             {
-                "\"ZT411,V75.20.19Z,12,8192KB,Cutter\"\\r\\n",
-                "\"1,1,00000000,00000004,0,00000000,00000000\"\\r\\n"
+                "\"ZT411,V75.20.19Z,12,8192KB,Cutter\"\r\n",
+                "\"1,1,00000000,00000004,0,00000000,00000000\"\r\n"
             })
             {
                 using var client = await listener.AcceptTcpClientAsync();
@@ -158,7 +158,7 @@ public sealed class PrinterServiceTests
                 while (await stream.ReadAsync(buffer) > 0)
                 {
                     received.WriteByte(buffer[0]);
-                    if (buffer[0] == (byte)'\\n') break;
+                    if (buffer[0] == (byte)'\n') break;
                 }
                 commands.Add(Encoding.ASCII.GetString(received.ToArray()));
                 await stream.WriteAsync(Encoding.ASCII.GetBytes(response));
@@ -172,8 +172,8 @@ public sealed class PrinterServiceTests
 
         Assert.Equal(new[]
         {
-            "! U1 getvar \"device.host_identification\"\\r\\n",
-            "! U1 getvar \"zpl.system_status\"\\r\\n"
+            "! U1 getvar \"device.host_identification\"\r\n",
+            "! U1 getvar \"zpl.system_status\"\r\n"
         }, commands);
         Assert.Equal("identified", result.Outcome);
         Assert.Equal("ZT411", result.Model);
