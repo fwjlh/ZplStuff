@@ -18,6 +18,8 @@ Open the local URL printed by ASP.NET Core. For a full restore/build/test run wi
 ## Current scope
 
 - Split ZPL editor and local PNG preview using BinaryKits.Zpl.Viewer.
+- Export the selected rendered label as PNG or JPEG.
+- Proof-read the selected rendered label locally with the integrated ZXing.Net barcode decoder; report every detected format and value.
 - Label width, height and DPI controls.
 - Open local .zpl/.txt files and save .zpl.
 - Detect `{{Variable}}` placeholders, build a typed variable catalogue with occurrence counts and formatting rules, and auto-populate missing sample-data entries.
@@ -33,13 +35,13 @@ Open the local URL printed by ASP.NET Core. For a full restore/build/test run wi
 - Switch the main preview between the fast local renderer and Labelary online mode; Labelary mode sends the current ZPL to the external service and supports multi-label navigation. The **Verify with Labelary** action switches the main preview into online mode.
 - `/health` endpoint and local PNG rendering API.
 
-The local renderer is powered by the MIT-licensed BinaryKits.Zpl.Viewer package. It reports unsupported commands and renderer warnings; no renderer can guarantee an exact match for every printer firmware, font or downloaded graphic. The preview stays local.
+The local renderer is powered by the MIT-licensed BinaryKits.Zpl.Viewer package. Barcode proof-reading uses ZXing.Net with its SkiaSharp binding and runs against the rendered image locally. It verifies that supported barcodes can be decoded; it does not prove physical print quality or guarantee printer-identical output. Unsupported ZPL commands and renderer warnings are surfaced.
 
-See [ZPL lexical analysis scope](docs/ZPL-PARSING.md), [rendering architecture and limitations](docs/RENDERING.md), [database setup and security](docs/DATABASES.md), [Excel import limits](docs/EXCEL.md), [saved templates and version history](docs/TEMPLATES.md), [printer setup and test-print safety](docs/PRINTERS.md), [build/test/coverage instructions](docs/TESTING.md), and [portable deployment](docs/DEPLOYMENT.md) and [security/data handling](docs/SECURITY.md). See [third-party notices](THIRD-PARTY-NOTICES.md) for dependency licences. The renderer is integrated; its build, package restore and image output still need to be verified on a .NET 10 machine.
+See [ZPL lexical analysis scope](docs/ZPL-PARSING.md), [rendering architecture and limitations](docs/RENDERING.md), [database setup and security](docs/DATABASES.md), [Excel import limits](docs/EXCEL.md), [saved templates and version history](docs/TEMPLATES.md), [printer setup and test-print safety](docs/PRINTERS.md), [build/test/coverage instructions](docs/TESTING.md), and [portable deployment](docs/DEPLOYMENT.md) and [security/data handling](docs/SECURITY.md). See [third-party notices](THIRD-PARTY-NOTICES.md) for dependency licences. The renderer and new barcode proof-read path still need restore/build/runtime verification on a .NET 10 machine.
 
 ## Verification status
 
-The browser modules pass static syntax/import checks. Unit tests cover core parsing, templates, SQL validation, rendering, PNG validation, database profiles, Excel, printers and storage. HTTP integration tests exercise render, template CRUD/version restore, template processing, Labelary success/failure/timeout, database profile and printer profile routes, Excel rejection and printer test-print validation. The C# solution and tests have **not yet been built or executed** in this environment because the .NET 10 SDK is unavailable here. Treat the suite as written but unverified until `dotnet restore`, `dotnet build` and `dotnet test` succeed on a .NET 10 machine.
+The existing browser modules have previously passed static syntax/import checks. New browser export and proof-read interactions have not yet been run in a browser. Unit tests now include proof-reader input validation and a rendered Code 128 barcode case, and endpoint route registration includes the proof-read route. The C# solution and tests have **not yet been built or executed** in this environment because the .NET 10 SDK is unavailable here. Treat the suite as written but unverified until `dotnet restore`, `dotnet build` and `dotnet test` succeed on a .NET 10 machine.
 
 ## Roadmap
 
