@@ -60,6 +60,27 @@ public sealed class ZplTemplateValidatorTests
     }
 
     [Fact]
+    public void Validate_RejectsOverlongTemplateBeforeAnalysis()
+    {
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateValidator.Validate(new string('x', 1_000_001), new Dictionary<string, string?>()));
+
+        Assert.Contains("1 MB", exception.Message);
+    }
+
+    [Fact]
+    public void Validate_RejectsMoreThanFiveHundredSampleValues()
+    {
+        var values = Enumerable.Range(0, 501)
+            .ToDictionary(index => "Value" + index, _ => (string?)"x");
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateValidator.Validate("ZPL", values));
+
+        Assert.Contains("500", exception.Message);
+    }
+
+    [Fact]
     public void Validate_AcceptsValidFormattingRules()
     {
         var result = ZplTemplateValidator.Validate(
