@@ -203,6 +203,23 @@ for (const [required, label] of [
 ]) {
     if (!html.includes(required)) errors.push("index.html is missing " + label + ".");
 }
+const styles = readFileSync(join(webRoot, "styles.css"), "utf8");
+for (const [required, label] of [
+    [":focus-visible", "visible keyboard focus styling"],
+    ["@media(max-width:1050px)", "tablet layout breakpoint"],
+    ["@media(max-width:650px)", "mobile layout breakpoint"],
+    ["@media(max-width:390px)", "small-phone layout breakpoint"],
+    ["@media(prefers-reduced-motion:reduce)", "reduced-motion support"],
+    ["min-height:44px", "mobile touch target sizing"],
+    ["font-size:16px", "mobile input text sizing"],
+    ["overflow-y:auto", "scrollable source tool drawers"]
+]) {
+    if (!styles.includes(required)) errors.push("styles.css is missing " + label + ".");
+}
+if (styles.includes("fonts.googleapis.com")) {
+    errors.push("styles.css must not require an external font service.");
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
