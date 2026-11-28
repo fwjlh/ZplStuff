@@ -136,7 +136,7 @@ public static partial class ZplTemplateRenderer
             var dateFormat = format.StartsWith("date:", StringComparison.OrdinalIgnoreCase)
                 ? format[5..]
                 : "yyyy-MM-dd";
-            if (!DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
+            if (!DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var date))
                 throw new ArgumentException($"Variable '{name}' must contain a valid invariant-culture date.");
             try
             {
