@@ -549,3 +549,9 @@
 
 - Added a parameter-validation regression proving command-looking `^FO` text inside `^FD` payload is treated as field data and is not misdiagnosed as a real command.
 - This exercises the integration boundary between lexical payload skipping and the new command-specific analyzer.
+
+## Renderer label-count lexical correctness — 2026-11-28
+
+- Replaced the renderer's raw substring count of `^XA` with the shared ZPL tokenizer's command tokens. Text inside `^FD` field payloads, comments and other opaque payloads can no longer be mistaken for additional labels when enforcing the 20-label preview limit.
+- Added a renderer regression test with more than 20 literal `^XA` sequences inside one field-data payload; it must still render as one label.
+- This is a correctness and denial-of-service boundary fix: the preview limit now counts actual format-start commands rather than arbitrary source text. Test execution remains pending an environment with the .NET 10 SDK.
