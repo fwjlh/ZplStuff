@@ -142,3 +142,9 @@ button.verify:hover:not(:disabled){background:#302a4b;border-color:#9580c7}
 .proofread-note{margin:8px 0 0;color:var(--muted,#64748b);font-size:.82rem}
 
 .proofread-panel[data-verdict="no-barcodes"]{border-color:var(--line,#dce3eb)}
+
+#label-preview{position:relative}
+.barcode-location-overlay{position:absolute;z-index:2;pointer-events:none;border:2px solid;border-radius:2px;box-shadow:0 0 0 1px #07111acc,inset 0 0 0 1px #ffffff55}
+.barcode-location-overlay.matched{border-color:#168b55;background:#16a66a22}
+.barcode-location-overlay.missing,.barcode-location-overlay.unexpected{border-color:#d83d4b;background:#e34c5a22}
+.barcode-location-overlay.inconclusive{border-color:#d39a27;background:#e9b94922}
