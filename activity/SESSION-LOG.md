@@ -520,3 +520,11 @@
 - The panel clears stale source positions immediately during edits and reports that validation is pending until the next debounced preview completes.
 - Added the initial `^FO` parameter validator to the normal preview/inspection path, so malformed field origins are now visible in the editor instead of being hidden in the Core library.
 - Browser interaction and API integration tests still need to be run. .NET 10 SDK is unavailable in this environment, so no build or xUnit pass is claimed.
+
+
+## Preview failure diagnostic retention — 2026-11-28
+
+- Moved Core inspection ahead of local rendering so the API can retain diagnostics even when the renderer rejects malformed or unsupported input.
+- Included diagnostics in both validation-related 400 responses and renderer 422 problem responses.
+- Updated the editor error path to keep returned diagnostics visible and clickable instead of clearing them when preview generation fails.
+- This closes the first-pass diagnostic workflow from source analysis through API response to editor navigation. Integration behaviour remains unverified until the app can be built and run.
