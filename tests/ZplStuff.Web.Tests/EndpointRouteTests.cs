@@ -52,6 +52,7 @@ public sealed class EndpointRouteTests
         Assert.Contains("/api/printers", routes);
         Assert.Contains("/api/printers/profiles", routes);
         Assert.Contains("/api/printers/profiles/{name}", routes);
+        Assert.Contains("/api/printers/test-connection", routes);
         Assert.Contains("/api/printers/test-print", routes);
     }
 }
