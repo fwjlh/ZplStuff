@@ -2,6 +2,8 @@
 
 Updated: 2026-11-28
 
+Latest recorded main commit: `9f8bb1de67a0c69d5924898a4158162ed01fc0d6`
+
 ## Active repository
 
 - Repository: `fwjlh/ZplStuff`
@@ -37,7 +39,7 @@ Updated: 2026-11-28
 
 ## Verification status
 
-<badge>NOT BUILD-VERIFIED</badge>
+**NOT BUILD-VERIFIED**
 
 - .NET 10 SDK is not installed in the current execution environment (`dotnet --version` returns command not found).
 - Node 22 is installed, but the container cannot resolve GitHub to clone/materialise the repository; the browser verifier was not run.
