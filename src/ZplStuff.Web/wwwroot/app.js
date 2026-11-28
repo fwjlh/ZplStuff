@@ -201,24 +201,35 @@ async function proofreadCurrentLabel(){
   const response=await fetch("/api/preview/proofread",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({imageBase64})
+   body:JSON.stringify({imageBase64,zpl:editor.value})
   });
   const result=await response.json();
   if(requestGeneration!==proofreadGeneration)return;
   if(!response.ok)throw new Error(result.error||"Barcode proof-reading failed.");
-  proofreadSummary.textContent=result.isReadable
-   ?"Found "+result.barcodes.length+" barcode(s)"
-   :"No supported barcode could be decoded";
-  if(!result.barcodes.length){
+  const report=result.report;
+  const verdict=report.verdict.toUpperCase();
+  proofreadSummary.textContent=verdict+" · "+report.matchedCount+"/"+report.expectedCount+" expected matched"
+   +(report.missingCount?" · "+report.missingCount+" missing":"")
+   +(report.unexpectedCount?" · "+report.unexpectedCount+" unexpected":"")
+   +(report.inconclusiveCount?" · "+report.inconclusiveCount+" needs review":"");
+  proofreadPanel.dataset.verdict=report.verdict;
+  if(!report.findings.length){
    const item=document.createElement("li");
-   item.textContent="No readable barcode found in this label image.";
+   item.textContent="No barcode fields were found in the ZPL source.";
    proofreadResults.append(item);
   }
-  for(const barcode of result.barcodes){
+  for(const finding of report.findings){
    const item=document.createElement("li");
-   const format=document.createElement("strong");
-   format.textContent=barcode.format+": ";
-   item.append(format,document.createTextNode(barcode.value));
+   item.dataset.status=finding.status;
+   const heading=document.createElement("strong");
+   heading.textContent=finding.status.toUpperCase()+" · "+finding.format;
+   item.append(heading);
+   if(finding.value){
+    item.append(document.createTextNode(" · "+finding.value));
+   }
+   const detail=document.createElement("span");
+   detail.textContent=" — "+finding.message;
+   item.append(detail);
    proofreadResults.append(item);
   }
  }catch(error){
