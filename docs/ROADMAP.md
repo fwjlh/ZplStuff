@@ -13,6 +13,7 @@
 - [x] Scope comparison to the selected label in multi-label jobs and use substituted ZPL for template/database previews.
 - [x] Automatically proof-read every local rendered label and every Labelary page in a multi-label job; aggregate findings by page.
 - [x] Export aggregate barcode proof-read reports as versioned JSON and spreadsheet-safe CSV, including per-label findings and summary counts.
+- [x] Decode non-ASCII `^FH` barcode bytes using strict UTF-8 when the active ZPL character set is `^CI28`; leave unsupported code pages inconclusive.
 - [x] Proof-read the exact generated JPEG bytes before downloading a JPEG export.
 - [x] Width, height and DPI controls.
 - [x] Open local ZPL and save .zpl.
