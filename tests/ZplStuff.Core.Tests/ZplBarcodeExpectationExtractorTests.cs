@@ -23,6 +23,33 @@ public sealed class ZplBarcodeExpectationExtractorTests
             "^XA^FO20,20^BQ,2,10^FDLA,HELLO123^FS^XZ");
 
         Assert.Equal("HELLO123", Assert.Single(result).Value);
+
+        var highCorrection = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BQ,2,10^FDHA,HELLO123^FS^XZ");
+        Assert.Equal("HELLO123", Assert.Single(highCorrection).Value);
+    }
+
+    [Theory]
+    [InlineData("B8", "1234567", "12345670")]
+    [InlineData("BE", "123456789012", "1234567890128")]
+    [InlineData("BU", "12345678901", "123456789012")]
+    public void Extract_GtinWithoutCheckDigit_AddsCalculatedCheckDigit(
+        string command, string input, string expected)
+    {
+        var zpl = "^XA^" + command + "N,100,Y,N^FD" + input + "^FS^XZ";
+
+        var result = ZplBarcodeExpectationExtractor.Extract(zpl);
+
+        Assert.Equal(expected, Assert.Single(result).Value);
+    }
+
+    [Fact]
+    public void Extract_Code128SubsetControl_ReportsLimitation()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BCN,100,Y,N,N^FD>;123456^FS^XZ");
+
+        Assert.Contains("Code 128", Assert.Single(result).Limitation);
     }
 
     [Fact]
