@@ -106,6 +106,21 @@ public sealed class ZplCommandTokenizerTests
     }
 
     [Fact]
+    public void Tokenize_CrlfAndSupplementaryCharacters_UsesUtf16OffsetsAndLineColumns()
+    {
+        var result = ZplCommandTokenizer.Tokenize("^XA\r\n^FD😀^FS^XZ");
+
+        var fieldData = result.Commands.Single(command => command.Code == "FD");
+        var fieldTerminator = result.Commands.Single(command => command.Code == "FS");
+        var formatEnd = result.Commands.Single(command => command.Code == "XZ");
+
+        Assert.Equal((5, 2, 1), (fieldData.Offset, fieldData.Line, fieldData.Column));
+        Assert.Equal((10, 2, 6), (fieldTerminator.Offset, fieldTerminator.Line, fieldTerminator.Column));
+        Assert.Equal((13, 2, 9), (formatEnd.Offset, formatEnd.Line, formatEnd.Column));
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
     public void Tokenize_EmptySource_ReturnsNoCommandsOrDiagnostics()
     {
         var result = ZplCommandTokenizer.Tokenize(null);
