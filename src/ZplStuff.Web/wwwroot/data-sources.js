@@ -417,7 +417,9 @@ async function importExcelWorkbook(){
   const response=await fetch("/api/data/excel",{method:"POST",body:form});
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||"Workbook import failed.");
-  document.querySelector("#template-data").value=JSON.stringify(result.rows,null,2);
+  const sampleDataInput=document.querySelector("#template-data");
+  sampleDataInput.value=JSON.stringify(result.rows,null,2);
+  sampleDataInput.dispatchEvent(new Event("input",{bubbles:true}));
   document.querySelector("#excel-status").textContent=
    "Loaded "+result.rowCount+" row(s) from "+result.sheetName+" ("+result.columns.join(", ")+"). Use Generate batch .zpl.";
  }catch(error){
