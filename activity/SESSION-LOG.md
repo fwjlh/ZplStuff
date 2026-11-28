@@ -1038,3 +1038,12 @@
 - This closes the remaining browser-origin gap where a different local service/port or loopback alias could otherwise be treated as trusted. Cross-site/same-site Fetch Metadata remains rejected.
 - Added regression cases for a different port, scheme and loopback hostname, and static-verifier assertions for exact origin matching.
 - Updated the security guide. This remains defence in depth for local use, not user authentication or hosted deployment readiness. Tests are authored but not executed.
+
+
+## Opt-in Zebra Link-OS identity probe — 2026-11-28
+
+- Researched Zebra's official SGD documentation and SDK examples. Added an explicit **Identify Zebra (read-only)** action that sends the standalone `! U1 getvar "device.product_name"` query to the selected printer profile; it does not issue `setvar`, `do` or ZPL print data.
+- Added a three-second timeout, 512-byte response bound, strict quoted printable-ASCII product-name parsing, and conservative outcomes (`identified`, `unsupported`, `no-response`, `unexpected-response`). No response or an unsupported setting is not treated as proof the endpoint is not Zebra.
+- Added API route, browser control, route/static-verifier checks and TCP-listener regression tests for the request bytes, a valid product-name reply, unsupported-setting reply and oversized response.
+- Documented the opt-in network request and limits. A product name is not firmware identification, printer readiness, ZPL compatibility or print-quality verification.
+- Tests remain authored but unexecuted because the current environment has no .NET 10 SDK.
