@@ -39,6 +39,17 @@ for (const file of sourceFiles) {
     }
 }
 
+for (const required of [
+    "maximumFileBytes=4_000_000",
+    "source.length>1_000_000",
+    "activeFileReader.abort()",
+    "if(previewWasPending)void render()"
+]) {
+    if (!appSource.includes(required)) {
+        errors.push("app.js is missing expected editor safety behaviour: " + required);
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
