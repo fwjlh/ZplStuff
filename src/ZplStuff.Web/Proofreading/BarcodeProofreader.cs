@@ -5,7 +5,9 @@ using ZXing.SkiaSharp;
 
 namespace ZplStuff.Web.Proofreading;
 
-public sealed record DetectedBarcode(string Format, string Value);
+public sealed record BarcodeImageLocation(double X, double Y, double Width, double Height);
+
+public sealed record DetectedBarcode(string Format, string Value, BarcodeImageLocation? Location = null);
 
 public sealed record BarcodeProofreadResponse(
     bool IsReadable,
@@ -60,12 +62,22 @@ public static class BarcodeProofreader
         var results = reader.DecodeMultiple(bitmap) ?? [];
         var barcodes = results
             .Where(result => !string.IsNullOrWhiteSpace(result.Text))
-            .Select(result => new DetectedBarcode(result.BarcodeFormat.ToString(), result.Text))
+            .Select(result => new DetectedBarcode(result.BarcodeFormat.ToString(), result.Text, GetLocation(result.ResultPoints)))
             .OrderBy(result => result.Format, StringComparer.Ordinal)
             .ThenBy(result => result.Value, StringComparer.Ordinal)
             .ToArray();
 
         return new BarcodeProofreadResponse(barcodes.Length > 0, barcodes);
+    }
+
+    private static BarcodeImageLocation? GetLocation(ResultPoint[]? points)
+    {
+        if (points is not { Length: > 0 }) return null;
+        var xs = points.Select(point => (double)point.X).ToArray();
+        var ys = points.Select(point => (double)point.Y).ToArray();
+        var left = xs.Min();
+        var top = ys.Min();
+        return new BarcodeImageLocation(left, top, xs.Max() - left, ys.Max() - top);
     }
 
     private static byte[] DecodeImageBytes(string imageBase64)
