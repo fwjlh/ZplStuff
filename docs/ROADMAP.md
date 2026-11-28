@@ -17,6 +17,7 @@
 - [x] Explicit Labelary verification with timeout and bounded response.
 - [x] Tokenise commands and report source-position diagnostics.
 - [x] Validate `^FO` field-origin coordinate and justification syntax.
+- [x] Show structured ZPL diagnostics beside the editor with clickable source locations.
 - [x] Add initial fixture-driven coverage for text, custom delimiters, graphic fields and multiple labels.
 - [ ] Expand command/font/graphic compatibility fixtures with printer-originated samples.
 
