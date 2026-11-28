@@ -16,6 +16,7 @@
 - [x] Multi-label rendering and Previous/Next navigation.
 - [x] Explicit Labelary verification with timeout and bounded response.
 - [x] Tokenise commands and report source-position diagnostics.
+- [x] Count actual `^XA` commands for preview limits without mistaking field-data text for extra labels.
 - [x] Validate `^FO` field-origin coordinate and justification syntax.
 - [x] Show structured ZPL diagnostics beside the editor with clickable source locations.
 - [x] Add initial fixture-driven coverage for text, custom delimiters, graphic fields and multiple labels.
