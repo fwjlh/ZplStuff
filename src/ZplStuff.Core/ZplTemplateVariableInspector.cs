@@ -37,14 +37,16 @@ public static class ZplTemplateVariableInspector
                 formats.Add(name, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
             }
 
-            if (match.Groups[2].Success)
-                formats[name].Add(match.Groups[2].Value);
+            formats[name].Add(match.Groups[2].Success ? match.Groups[2].Value : string.Empty);
         }
 
         return names.Select(name =>
         {
-            var rules = formats[name].OrderBy(value => value, StringComparer.OrdinalIgnoreCase).ToArray();
-            var types = rules.Select(GetValueType).Distinct(StringComparer.Ordinal).ToArray();
+            var rules = formats[name]
+                .Where(value => value.Length > 0)
+                .OrderBy(value => value, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var types = formats[name].Select(GetValueType).Distinct(StringComparer.Ordinal).ToArray();
             var type = types.Length == 0 || types.Length == 1 && types[0] == "Text"
                 ? "Text"
                 : types.Length == 1 ? types[0] : "Mixed";
@@ -54,7 +56,8 @@ public static class ZplTemplateVariableInspector
 
     private static string GetValueType(string format)
     {
-        if (format.Equals("upper", StringComparison.OrdinalIgnoreCase)
+        if (format.Length == 0
+            || format.Equals("upper", StringComparison.OrdinalIgnoreCase)
             || format.Equals("lower", StringComparison.OrdinalIgnoreCase))
             return "Text";
         if (format.StartsWith("number", StringComparison.OrdinalIgnoreCase))
