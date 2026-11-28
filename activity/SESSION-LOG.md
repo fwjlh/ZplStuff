@@ -1056,3 +1056,10 @@
 - Malformed/incomplete headers, invalid counts, truncated payloads and characters outside the single-byte range now stop tokenization with `ZPL006` instead of guessing at the next command. ASCII `^GFA` behavior remains unchanged.
 - Added regression cases for B/C payloads, embedded terminators and command-like bytes, custom command prefixes, incomplete headers and truncated data.
 - Source: [Zebra ^GF Programming Guide](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-gf.html). Tests remain authored but unexecuted; no .NET 10 SDK is available in this environment.
+
+
+## Introducer-aware command-prefix changes — 2026-11-28
+
+- Corrected tokenizer state handling so `^CC` and `^CT` only change the command/control prefixes when the commands are introduced by the active command prefix.
+- Control-prefixed `~CC` and `~CT` no longer mutate parser state merely because their two-character command codes match. Added regressions that verify subsequent `^FO` and `~HS` commands still use the correct introducers.
+- Tests are authored and committed but not executed; .NET 10 build/test verification remains outstanding.
