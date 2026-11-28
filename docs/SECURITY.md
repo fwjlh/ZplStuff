@@ -32,7 +32,7 @@ Environment-provided connection strings are outside the encrypted vault. Supply 
 - Live preview uses the local renderer and does not send label data to Labelary.
 - The **Verify with Labelary** action deliberately transmits the current ZPL to Labelary's external API. Do not use it for confidential labels unless that transfer is approved.
 - Test printing sends ZPL over the configured TCP connection to a physical printer. It is a real print operation, not a dry run.
-- The optional Zebra identity action sends a read-only SGD `getvar` query to the configured printer endpoint. It does not change settings or print, but it does send a command to that endpoint; use it only when you intend to query a Zebra-compatible device.
+- The optional Zebra identity and inspection actions send read-only SGD `getvar` queries to the configured printer endpoint. Inspection requests model/firmware/resolution/memory/options and raw system-status flags using two separate queries. They do not change settings or print, but they do send commands to that endpoint; use them only when you intend to query a Zebra-compatible device.
 - Excel files are read locally and are not saved by the import endpoint. The first worksheet is used.
 
 ## Local files and logs
