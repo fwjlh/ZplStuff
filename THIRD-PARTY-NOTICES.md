@@ -71,3 +71,8 @@ NPOI 2.8.1 was removed from the test project because its binary package includes
 - [Coverlet](https://github.com/coverlet-coverage/coverlet)
 
 Labelary is an external verification service, not an embedded software dependency. Its public API is advertised as free for personal and commercial use without sign-up or an API key, but it has shared usage limits and no SLA or privacy guarantees. ZPL is transmitted to Labelary only when the user explicitly chooses external verification. Do not make Labelary a required runtime dependency or promise its availability. See [Labelary service limits and plans](https://labelary.com/service.html) and [Labelary FAQ](https://labelary.com/faq.html).
+
+
+## Trademarks
+
+Zebra, ZPL and related Zebra product names are trademarks of Zebra Technologies Corporation. ZplStuff is an independent product and is not affiliated with, endorsed by or sponsored by Zebra Technologies Corporation. Use of these names is solely to identify compatibility with the relevant printer language and devices.
