@@ -7,7 +7,7 @@
 - [x] Open local ZPL and save .zpl.
 - [x] Editor keyboard shortcuts for open, save and preview.
 - [x] Debounced live preview with stale-request cancellation, duplicate-timer prevention and accessible status announcements.
-- [x] Health and local render endpoints.
+- [x] Health and local render endpoints with empty/null-source validation handled as client errors.
 - [x] BinaryKits.Zpl.Viewer local renderer integration.
 - [x] Initial renderer validation and PNG smoke tests written.
 - [ ] Run restore, build and all tests on .NET 10; verify golden images.
