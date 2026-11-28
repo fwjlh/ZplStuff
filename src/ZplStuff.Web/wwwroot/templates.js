@@ -17,6 +17,8 @@ let previewSequence=0;
 let templateListSequence=0;
 let versionLoadSequence=0;
 let templateLoadSequence=0;
+let detectionSequence=0;
+let importSequence=0;
 
 
 async function detectTemplateVariables(){
@@ -41,6 +43,9 @@ async function detectTemplateVariables(){
  }
 
  const sourceSnapshot=editor.value;
+ const dataInput=document.querySelector("#template-data");
+ const dataSnapshot=dataInput.value;
+ const sequence=++detectionSequence;
  const button=document.querySelector("#detect-variables-button");
  button.disabled=true;
  button.textContent="Detecting…";
@@ -52,8 +57,8 @@ async function detectTemplateVariables(){
   });
   const variables=await response.json();
   if(!response.ok)throw new Error(variables.error||"Could not inspect the ZPL variables.");
-  if(editor.value!==sourceSnapshot){
-   status.textContent="The ZPL changed while variables were being detected. Run detection again for the latest source.";
+  if(sequence!==detectionSequence||editor.value!==sourceSnapshot||dataInput.value!==dataSnapshot){
+   status.textContent="The ZPL or sample data changed while variables were being detected. Run detection again for the latest values.";
    return;
   }
   let added=0;
@@ -81,6 +86,10 @@ async function previewWithData(){
  clearVerification();
  const renderGeneration=invalidateRender();
  const requestId=++previewSequence;
+ const dataInput=document.querySelector("#template-data");
+ const dataSnapshot=dataInput.value;
+ const sourceSnapshot=editor.value;
+ const dimensionsSnapshot={widthInches:Number(widthInput.value),heightInches:Number(heightInput.value),dpi:Number(dpiInput.value)};
  if(previewRequest)previewRequest.abort();
  let values;
  try{
@@ -97,11 +106,9 @@ async function previewWithData(){
  previewRequest=new AbortController();
  try{
   const request={
-   template:editor.value,
+   template:sourceSnapshot,
    values,
-   widthInches:Number(widthInput.value),
-   heightInches:Number(heightInput.value),
-   dpi:Number(dpiInput.value)
+   ...dimensionsSnapshot
   };
   const response=await fetch("/api/templates/preview",{
    method:"POST",
@@ -110,7 +117,11 @@ async function previewWithData(){
    signal:previewRequest.signal
   });
   const result=await response.json();
-  if(requestId!==previewSequence||renderGeneration!==getRenderGeneration())return;
+  if(requestId!==previewSequence||renderGeneration!==getRenderGeneration()
+   ||editor.value!==sourceSnapshot||dataInput.value!==dataSnapshot
+   ||Number(widthInput.value)!==dimensionsSnapshot.widthInches
+   ||Number(heightInput.value)!==dimensionsSnapshot.heightInches
+   ||Number(dpiInput.value)!==dimensionsSnapshot.dpi)return;
   if(!response.ok)throw new Error(result.error||"Template preview failed.");
   if(!result.imagesBase64.length)
    throw new Error(result.warnings.join(" ")||"No complete label was produced.");
@@ -126,7 +137,8 @@ async function previewWithData(){
    diagnostics.join("\n")
   );
  }catch(error){
-  if(error.name!=="AbortError"&&requestId===previewSequence&&renderGeneration===getRenderGeneration())
+  if(error.name!=="AbortError"&&requestId===previewSequence&&renderGeneration===getRenderGeneration()
+   &&editor.value===sourceSnapshot&&dataInput.value===dataSnapshot)
    setInspection(error.message);
  }
 }
@@ -299,9 +311,11 @@ function exportTemplateDefinition(){
 async function importTemplateDefinition(event){
  const file=event.target.files?.[0];
  if(!file)return;
+ const sequence=++importSequence;
  try{
   if(file.size>3_000_000)throw new Error("Template JSON files must be no larger than 3 MB.");
   const imported=JSON.parse(await file.text());
+  if(sequence!==importSequence)return;
   if(imported===null||Array.isArray(imported)||typeof imported!=="object")
    throw new Error("The imported template must be a JSON object.");
   const request={
@@ -323,15 +337,17 @@ async function importTemplateDefinition(event){
    body:JSON.stringify(request)
   });
   const definition=await response.json();
+  if(sequence!==importSequence)return;
   if(!response.ok)throw new Error(definition.error||definition.detail||"Template import failed.");
   applyTemplateDefinition(definition);
   await refreshSavedTemplates(definition.id);
   document.querySelector("#template-version").value=String(definition.version);
   document.querySelector("#template-status").textContent="Imported as a new template: "+definition.name+".";
  }catch(error){
-  document.querySelector("#template-status").textContent=error.message;
+  if(sequence===importSequence)
+   document.querySelector("#template-status").textContent=error.message;
  }finally{
-  event.target.value="";
+  if(sequence===importSequence)event.target.value="";
  }
 }
 
