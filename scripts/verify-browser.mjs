@@ -247,7 +247,7 @@ if (!appSource.includes('function exportProofreadCsv()')) errors.push("app.js is
 if (!appSource.includes('schemaVersion:1')) errors.push("JSON proof-read exports must include a schema version.");
 if (!appSource.includes('function csvCell(value)')) errors.push("CSV proof-read exports must escape cell values.");
 if (!appSource.includes('recordType:"summary"')) errors.push("CSV proof-read exports must include aggregate summary metrics.");
-if (!appSource.includes('["=","+","@","-","\\t","\\r"].includes(text[0])')) errors.push("CSV proof-read exports must guard against spreadsheet formula injection.");
+if (!appSource.includes('const firstNonWhitespace=text.trimStart()[0]')) errors.push("CSV proof-read exports must guard against spreadsheet formula injection.");
 if (!appSource.includes('for(let index=0;index<images.length;index++)')) errors.push("app.js must iterate through every image in a multi-label render.");
 if (!appSource.includes('Label "+(index+1)+" · "+finding.format')) errors.push("app.js must identify the label page for each finding.");
 if (!appSource.includes('renderedZplSource')) errors.push("app.js must retain the exact ZPL source associated with the rendered image.");
