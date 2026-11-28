@@ -10,29 +10,30 @@ The Core tokenizer currently:
 - Normalizes command codes to uppercase and records zero-based UTF-16 offsets with one-based line/column coordinates.
 - Reports malformed introducers and unterminated field payloads as structured diagnostics with stable codes, severity, UTF-16 offsets and one-based line/column positions.
 - Checks that format starts and ends are correctly paired, while allowing multiple complete labels in one source.
+- Validates `^FO` field-origin syntax: integer X/Y coordinates and an optional justification value of 0, 1 or 2.
 
 A small checked-in fixture corpus exercises ordinary text, custom command delimiters, graphic-field payloads and multiple labels. Each fixture has an expected command sequence and is also checked through the format-structure inspector. The fixtures are regression examples, not an exhaustive printer compatibility suite.
 
 ## Important boundaries
 
-This is a lexical foundation, not a complete ZPL II parser or validator.
+This is a growing parser and validator, not yet a complete ZPL II implementation.
 
 It does not yet:
 
-- Parse and validate command-specific parameter grammars or numeric ranges.
+- Validate parameter grammars and numeric ranges for commands other than `^FO`.
 - Decode `^FH` hexadecimal field escapes.
 - Validate barcode symbologies, font selection, graphic headers or downloaded resource references.
 - Resolve printer models, firmware versions, resident fonts or stored formats.
 - Guarantee that a renderer supports every command accepted by a physical printer.
 
-Do not use a successful tokenization result as proof that a label is valid or printable. The local image renderer and the optional Labelary verification path remain separate checks. Labelary verification transmits label content externally only after the user explicitly invokes it.
+Do not use a successful inspection result as proof that a label is valid or printable. The local image renderer and the optional Labelary verification path remain separate checks. Labelary verification transmits label content externally only after the user explicitly invokes it.
 
 ## Next conformance work
 
 1. Expand the fixture corpus with printer-originated samples and malformed-input cases.
-2. Add command-specific parsers for format boundaries, field origin, field data, barcode and graphic commands.
+2. Add command-specific parsers for field data, barcode and graphic commands.
 3. Expand the structured diagnostic catalogue as command-specific validation is introduced.
 4. Compare supported render output against golden PNG fixtures and a reference printer/service where available.
 5. Record unsupported syntax explicitly rather than silently treating it as valid.
 
-Tokenizer and fixture tests live in `tests/ZplStuff.Core.Tests/`. Run the full solution verification described in [TESTING.md](TESTING.md) before release.
+Tokenizer and validator tests live in `tests/ZplStuff.Core.Tests/`. Run the full solution verification described in [TESTING.md](TESTING.md) before release.
