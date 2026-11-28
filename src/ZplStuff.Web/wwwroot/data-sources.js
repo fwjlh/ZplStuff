@@ -336,7 +336,7 @@ async function previewFirstDatabaseLabel(){
   if(!response.ok)throw new Error(result.error||"The first database row could not be rendered.");
   if(!result.imagesBase64?.length)
    throw new Error((result.warnings||[]).join(" ")||"No complete label was rendered.");
-  showRenderedImages(result.imagesBase64,"First database row label preview");
+  showRenderedImages(result.imagesBase64,"First database row label preview",result.renderedZpl);
   const warnings=[
    ...(result.warnings||[]),
    ...(result.unsupportedCommands||[]).map(command=>"Unsupported: "+command),
