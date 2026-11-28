@@ -1,18 +1,17 @@
 # ZPL lexical analysis
 
-ZplStuff's Core project contains a small, dependency-free lexical scanner. It is deliberately separate from the renderer: token recognition, renderer support and printer firmware behaviour are different concerns.
+## Current behaviour
 
-## Current lexical behaviour
+The Core tokenizer currently:
 
-The scanner currently:
-
-- Recognizes two-character command codes introduced by the active command and control prefixes.
-- Starts with the standard `^` command prefix and `~` control prefix.
-- Tracks delimiter changes made by `^CC` and `^CT`.
-- Normalizes command codes to uppercase while preserving the original introducer, zero-based UTF-16 source offset, and one-based line/column.
-- Treats `^FD`, `^FV`, `^FX` and `^GF` payloads as opaque data through the next active `^FS` delimiter.
-- Reports malformed introducers, unterminated field payloads and invalid format-boundary sequencing as structured diagnostics with stable codes, severity, UTF-16 offsets and one-based line/column positions.
+- Recognizes two-character caret (^) and tilde (~) command codes.
+- Tracks command and control prefixes changed by `^CC` and `^CT`.
+- Treats `^FD`, `^FV`, `^FX` and `^GF` content as opaque payload through the active `FS` terminator.
+- Normalizes command codes to uppercase and records zero-based UTF-16 offsets with one-based line/column coordinates.
+- Reports malformed introducers and unterminated field payloads as structured diagnostics with stable codes, severity, UTF-16 offsets and one-based line/column positions.
 - Checks that format starts and ends are correctly paired, while allowing multiple complete labels in one source.
+
+A small checked-in fixture corpus exercises ordinary text, custom command delimiters, graphic-field payloads and multiple labels. Each fixture has an expected command sequence and is also checked through the format-structure inspector. The fixtures are regression examples, not an exhaustive printer compatibility suite.
 
 ## Important boundaries
 
@@ -30,10 +29,10 @@ Do not use a successful tokenization result as proof that a label is valid or pr
 
 ## Next conformance work
 
-1. Build a versioned corpus of representative real-world ZPL samples with expected token streams and diagnostics.
+1. Expand the fixture corpus with printer-originated samples and malformed-input cases.
 2. Add command-specific parsers for format boundaries, field origin, field data, barcode and graphic commands.
 3. Expand the structured diagnostic catalogue as command-specific validation is introduced.
 4. Compare supported render output against golden PNG fixtures and a reference printer/service where available.
 5. Record unsupported syntax explicitly rather than silently treating it as valid.
 
-The tokenizer tests live in `tests/ZplStuff.Core.Tests/ZplCommandTokenizerTests.cs`. Run the full solution verification described in [TESTING.md](TESTING.md) before release.
+Tokenizer and fixture tests live in `tests/ZplStuff.Core.Tests/`. Run the full solution verification described in [TESTING.md](TESTING.md) before release.
