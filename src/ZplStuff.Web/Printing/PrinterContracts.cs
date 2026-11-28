@@ -17,3 +17,5 @@ public sealed record PrinterSendResult(
 public sealed record PrinterConnectionTestRequest(string ProfileName);
 
 public sealed record PrinterConnectionTestResult(string ProfileName, string Host, int Port, long ElapsedMilliseconds, DateTimeOffset CheckedUtc);
+
+public sealed record PrinterIdentityResult(string ProfileName, string Host, int Port, string Outcome, string? ProductName, string Detail, DateTimeOffset CheckedUtc);
