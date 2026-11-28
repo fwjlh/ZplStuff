@@ -912,3 +912,13 @@
 - Added browser-verifier source guards for whole-job Labelary iteration, per-page Labelary requests and aggregate reporting.
 - Commits: UI implementation `59919f7dc6af04a4815ec164efc73a019e520d11`; verifier `32b6895ee0175fc71a7d7ac198f969165a48eac9`; dead-code cleanup `4402cb1b8d7a360edf941aee8e1719d8d8a4d18c`.
 - Verification: source changes and repository writes confirmed. Node browser verifier, .NET restore/build/xUnit and coverage have NOT been run; the current execution environment still has no repository checkout/.NET 10 SDK. Do not treat this as runtime-verified.
+
+
+## Aggregate barcode proof-read report exports — 2026-11-28
+
+- Added disabled-until-ready JSON and CSV export actions to the barcode proof-read panel. Exports use the latest completed report, include the aggregate verdict and matched/missing/unexpected/inconclusive totals, and retain per-label finding details.
+- JSON includes a schema version and UTC generation timestamp. CSV includes a summary record followed by finding records, UTF-8 BOM for spreadsheet compatibility, correct quoted-cell escaping, and formula-injection protection for values beginning with formula characters (including whitespace-prefixed formulas).
+- Export actions are disabled while a new proof-read is pending and whenever the displayed report is cleared, preventing stale report downloads.
+- Updated the browser static verifier to check export controls, report formats, aggregate summary and CSV safety.
+- Commits: UI/export `ce580d34d9f2ab072894079c7016ed92330e49b9`; markup `3e9957858236da6fcb966e2b70c5dd8ca5e785c2`; styles `459f3e85588063951a83ab00aa970488882dc4bb`; verifier `8269391bb6023e0bd981dfdbd5e5667b3b86be54`; stale-report and CSV safety fixes `5956894114984747cf30e804249b43c4a1a40562`, `63f0c433d95463faef25f1a888fecf88b72da049`, `e358d325f179b066e33b372389bd351089cb8d48`, `4168eb407c0c0efe9e0b17f085bd3860686e03f3`, `e7502f0e127d9b23a099e465eef1c4d399173682`, `a0ad36d6a4e19f78619e658aad1f94c88ef35c04`.
+- Verification: GitHub file writes and source-level consistency checks only. Browser verifier, .NET build/tests and coverage have NOT been run in this environment.
