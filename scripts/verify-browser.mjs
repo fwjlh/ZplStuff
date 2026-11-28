@@ -96,6 +96,17 @@ for (const [path, required, label] of [
     }
 }
 
+for (const [path, required, label] of [
+    ["templates.js", "let detectionSequence=0;", "template-variable detection sequencing"],
+    ["templates.js", "dataInput.value!==dataSnapshot", "stale sample-data detection rejection"],
+    ["templates.js", "let importSequence=0;", "template import sequencing"],
+    ["data-sources.js", 'document.querySelector("#template-data").addEventListener("input"', "local batch invalidation on sample-data edits"]
+]) {
+    if (!readFileSync(join(webRoot, path), "utf8").includes(required)) {
+        errors.push(path + " is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
