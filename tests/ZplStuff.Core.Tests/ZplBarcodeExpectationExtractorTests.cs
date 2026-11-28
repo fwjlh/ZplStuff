@@ -107,6 +107,16 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_CustomCommandPrefixDeclaredBeforeLabel_ExtractsBarcodeValue()
+    {
+        const string zpl = "^CC! !XA!FO20,20!BCN,100,Y,N,N!FDABC123!FS!XZ";
+
+        var result = ZplBarcodeExpectationExtractor.Extract(zpl);
+
+        Assert.Equal("ABC123", Assert.Single(result).Value);
+    }
+
+    [Fact]
     public void Extract_NegativeLabelIndex_RejectsRequest()
     {
         Assert.Throws<ArgumentOutOfRangeException>(
