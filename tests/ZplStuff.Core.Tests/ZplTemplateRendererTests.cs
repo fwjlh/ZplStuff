@@ -30,6 +30,41 @@ public sealed class ZplTemplateRendererTests
     }
 
     [Fact]
+    public void Render_AppliesTextNumberAndDateFormattingUsingInvariantCulture()
+    {
+        const string template = "{{Name|upper}} {{Name|lower}} {{Total|number:N2}} {{ShipDate|date:yyyy-MM-dd}}";
+        var result = ZplTemplateRenderer.Render(template, new Dictionary<string, string?>
+        {
+            ["Name"] = "Ada Lovelace",
+            ["Total"] = "1234.5",
+            ["ShipDate"] = "2026-11-28T14:30:00+00:00"
+        });
+
+        Assert.Equal("ADA LOVELACE ada lovelace 1,234.50 2026-11-28", result.Zpl);
+    }
+
+    [Theory]
+    [InlineData("{{Total|number:N2}}", "not-a-number")]
+    [InlineData("{{ShipDate|date:yyyy-MM-dd}}", "not-a-date")]
+    public void Render_RejectsValuesThatDoNotMatchTheirDeclaredType(string template, string value)
+    {
+        var name = template.Contains("Total", StringComparison.Ordinal) ? "Total" : "ShipDate";
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateRenderer.Render(template, new Dictionary<string, string?> { [name] = value }));
+
+        Assert.Contains(name, exception.Message);
+    }
+
+    [Fact]
+    public void Render_LeavesMissingFormattedPlaceholdersAndReportsVariable()
+    {
+        var result = ZplTemplateRenderer.Render("{{Total|number:N2}}", new Dictionary<string, string?>());
+
+        Assert.Equal("{{Total|number:N2}}", result.Zpl);
+        Assert.Equal(new[] { "Total" }, result.MissingVariables);
+    }
+
+    [Fact]
     public void Render_LeavesMissingPlaceholdersAndReportsThemOnce()
     {
         var result = ZplTemplateRenderer.Render("{{Sku}} {{Sku}} {{Lot}}", new Dictionary<string, string?>());
