@@ -10,7 +10,7 @@ ZplStuff uses [BinaryKits.Zpl.Viewer](https://github.com/BinaryKits/BinaryKits.Z
 4. The drawer renders each parsed label to PNG.
 5. The browser displays the first PNG and reports the number of labels and any warnings.
 6. The selected rendered label can be exported locally as PNG or JPEG.
-7. The current rendered label is proof-read automatically and can be re-checked with the button. The browser sends the selected PNG and the exact ZPL source used to render it to the local `/api/preview/proofread` endpoint. For template/database previews, the endpoint returns the substituted ZPL so comparisons use the actual data, not `{{Variable}}` placeholders. The image is not sent to an external service.
+7. Every locally rendered PNG is proof-read automatically and can be re-checked with the button. The browser sends each image, its label index and the exact ZPL source used to render it to the local `/api/preview/proofread` endpoint. For template/database previews, the endpoint returns the substituted ZPL so comparisons use the actual data, not `{{Variable}}` placeholders. The image is not sent to an external service.
 
 No Labelary request is made in this flow. The separate **Verify with Labelary** action sends the current ZPL to `api.labelary.com` using the documented POST endpoint and requests a PNG. This is a deliberate external transfer, not part of live preview. The response is size-limited and is not written to disk or logged.
 
