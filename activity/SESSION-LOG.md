@@ -593,3 +593,11 @@
 - The verifier still deliberately performs bounded structural/integrity validation rather than full pixel decompression. The browser image decoder remains responsible for decoding pixel data.
 
 - Added a further PNG regression proving that a response containing valid IHDR and IEND chunks but no IDAT image data is rejected. The verifier now requires actual image data before accepting the terminal chunk.
+
+
+## Bound Labelary verification image dimensions — 2026-11-28
+
+- Applied the local renderer's 12-million-pixel area ceiling to Labelary requests before any network call, preventing oversized remote render jobs at high DPI.
+- Validated the returned PNG IHDR width × height against the same pixel-area ceiling before the browser is asked to decode the image. The 20 MB compressed-response limit alone was not sufficient to bound decompression memory.
+- Added regression tests for a valid-CRC PNG header declaring an oversized image and for an excessive request rejected before network access.
+- Tests are committed but NOT RUN because the .NET 10 SDK is unavailable in this environment.
