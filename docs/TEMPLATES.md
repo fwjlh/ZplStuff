@@ -4,7 +4,17 @@ The **Saved templates** panel stores complete label definitions on the machine r
 
 ## Variable discovery
 
-Open **Template data** and choose **Detect variables** to scan the current ZPL for valid `{{Variable}}` placeholders. The catalogue reports each variable once, preserves first-seen spelling, and shows how many times it occurs. Any variable not already present in the JSON sample data is added with an empty value; existing values are preserved. Placeholder names are matched case-insensitively, and optional whitespace inside the braces is supported. Names must be 1–128 characters, and a template may contain at most 500 unique variables; discovery and substitution enforce the same limits.
+Open **Template data** and choose **Detect variables** to scan the current ZPL for valid placeholders. The catalogue reports each variable once, preserves first-seen spelling, shows occurrence counts, inferred type and any formatting rules. Any variable not already present in the JSON sample data is added with an empty value; existing values are preserved. Placeholder names are matched case-insensitively, and optional whitespace inside the braces is supported. Names must be 1–128 characters, and a template may contain at most 500 unique variables; discovery and substitution enforce the same limits.
+
+Formatting rules are written directly into the placeholder so they remain portable with saved templates:
+
+- `{{Name|upper}}` and `{{Name|lower}}` transform text casing.
+- `{{Total|number:N2}}` parses an invariant-culture decimal and applies a .NET numeric format string. Omitting the format uses general numeric formatting.
+- `{{ShipDate|date:yyyy-MM-dd}}` parses a date/time value and applies a .NET date/time format string. Omitting the format uses yyyy-MM-dd.
+- Date/time values are normalized to UTC; values without an explicit offset are interpreted as UTC.
+- Detection labels variables as Text, Number, Date or Mixed when one name is used with incompatible formatting types. It also lists every distinct formatting rule.
+
+A supplied value that does not match its declared number/date type stops preview and reports the variable name. A missing value remains as a visible placeholder and appears in the preview diagnostics.
 
 ## Storage
 
