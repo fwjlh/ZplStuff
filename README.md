@@ -21,6 +21,7 @@ Open the local URL printed by ASP.NET Core. For a full restore/build/test run wi
 - Export the selected rendered label as PNG or JPEG; the exact JPEG export is proof-read before it is downloaded.
 - Automatically proof-read every locally rendered label with ZXing.Net and compare decoded values against the exact ZPL source used to render it.
 - Report matched, missing, unexpected and inconclusive barcodes with an overall pass/fail/inconclusive verdict; local multi-label jobs are checked page-by-page automatically.
+- Decode static `^FH` barcode bytes using Zebra national character sets `^CI0`-`^CI13`, Windows/Zebra code pages `^CI27`, `^CI31`, `^CI33`-`^CI36`, and strict UTF-8/UTF-16 `^CI28`-`^CI30`; custom remapping pairs and unsupported Asian conversion tables remain inconclusive.
 - Label width, height and DPI controls.
 - Open local .zpl/.txt files and save .zpl.
 - Detect `{{Variable}}` placeholders, build a typed variable catalogue with occurrence counts and formatting rules, and auto-populate missing sample-data entries.
