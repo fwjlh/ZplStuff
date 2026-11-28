@@ -273,7 +273,7 @@ if (!readFileSync(join(webRoot, "printers.js"), "utf8").includes('"/api/printers
 if (!readFileSync(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoints.cs"), "utf8").includes('"/api/printers/identify-zebra"')) errors.push("PrinterEndpoints is missing the Zebra identity route.");
 if (!readFileSync(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoints.cs"), "utf8").includes('"/api/printers/test-connection"')) errors.push("PrinterEndpoints is missing the non-printing connectivity route.");
 const loopbackMiddleware = readFileSync(join(root, "src", "ZplStuff.Web", "Security", "LoopbackOnlyMiddleware.cs"), "utf8");
-if (!loopbackMiddleware.includes('IsAllowedBrowserOrigin(context.Request.Headers["Origin"].ToString())')) errors.push("Loopback middleware must validate browser Origin headers.");
+if (!loopbackMiddleware.includes('IsAllowedBrowserOrigin(context.Request.Headers["Origin"].ToString(), context.Request)')) errors.push("Loopback middleware must validate browser Origin headers.");
 if (!loopbackMiddleware.includes("IsCrossSiteFetch(context.Request.Headers)")) errors.push("Loopback middleware must reject cross-site Fetch Metadata.");
 if (!loopbackMiddleware.includes("parsed.Port == requestPort")) errors.push("Loopback middleware must reject cross-origin loopback ports.");
 if (!loopbackMiddleware.includes("parsed.Scheme, requestScheme")) errors.push("Loopback middleware must require the same browser request scheme.");
