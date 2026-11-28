@@ -125,3 +125,6 @@ Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
 
 
 - Follow-up response-framing review now preserves the exact quoted SGD system-status response for display and unquotes only the model-identification scalar before parsing. Unsupported status is detected without mutating the raw response. Regression assertions cover both quoted forms. Commits: `df32cc51805f1f2b3b059643a13652590fb495ef`, `16f0a8d887414728db94713b44bb5fc42e9c7886`.
+
+
+- Improved partial-result reliability for Zebra inspection: each SGD query now has its own two-second timeout within a five-second overall ceiling. A silent model-identification query is reported as unavailable while the independent system-status query still runs. Added a loopback TCP regression for this recovery path. The exact raw status payload remains preserved. Tests authored, not executed.
