@@ -8,6 +8,9 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using ZplStuff.Web.Endpoints;
+using ZplStuff.Web.Data;
+using ZplStuff.Web.Excel;
+using ZplStuff.Web.Printing;
 using ZplStuff.Web.Security;
 using ZplStuff.Web.Templates;
 
@@ -177,6 +180,49 @@ public sealed class EndpointIntegrationTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+
+    [Fact]
+    public async Task DatabaseProfileEndpoints_ReturnStatusAndRejectWeakMasterPassword()
+    {
+        await using var host = await TestHost.CreateAsync();
+        using var status = await host.Client.GetAsync("/api/data/profiles/status");
+        Assert.Equal(HttpStatusCode.OK, status.StatusCode);
+        using var initial = JsonDocument.Parse(await status.Content.ReadAsStringAsync());
+        Assert.False(initial.RootElement.GetProperty("isUnlocked").GetBoolean());
+
+        using var unlock = await host.Client.PostAsJsonAsync(
+            "/api/data/profiles/unlock", new { password = "short" });
+        Assert.Equal(HttpStatusCode.BadRequest, unlock.StatusCode);
+
+        using var locked = await host.Client.PostAsync("/api/data/profiles/lock", null);
+        Assert.Equal(HttpStatusCode.OK, locked.StatusCode);
+    }
+
+    [Fact]
+    public async Task PrinterProfileEndpoints_SaveValidateListAndDeleteOverHttp()
+    {
+        await using var host = await TestHost.CreateAsync();
+        using var invalid = await host.Client.PostAsJsonAsync(
+            "/api/printers/profiles", new { name = "Bad Name", host = "localhost", port = 9100 });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+
+        using var saved = await host.Client.PostAsJsonAsync(
+            "/api/printers/profiles", new { name = "Office", host = "localhost", port = 9100 });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+
+        using var listed = await host.Client.GetAsync("/api/printers");
+        Assert.Equal(HttpStatusCode.OK, listed.StatusCode);
+        using var profiles = JsonDocument.Parse(await listed.Content.ReadAsStringAsync());
+        Assert.Contains(profiles.RootElement.EnumerateArray(),
+            profile => profile.GetProperty("name").GetString() == "Office");
+
+        using var missingDelete = await host.Client.DeleteAsync("/api/printers/profiles/Missing");
+        Assert.Equal(HttpStatusCode.NotFound, missingDelete.StatusCode);
+
+        using var deleted = await host.Client.DeleteAsync("/api/printers/profiles/Office");
+        Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
+    }
+
     private sealed record TemplatePayload(string Id, int Version, string Zpl);
 
     private sealed class TestHost : IAsyncDisposable
@@ -203,10 +249,17 @@ public sealed class EndpointIntegrationTests
             });
             builder.WebHost.UseTestServer();
             builder.Services.AddSingleton(new TemplateDefinitionStore(directory));
+            builder.Services.AddSingleton(new DatabaseProfileStore(directory));
+            builder.Services.AddSingleton<DatabaseQueryService>();
+            builder.Services.AddSingleton<ExcelWorkbookReader>();
+            builder.Services.AddSingleton(new PrinterProfileStore(directory));
+            builder.Services.AddSingleton<PrinterService>();
             builder.Services.AddHttpClient("Labelary").ConfigurePrimaryHttpMessageHandler(() => new FakeLabelaryHandler(labelaryStatus, timeout));
             var app = builder.Build();
             app.UseMiddleware<LoopbackOnlyMiddleware>();
             app.MapTemplateEndpoints();
+            app.MapDatabaseEndpoints();
+            app.MapPrinterEndpoints();
             app.MapRenderingEndpoints();
             await app.StartAsync();
             return new TestHost(app, directory);
