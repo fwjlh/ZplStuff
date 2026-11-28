@@ -70,9 +70,11 @@ for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeC
   fs.mkdirSync(destination, { recursive: true });
   const names = [];
   for (const file of files) {
-    const name = path.basename(file);
-    fs.copyFileSync(file, path.join(destination, name));
-    names.push(name);
+    const relative = path.relative(packageDirectory, file);
+    const target = path.join(destination, relative);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(file, target);
+    names.push(relative.replaceAll(path.sep, "/"));
   }
   manifest.push(`| ${id} | ${version} | ${licence || "Manual review required"} | ${projectUrl || authors || "Not declared"} | ${names.join(", ")} |`);
 }
