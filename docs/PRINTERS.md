@@ -20,6 +20,18 @@ The profile name shown in the browser is `PackingBench`. `GET /api/printers` ret
 
 Select a printer profile and choose **Test connection (no print)** to open and close a TCP connection to its configured host and port. The request sends no ZPL or other payload and has a three-second timeout. A successful check proves only that the TCP port accepted a connection at that moment; it does not identify the printer model, confirm ZPL support, report media/sensor state or prove that the printer is ready to print.
 
+## Identify a Zebra Link-OS device (opt-in)
+
+The **Identify Zebra (read-only)** action sends one standalone Zebra SGD GET request to the selected profile:
+
+```text
+! U1 getvar "device.product_name"
+```
+
+This reads the device product-name setting; it does not use `setvar` or `do`, change printer configuration, submit a ZPL label or request a print. Zebra documents SGD GET as a way to retrieve current settings and documents the quoted response format; an unsupported/unknown setting can return `"?"`. See [Zebra's SGD command overview](https://docs.zebra.com/us/en/printers/software/zpl-pg/r-sgd-sgd-printer-commands.html), [device product-name examples in Zebra's Link-OS SDK](https://techdocs.zebra.com/link-os/latest/pc_net/content/v403435/html/b52ae4f9-2e0d-ddb3-a853-927376bcada3), and [Zebra's SGD response examples](https://docs.zebra.com/us/en/printers/software/zpl-pg/r-sgd-sgd-printer-commands/c-sgd-json-javascript-object-notation-/c-sgd-configuring-json-usage-communications/c-sgd-getvar-using-json.html).
+
+The request is deliberately opt-in because it sends data to the configured endpoint. It has a three-second timeout and a 512-byte response limit. Outcomes are conservative: `identified` means a quoted product name was returned; `unsupported` means the device returned `"?"`; `no-response` means no usable reply arrived; and `unexpected-response` means the endpoint replied in another format. A timeout or unsupported response does not prove that the device is not a Zebra printer. This is a product-name probe, not a firmware-version, readiness, status, ZPL-compatibility or print-quality test.
+
 ## Send a test label
 
 1. Check the local preview and verify the ZPL.
