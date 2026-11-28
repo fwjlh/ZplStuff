@@ -87,6 +87,7 @@ public sealed partial class PrinterService(
         var starts = commands.Where(command => command.Code == "XA").ToArray();
         var ends = commands.Where(command => command.Code == "XZ").ToArray();
         if (starts.Length != 1 || ends.Length != 1
+            || tokenization.Diagnostics.Count > 0
             || ZplStructureAnalyzer.Analyze(commands).Count > 0)
             throw new ArgumentException("A test print must contain exactly one structurally valid label.");
 
