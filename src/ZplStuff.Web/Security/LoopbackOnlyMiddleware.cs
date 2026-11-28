@@ -14,7 +14,7 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
     {
         if (!IsLoopbackHost(context.Request.Host.Host)
             || !IsLoopbackClient(context.Connection.RemoteIpAddress)
-            || !IsAllowedBrowserOrigin(context.Request.Headers["Origin"].ToString())
+            || !IsAllowedBrowserOrigin(context.Request.Headers["Origin"].ToString(), context.Request)
             || IsCrossSiteFetch(context.Request.Headers))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -24,16 +24,21 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
         await next(context);
     }
 
-    private static bool IsAllowedBrowserOrigin(string origin)
+    private static bool IsAllowedBrowserOrigin(string origin, HttpRequest request)
     {
         if (string.IsNullOrWhiteSpace(origin))
             return true;
 
         if (!Uri.TryCreate(origin, UriKind.Absolute, out var parsed)
-            || (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps))
+            || (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps)
+            || !IsLoopbackHost(parsed.Host))
             return false;
 
-        return IsLoopbackHost(parsed.Host);
+        var requestScheme = request.IsHttps ? Uri.UriSchemeHttps : Uri.UriSchemeHttp;
+        var requestPort = request.Host.Port ?? (request.IsHttps ? 443 : 80);
+        return string.Equals(parsed.Scheme, requestScheme, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(parsed.Host, request.Host.Host, StringComparison.OrdinalIgnoreCase)
+            && parsed.Port == requestPort;
     }
 
     private static bool IsCrossSiteFetch(IHeaderDictionary headers) =>
