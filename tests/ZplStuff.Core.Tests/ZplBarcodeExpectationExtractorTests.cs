@@ -67,6 +67,26 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_MultipleLabels_SelectsOnlyRequestedLabel()
+    {
+        const string zpl = "^XA^BCN,100,Y,N,N^FDLABEL_ONE^FS^XZ^XA^BQN,2,5^FDLA,LABEL_TWO^FS^XZ";
+
+        var first = ZplBarcodeExpectationExtractor.Extract(zpl, 0);
+        var second = ZplBarcodeExpectationExtractor.Extract(zpl, 1);
+
+        Assert.Equal("LABEL_ONE", Assert.Single(first).Value);
+        Assert.Equal("LABEL_TWO", Assert.Single(second).Value);
+        Assert.Empty(ZplBarcodeExpectationExtractor.Extract(zpl, 2));
+    }
+
+    [Fact]
+    public void Extract_NegativeLabelIndex_RejectsRequest()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => ZplBarcodeExpectationExtractor.Extract("^XA^XZ", -1));
+    }
+
+    [Fact]
     public void Extract_NoBarcodeCommands_ReturnsEmpty()
     {
         var result = ZplBarcodeExpectationExtractor.Extract("^XA^FO10,10^FDPLAIN TEXT^FS^XZ");
