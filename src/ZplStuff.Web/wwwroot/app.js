@@ -178,6 +178,16 @@ function exportPng(){
 async function exportJpg(){
  const image=preview.querySelector("img");
  if(!image)return;
+ try{
+  await waitForImage(image);
+ }catch(error){
+  setInspection(error.message);
+  return;
+ }
+ if(!image.naturalWidth||!image.naturalHeight){
+  setInspection("The preview image is not ready for JPEG export");
+  return;
+ }
  const labelIndex=renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex;
  const sourceSnapshot=renderedZplSource;
  const generation=proofreadGeneration;
@@ -206,6 +216,13 @@ async function exportJpg(){
  link.download="label-"+(labelIndex+1)+".jpg";
  link.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function waitForImage(image){
+ if(image.complete)return;
+ await new Promise((resolve,reject)=>{
+  image.addEventListener("load",resolve,{once:true});
+  image.addEventListener("error",()=>reject(new Error("The preview image could not be loaded.")),{once:true});
+ });
 }
 async function readBlobAsBase64(blob){
  const dataUrl=await new Promise((resolve,reject)=>{
