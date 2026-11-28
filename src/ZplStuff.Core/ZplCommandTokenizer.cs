@@ -144,14 +144,24 @@ public static class ZplCommandTokenizer
         out string? error)
     {
         error = null;
-        var firstComma = source.IndexOf(',', index);
-        if (firstComma < 0)
+        if (index >= source.Length)
             return false;
 
-        var compression = source[index..firstComma].Trim();
-        if (!compression.Equals("B", StringComparison.OrdinalIgnoreCase)
-            && !compression.Equals("C", StringComparison.OrdinalIgnoreCase))
+        // ^GFB and ^GFC have a fixed one-character format parameter followed
+        // immediately by a comma. Once B/C is present, malformed framing must
+        // fail closed; falling back to ^GF's ASCII terminator scan could mistake
+        // bytes after a damaged header for executable ZPL commands.
+        var format = source[index];
+        if (format is not ('B' or 'b' or 'C' or 'c'))
             return false;
+
+        if (index + 1 >= source.Length || source[index + 1] != ',')
+        {
+            error = "Binary ^GF graphic data has a malformed compression header; the remaining source cannot be tokenized safely.";
+            return true;
+        }
+
+        var firstComma = index + 1;
 
         var commaOffsets = new int[4];
         commaOffsets[0] = firstComma;
