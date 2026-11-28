@@ -67,6 +67,7 @@ function updatePrinterButton(){
   !hasProfile||!document.querySelector("#printer-confirm").checked;
  document.querySelector("#printer-connection-test-button").disabled=!hasProfile;
  document.querySelector("#printer-identify-zebra-button").disabled=!hasProfile;
+ document.querySelector("#printer-inspect-zebra-button").disabled=!hasProfile;
 }
 
 async function savePrinterProfile(){
@@ -158,6 +159,31 @@ async function identifyZebraPrinter(){
  }
 }
 
+async function inspectZebraPrinter(){
+ const button=document.querySelector("#printer-inspect-zebra-button");
+ button.disabled=true;
+ button.textContent="Inspecting…";
+ try{
+  const response=await fetch("/api/printers/inspect-zebra",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({profileName:document.querySelector("#printer-profile").value})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||result.detail||"Printer inspection failed.");
+  const identity=result.model
+   ?result.model+" · firmware "+(result.firmware||"unknown")+" · "+(result.printheadDotsPerMm||"unknown")+" dots/mm · "+(result.memory||"unknown")+" · options "+(result.options||"none reported")
+   :"Model/firmware identification unavailable ("+result.outcome+").";
+  document.querySelector("#printer-status").textContent=
+   "Read-only Zebra inspection: "+identity+" System status: "+(result.systemStatusRaw||"not returned")+". "+result.detail;
+ }catch(error){
+  document.querySelector("#printer-status").textContent=error.message;
+ }finally{
+  button.textContent="Inspect Zebra status (read-only)";
+  updatePrinterButton();
+ }
+}
+
 async function sendTestPrint(){
  if(!document.querySelector("#printer-confirm").checked){
   document.querySelector("#printer-status").textContent="Tick the confirmation box before printing.";
@@ -208,4 +234,5 @@ document.querySelector("#printer-delete-profile-button").addEventListener("click
 document.querySelector("#printer-test-button").addEventListener("click",sendTestPrint);
 document.querySelector("#printer-connection-test-button").addEventListener("click",testPrinterConnection);
 document.querySelector("#printer-identify-zebra-button").addEventListener("click",identifyZebraPrinter);
+document.querySelector("#printer-inspect-zebra-button").addEventListener("click",inspectZebraPrinter);
 loadPrinterProfiles();
