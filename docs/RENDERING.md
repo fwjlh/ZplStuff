@@ -4,9 +4,9 @@ ZplStuff uses [BinaryKits.Zpl.Viewer](https://github.com/BinaryKits/BinaryKits.Z
 
 ## ImageSharp licensing and dependency policy
 
-The application must not add a direct `SixLabors.ImageSharp` or other Six Labors package reference. The current `BinaryKits.Zpl.Viewer` dependency brings `SixLabors.ImageSharp` in transitively through `BinaryKits.Zpl.Label`. Under the Six Labors Split License, a transitive package dependency is licensed under Apache 2.0; the build-time license-key enforcement described by Six Labors applies to direct package references. This is why the direct ImageSharp package reference was removed rather than adding a key or bypassing the build target.
+The application must not add a direct `SixLabors.ImageSharp` or other Six Labors package reference. `BinaryKits.Zpl.Viewer` brings ImageSharp in transitively through `BinaryKits.Zpl.Label`. `Directory.Packages.props` enables central transitive pinning and selects ImageSharp 4.1.4 without adding a direct `PackageReference`. The transitive dependency grant in the Six Labors Split License is Apache 2.0; the build-time key enforcement described by Six Labors applies to direct package references. This keeps the application out of the direct-dependency licence path.
 
-Keep the renderer package as the owner of this transitive dependency. Do not add ImageSharp APIs or a direct PackageReference to application or test projects. If the renderer is replaced or upgraded, inspect the complete restored dependency graph and current upstream license terms again. This dependency arrangement avoids a Six Labors build-time key; it does not waive unrelated third-party license obligations.
+The pin moves the renderer's dependency from the vulnerable 3.1.12 line to the current patched 4.1.4 release. This is a version-selection change only; a .NET 10 restore/build and NuGet vulnerability audit must confirm the actual resolved graph and compatibility before release. Do not suppress advisory warnings to make the audit appear clean. If the renderer is replaced or upgraded, inspect the complete restored dependency graph and current upstream licence terms again.
 
 ## Request flow
 
