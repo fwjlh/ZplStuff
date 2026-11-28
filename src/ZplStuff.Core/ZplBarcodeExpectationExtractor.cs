@@ -106,14 +106,15 @@ public static class ZplBarcodeExpectationExtractor
             if (command.Code == "FV")
                 return new ZplBarcodeExpectation(barcode.Code, null, "Field uses ^FV variable data.");
 
-            if (HasHexadecimalFieldEncoding(commands, barcodeIndex, index))
-                return new ZplBarcodeExpectation(barcode.Code, null, "Field uses ^FH hexadecimal encoding.");
-
             var terminator = FindFieldTerminator(commands, index);
             if (terminator is null)
                 return new ZplBarcodeExpectation(barcode.Code, null, "Field terminator ^FS is missing.");
 
             var value = zpl[(command.Offset + 3)..terminator.Offset];
+            var decodedField = DecodeHexField(new FieldDataContext(zpl, commands, barcodeIndex, index, value));
+            if (decodedField.Limitation is not null)
+                return new ZplBarcodeExpectation(barcode.Code, null, decodedField.Limitation);
+            value = decodedField.Value!;
             if (barcode.Code == "BC" && ContainsCode128Control(value))
                 return new ZplBarcodeExpectation(barcode.Code, null, "Code 128 field uses subset or function control codes.");
             if (barcode.Code == "B9")
@@ -128,22 +129,120 @@ public static class ZplBarcodeExpectationExtractor
         return new ZplBarcodeExpectation(barcode.Code, null, "Barcode field has no ^FD data.");
     }
 
-    private static bool HasHexadecimalFieldEncoding(
+    private sealed record FieldDataContext(
+        string Source,
+        IReadOnlyList<ZplCommandToken> Commands,
+        int BarcodeIndex,
+        int FieldIndex,
+        string Value);
+
+    private sealed record FieldValueResult(string? Value, string? Limitation);
+
+    private static FieldValueResult DecodeHexField(FieldDataContext context)
+    {
+        var fieldStart = FindFieldStart(context.Commands, context.BarcodeIndex);
+        var hexIndex = -1;
+        for (var index = fieldStart; index < context.FieldIndex; index++)
+        {
+            if (context.Commands[index].Code == "FH")
+                hexIndex = index;
+        }
+
+        if (hexIndex < 0)
+            return new FieldValueResult(context.Value, null);
+
+        var indicator = ReadHexIndicator(context, hexIndex);
+        if (indicator.Limitation is not null)
+            return indicator;
+
+        return DecodeHexEscapes(context.Value, indicator.Value![0]);
+    }
+
+    private static int FindFieldStart(
         IReadOnlyList<ZplCommandToken> commands,
-        int barcodeIndex,
-        int fieldIndex)
+        int barcodeIndex)
     {
         var fieldStart = barcodeIndex;
         while (fieldStart > 0 && commands[fieldStart - 1].Code is not ("FS" or "XA" or "XZ"))
             fieldStart--;
+        return fieldStart;
+    }
 
-        for (var index = fieldStart; index < fieldIndex; index++)
+    private static FieldValueResult ReadHexIndicator(FieldDataContext context, int hexIndex)
+    {
+        var command = context.Commands[hexIndex];
+        var nextOffset = context.Commands[hexIndex + 1].Offset;
+        var parameter = context.Source[(command.Offset + 3)..nextOffset];
+        var specified = new string(parameter.Where(character => !char.IsWhiteSpace(character)).ToArray());
+        if (specified.Length == 0)
+            return new FieldValueResult("_", null);
+        if (specified.Length != 1)
+            return new FieldValueResult(null, "The ^FH escape indicator must be a single character.");
+
+        var indicator = specified[0];
+        var controlPrefix = GetControlPrefix(context, hexIndex);
+        if (char.IsControl(indicator)
+            || indicator is '^' or '~'
+            || indicator == command.Introducer
+            || indicator == controlPrefix)
+            return new FieldValueResult(null, "The ^FH escape indicator conflicts with a ZPL command prefix.");
+
+        return new FieldValueResult(indicator.ToString(), null);
+    }
+
+    private static char GetControlPrefix(FieldDataContext context, int commandIndex)
+    {
+        var controlPrefix = '~';
+        for (var index = 0; index < commandIndex; index++)
         {
-            if (commands[index].Code == "FH")
-                return true;
+            var command = context.Commands[index];
+            if (command.Code != "CT")
+                continue;
+
+            var nextOffset = context.Commands[index + 1].Offset;
+            var parameter = context.Source[(command.Offset + 3)..nextOffset];
+            var specified = new string(parameter.Where(character => !char.IsWhiteSpace(character)).ToArray());
+            if (specified.Length == 1)
+                controlPrefix = specified[0];
         }
 
-        return false;
+        return controlPrefix;
+    }
+
+    private static FieldValueResult DecodeHexEscapes(string value, char indicator)
+    {
+        var decoded = new System.Text.StringBuilder(value.Length);
+        for (var index = 0; index < value.Length; index++)
+        {
+            if (value[index] != indicator
+                || index + 2 >= value.Length
+                || !TryReadHexByte(value, index + 1, out var decodedByte))
+            {
+                decoded.Append(value[index]);
+                continue;
+            }
+
+            if (decodedByte > 0x7f)
+                return new FieldValueResult(null, "^FH contains a non-ASCII byte; the active ^CI character encoding must be interpreted first.");
+
+            decoded.Append((char)decodedByte);
+            index += 2;
+        }
+
+        return new FieldValueResult(decoded.ToString(), null);
+    }
+
+    private static bool TryReadHexByte(string value, int offset, out byte decodedByte)
+    {
+        decodedByte = 0;
+        if (!byte.TryParse(
+            value.AsSpan(offset, 2),
+            System.Globalization.NumberStyles.HexNumber,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out decodedByte))
+            return false;
+
+        return true;
     }
 
     private static ZplCommandToken? FindFieldTerminator(
