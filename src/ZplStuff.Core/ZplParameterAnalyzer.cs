@@ -32,7 +32,7 @@ public static class ZplParameterAnalyzer
 
             diagnostics.Add(new ZplDiagnostic(
                 "ZPL006",
-                "Invalid ^FO field origin. Expected integer x,y coordinates and an optional justification value from 0 to 2.",
+                "Invalid ^FO field origin. Expected optional integer x,y coordinates from 0 to 32000 and an optional justification value from 0 to 2.",
                 command.Offset,
                 command.Line,
                 command.Column,
@@ -45,17 +45,22 @@ public static class ZplParameterAnalyzer
     private static bool IsValidFieldOrigin(string parameters)
     {
         var parts = parameters.Split(',');
-        if (parts.Length is < 2 or > 3)
+        if (parts.Length > 3)
             return false;
 
-        if (!IsInteger(parts[0]) || !IsInteger(parts[1]))
+        if (parts.Length > 0 && !IsOptionalCoordinate(parts[0]))
+            return false;
+        if (parts.Length > 1 && !IsOptionalCoordinate(parts[1]))
             return false;
 
-        return parts.Length == 2
+        return parts.Length < 3
+            || string.IsNullOrWhiteSpace(parts[2])
             || int.TryParse(parts[2].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var justification)
                 && justification is >= 0 and <= 2;
     }
 
-    private static bool IsInteger(string value) =>
-        int.TryParse(value.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _);
+    private static bool IsOptionalCoordinate(string value) =>
+        string.IsNullOrWhiteSpace(value)
+        || int.TryParse(value.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var coordinate)
+            && coordinate is >= 0 and <= 32000;
 }
