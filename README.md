@@ -30,7 +30,7 @@ Open the local URL printed by ASP.NET Core. For a full restore/build/test run wi
 - Save complete template definitions locally, with version snapshots, restore, deletion and portable JSON import/export.
 - Manage local network printer profiles and send an explicitly confirmed one-label test print over TCP.
 - Publish self-contained Windows, Linux or macOS folders with included scripts; launch the local web app and open its browser automatically.
-- Local preview by default; the separate **Verify with Labelary** button is the only path that sends the current label to the external service.
+- Switch the main preview between the fast local renderer and Labelary online mode; Labelary mode sends the current ZPL to the external service and supports multi-label navigation. The **Verify with Labelary** action switches the main preview into online mode.
 - `/health` endpoint and local PNG rendering API.
 
 The local renderer is powered by the MIT-licensed BinaryKits.Zpl.Viewer package. It reports unsupported commands and renderer warnings; no renderer can guarantee an exact match for every printer firmware, font or downloaded graphic. The preview stays local.
@@ -39,7 +39,7 @@ See [ZPL lexical analysis scope](docs/ZPL-PARSING.md), [rendering architecture a
 
 ## Verification status
 
-The browser modules pass static syntax/import checks. The C# solution and tests have **not yet been built or executed** in this environment because the .NET 10 SDK is unavailable here. Treat the test suite as written but unverified until `dotnet restore`, `dotnet build` and `dotnet test` succeed on a .NET 10 machine.
+The browser modules pass static syntax/import checks. Unit tests cover core parsing, templates, SQL validation, rendering, PNG validation, database profiles, Excel, printers and storage. HTTP integration tests exercise render, template CRUD/version restore, template processing, Labelary success/failure/timeout, database profile and printer profile routes, Excel rejection and printer test-print validation. The C# solution and tests have **not yet been built or executed** in this environment because the .NET 10 SDK is unavailable here. Treat the suite as written but unverified until `dotnet restore`, `dotnet build` and `dotnet test` succeed on a .NET 10 machine.
 
 ## Roadmap
 
