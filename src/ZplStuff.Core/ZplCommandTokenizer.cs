@@ -144,20 +144,29 @@ public static class ZplCommandTokenizer
         out string? error)
     {
         error = null;
-        var commaOffsets = new int[4];
-        var searchFrom = index;
-        for (var comma = 0; comma < commaOffsets.Length; comma++)
-        {
-            commaOffsets[comma] = source.IndexOf(',', searchFrom);
-            if (commaOffsets[comma] < 0)
-                return false;
-            searchFrom = commaOffsets[comma] + 1;
-        }
+        var firstComma = source.IndexOf(',', index);
+        if (firstComma < 0)
+            return false;
 
-        var compression = source[index..commaOffsets[0]].Trim();
+        var compression = source[index..firstComma].Trim();
         if (!compression.Equals("B", StringComparison.OrdinalIgnoreCase)
             && !compression.Equals("C", StringComparison.OrdinalIgnoreCase))
             return false;
+
+        var commaOffsets = new int[4];
+        commaOffsets[0] = firstComma;
+        var searchFrom = firstComma + 1;
+        for (var comma = 1; comma < commaOffsets.Length; comma++)
+        {
+            commaOffsets[comma] = source.IndexOf(',', searchFrom);
+            if (commaOffsets[comma] < 0)
+            {
+                error = "Binary ^GF graphic data has an incomplete header; the remaining source cannot be tokenized safely.";
+                return true;
+            }
+
+            searchFrom = commaOffsets[comma] + 1;
+        }
 
         var byteCountText = source[(commaOffsets[0] + 1)..commaOffsets[1]].Trim();
         if (!int.TryParse(
