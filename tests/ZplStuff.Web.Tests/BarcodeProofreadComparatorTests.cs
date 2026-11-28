@@ -144,6 +144,38 @@ public sealed class BarcodeProofreadComparatorTests
     }
 
     [Fact]
+    public void Compare_MissingFinding_IdentifiesZplBarcodeFieldNumber()
+    {
+        var expected = new[]
+        {
+            new ZplBarcodeExpectation("BC", "FIRST", null),
+            new ZplBarcodeExpectation("BQ", "SECOND", null)
+        };
+
+        var report = BarcodeProofreadComparator.Compare(
+            expected, [new DetectedBarcode("CODE_128", "FIRST")]);
+
+        var missing = Assert.Single(report.Findings, finding => finding.Status == "missing");
+        Assert.Contains("ZPL barcode field #2", missing.Message);
+    }
+
+    [Fact]
+    public void Compare_InconclusiveFinding_IdentifiesZplBarcodeFieldNumber()
+    {
+        var expected = new[]
+        {
+            new ZplBarcodeExpectation("BC", "FIRST", null),
+            new ZplBarcodeExpectation("BQ", null, "Field uses ^FV variable data.")
+        };
+
+        var report = BarcodeProofreadComparator.Compare(
+            expected, [new DetectedBarcode("CODE_128", "FIRST")]);
+
+        var inconclusive = Assert.Single(report.Findings, finding => finding.Status == "inconclusive");
+        Assert.Contains("ZPL barcode field #2", inconclusive.Message);
+    }
+
+    [Fact]
     public void Compare_UnexpectedDecodedBarcode_ReturnsFailed()
     {
         var report = BarcodeProofreadComparator.Compare(
