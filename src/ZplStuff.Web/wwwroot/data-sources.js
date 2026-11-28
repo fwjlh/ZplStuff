@@ -41,10 +41,12 @@ async function generateBatch(){
    diagnostics.join("\n")
   );
  }catch(error){
-  setInspection(error.message);
+  if(sequence===localBatchSequence)setInspection(error.message);
  }finally{
-  button.disabled=false;
-  button.textContent="Generate batch .zpl";
+  if(sequence===localBatchSequence){
+   button.disabled=false;
+   button.textContent="Generate batch .zpl";
+  }
  }
 }
 
@@ -420,24 +422,40 @@ document.querySelector("#database-lock-button").addEventListener("click",lockDat
 document.querySelector("#database-save-profile-button").addEventListener("click",saveDatabaseProfile);
 document.querySelector("#database-delete-profile-button").addEventListener("click",deleteDatabaseProfile);
 document.querySelector("#database-test-profile-button").addEventListener("click",testDatabaseProfile);
-document.querySelector("#database-profile").addEventListener("change",()=>{
+function invalidateDatabaseOperations(){
  databaseQuerySequence++;
  databaseLabelSequence++;
+ databaseBatchSequence++;
  databasePreviewRows=[];
- document.querySelector("#database-preview-label-button").disabled=true;
+ const queryButton=document.querySelector("#database-preview-button");
+ queryButton.disabled=false;
+ queryButton.textContent="Preview query results";
+ const labelButton=document.querySelector("#database-preview-label-button");
+ labelButton.disabled=true;
+ labelButton.textContent="Preview first label";
+ const batchButton=document.querySelector("#database-batch-button");
+ batchButton.disabled=false;
+ batchButton.textContent="Generate labels from database";
+}
+
+document.querySelector("#database-profile").addEventListener("change",()=>{
+ invalidateDatabaseOperations();
  updateDatabaseProfileButtons();
 });
 editor.addEventListener("input",()=>{
  localBatchSequence++;
  databaseLabelSequence++;
  databaseBatchSequence++;
+ const labelButton=document.querySelector("#database-preview-label-button");
+ labelButton.disabled=databasePreviewRows.length===0;
+ labelButton.textContent="Preview first label";
+ const batchButton=document.querySelector("#database-batch-button");
+ batchButton.disabled=false;
+ batchButton.textContent="Generate labels from database";
 });
 ["#database-query","#database-parameters"].forEach(selector=>{
  document.querySelector(selector).addEventListener("input",()=>{
-  databaseQuerySequence++;
-  databaseLabelSequence++;
-  databasePreviewRows=[];
-  document.querySelector("#database-preview-label-button").disabled=true;
+  invalidateDatabaseOperations();
  });
 });
 document.querySelector("#batch-button").addEventListener("click",generateBatch);
