@@ -16,6 +16,8 @@ Formatting rules are written directly into the placeholder so they remain portab
 
 A supplied value that does not match its declared number/date type stops preview and reports the variable name. A missing value remains as a visible placeholder and appears in the preview diagnostics.
 
+Choose **Validate template** to produce a consolidated report without rendering or printing. It checks malformed formatting rules, ZPL tokenizer/structure/parameter diagnostics, missing variables, unused sample values and invalid typed data. Diagnostic entries include source positions where applicable.
+
 ## Storage
 
 By default, templates are stored under:
