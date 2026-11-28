@@ -964,3 +964,12 @@
 - The source note also preserves the verification boundary: ZplStuff's .NET build and tests remain unexecuted, and digital image read-back is not physical barcode verification.
 - DocumentBarcodeScanner commits: provenance note `4f50e85edc3855200dd7a8f3b90f7d8fbc252c84`; source-project status update `a44f31a48a78ae567df8617397fc88fb2b548259`.
 - No build or tests were run; this was a documentation and project-handover update only.
+
+
+## Reject malformed ^FH hexadecimal escapes — 2026-11-28
+
+- Hardened ZPL barcode expectation extraction so an active ^FH escape indicator must be followed by exactly two valid hexadecimal digits. A trailing/incomplete escape and a non-hexadecimal escape now produce an inconclusive expectation rather than being silently retained as literal text and potentially reported as a false barcode mismatch.
+- Added focused regression cases for a malformed pair (`_GZ`) and an incomplete pair (`_2`).
+- Updated rendering documentation to explain the conservative handling.
+- Commits: extractor `29e29f107c1040784e2a2b6acea04ec75fd4f6fa`; tests `8adb36d0d5d1ab2b831f945b47f925c92d06322c`; docs `fdde22ed6c0a37a45f0a566d0b2010ed4a77c42f`.
+- Verification: source changes and repository writes inspected. .NET build and automated tests were not run; this work is recorded as unverified rather than passing.
