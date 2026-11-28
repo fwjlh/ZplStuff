@@ -441,6 +441,9 @@ function invalidateDatabaseOperations(){
  const batchButton=document.querySelector("#database-batch-button");
  batchButton.disabled=false;
  batchButton.textContent="Generate labels from database";
+ const localBatchButton=document.querySelector("#batch-button");
+ localBatchButton.disabled=false;
+ localBatchButton.textContent="Generate batch .zpl";
 }
 
 document.querySelector("#database-profile").addEventListener("change",()=>{
@@ -451,6 +454,9 @@ editor.addEventListener("input",()=>{
  localBatchSequence++;
  databaseLabelSequence++;
  databaseBatchSequence++;
+ const localBatchButton=document.querySelector("#batch-button");
+ localBatchButton.disabled=false;
+ localBatchButton.textContent="Generate batch .zpl";
  const labelButton=document.querySelector("#database-preview-label-button");
  labelButton.disabled=databasePreviewRows.length===0;
  labelButton.textContent="Preview first label";
@@ -460,6 +466,9 @@ editor.addEventListener("input",()=>{
 });
 document.querySelector("#template-data").addEventListener("input",()=>{
  localBatchSequence++;
+ const button=document.querySelector("#batch-button");
+ button.disabled=false;
+ button.textContent="Generate batch .zpl";
 });
 ["#database-query","#database-parameters"].forEach(selector=>{
  document.querySelector(selector).addEventListener("input",()=>{
