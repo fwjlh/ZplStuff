@@ -111,6 +111,9 @@ public static class ZplBarcodeExpectationExtractor
         for (var index = barcodeIndex + 1; index < commands.Count; index++)
         {
             var command = commands[index];
+            if (!command.IsCommandPrefix)
+                continue;
+
             if (command.Code == "FS")
                 return new ZplBarcodeExpectation(barcode.Code, null, "Barcode field has no data command.");
 
@@ -222,7 +225,7 @@ public static class ZplBarcodeExpectationExtractor
         for (var index = 0; index < commandIndex; index++)
         {
             var command = context.Commands[index];
-            if (command.Code != "CT")
+            if (!command.IsCommandPrefix || command.Code != "CT")
                 continue;
 
             var nextOffset = context.Commands[index + 1].Offset;
@@ -385,7 +388,7 @@ public static class ZplBarcodeExpectationExtractor
     {
         for (var index = fieldIndex + 1; index < commands.Count; index++)
         {
-            if (commands[index].Code == "FS")
+            if (commands[index].IsCommandPrefix && commands[index].Code == "FS")
                 return commands[index];
         }
 
