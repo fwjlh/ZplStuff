@@ -74,6 +74,17 @@ for (const [required, label] of [
     }
 }
 
+for (const [required, label] of [
+    ["function invalidateDatabaseOperations()", "database operation invalidation"],
+    ["queryButton.disabled=false", "database query button recovery"],
+    ["if(sequence===localBatchSequence)", "stale local batch UI protection"],
+    ["databaseBatchSequence++;", "database batch invalidation on query changes"]
+]) {
+    if (!readFileSync(join(webRoot, "data-sources.js"), "utf8").includes(required)) {
+        errors.push("data-sources.js is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
