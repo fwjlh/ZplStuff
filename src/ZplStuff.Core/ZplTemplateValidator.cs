@@ -23,6 +23,10 @@ public static class ZplTemplateValidator
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(values);
+        if (template.Length > 1_000_000)
+            throw new ArgumentException("The template exceeds the 1 MB character limit.", nameof(template));
+        if (values.Count > 500)
+            throw new ArgumentException("A maximum of 500 sample variables is supported.", nameof(values));
 
         var inspection = ZplInspector.Inspect(template);
         var validMatches = TemplatePlaceholderPattern.GetRegex().Matches(template)
