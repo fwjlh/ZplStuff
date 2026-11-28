@@ -12,6 +12,7 @@ public static class LabelaryVerifier
     private const int MaximumZplCharacters = 1_000_000;
     private const int MaximumImageBytes = 20_000_000;
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+    private static readonly uint[] PngCrcTable = CreatePngCrcTable();
 
     public static async Task<LabelaryVerification> VerifyAsync(
         HttpClient client,
@@ -72,9 +73,17 @@ public static class LabelaryVerifier
 
             var length = (int)chunkLength;
             var type = image.Slice(offset + 4, 4);
+            var chunkData = image.Slice(offset + 8, length);
+            var expectedCrc = BinaryPrimitives.ReadUInt32BigEndian(image.Slice(offset + 8 + length, 4));
+            if (CalculatePngCrc(image.Slice(offset + 4, length + 4)) != expectedCrc)
+                return false;
+
             if (firstChunk)
             {
                 if (!type.SequenceEqual("IHDR"u8) || length != 13)
+                    return false;
+                if (BinaryPrimitives.ReadUInt32BigEndian(chunkData[..4]) == 0
+                    || BinaryPrimitives.ReadUInt32BigEndian(chunkData.Slice(4, 4)) == 0)
                     return false;
                 firstChunk = false;
             }
@@ -85,6 +94,28 @@ public static class LabelaryVerifier
         }
 
         return false;
+    }
+
+    private static uint CalculatePngCrc(ReadOnlySpan<byte> data)
+    {
+        var crc = uint.MaxValue;
+        foreach (var value in data)
+            crc = PngCrcTable[(int)((crc ^ value) & 0xff)] ^ (crc >> 8);
+        return crc ^ uint.MaxValue;
+    }
+
+    private static uint[] CreatePngCrcTable()
+    {
+        var table = new uint[256];
+        for (var index = 0; index < table.Length; index++)
+        {
+            var value = (uint)index;
+            for (var bit = 0; bit < 8; bit++)
+                value = (value & 1) == 1 ? 0xedb88320 ^ (value >> 1) : value >> 1;
+            table[index] = value;
+        }
+
+        return table;
     }
 
     private static async Task<byte[]> ReadLimitedAsync(HttpResponseMessage response, CancellationToken cancellationToken)
