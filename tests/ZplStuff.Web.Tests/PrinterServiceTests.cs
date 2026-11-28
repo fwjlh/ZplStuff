@@ -185,6 +185,39 @@ public sealed class PrinterServiceTests
     }
 
     [Fact]
+    public async Task InspectZebraAsync_ContinuesToStatusWhenIdentityQueryTimesOut()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var peerTask = Task.Run(async () =>
+        {
+            using (var silentClient = await listener.AcceptTcpClientAsync())
+            {
+                await using var stream = silentClient.GetStream();
+                var buffer = new byte[1];
+                while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\n') { }
+                await Task.Delay(TimeSpan.FromMilliseconds(2300));
+            }
+
+            using var statusClient = await listener.AcceptTcpClientAsync();
+            await using var statusStream = statusClient.GetStream();
+            var statusBuffer = new byte[1];
+            while (await statusStream.ReadAsync(statusBuffer) > 0 && statusBuffer[0] != (byte)'\n') { }
+            await statusStream.WriteAsync(Encoding.ASCII.GetBytes("\\"0,0,00000000,00000000,0,00000000,00000000\\"\r\n"));
+        });
+
+        var result = await service.InspectZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(4));
+
+        Assert.Equal("inconclusive", result.Outcome);
+        Assert.Null(result.Model);
+        Assert.NotNull(result.SystemStatusRaw);
+    }
+
+    [Fact]
     public async Task InspectZebraAsync_ReportsUnsupportedAndMalformedDetailsWithoutGuessing()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
