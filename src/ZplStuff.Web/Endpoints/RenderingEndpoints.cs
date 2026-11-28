@@ -74,6 +74,7 @@ public static class RenderingEndpoints
                     rendering.ImagesBase64,
                     rendering.Warnings,
                     rendering.UnsupportedCommands,
+                    RenderedZpl = substitution.Zpl,
                     substitution.MissingVariables,
                     substitution.UnusedVariables
                 });
