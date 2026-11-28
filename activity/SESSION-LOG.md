@@ -871,3 +871,6 @@
 - Updated rendering documentation with the behaviour and official Zebra reference.
 - Commits: 50dfe25288310130c74262f55d6bdade9877acad (normalizer), dc214cf617bf4e3ebc91b6dffe9967f5f7845ddd (Core tests), 541b3d480e9b20ecc9ee418e89e78ae87bc6d630 (enable comparison), 3386ddadf9d42dc79e78185db4a072c23876c506 (comparator test), fa08d663ba58282e85f9a9f51d3edb0051d328b2 and ed9e659697a68360010932500cad79b95844bef9 (documentation).
 - Verification remains NOT RUN: .NET 10 SDK is not installed in this environment. The tests are written but unexecuted; do not treat UPC-E as runtime-verified until the solution is built and the full test suite is run.
+
+
+- Cross-checked the four compression branches against the GS1 General Specifications UPC-E encoding algorithm and added its published UPC-A example as a regression fixture, plus an invalid-but-ten-digit payload test. Added the GS1 reference beside Zebra's ^B9 command documentation.
