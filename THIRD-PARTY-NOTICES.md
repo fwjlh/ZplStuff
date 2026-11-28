@@ -29,7 +29,7 @@ The tables below list direct package references. This is not yet the complete tr
 
 | Asset | Source package | Licence | Redistribution note |
 |---|---|---|---|
-| `ZplGS.ttf` | BinaryKits.Zpl.Viewer 1.3.1 embedded resource | MIT repository licence | The upstream repository has a root MIT licence and no separate font licence file or notice. Preserve the upstream MIT notice; confirm the font's provenance before a production release if the vendor can provide it. |
+| `ZplGS.ttf` | BinaryKits.Zpl.Viewer 1.3.1 embedded resource | MIT (upstream repository licence) | The upstream repository's root MIT licence is the only published licence for this repository asset; no separate font licence or restriction is declared. Preserve the upstream MIT notice. |
 
 ## Known transitive runtime dependencies
 
