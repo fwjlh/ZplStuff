@@ -627,3 +627,13 @@
 - Older responses are now discarded before they can replace a newer selection or overwrite the active editor when users click between templates quickly.
 - Version responses are additionally checked against the currently selected template ID.
 - Added browser verification assertions for the generation guards.
+
+
+## Database preview and batch concurrency safeguards — 2026-11-28
+
+- Added request generations to database query previews, first-row label previews and database batch generation.
+- Query preview results are accepted only when the selected profile, SQL and parameter JSON still match the request snapshot.
+- Changing the profile or SQL/parameter inputs invalidates pending query/label-preview responses and clears cached rows, preventing a preview from using data from a previously selected profile or query.
+- First-row label rendering checks the editor source, label dimensions/DPI and cached row-set identity before replacing the main preview.
+- Database batch and local batch responses are discarded if the ZPL source changes while generation is in flight, so stale output is not downloaded.
+- Added static browser-check assertions for the sequence guards.
