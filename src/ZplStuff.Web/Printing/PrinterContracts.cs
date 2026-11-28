@@ -13,3 +13,7 @@ public sealed record PrinterSendResult(
     string ProfileName,
     int BytesSent,
     DateTimeOffset SentUtc);
+
+public sealed record PrinterConnectionTestRequest(string ProfileName);
+
+public sealed record PrinterConnectionTestResult(string ProfileName, string Host, int Port, long ElapsedMilliseconds, DateTimeOffset CheckedUtc);
