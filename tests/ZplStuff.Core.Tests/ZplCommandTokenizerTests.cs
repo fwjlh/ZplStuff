@@ -73,8 +73,11 @@ public sealed class ZplCommandTokenizerTests
         var result = ZplCommandTokenizer.Tokenize("^XA\n^FDmissing terminator ^FO10,10");
 
         Assert.Equal(["XA", "FD"], result.Commands.Select(command => command.Code));
-        Assert.Contains(result.Diagnostics, diagnostic =>
-            diagnostic.Contains("line 2, column 1") && diagnostic.Contains("expected ^FS"));
+        var diagnostic = Assert.Single(result.Diagnostics);
+        Assert.Equal("ZPL002", diagnostic.Code);
+        Assert.Equal(ZplDiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.Equal((3, 2, 1), (diagnostic.Offset, diagnostic.Line, diagnostic.Column));
+        Assert.Contains("expected ^FS", diagnostic.Message);
     }
 
     [Fact]
@@ -96,8 +99,10 @@ public sealed class ZplCommandTokenizerTests
         var result = ZplCommandTokenizer.Tokenize(source);
 
         Assert.Empty(result.Commands);
-        Assert.Single(result.Diagnostics);
-        Assert.Contains("line 1, column 1", result.Diagnostics[0]);
+        var diagnostic = Assert.Single(result.Diagnostics);
+        Assert.Equal("ZPL001", diagnostic.Code);
+        Assert.Equal((0, 1, 1), (diagnostic.Offset, diagnostic.Line, diagnostic.Column));
+        Assert.Equal(ZplDiagnosticSeverity.Error, diagnostic.Severity);
     }
 
     [Fact]
