@@ -107,7 +107,7 @@ public sealed class PrinterServiceTests
 
     [Theory]
     [InlineData("^XA^FO10,10^FDThis data says ^PQ9 and ^XA but is not a command^FS^XZ")]
-    [InlineData("^CC! !XA!FO10,10!FDCustom prefix^FS!XZ")]
+    [InlineData("^CC! !XA!FO10,10!FDCustom prefix!FS!XZ")]
     public async Task SendTestLabelAsync_UsesParsedCommandsNotCommandLikeFieldText(string zpl)
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
