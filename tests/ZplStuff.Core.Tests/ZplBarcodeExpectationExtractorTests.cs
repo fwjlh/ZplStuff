@@ -46,7 +46,7 @@ public sealed class ZplBarcodeExpectationExtractorTests
     [Theory]
     [InlineData("^FD>;123456", "123456")]
     [InlineData("^FD>:ABC", "ABC")]
-    [InlineData("^FD>9ABC>5 1234>6XYZ>7GHI", "ABC 1234XYZGHI")]
+    [InlineData("^FD>9ABC>51234>6XYZ>7GHI", "ABC1234XYZGHI")]
     [InlineData("^FD>8ABC", "\u001dABC")]
     [InlineData("^FD>0ABC", ">ABC")]
     [InlineData("^FD>=ABC", "~ABC")]
