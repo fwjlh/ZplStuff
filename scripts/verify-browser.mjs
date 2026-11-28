@@ -269,6 +269,9 @@ if (!html.includes('id="printer-connection-test-button"')) errors.push("index.ht
 if (!readFileSync(join(webRoot, "printers.js"), "utf8").includes('addEventListener("click",testPrinterConnection)')) errors.push("printers.js is missing the printer connection button handler.");
 if (!readFileSync(join(webRoot, "printers.js"), "utf8").includes('"/api/printers/test-connection"')) errors.push("printers.js is missing the non-printing TCP connectivity check.");
 if (!readFileSync(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoints.cs"), "utf8").includes('"/api/printers/test-connection"')) errors.push("PrinterEndpoints is missing the non-printing connectivity route.");
+const loopbackMiddleware = readFileSync(join(root, "src", "ZplStuff.Web", "Security", "LoopbackOnlyMiddleware.cs"), "utf8");
+if (!loopbackMiddleware.includes('IsAllowedBrowserOrigin(context.Request.Headers["Origin"].ToString())')) errors.push("Loopback middleware must validate browser Origin headers.");
+if (!loopbackMiddleware.includes("IsCrossSiteFetch(context.Request.Headers)")) errors.push("Loopback middleware must reject cross-site Fetch Metadata.");
 if (styles.includes("fonts.googleapis.com")) {
     errors.push("styles.css must not require an external font service.");
 }
