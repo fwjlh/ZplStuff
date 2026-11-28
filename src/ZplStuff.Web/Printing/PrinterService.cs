@@ -105,7 +105,7 @@ public sealed partial class PrinterService(
         {
             var productName = text[1..^1].Trim();
             if (productName.Length is > 0 and <= 128
-                && productName.All(character => character is >= ' ' and <= '~' && character != '"' ))
+                && productName.All(character => character is >= ' ' and <= '~' && character != '"'))
                 return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "identified", productName,
                     "The device returned a product name to the read-only Zebra SGD query. This is not a firmware, readiness or print-quality check.", DateTimeOffset.UtcNow);
         }
