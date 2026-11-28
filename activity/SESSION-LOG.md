@@ -767,3 +767,13 @@
 - Added invalid Excel upload handling through the multipart HTTP endpoint.
 - Temporary profile/template data is isolated per test and removed during asynchronous host disposal. Labelary calls are intercepted; no external network calls or physical printer actions are made by these tests.
 - These tests are committed but not executed here: this environment has no .NET 10 SDK. Build and runtime results must be confirmed by running scripts/verify.ps1 or scripts/verify.sh on a .NET 10 machine; coverage percentage remains unmeasured.
+
+
+## Endpoint coverage and measurable coverage reporting — 2026-11-28
+
+- Added a shared SystemEndpoints mapping for /health and changed Program.cs to use it, so the health route is exercised through the same production mapping in the TestServer integration suite.
+- Expanded the TestServer suite to 13 HTTP integration tests. Added successful encrypted database-profile unlock/save/list/delete/lock, weak-password rejection, locked-store conflict, invalid connection-test/query/database-batch requests, health response, template collection/version edge cases and related endpoint status handling.
+- The integration harness uses a fake Labelary HTTP handler and isolated temporary profile/template stores. It does not contact Labelary or send real printer jobs.
+- Added scripts/report-coverage.mjs. The full PowerShell and Bash verification scripts now use a shared ignored TestResults directory, collect Coverlet Cobertura output, then report aggregate line and branch percentages and list uncovered lines/partial branches. The reporter does not hide uncovered code or claim a threshold has been met.
+- Static recheck: browser module and script syntax parsing, 76 unique HTML IDs, all static querySelector references resolving, no tracked files above 25 KB except the cumulative activity log. No GitHub Actions workflows.
+- The .NET 10 SDK remains unavailable in this execution environment. The newly added HTTP tests, package restore, build and actual line/branch coverage report remain unexecuted; the roadmap keeps this work explicitly open until run on a .NET 10 machine.
