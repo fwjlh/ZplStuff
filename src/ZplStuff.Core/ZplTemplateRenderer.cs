@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -80,7 +81,8 @@ public static partial class ZplTemplateRenderer
             if (availableValues.TryGetValue(variableName, out var value))
             {
                 usedVariables.Add(variableName);
-                AppendBounded(output, value.AsSpan());
+                var format = match.Groups[2].Success ? match.Groups[2].Value : string.Empty;
+                AppendBounded(output, FormatValue(variableName, value, format));
             }
             else
             {
@@ -101,6 +103,52 @@ public static partial class ZplTemplateRenderer
             output.ToString(),
             missingVariables.OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray(),
             unusedVariables);
+    }
+
+    private static string FormatValue(string name, string value, string format)
+    {
+        if (format.Length == 0)
+            return value;
+        if (format.Equals("upper", StringComparison.OrdinalIgnoreCase))
+            return value.ToUpperInvariant();
+        if (format.Equals("lower", StringComparison.OrdinalIgnoreCase))
+            return value.ToLowerInvariant();
+
+        if (format.StartsWith("number", StringComparison.OrdinalIgnoreCase))
+        {
+            var numberFormat = format.StartsWith("number:", StringComparison.OrdinalIgnoreCase)
+                ? format[7..]
+                : "G";
+            if (!decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out var number))
+                throw new ArgumentException($"Variable '{name}' must contain a valid invariant-culture number.");
+            try
+            {
+                return number.ToString(numberFormat, CultureInfo.InvariantCulture);
+            }
+            catch (FormatException exception)
+            {
+                throw new ArgumentException($"Variable '{name}' has an invalid number format.", exception);
+            }
+        }
+
+        if (format.StartsWith("date", StringComparison.OrdinalIgnoreCase))
+        {
+            var dateFormat = format.StartsWith("date:", StringComparison.OrdinalIgnoreCase)
+                ? format[5..]
+                : "yyyy-MM-dd";
+            if (!DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date))
+                throw new ArgumentException($"Variable '{name}' must contain a valid invariant-culture date.");
+            try
+            {
+                return date.ToString(dateFormat, CultureInfo.InvariantCulture);
+            }
+            catch (FormatException exception)
+            {
+                throw new ArgumentException($"Variable '{name}' has an invalid date format.", exception);
+            }
+        }
+
+        throw new ArgumentException($"Variable '{name}' uses an unsupported format rule.");
     }
 
     private static void AppendBounded(StringBuilder output, ReadOnlySpan<char> value)
