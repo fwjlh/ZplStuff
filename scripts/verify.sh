@@ -18,6 +18,7 @@ fi
 node "$root/scripts/verify-browser.mjs"
 dotnet restore "$root/ZplStuff.sln"
 node "$root/scripts/verify-licenses.mjs" "$root"
+node "$root/scripts/collect-licenses.mjs" "$root"
 dotnet build "$root/ZplStuff.sln" --no-restore
 dotnet test "$root/ZplStuff.sln" --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory "$root/TestResults" --logger "console;verbosity=normal"
 node "$root/scripts/report-coverage.mjs"
