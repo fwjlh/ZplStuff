@@ -14,12 +14,17 @@ public static class ZplBarcodeExpectationExtractor
         "BU", "BX", "BZ"
     };
 
-    public static IReadOnlyList<ZplBarcodeExpectation> Extract(string? zpl)
+    public static IReadOnlyList<ZplBarcodeExpectation> Extract(string? zpl, int labelIndex = 0)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(labelIndex);
         if (string.IsNullOrEmpty(zpl))
             return [];
 
-        var tokenization = ZplCommandTokenizer.Tokenize(zpl);
+        var selectedLabel = SelectLabel(zpl, labelIndex);
+        if (selectedLabel is null)
+            return [];
+
+        var tokenization = ZplCommandTokenizer.Tokenize(selectedLabel);
         var expectations = new List<ZplBarcodeExpectation>();
         var commands = tokenization.Commands;
 
@@ -36,6 +41,34 @@ public static class ZplBarcodeExpectationExtractor
         return expectations;
     }
 
+    private static string? SelectLabel(string zpl, int labelIndex)
+    {
+        var commands = ZplCommandTokenizer.Tokenize(zpl).Commands;
+        var labels = new List<string>();
+        var labelStart = -1;
+
+        foreach (var command in commands)
+        {
+            if (!command.IsCommandPrefix)
+                continue;
+            if (command.Code == "XA")
+            {
+                labelStart = command.Offset;
+                continue;
+            }
+            if (command.Code != "XZ" || labelStart < 0)
+                continue;
+
+            labels.Add(zpl[labelStart..(command.Offset + 3)]);
+            labelStart = -1;
+        }
+
+        if (labels.Count == 0)
+            return labelIndex == 0 ? zpl : null;
+
+        return labelIndex < labels.Count ? labels[labelIndex] : null;
+    }
+
     private static ZplBarcodeExpectation ReadBarcodeField(
         string zpl,
         IReadOnlyList<ZplCommandToken> commands,
@@ -48,8 +81,10 @@ public static class ZplBarcodeExpectationExtractor
             if (command.Code == "FS")
                 return new ZplBarcodeExpectation(barcode.Code, null, "Barcode field has no data command.");
 
-            if (command.Code is not ("FD" or "FV"))
+            if (command.Code == "FH")
                 continue;
+            if (command.Code is not ("FD" or "FV"))
+                return new ZplBarcodeExpectation(barcode.Code, null, "Barcode command is not followed by a field-data command.");
 
             if (command.Code == "FV")
                 return new ZplBarcodeExpectation(barcode.Code, null, "Field uses ^FV variable data.");
