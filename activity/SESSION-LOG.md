@@ -1107,3 +1107,13 @@
 - Updated `docs/PRINTERS.md` and split the roadmap item: read-only identity/status discovery is complete; USB and Windows spooler adapters remain open.
 - Source references: https://docs.zebra.com/us/en/printers/software/zpl-pg/c-sgd-printer-commands/r-sgd-device-host-identification.html ; https://docs.zebra.com/us/en/printers/software/zpl-pg/c-sgd-commands-from-a-to-d/r-sgd-zpl-system-status.html ; https://docs.zebra.com/us/en/printers/software/zpl-pg/r-sgd-sgd-printer-commands.html
 - Tests and browser verifier remain unexecuted; no physical printer was available for hardware confirmation.
+
+
+## Strict UTF-16 barcode field decoding — 2026-11-28
+
+- Checked Zebra's official `^CI` reference and added strict `^CI29` UTF-16 big-endian and `^CI30` UTF-16 little-endian support for `^FH` byte sequences.
+- UTF-16 byte sequences bypass the ASCII-byte fast path, are decoded without assuming a BOM, and reject odd byte counts and invalid/unpaired surrogate sequences as inconclusive. Existing `^CI13`, `^CI27` and `^CI28` behavior remains unchanged.
+- Added regression cases for valid BE/LE payloads and malformed UTF-16. A follow-up test review corrected the little-endian invalid-surrogate fixture to encode an actual high-surrogate code unit.
+- Updated the roadmap and lexical-analysis guide. Other national remapping sets and Asian conversion-table encodings remain deliberately unsupported; Zebra's tables are model/firmware/font dependent and are not guessed.
+- Source commits: `ea9bb1d9979390a60d3a14d475800cc02b5f4dfe`, `4bf2bc90e520d5fddea9219a3f686f88998f522b`; tests: `44e89977b2228de546f942b5bccab0347dd5bf16`, `fcff441c47d3395d7a37519fdf522746f166aa53`.
+- Tests remain unexecuted; the .NET 10 SDK is unavailable here.
