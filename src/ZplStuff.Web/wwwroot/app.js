@@ -55,6 +55,29 @@ export function showRenderedImages(images,altText){
 function updateLineCount(){
  document.querySelector("#line-count").textContent=editor.value.split("\n").length+" lines";
 }
+function renderDiagnostics(diagnostics){
+ const panel=document.querySelector("#diagnostics-panel");
+ const results=document.querySelector("#diagnostic-results");
+ const count=document.querySelector("#diagnostics-count");
+ results.replaceChildren();
+ count.textContent=diagnostics.length
+  ? diagnostics.length+" issue"+(diagnostics.length===1?"":"s")
+  : "No issues reported";
+ panel.open=diagnostics.length>0;
+ for(const diagnostic of diagnostics){
+  const item=document.createElement("button");
+  item.type="button";
+  item.className="diagnostic-item "+(diagnostic.severity===1?"error":"warning");
+  item.textContent=(diagnostic.severity===1?"Error":"Warning")+" · "+diagnostic.code
+   +" · Line "+diagnostic.line+", column "+diagnostic.column+" — "+diagnostic.message;
+  item.addEventListener("click",()=>{
+   const offset=Math.max(0,Math.min(Number(diagnostic.offset)||0,editor.value.length));
+   editor.focus();
+   editor.setSelectionRange(offset,Math.min(offset+3,editor.value.length));
+  });
+  results.append(item);
+ }
+}
 function displayRenderedLabel(altText){
  preview.replaceChildren();
  const image=document.createElement("img");
@@ -74,6 +97,7 @@ function changeLabel(direction){
  displayRenderedLabel(renderedAltText);
 }
 function showError(message){
+ renderDiagnostics([]);
  renderedImages=[];
  document.querySelector("#label-navigation").hidden=true;
  preview.replaceChildren();
@@ -121,6 +145,7 @@ export async function render(){
   const result=await response.json();
   if(requestId!==latestRequest)return;
   if(!response.ok){showError(result.error||"The renderer could not process this label.");return;}
+  renderDiagnostics(result.diagnostics??[]);
   if(!result.imagesBase64.length){showError(result.warnings.join(" ")||"No complete label was found.");return;}
   showRenderedImages(result.imagesBase64,"Locally rendered ZPL label");
   const warnings=[
