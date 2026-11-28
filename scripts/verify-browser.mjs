@@ -138,6 +138,15 @@ for (const [required, label] of [
     }
 }
 
+for (const [required, label] of [
+    ['variable.name+" ["+variable.type+"]', "typed variable catalogue display"],
+    ["variable.formats.length", "variable formatting rule display"]
+]) {
+    if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes(required)) {
+        errors.push("templates.js is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
