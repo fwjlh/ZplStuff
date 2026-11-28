@@ -148,11 +148,15 @@ public sealed partial class PrinterService(
             identityFields?.ElementAtOrDefault(3),
             identityFields?.ElementAtOrDefault(4),
             status.Value,
-            UnquoteSgdValue(status.Value) == "?"
-                ? "The printer does not expose zpl.system_status through this SGD interface."
-                : status.Value is null
-                    ? "No system-status response was received. Some printer states or firmware may suppress or omit status replies."
-                    : "System status is returned as raw firmware-defined flags; it is not interpreted as proof that a print job will succeed.",
+            identity.TooLarge
+                ? "The device.host_identification response exceeded the 512-byte limit and was discarded."
+                : status.TooLarge
+                    ? "The zpl.system_status response exceeded the 512-byte limit and was discarded."
+                    : UnquoteSgdValue(status.Value) == "?"
+                        ? "The printer does not expose zpl.system_status through this SGD interface."
+                        : status.Value is null
+                            ? "No system-status response was received. Some printer states or firmware may suppress or omit status replies."
+                            : "System status is returned as raw firmware-defined flags; it is not interpreted as proof that a print job will succeed.",
             DateTimeOffset.UtcNow);
     }
 
