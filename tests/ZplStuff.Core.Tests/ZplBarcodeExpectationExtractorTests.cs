@@ -95,6 +95,17 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_ControlPrefixedFs_DoesNotHideEarlierHexIndicator()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^FH_~FS^BCN,100,Y,N,N^FDABC_2D123^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Equal("ABC-123", expectation.Value);
+        Assert.Null(expectation.Limitation);
+    }
+
+    [Fact]
     public void Extract_ControlPrefixedCt_DoesNotChangeHexIndicatorPrefixValidation()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
