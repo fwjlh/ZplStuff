@@ -11,6 +11,7 @@ public static class LabelaryVerifier
 {
     private const int MaximumZplCharacters = 1_000_000;
     private const int MaximumImageBytes = 20_000_000;
+    private const double MaximumPixelArea = 12_000_000;
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
     private static readonly uint[] PngCrcTable = CreatePngCrcTable();
 
@@ -83,8 +84,9 @@ public static class LabelaryVerifier
             {
                 if (!type.SequenceEqual("IHDR"u8) || length != 13)
                     return false;
-                if (BinaryPrimitives.ReadUInt32BigEndian(chunkData[..4]) == 0
-                    || BinaryPrimitives.ReadUInt32BigEndian(chunkData.Slice(4, 4)) == 0)
+                var width = BinaryPrimitives.ReadUInt32BigEndian(chunkData[..4]);
+                var height = BinaryPrimitives.ReadUInt32BigEndian(chunkData.Slice(4, 4));
+                if (width == 0 || height == 0 || (double)width * height > MaximumPixelArea)
                     return false;
                 firstChunk = false;
             }
@@ -152,5 +154,8 @@ public static class LabelaryVerifier
             throw new ArgumentException("Labelary height must be between 0.5 and 15 inches.");
         if (request.Dpi is not (203 or 300 or 600))
             throw new ArgumentException("Select a supported printer resolution: 203, 300 or 600 DPI.");
+        var pixelArea = request.WidthInches * request.Dpi * request.HeightInches * request.Dpi;
+        if (pixelArea > MaximumPixelArea)
+            throw new ArgumentException("The selected label size and DPI would create an excessively large verification image.");
     }
 }
