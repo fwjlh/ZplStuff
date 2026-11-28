@@ -466,3 +466,11 @@
 - Integrated structure diagnostics into ZPL inspection while preserving the existing warning strings used by the UI.
 - Added regression tests for each invalid boundary case and for multiple valid labels in one source.
 - The analyzer intentionally validates only format boundaries at this stage; command-specific parameter and field-state validation remain future work. .NET execution remains unavailable in this environment.
+
+
+## ZPL fixture corpus foundation — 2026-11-28
+
+- Added four checked-in ZPL fixtures covering ordinary text, custom command delimiters, graphic-field payloads and multiple complete labels.
+- Configured the Core test project to copy fixtures to its output directory and added fixture-driven assertions for exact command sequences, command counts and format-structure diagnostics.
+- Updated the parsing guide to distinguish this initial regression corpus from an exhaustive printer-conformance suite.
+- The fixture tests are committed but NOT RUN: this environment has no .NET 10 SDK. They must be executed with the repository verification script on an SDK-enabled machine.
