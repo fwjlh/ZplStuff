@@ -42,14 +42,16 @@ public static class BarcodeProofreadComparator
                 continue;
             }
 
+            var expectedFormat = GetExpectedFormat(item.Command);
             var matchIndex = unmatched.FindIndex(barcode =>
-                string.Equals(barcode.Value, item.Value, StringComparison.Ordinal));
+                string.Equals(barcode.Format, expectedFormat, StringComparison.Ordinal)
+                && string.Equals(barcode.Value, item.Value, StringComparison.Ordinal));
 
             if (matchIndex < 0)
             {
                 missingCount++;
                 findings.Add(new BarcodeProofreadFinding(
-                    "missing", item.Command, item.Value ?? string.Empty,
+                    "missing", expectedFormat, item.Value ?? string.Empty,
                     "The expected barcode value was not decoded."));
                 continue;
             }
@@ -57,7 +59,7 @@ public static class BarcodeProofreadComparator
             unmatched.RemoveAt(matchIndex);
             matchedCount++;
             findings.Add(new BarcodeProofreadFinding(
-                "matched", item.Command, item.Value ?? string.Empty,
+                "matched", expectedFormat, item.Value ?? string.Empty,
                 "Decoded value matches the ZPL field data."));
         }
 
@@ -79,6 +81,24 @@ public static class BarcodeProofreadComparator
             verdict, expected.Count, matchedCount, missingCount,
             unexpectedCount, inconclusiveCount, findings);
     }
+
+    private static string GetExpectedFormat(string command) => command switch
+    {
+        "B2" => "ITF",
+        "B3" => "CODE_39",
+        "B7" => "PDF_417",
+        "B8" => "EAN_8",
+        "B9" => "UPC_E",
+        "BA" => "CODE_93",
+        "BC" => "CODE_128",
+        "BE" => "EAN_13",
+        "BK" => "CODABAR",
+        "BO" => "AZTEC",
+        "BQ" => "QR_CODE",
+        "BU" => "UPC_A",
+        "BX" => "DATA_MATRIX",
+        _ => command
+    };
 
     private static string GetVerdict(
         int expectedCount,
