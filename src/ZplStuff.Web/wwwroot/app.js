@@ -15,6 +15,7 @@ let editorRenderTimer=null;
 let activeFileReader=null;
 let fileReadGeneration=0;
 let renderedAltText="Locally rendered ZPL label";
+let renderedZplSource=editor.value;
 let labelaryLabelCount=1;
 let labelaryLabelIndex=0;
 const renderModeInput=document.querySelector("#render-mode");
@@ -58,9 +59,10 @@ export function invalidateRender(){
  latestRequest++;
  return latestRequest;
 }
-export function showRenderedImages(images,altText){
+export function showRenderedImages(images,altText,zplSource=editor.value){
  renderedImages=images;
  renderedAltText=altText;
+ renderedZplSource=zplSource;
  currentLabelIndex=0;
  displayRenderedLabel(altText);
 }
@@ -136,6 +138,7 @@ function changeLabel(direction){
 }
 function displayLabelaryImage(result){
  renderedImages=[];
+ renderedZplSource=editor.value;
  preview.replaceChildren();
  const image=document.createElement("img");
  image.alt="Labelary-rendered ZPL label "+(labelaryLabelIndex+1);
@@ -205,7 +208,7 @@ async function proofreadCurrentLabel(){
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
     imageBase64,
-    zpl:editor.value,
+    zpl:renderedZplSource,
     labelIndex:renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex
    })
   });
@@ -324,7 +327,7 @@ export async function render(){
   }
   renderDiagnostics(result.diagnostics??[]);
   if(!result.imagesBase64.length){showError(result.warnings.join(" ")||"No complete label was found.",result.diagnostics??[]);return;}
-  showRenderedImages(result.imagesBase64,"Locally rendered ZPL label");
+  showRenderedImages(result.imagesBase64,"Locally rendered ZPL label",editor.value);
   const warnings=[
    ...result.warnings,
    ...result.unsupportedCommands.map(command=>"Unsupported: "+command)
@@ -340,6 +343,7 @@ export async function render(){
  }
 }
 function scheduleEditorRender(){
+ setOutputActionsEnabled(false);
  clearProofread();
  labelaryLabelIndex=0;
  clearTimeout(editorRenderTimer);
