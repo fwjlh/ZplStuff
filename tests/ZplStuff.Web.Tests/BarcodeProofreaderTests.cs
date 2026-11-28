@@ -1,0 +1,52 @@
+using Xunit;
+using ZplStuff.Web.Proofreading;
+using ZplStuff.Web.Rendering;
+
+namespace ZplStuff.Web.Tests;
+
+public sealed class BarcodeProofreaderTests
+{
+    [Fact]
+    public void Scan_EmptyImageData_RejectsRequest()
+    {
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreader.Scan(string.Empty));
+
+        Assert.Contains("imageBase64", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Scan_InvalidBase64_RejectsRequest()
+    {
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreader.Scan("not-base64!"));
+
+        Assert.Contains("Base64", exception.Message);
+    }
+
+    [Fact]
+    public void Scan_NonImageBytes_RejectsRequest()
+    {
+        var encoded = Convert.ToBase64String("not an image"u8.ToArray());
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreader.Scan(encoded));
+
+        Assert.Contains("supported image", exception.Message);
+    }
+
+    [Fact]
+    public void Scan_RenderedCode128Label_DetectsExpectedBarcode()
+    {
+        const string value = "ABC123456789";
+        const string zpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDABC123456789^FS^XZ";
+        var rendered = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203));
+        var imageBase64 = Assert.Single(rendered.ImagesBase64);
+
+        var result = BarcodeProofreader.Scan(imageBase64);
+
+        Assert.True(result.IsReadable);
+        Assert.Contains(result.Barcodes, barcode =>
+            barcode.Format == "CODE_128" && barcode.Value == value);
+    }
+}
