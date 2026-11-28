@@ -22,6 +22,15 @@ public static class ZplBarcodeExpectationExtractor
         "\u02C6\u2030\u0160\u2039\u0152\uFFFD\u017D\uFFFD" +
         "\uFFFD\u2018\u2019\u201C\u201D\u2022\u2013\u2014" +
         "\u02DC\u2122\u0161\u203A\u0153\uFFFD\u017E\u0178";
+    private static readonly IReadOnlyDictionary<int, int> ZebraWindowsCodePages = new Dictionary<int, int>
+    {
+        [31] = 1250,
+        [33] = 1251,
+        [34] = 1253,
+        [35] = 1254,
+        [36] = 1255
+    };
+
     private static readonly HashSet<string> BarcodeCommands = new(StringComparer.Ordinal)
     {
         "B1", "B2", "B3", "B7", "B8", "B9", "BA", "BC", "BD", "BE",
@@ -321,7 +330,7 @@ public static class ZplBarcodeExpectationExtractor
         var payload = bytes.ToArray();
         if (payload.All(value => value <= 0x7f) && characterSet is not (29 or 30))
         {
-            if (characterSet is not (0 or 13 or 27 or 28))
+            if (characterSet is not (0 or 13 or 27 or 28 or 31 or 33 or 34 or 35 or 36))
                 return new FieldValueResult(
                     null, "ASCII ^FH bytes use a ^CI character set that is not yet compared.");
             destination.Append(System.Text.Encoding.ASCII.GetString(payload));
@@ -355,6 +364,26 @@ public static class ZplBarcodeExpectationExtractor
             catch (System.Text.DecoderFallbackException)
             {
                 return new FieldValueResult(null, "^FH contains invalid UTF-16 bytes for ^CI" + characterSet + ".");
+            }
+        }
+
+        if (ZebraWindowsCodePages.TryGetValue(characterSet, out var codePage))
+        {
+            try
+            {
+                var encoding = System.Text.CodePagesEncodingProvider.Instance.GetEncoding(
+                    codePage,
+                    System.Text.EncoderFallback.ExceptionFallback,
+                    System.Text.DecoderFallback.ExceptionFallback);
+                if (encoding is null)
+                    return new FieldValueResult(null, "The Zebra ^CI" + characterSet + " code page is unavailable in this runtime.");
+
+                destination.Append(encoding.GetString(payload));
+                return new FieldValueResult(destination.ToString(), null);
+            }
+            catch (System.Text.DecoderFallbackException)
+            {
+                return new FieldValueResult(null, "^FH contains an undefined or invalid byte for Zebra ^CI" + characterSet + ".");
             }
         }
 
