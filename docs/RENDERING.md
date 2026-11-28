@@ -52,3 +52,4 @@ These limits protect the local web process from accidental oversized requests. R
 - [BinaryKits.Zpl source and examples](https://github.com/BinaryKits/BinaryKits.Zpl)
 - [BinaryKits.Zpl.Viewer NuGet package](https://www.nuget.org/packages/BinaryKits.Zpl.Viewer/1.3.1)
 - [Zebra ZPL Programming Guide — ^B9 UPC-E](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-b9.html)
+- [GS1 General Specifications — UPC-E zero-suppression rules](https://ref.gs1.org/standards/genspecs/)
