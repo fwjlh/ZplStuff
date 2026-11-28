@@ -671,3 +671,11 @@
 - Database connection-test responses are now ignored if the user has selected a different profile while the test was running.
 - Added static browser verification assertions for the vault lock and stale connection-test guards.
 - Re-ran the in-session JavaScript parse and HTML-selector audit after these changes: all four browser modules parse and all 71 referenced HTML IDs resolve.
+
+
+## ZPL command fixture expansion — 2026-11-28
+
+- Corrected the graphic-field fixture header so its declared byte counts match the supplied ASCII-hex payload (three bytes).
+- Added documented Zebra command examples for Code 128 (^BC), QR Code (^BQ) and graphic boxes (^GB).
+- Extended fixture tests to assert exact command counts, sequences, balanced label structure and absence of diagnostics for each new valid example.
+- Updated parser documentation to distinguish lexical fixture coverage from actual printer/renderer conformance. Printer-originated hardware samples and golden-image comparison remain outstanding.
