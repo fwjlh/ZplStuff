@@ -217,6 +217,37 @@ public sealed class ZplBarcodeExpectationExtractorTests
         Assert.Null(expectation.Limitation);
     }
 
+    [Theory]
+    [InlineData(29, "004100420043002D003100320033", "ABC-123")]
+    [InlineData(30, "4100420043002D00310032003300", "ABC-123")]
+    public void Extract_HexadecimalFieldEncoding_Ci29AndCi30DecodeUtf16(
+        int characterSet, string encoded, string expected)
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^CI" + characterSet + "^BCN,100,Y,N,N^FH_^FD" + encoded
+            .Chunk(2).Select(pair => "_" + new string(pair)).Aggregate(string.Empty, (left, right) => left + right)
+            + "^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Equal(expected, expectation.Value);
+        Assert.Null(expectation.Limitation);
+    }
+
+    [Theory]
+    [InlineData(29, "004100")]
+    [InlineData(30, "4100D800")]
+    public void Extract_HexadecimalFieldEncoding_InvalidUtf16RemainsInconclusive(
+        int characterSet, string encoded)
+    {
+        var field = string.Concat(encoded.Chunk(2).Select(pair => "_" + new string(pair)));
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^CI" + characterSet + "^BCN,100,Y,N,N^FH_^FD" + field + "^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("UTF-16", expectation.Limitation ?? string.Empty);
+    }
+
     [Fact]
     public void Extract_HexadecimalFieldEncoding_InvalidCi28Utf8RemainsInconclusive()
     {
