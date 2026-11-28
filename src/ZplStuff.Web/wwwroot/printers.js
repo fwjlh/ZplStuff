@@ -62,8 +62,10 @@ function updatePrinterSaveButton(){
 }
 
 function updatePrinterButton(){
+ const hasProfile=Boolean(document.querySelector("#printer-profile").value);
  document.querySelector("#printer-test-button").disabled=
-  !document.querySelector("#printer-profile").value||!document.querySelector("#printer-confirm").checked;
+  !hasProfile||!document.querySelector("#printer-confirm").checked;
+ document.querySelector("#printer-connection-test-button").disabled=!hasProfile;
 }
 
 async function savePrinterProfile(){
@@ -106,6 +108,27 @@ async function deletePrinterProfile(){
  }
 }
 
+async function testPrinterConnection(){
+ const button=document.querySelector("#printer-connection-test-button");
+ button.disabled=true;
+ button.textContent="Checking…";
+ try{
+  const response=await fetch("/api/printers/test-connection",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({profileName:document.querySelector("#printer-profile").value})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||result.detail||"Printer connection check failed.");
+  document.querySelector("#printer-status").textContent=
+   "TCP connection succeeded to "+result.host+":"+result.port+" in "+result.elapsedMilliseconds+" ms. No data was sent; this does not confirm printer language, readiness or print capability.";
+ }catch(error){
+  document.querySelector("#printer-status").textContent=error.message;
+ }finally{
+  button.textContent="Test connection (no print)";
+  updatePrinterButton();
+ }
+}
 async function sendTestPrint(){
  if(!document.querySelector("#printer-confirm").checked){
   document.querySelector("#printer-status").textContent="Tick the confirmation box before printing.";
@@ -154,4 +177,5 @@ document.querySelector("#printer-confirm").addEventListener("change",updatePrint
 document.querySelector("#printer-save-profile-button").addEventListener("click",savePrinterProfile);
 document.querySelector("#printer-delete-profile-button").addEventListener("click",deletePrinterProfile);
 document.querySelector("#printer-test-button").addEventListener("click",sendTestPrint);
+document.querySelector("#printer-connection-test-button").addEventListener("click",testPrinterConnection);
 loadPrinterProfiles();
