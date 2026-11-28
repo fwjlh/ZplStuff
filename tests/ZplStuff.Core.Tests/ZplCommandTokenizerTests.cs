@@ -39,6 +39,35 @@ public sealed class ZplCommandTokenizerTests
     }
 
     [Fact]
+    public void Tokenize_GraphicFieldData_DoesNotInterpretBinaryLikePayload()
+    {
+        var result = ZplCommandTokenizer.Tokenize("^XA^GFA,10,10,1,^FO10,10^FS^XZ");
+
+        Assert.Equal(["XA", "GF", "FS", "XZ"], result.Commands.Select(command => command.Code));
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
+    public void Tokenize_CustomCommandPrefix_IsUsedAfterCc()
+    {
+        var result = ZplCommandTokenizer.Tokenize("^XA^CC! !FO10,10 !FDdata !FS !XZ");
+
+        Assert.Equal(["XA", "CC", "FO", "FD", "FS", "XZ"], result.Commands.Select(command => command.Code));
+        Assert.All(result.Commands.Skip(2), command => Assert.Equal('!', command.Introducer));
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
+    public void Tokenize_CustomControlPrefix_IsUsedAfterCt()
+    {
+        var result = ZplCommandTokenizer.Tokenize("^XA^CT# #DG");
+
+        Assert.Equal(["XA", "CT", "DG"], result.Commands.Select(command => command.Code));
+        Assert.Equal('#', result.Commands[2].Introducer);
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
     public void Tokenize_UnterminatedFieldData_ReportsFieldStartPosition()
     {
         var result = ZplCommandTokenizer.Tokenize("^XA\n^FDmissing terminator ^FO10,10");
