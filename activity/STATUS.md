@@ -2,7 +2,7 @@
 
 Updated: 2026-11-28
 
-Latest implementation/log commit: `fa94428c13d90a474ff5886c0077ffd59855d3a3`
+Latest implementation/log commit: `7ce2a2651a34334d32a19e3e7f676ef0268b042a`
 
 ## Active repository
 
@@ -22,6 +22,7 @@ Latest implementation/log commit: `fa94428c13d90a474ff5886c0077ffd59855d3a3`
 - Decoded symbology and value are compared with the exact ZPL used to render the image.
 - Template/database preview endpoints return substituted ZPL so the comparison checks the actual row/sample values, not unresolved placeholders.
 - Report verdicts: `passed`, `failed`, `inconclusive`, and `no-barcodes`.
+- Aggregate proof-read reports can be exported as versioned JSON or spreadsheet-friendly CSV, including summary totals and per-label findings. CSV cells are escaped and guarded against spreadsheet formula injection.
 - Findings distinguish matched, missing, unexpected and inconclusive values.
 - Local renderer and Labelary online mode both proof-read every page in a multi-label job, aggregate the results, and identify findings by label. Labelary pages are rendered individually at their corresponding page indices before local ZXing scanning.
 - Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A, UPC-E and Data Matrix command mappings.
@@ -37,7 +38,7 @@ Latest implementation/log commit: `fa94428c13d90a474ff5886c0077ffd59855d3a3`
 - Scanner tests for invalid input, oversize images, text-only labels, rendered Code 128 PNG and JPEG decoding.
 - Endpoint tests for a rendered Code 128 pass, content mismatch and selected-label handling in multi-label jobs.
 - Template preview integration assertion that the endpoint returns the exact substituted ZPL.
-- Browser static verifier assertions for automatic checks, page selection, substituted source binding, JPEG proof-reading and whole-job Labelary scanning.
+- Browser static verifier assertions for automatic checks, page selection, substituted source binding, JPEG proof-reading, whole-job Labelary scanning and safe JSON/CSV report exports.
 
 ## Verification status
 
@@ -53,6 +54,6 @@ Latest implementation/log commit: `fa94428c13d90a474ff5886c0077ffd59855d3a3`
 1. On a .NET 10 machine, run `dotnet restore`, `dotnet build`, `dotnet test` and `node scripts/verify-browser.mjs`.
 2. Fix every compile, test and browser-verifier failure; measure line and branch coverage.
 3. Add `^CI` code-page handling for non-ASCII `^FH` bytes and extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive. UPC-E normalization now has four zero-suppression branch tests, a GS1 published example and invalid-input tests; it still needs execution in a .NET 10 environment and comparison against real rendered/scanned fixtures.
-4. Add an exportable aggregate proof-reading report (JSON/CSV) with source label/page references and a clear distinction between decode success and physical print quality.
+4. Execute the browser verifier, .NET restore/build/xUnit suite and coverage report on a .NET 10 machine; fix every failure before declaring the feature verified.
 5. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings.
 6. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
