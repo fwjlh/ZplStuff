@@ -32,13 +32,16 @@ public static class BarcodeProofreadComparator
         var missingCount = 0;
         var inconclusiveCount = 0;
 
-        foreach (var item in expected)
+        for (var index = 0; index < expected.Count; index++)
         {
+            var item = expected[index];
+            var fieldNumber = index + 1;
             if (item.Limitation is not null)
             {
                 inconclusiveCount++;
                 findings.Add(new BarcodeProofreadFinding(
-                    "inconclusive", item.Command, string.Empty, item.Limitation));
+                    "inconclusive", item.Command, string.Empty,
+                    $"ZPL barcode field #{fieldNumber}: {item.Limitation}"));
                 continue;
             }
 
@@ -52,7 +55,7 @@ public static class BarcodeProofreadComparator
                 missingCount++;
                 findings.Add(new BarcodeProofreadFinding(
                     "missing", expectedFormat, item.Value ?? string.Empty,
-                    "The expected barcode value was not decoded."));
+                    $"ZPL barcode field #{fieldNumber}: the expected barcode value was not decoded."));
                 continue;
             }
 
@@ -60,7 +63,7 @@ public static class BarcodeProofreadComparator
             matchedCount++;
             findings.Add(new BarcodeProofreadFinding(
                 "matched", expectedFormat, item.Value ?? string.Empty,
-                "Decoded value matches the ZPL field data."));
+                $"ZPL barcode field #{fieldNumber}: decoded value matches the ZPL field data."));
         }
 
         var hasUnresolvedExpectations = inconclusiveCount > 0;
