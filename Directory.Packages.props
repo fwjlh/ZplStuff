@@ -18,7 +18,7 @@
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
-    <!-- Transitive-only pin: keep ImageSharp on the patched 4.x line without making it a direct dependency. -->
+    <!-- Transitive-only pin: keep ImageSharp on the patched 3.x line without making it a direct dependency. -->
     <PackageVersion Include="SixLabors.ImageSharp" Version="3.2.1" />
   </ItemGroup>
 </Project>
