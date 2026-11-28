@@ -65,3 +65,6 @@ The **Inspect Zebra status (read-only)** action makes two separate SGD GET reque
 Both are read-only GET operations. The app sends no `setvar`, `do`, label format, print command or configuration change. Responses are bounded to 512 bytes per query. The model/firmware fields are shown only when the response matches the documented five-field form; the system-status response is retained as raw firmware-defined flags rather than being translated into an oversimplified ready/not-ready claim.
 
 These SGD settings are firmware/model dependent. An unsupported setting, timeout or missing response is reported as unavailable/inconclusive, not as proof that the printer is not Zebra. This is a diagnostic snapshot, not a guarantee of media availability, job acceptance or print quality. The request is opt-in and should only be used against a printer endpoint you administer.
+
+
+Official references: [Zebra device.host_identification](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-sgd-printer-commands/r-sgd-device-host-identification.html), [Zebra zpl.system_status](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-sgd-commands-from-a-to-d/r-sgd-zpl-system-status.html), and [SGD command support and firmware notes](https://docs.zebra.com/us/en/printers/software/zpl-pg/r-sgd-sgd-printer-commands.html).
