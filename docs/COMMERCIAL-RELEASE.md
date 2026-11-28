@@ -37,7 +37,8 @@ A commercial release is blocked until all of the following are true:
 - [ ] Every bundled font, native binary, icon, sample and other non-code asset has a documented redistribution right.
 - [ ] `dotnet list package --include-transitive --vulnerable` has been reviewed; no unresolved exploitable vulnerability is shipped and no advisory is hidden by suppression.
 - [ ] Release builds and tests pass on the supported Windows, Linux and macOS targets.
-- [ ] Published folders are inspected to confirm the actual redistributed files match the audited dependency and asset inventory.
+- [ ] Published folders are inspected to confirm the actual redistributed files match the audited dependency and asset inventory, including self-contained .NET runtime files.
+- [ ] The .NET runtime's own `LICENSE.txt` and `ThirdPartyNotices.txt` (or equivalent files from the selected runtime pack) are present in self-contained distributions; verify rather than assuming the SDK copied them.
 - [ ] Third-party notices and licence texts are included in each redistributable package.
 - [ ] The product's own end-user licence, warranty, support, privacy and data-handling terms are written and reviewed.
 
