@@ -147,6 +147,21 @@ for (const [required, label] of [
     }
 }
 
+for (const [path, required, label] of [
+    ["templates.js", "async function validateTemplate()", "template validation action"],
+    ["templates.js", 'fetch("/api/templates/validate"', "template validation endpoint call"],
+    ["templates.js", "result.formatDiagnostics", "format diagnostic display"],
+    ["index.html", 'id="template-validation-results"', "template validation results panel"],
+    ["index.html", 'id="validate-template-button"', "template validation button"]
+]) {
+    const source = path.endsWith(".html")
+        ? html
+        : readFileSync(join(webRoot, path), "utf8");
+    if (!source.includes(required)) {
+        errors.push(path + " is missing " + label + ".");
+    }
+}
+
 for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
     const scriptPath = resolve(webRoot, match[1].replace(/^\//, ""));
     if (!scriptPath.startsWith(webRoot) || !statSyncSafe(scriptPath)) {
