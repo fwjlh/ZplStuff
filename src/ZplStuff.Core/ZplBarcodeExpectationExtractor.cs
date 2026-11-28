@@ -213,7 +213,6 @@ public static class ZplBarcodeExpectationExtractor
         if (indicator > 0x7f
             || char.IsControl(indicator)
             || char.IsWhiteSpace(indicator)
-            || indicator is '^' or '~'
             || indicator == command.Introducer
             || indicator == controlPrefix)
             return new FieldValueResult(null, "The ^FH escape indicator conflicts with a ZPL command prefix.");
@@ -224,13 +223,18 @@ public static class ZplBarcodeExpectationExtractor
     private static char GetControlPrefix(FieldDataContext context, int commandIndex)
     {
         var controlPrefix = '~';
-        for (var index = 0; index < commandIndex; index++)
+        var fieldOffset = context.Commands[commandIndex].Offset;
+        for (var index = 0; index < context.AllCommands.Count; index++)
         {
-            var command = context.Commands[index];
+            var command = context.AllCommands[index];
+            if (command.Offset >= fieldOffset)
+                break;
             if (!command.IsCommandPrefix || command.Code != "CT")
                 continue;
 
-            var nextOffset = context.Commands[index + 1].Offset;
+            var nextOffset = index + 1 < context.AllCommands.Count
+                ? context.AllCommands[index + 1].Offset
+                : context.Source.Length;
             var parameter = context.Source[(command.Offset + 3)..nextOffset];
             var specified = new string(parameter.Where(character => !char.IsWhiteSpace(character)).ToArray());
             if (specified.Length == 1)
