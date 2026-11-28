@@ -190,7 +190,9 @@ public static class ZplBarcodeExpectationExtractor
         int barcodeIndex)
     {
         var fieldStart = barcodeIndex;
-        while (fieldStart > 0 && commands[fieldStart - 1].Code is not ("FS" or "XA" or "XZ"))
+        while (fieldStart > 0
+            && (!commands[fieldStart - 1].IsCommandPrefix
+                || commands[fieldStart - 1].Code is not ("FS" or "XA" or "XZ")))
             fieldStart--;
         return fieldStart;
     }
