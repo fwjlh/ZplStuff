@@ -25,13 +25,15 @@ public static class ZplBarcodeExpectationExtractor
         if (string.IsNullOrEmpty(zpl))
             return [];
 
-        var selectedLabel = SelectLabel(zpl, labelIndex);
-        if (selectedLabel is null)
+        var tokenization = ZplCommandTokenizer.Tokenize(zpl);
+        var labelRange = SelectLabel(zpl, tokenization.Commands, labelIndex);
+        if (labelRange is null)
             return [];
 
-        var tokenization = ZplCommandTokenizer.Tokenize(selectedLabel);
         var expectations = new List<ZplBarcodeExpectation>();
-        var commands = tokenization.Commands;
+        var commands = tokenization.Commands
+            .Where(command => command.Offset >= labelRange.Start && command.Offset < labelRange.End)
+            .ToArray();
 
         for (var index = 0; index < commands.Count; index++)
         {
@@ -46,16 +48,18 @@ public static class ZplBarcodeExpectationExtractor
                 continue;
             }
 
-            expectations.Add(ReadBarcodeField(selectedLabel, commands, index));
+            expectations.Add(ReadBarcodeField(zpl, commands, index));
         }
 
         return expectations;
     }
 
-    private static string? SelectLabel(string zpl, int labelIndex)
+    private static LabelRange? SelectLabel(
+        string zpl,
+        IReadOnlyList<ZplCommandToken> commands,
+        int labelIndex)
     {
-        var commands = ZplCommandTokenizer.Tokenize(zpl).Commands;
-        var labels = new List<string>();
+        var labels = new List<LabelRange>();
         var labelStart = -1;
 
         foreach (var command in commands)
@@ -70,15 +74,17 @@ public static class ZplBarcodeExpectationExtractor
             if (command.Code != "XZ" || labelStart < 0)
                 continue;
 
-            labels.Add(zpl[labelStart..(command.Offset + 3)]);
+            labels.Add(new LabelRange(labelStart, command.Offset + 3));
             labelStart = -1;
         }
 
         if (labels.Count == 0)
-            return labelIndex == 0 ? zpl : null;
+            return labelIndex == 0 ? new LabelRange(0, zpl.Length) : null;
 
         return labelIndex < labels.Count ? labels[labelIndex] : null;
     }
+
+    private sealed record LabelRange(int Start, int End);
 
     private static ZplBarcodeExpectation ReadBarcodeField(
         string zpl,
