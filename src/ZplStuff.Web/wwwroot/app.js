@@ -8,6 +8,7 @@ let activeRequest=null;
 let verificationRequest=null;
 let latestRequest=0;
 let verificationId=0;
+let proofreadGeneration=0;
 let renderedImages=[];
 let currentLabelIndex=0;
 let editorRenderTimer=null;
@@ -100,6 +101,7 @@ function currentImageBase64(){
  return image.src.slice("data:image/png;base64,".length);
 }
 function clearProofread(){
+ proofreadGeneration++;
  proofreadPanel.hidden=true;
  proofreadSummary.textContent="";
  proofreadResults.replaceChildren();
@@ -118,6 +120,7 @@ function displayRenderedLabel(altText){
  document.querySelector("#next-label").disabled=currentLabelIndex===renderedImages.length-1;
 }
 function changeLabel(direction){
+ clearProofread();
  if(renderModeInput.value==="labelary"){
   const nextIndex=labelaryLabelIndex+direction;
   if(nextIndex<0||nextIndex>=labelaryLabelCount)return;
@@ -184,11 +187,12 @@ async function exportJpg(){
  link.href=url;
  link.download="label-"+(currentLabelIndex+1)+".jpg";
  link.click();
- URL.revokeObjectURL(url);
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function proofreadCurrentLabel(){
  const imageBase64=currentImageBase64();
  if(!imageBase64)return;
+ const requestGeneration=++proofreadGeneration;
  proofreadButton.disabled=true;
  proofreadPanel.hidden=false;
  proofreadSummary.textContent="Scanning rendered image…";
@@ -200,6 +204,7 @@ async function proofreadCurrentLabel(){
    body:JSON.stringify({imageBase64})
   });
   const result=await response.json();
+  if(requestGeneration!==proofreadGeneration)return;
   if(!response.ok)throw new Error(result.error||"Barcode proof-reading failed.");
   proofreadSummary.textContent=result.isReadable
    ?"Found "+result.barcodes.length+" barcode(s)"
@@ -217,9 +222,11 @@ async function proofreadCurrentLabel(){
    proofreadResults.append(item);
   }
  }catch(error){
-  proofreadSummary.textContent=error.message;
+  if(requestGeneration===proofreadGeneration)
+   proofreadSummary.textContent=error.message;
  }finally{
-  proofreadButton.disabled=false;
+  if(requestGeneration===proofreadGeneration)
+   proofreadButton.disabled=false;
  }
 }
 function save(){
@@ -265,6 +272,8 @@ function openFile(event){
 export async function render(){
  clearTimeout(editorRenderTimer);
  editorRenderTimer=null;
+ setOutputActionsEnabled(false);
+ clearProofread();
  updateLineCount();
  clearVerification();
  if(activeRequest)activeRequest.abort();
