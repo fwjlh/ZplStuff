@@ -3,7 +3,7 @@
 Updated: 2026-11-28
 
 Latest implementation commit: `98ff457d1938e7234aaa9b0613417b303edbf55e`
-Latest session-log commit: `88c74658878af5c197e96f278dda97cd66786354`
+Latest session-log commit: `523e38c19ea648bfd8a059877735f2583f641a78`
 
 ## Active repository
 
@@ -150,3 +150,6 @@ Latest session-log commit: `88c74658878af5c197e96f278dda97cd66786354`
 - Official source: https://cpws.zebra.com/cpws/docs/zpl/zpl-zbi2-pm-en.pdf (page 135, international character sets).
 - Commits: `2837885576c2ced4d57d19006ee5fe55ca94f058` (mapping), `cf15b3a14d322e2bf3dda966c8b490770deb1bd8` and `f84d42a7bb64f0cedd02ea365c0b1e136edaca39` (tests).
 - Tests remain unexecuted; no .NET 10 SDK is available.
+
+
+- Split the barcode expectation encoding regression suite into `ZplBarcodeExpectationEncodingTests.cs` so every source/test file remains below the 25 KB limit. All 30 `^FH`/`^CI` encoding tests were moved with their complete Fact/Theory/InlineData attributes; the original extractor tests now focus on command and field behavior. Final file sizes: encoding tests 14.1 KB; extractor tests 12.8 KB. Tests remain unexecuted.
