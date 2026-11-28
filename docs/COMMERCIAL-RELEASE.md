@@ -2,6 +2,10 @@
 
 ZplStuff must be distributable as a paid product without mandatory third-party licence fees, recurring maintenance fees, royalties, revenue shares, licence keys, or restrictive commercial-use terms.
 
+## ZplStuff's own source and product terms
+
+The repository is public, but it does not currently declare an open-source licence for ZplStuff's own code. Public visibility does not grant third parties permission to reuse it. Do not label ZplStuff itself MIT/Apache unless the owner deliberately chooses that. Before selling binaries, provide the product's own commercial EULA, warranty/support terms and privacy/data-handling terms; third-party permissive licences do not replace those product terms.
+
 ## Approved dependency policy
 
 - Prefer MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, Unlicense, Zlib and clearly documented public-domain components.
