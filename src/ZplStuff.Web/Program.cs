@@ -5,6 +5,7 @@ using ZplStuff.Web.Data;
 using ZplStuff.Web.Endpoints;
 using ZplStuff.Web.Excel;
 using ZplStuff.Web.Printing;
+using ZplStuff.Web.Proofreading;
 using ZplStuff.Web.Templates;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,5 +32,6 @@ app.MapTemplateEndpoints();
 app.MapDatabaseEndpoints();
 app.MapPrinterEndpoints();
 app.MapRenderingEndpoints();
+app.MapBarcodeProofreadEndpoints();
 
 app.Run();
