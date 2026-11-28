@@ -182,12 +182,11 @@ for (const [path, required, label] of [
     }
 }
 
-const sourceFiles = ["app.js", "templates.js", "data-sources.js", "printers.js"];
 for (const [required, label] of [
     ['class="app-header"', "app header shell"],
     ['class="setup-card"', "label setup card"],
-    ['class="source-pane"', "source editor pane"],
-    ['class="preview-pane"', "preview pane"],
+    ['class="pane source-pane"', "source editor pane"],
+    ['class="pane preview-pane"', "preview pane"],
     ['class="app-footer"', "workspace footer"],
     ['id="label-width"', "label width control"],
     ['id="label-height"', "label height control"],
