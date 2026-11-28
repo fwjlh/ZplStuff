@@ -3,7 +3,7 @@
 Updated: 2026-11-28
 
 Latest implementation commit: `98ff457d1938e7234aaa9b0613417b303edbf55e`
-Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
+Latest session-log commit: `88c74658878af5c197e96f278dda97cd66786354`
 
 ## Active repository
 
@@ -81,7 +81,7 @@ Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
 ## Next work
 
 1. Obtain and document genuine printer-originated ZPL captures (model, firmware and capture provenance), then continue printer capability discovery beyond TCP reachability and additional barcode encoding coverage. Network-hosted use remains blocked pending real authentication, authorization, HTTPS and deployment hardening.
-2. Extend `^CI` decoding only with authoritative fixtures for additional character sets (including national variants and Asian encodings), and extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive.
+2. Complete `^CI` custom source/destination remapping and Asian conversion-table decoding only when the required Zebra mapping data is available; national sets and documented single-byte code pages are now covered. Extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive.
 3. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings when a suitable execution environment is available.
 4. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
 
