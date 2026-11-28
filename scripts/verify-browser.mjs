@@ -221,6 +221,8 @@ for (const [required, label] of [
 }
 if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelaryLabelIndex')) errors.push("app.js is missing Labelary preview mode label navigation.");
 if (!appSource.includes('renderModeInput.addEventListener("change"')) errors.push("app.js is missing renderer mode switching.");
+if (!appSource.includes('function scheduleEditorRender(){\n labelaryLabelIndex=0;')) errors.push("app.js must reset remote label navigation after source edits.");
+if (!appSource.includes('control.addEventListener("change",()=>{labelaryLabelIndex=0;render();})')) errors.push("app.js must reset remote label navigation after dimension changes.");
 if (styles.includes("fonts.googleapis.com")) {
     errors.push("styles.css must not require an external font service.");
 }
