@@ -146,7 +146,7 @@ export async function render(){
   if(requestId!==latestRequest)return;
   if(!response.ok){showError(result.error||"The renderer could not process this label.",result.diagnostics??[]);return;}
   renderDiagnostics(result.diagnostics??[]);
-  if(!result.imagesBase64.length){showError(result.warnings.join(" ")||"No complete label was found.");return;}
+  if(!result.imagesBase64.length){showError(result.warnings.join(" ")||"No complete label was found.",result.diagnostics??[]);return;}
   showRenderedImages(result.imagesBase64,"Locally rendered ZPL label");
   const warnings=[
    ...result.warnings,
