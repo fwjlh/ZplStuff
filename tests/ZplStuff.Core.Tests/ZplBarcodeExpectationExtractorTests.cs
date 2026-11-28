@@ -134,13 +134,31 @@ public sealed class ZplBarcodeExpectationExtractorTests
         Assert.Contains("not yet compared", expectation.Limitation ?? string.Empty);
     }
 
-    [Fact]
-    public void Extract_UpcECommand_ReportsInconclusiveUntilCheckDigitHandlingExists()
+    [Theory]
+    [InlineData("1200000123", "01212309")]
+    [InlineData("1230000045", "01234531")]
+    [InlineData("1234000006", "01234640")]
+    [InlineData("1234500008", "01234589")]
+    public void Extract_UpcECommand_CompressesValidFullUpcAData(
+        string input, string expected)
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
-            "^XA^B9N,100,Y,N^FD123456^FS^XZ");
+            "^XA^B9N,100,Y,N,Y^FD" + input + "^FS^XZ");
 
-        Assert.Contains("not yet compared", Assert.Single(result).Limitation ?? string.Empty);
+        var expectation = Assert.Single(result);
+        Assert.Equal(expected, expectation.Value);
+        Assert.Null(expectation.Limitation);
+    }
+
+    [Fact]
+    public void Extract_UpcECommand_RejectsSixDigitCompressedInputAsInconclusive()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^B9N,100,Y,N,Y^FD123456^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("10-digit", expectation.Limitation ?? string.Empty);
     }
 
     [Fact]
