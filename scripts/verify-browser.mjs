@@ -235,6 +235,10 @@ if (!appSource.includes("const labelIndex=selectedLabelIndex();")) errors.push("
 if (!appSource.includes('report.verdict.toUpperCase()')) errors.push("app.js is missing the barcode comparison verdict.");
 if (!appSource.includes('finding.status.toUpperCase()')) errors.push("app.js is missing per-barcode proof-read findings.");
 if (!appSource.includes('void proofreadAllLabels();')) errors.push("app.js must automatically proof-read every local rendered label.");
+if (!appSource.includes('void proofreadAllLabelary();')) errors.push("app.js must automatically proof-read every Labelary page.");
+if (!appSource.includes('for(let index=0;index<pageCount;index++)')) errors.push("app.js must iterate through every Labelary page in a multi-label job.");
+if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelIndex')) errors.push("app.js must render each Labelary page for whole-job barcode proof-reading.");
+if (!appSource.includes('renderProofreadReport(totals,"All "+pageCount+" Labelary labels")')) errors.push("app.js must display one aggregate Labelary proof-read report.");
 if (!appSource.includes('for(let index=0;index<images.length;index++)')) errors.push("app.js must iterate through every image in a multi-label render.");
 if (!appSource.includes('Label "+(index+1)+" · "+finding.format')) errors.push("app.js must identify the label page for each finding.");
 if (!appSource.includes('renderedZplSource')) errors.push("app.js must retain the exact ZPL source associated with the rendered image.");
