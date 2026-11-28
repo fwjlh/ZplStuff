@@ -12,7 +12,7 @@ public static class BarcodeProofreadEndpoints
             try
             {
                 var scan = BarcodeProofreader.Scan(request.ImageBase64);
-                var expected = ZplStuff.Core.ZplBarcodeExpectationExtractor.Extract(request.Zpl);
+                var expected = ZplStuff.Core.ZplBarcodeExpectationExtractor.Extract(request.Zpl, request.LabelIndex);
                 var report = BarcodeProofreadComparator.Compare(expected, scan.Barcodes);
                 return Results.Ok(new
                 {
@@ -38,4 +38,4 @@ public static class BarcodeProofreadEndpoints
     }
 }
 
-public sealed record BarcodeProofreadRequest(string ImageBase64, string? Zpl);
+public sealed record BarcodeProofreadRequest(string ImageBase64, string? Zpl, int LabelIndex = 0);
