@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
+using ZplStuff.Core;
 
 namespace ZplStuff.Web.Printing;
 
@@ -11,15 +12,6 @@ public sealed partial class PrinterService(
 {
     private const int MaximumZplCharacters = 1_000_000;
     private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(5);
-
-    [GeneratedRegex(@"\^XA", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex StartCommandPattern();
-
-    [GeneratedRegex(@"\^XZ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex EndCommandPattern();
-
-    [GeneratedRegex(@"\^PQ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex PrintQuantityCommandPattern();
 
     [GeneratedRegex(@"\{\{[^}]+\}\}", RegexOptions.CultureInvariant)]
     private static partial Regex UnresolvedPlaceholderPattern();
@@ -90,18 +82,44 @@ public sealed partial class PrinterService(
         if (UnresolvedPlaceholderPattern().IsMatch(zpl))
             throw new ArgumentException("Resolve all template placeholders before test printing.");
 
-        if (StartCommandPattern().Matches(zpl).Count != 1
-            || EndCommandPattern().Matches(zpl).Count != 1
-            || zpl.IndexOf("^XA", StringComparison.OrdinalIgnoreCase) > zpl.IndexOf("^XZ", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("A test print must contain exactly one ^XA...^XZ label.");
+        var tokenization = ZplCommandTokenizer.Tokenize(zpl);
+        var commands = tokenization.Commands.Where(command => command.IsCommandPrefix).ToArray();
+        var starts = commands.Where(command => command.Code == "XA").ToArray();
+        var ends = commands.Where(command => command.Code == "XZ").ToArray();
+        if (starts.Length != 1 || ends.Length != 1
+            || ZplStructureAnalyzer.Analyze(commands).Count > 0)
+            throw new ArgumentException("A test print must contain exactly one structurally valid label.");
 
-        var commands = PrintQuantityCommandPattern().Matches(zpl);
-        var quantities = PrintQuantityPattern().Matches(zpl);
-        if (commands.Count > 1
-            || commands.Count == 1 && (quantities.Count != 1
-                || !int.TryParse(quantities[0].Groups[1].Value, out var quantity)
-                || quantity != 1))
+        var quantities = commands.Where(command => command.Code == "PQ").ToArray();
+        if (quantities.Length > 1
+            || quantities.Length == 1 && !HasSinglePrintQuantity(zpl, commands, quantities[0]))
             throw new ArgumentException("A test print must request exactly one label using ^PQ1 or omit ^PQ.");
+
+    }
+
+    private static bool HasSinglePrintQuantity(
+        string zpl,
+        IReadOnlyList<ZplCommandToken> commands,
+        ZplCommandToken quantityCommand)
+    {
+        var valueStart = quantityCommand.Offset + 3;
+        while (valueStart < zpl.Length && char.IsWhiteSpace(zpl[valueStart]))
+            valueStart++;
+
+        var valueEnd = valueStart;
+        while (valueEnd < zpl.Length && char.IsAsciiDigit(zpl[valueEnd]))
+            valueEnd++;
+
+        if (valueEnd == valueStart
+            || !int.TryParse(zpl.AsSpan(valueStart, valueEnd - valueStart), out var quantity)
+            || quantity != 1)
+            return false;
+
+        if (valueEnd == zpl.Length || zpl[valueEnd] == ','
+            || char.IsWhiteSpace(zpl[valueEnd]))
+            return true;
+
+        return commands.Any(command => command.Offset == valueEnd);
     }
 
     private static bool IsValidProfileName(string name) =>
