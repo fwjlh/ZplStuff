@@ -222,3 +222,13 @@ Latest session-log commit: `2c17559a1f7218128f402dc638539b59ded36c80`
 - Commits: `cfaca9dabeace76d085dc7bd897c6d6491f84f73`, `d736c3790c34b8963b3a802c604c9c9cb7b00316`, `e32a8f3c4ca56498c607fb0805e56f64b2947ee4`, `a627241129a8f3736492a0a179bc887d7cbf30e6`, `1f9da14ee4d81c186f3e8407d645e223e887a573`.
 - The full source tree remains below the 25 KB per-code-file limit. The repository now has automated controls for dependency version centralisation, lock-file generation, all-level NuGet audit, SPDX allowlisting, runtime licence-file collection and publish-time inclusion.
 - Still not build-verified: this environment has Node.js but no .NET SDK. No restore, package lock generation, C# build, tests or actual licence collector execution has occurred. The only remaining way to establish the actual package graph and publish output is a real .NET 10 restore/build/publish on a .NET 10 host. Do not mark the product commercially cleared until that verification and manual review are complete.
+
+
+## Product ownership and final publish-target review — 2026-11-28
+
+- Added an explicit commercial-release note that ZplStuff's own source has no open-source licence declaration. Public GitHub visibility does not grant reuse rights; do not describe ZplStuff itself as MIT/Apache. A product EULA, warranty/support terms and privacy/data-handling terms are required before selling binaries.
+- Moved the runtime licence collector to run before MSBuild computes publish content items, so the generated third-party licence bundle is available to the publish copy pipeline rather than being created too late.
+- Updated the font and ImageSharp notices to reflect the upstream MIT asset licence and the current transitive 3.2.1 pin pending actual restore verification.
+- Commits: `397326d5a2605d322c2c8fba945f1de6aed302d0`, `772da57ce119290a65dbb91e8489d41b9281db72`.
+- Current GitHub main tree review: 144 entries, no source/test/script file above 25 KB, no NPOI-named tracked files, and no generated NuGet lock files yet.
+- No .NET SDK is available in this execution environment, so restore/build/test/publish and licence scripts remain unexecuted. Do not state that ZplStuff is commercially cleared until those gates pass on a real .NET 10 host.
