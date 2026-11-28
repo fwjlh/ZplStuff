@@ -25,6 +25,12 @@ The tables below list direct package references. This is not yet the complete tr
 | xunit.runner.visualstudio | 3.1.5 | Apache-2.0 | VSTest adapter |
 | coverlet.collector | 10.1.1 | MIT | Coverage collection |
 
+## Bundled upstream asset
+
+| Asset | Source package | Licence | Redistribution note |
+|---|---|---|---|
+| `ZplGS.ttf` | BinaryKits.Zpl.Viewer 1.3.1 embedded resource | MIT repository licence | The upstream repository has a root MIT licence and no separate font licence file or notice. Preserve the upstream MIT notice; confirm the font's provenance before a production release if the vendor can provide it. |
+
 ## Known transitive dependency requiring release review
 
 | Package | Current resolved version previously reported | Licence position | Release status |
@@ -50,4 +56,4 @@ NPOI 2.8.1 was removed from the test project because its binary package includes
 - [xUnit](https://github.com/xunit/xunit)
 - [Coverlet](https://github.com/coverlet-coverage/coverlet)
 
-Labelary is an external verification service, not an embedded software dependency. It is contacted only when the user explicitly chooses verification.
+Labelary is an external verification service, not an embedded software dependency. Its public API is advertised as free for personal and commercial use without sign-up or an API key, but it has shared usage limits and no SLA or privacy guarantees. ZPL is transmitted to Labelary only when the user explicitly chooses external verification. Do not make Labelary a required runtime dependency or promise its availability. See [Labelary service limits and plans](https://labelary.com/service.html) and [Labelary FAQ](https://labelary.com/faq.html).
