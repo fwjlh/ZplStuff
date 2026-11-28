@@ -104,12 +104,13 @@ public static class RenderingEndpoints
         app.MapPost("/api/verification/labelary", async (
             RenderRequest request,
             IHttpClientFactory clients,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken,
+            int labelIndex = 0) =>
         {
             try
             {
                 var result = await LabelaryVerifier.VerifyAsync(
-                    clients.CreateClient("Labelary"), request, cancellationToken);
+                    clients.CreateClient("Labelary"), request, cancellationToken, labelIndex);
                 return Results.Ok(result);
             }
             catch (ArgumentException exception)
