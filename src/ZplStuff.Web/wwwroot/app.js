@@ -118,6 +118,7 @@ function displayRenderedLabel(altText){
  document.querySelector("#label-position").textContent="Label "+(currentLabelIndex+1)+" of "+renderedImages.length;
  document.querySelector("#previous-label").disabled=currentLabelIndex===0;
  document.querySelector("#next-label").disabled=currentLabelIndex===renderedImages.length-1;
+ void proofreadCurrentLabel();
 }
 function changeLabel(direction){
  clearProofread();
@@ -147,6 +148,7 @@ function displayLabelaryImage(result){
  document.querySelector("#label-position").textContent="Label "+(labelaryLabelIndex+1)+" of "+labelaryLabelCount+" · Labelary";
  document.querySelector("#previous-label").disabled=labelaryLabelIndex===0;
  document.querySelector("#next-label").disabled=labelaryLabelIndex>=labelaryLabelCount-1;
+ void proofreadCurrentLabel();
 }
 function showError(message,diagnostics=[]){
  setOutputActionsEnabled(false);
