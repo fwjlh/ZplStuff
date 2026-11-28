@@ -21,6 +21,7 @@ let detectionSequence=0;
 let importSequence=0;
 let restoreSequence=0;
 let deleteSequence=0;
+let validationSequence=0;
 
 
 async function detectTemplateVariables(){
@@ -82,6 +83,58 @@ async function detectTemplateVariables(){
  }finally{
   button.disabled=false;
   button.textContent="Detect variables";
+ }
+}
+
+async function validateTemplate(){
+ const status=document.querySelector("#template-validation-status");
+ const output=document.querySelector("#template-validation-results");
+ const dataInput=document.querySelector("#template-data");
+ const sourceSnapshot=editor.value;
+ const dataSnapshot=dataInput.value;
+ let values;
+ try{
+  values=JSON.parse(dataSnapshot);
+  if(values===null||Array.isArray(values)||typeof values!=="object")
+   throw new Error("Template data must be a JSON object.");
+  if(Object.values(values).some(value=>value!==null&&typeof value!=="string"))
+   throw new Error("Every template value must be a string or null.");
+ }catch(error){
+  status.textContent=error.message;
+  output.textContent="";
+  return;
+ }
+ const sequence=++validationSequence;
+ const button=document.querySelector("#validate-template-button");
+ button.disabled=true;
+ button.textContent="Validating…";
+ status.textContent="Checking placeholders, data and ZPL structure…";
+ try{
+  const response=await fetch("/api/templates/validate",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({template:sourceSnapshot,values})
+  });
+  const result=await response.json();
+  if(sequence!==validationSequence||editor.value!==sourceSnapshot||dataInput.value!==dataSnapshot)return;
+  if(!response.ok)throw new Error(result.error||"Template validation failed.");
+  const entries=[
+   ...result.formatDiagnostics.map(item=>item.code+" · line "+item.line+", column "+item.column+" · "+item.message),
+   ...result.zplDiagnostics.map(item=>item.code+" · line "+item.line+", column "+item.column+" · "+item.message),
+   ...result.zplWarnings.filter(message=>!result.zplDiagnostics.some(item=>item.message===message)).map(message=>"ZPL warning · "+message),
+   ...result.missingVariables.map(name=>"Missing variable · "+name),
+   ...result.unusedVariables.map(name=>"Unused sample value · "+name),
+   ...result.dataDiagnostics.map(message=>"Sample data · "+message)
+  ];
+  status.textContent=entries.length?entries.length+" validation issue(s) found.":"Template validation passed.";
+  output.textContent=entries.join("\n")||"No template, data or ZPL issues found.";
+ }catch(error){
+  if(sequence===validationSequence)status.textContent=error.message;
+ }finally{
+  if(sequence===validationSequence){
+   button.disabled=false;
+   button.textContent="Validate template";
+  }
  }
 }
 
@@ -205,6 +258,7 @@ async function loadTemplateVersions(id){
 }
 
 function applyTemplateDefinition(definition){
+ validationSequence++;
  currentTemplateId=definition.id;
  document.querySelector("#delete-template-button").disabled=false;
  document.querySelector("#template-name").value=definition.name;
@@ -409,6 +463,7 @@ function startNewTemplate(){
 }
 
 document.querySelector("#detect-variables-button").addEventListener("click",detectTemplateVariables);
+document.querySelector("#validate-template-button").addEventListener("click",validateTemplate);
 document.querySelector("#data-preview-button").addEventListener("click",previewWithData);
 document.querySelector("#save-template-button").addEventListener("click",saveTemplateVersion);
 document.querySelector("#export-template-button").addEventListener("click",exportTemplateDefinition);
@@ -419,6 +474,7 @@ document.querySelector("#restore-template-button").addEventListener("click",rest
 document.querySelector("#delete-template-button").addEventListener("click",deleteSavedTemplate);
 document.querySelector("#saved-template").addEventListener("change",event=>{
  templateLoadSequence++;
+ validationSequence++;
  importSequence++;
  restoreSequence++;
  deleteSequence++;
@@ -432,5 +488,6 @@ document.querySelector("#new-template-button").addEventListener("click",()=>{
 document.querySelector("#template-data").addEventListener("input",()=>{
  detectionSequence++;
  previewSequence++;
+ validationSequence++;
 });
 refreshSavedTemplates();
