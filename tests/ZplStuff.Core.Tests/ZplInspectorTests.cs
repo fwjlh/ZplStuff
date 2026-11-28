@@ -54,6 +54,16 @@ public sealed class ZplInspectorTests
     }
 
     [Fact]
+    public void Inspect_CustomCommandPrefix_RecognizesFormatBoundaries()
+    {
+        var result = ZplInspector.Inspect("^CC!!XA!XZ");
+
+        Assert.True(result.HasFormatStart);
+        Assert.True(result.HasFormatEnd);
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
     public void Inspect_InvalidIntroducer_IncludesPositionDiagnostic()
     {
         var result = ZplInspector.Inspect("^XA^?^XZ");
