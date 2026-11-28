@@ -66,6 +66,7 @@ NPOI 2.8.1 was removed from the test project because its binary package includes
 - [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore)
 - [ExcelDataReader](https://github.com/ExcelDataReader/ExcelDataReader)
 - [SixLabors ImageSharp licence](https://github.com/SixLabors/ImageSharp/blob/main/LICENSE)
+- [SixLabors ImageSharp 3.2.1 release notes](https://github.com/SixLabors/ImageSharp/releases/tag/v3.2.1)
 - [SixLabors ImageSharp security advisories](https://github.com/SixLabors/ImageSharp/security/advisories)
 - [xUnit](https://github.com/xunit/xunit)
 - [Coverlet](https://github.com/coverlet-coverage/coverlet)
