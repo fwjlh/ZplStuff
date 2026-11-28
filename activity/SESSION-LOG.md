@@ -591,3 +591,5 @@
 - Strengthened the Labelary response parser to verify the CRC-32 checksum on every PNG chunk and reject zero-sized IHDR dimensions, in addition to the existing chunk-boundary, IHDR ordering and terminal IEND checks.
 - Replaced the earlier short PNG test bytes with a complete 1×1 RGBA PNG fixture whose chunk checksums were independently checked, then added a regression for a corrupted chunk checksum.
 - The verifier still deliberately performs bounded structural/integrity validation rather than full pixel decompression. The browser image decoder remains responsible for decoding pixel data.
+
+- Added a further PNG regression proving that a response containing valid IHDR and IEND chunks but no IDAT image data is rejected. The verifier now requires actual image data before accepting the terminal chunk.
