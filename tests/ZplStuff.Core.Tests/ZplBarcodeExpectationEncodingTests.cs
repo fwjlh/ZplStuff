@@ -255,7 +255,4 @@ public sealed class ZplBarcodeExpectationEncodingTests
         Assert.Contains("active ^CI code page is not yet compared", expectation.Limitation ?? string.Empty);
     }
 
-    [InlineData(34, "C1", "Α")]
-    [InlineData(35, "D0", "Ğ")]
-
 }
