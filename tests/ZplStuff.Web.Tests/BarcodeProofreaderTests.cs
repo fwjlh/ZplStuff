@@ -1,3 +1,4 @@
+using SkiaSharp;
 using Xunit;
 using ZplStuff.Web.Proofreading;
 using ZplStuff.Web.Rendering;
@@ -33,6 +34,24 @@ public sealed class BarcodeProofreaderTests
             () => BarcodeProofreader.Scan(encoded));
 
         Assert.Contains("supported image", exception.Message);
+    }
+
+    [Fact]
+    public void Scan_JpegExport_DetectsExpectedBarcode()
+    {
+        const string value = "JPEG123456";
+        const string zpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDJPEG123456^FS^XZ";
+        var rendered = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203));
+        var pngBytes = Convert.FromBase64String(Assert.Single(rendered.ImagesBase64));
+        using var bitmap = SKBitmap.Decode(pngBytes);
+        Assert.NotNull(bitmap);
+        using var jpeg = bitmap.Encode(SKEncodedImageFormat.Jpeg, 92);
+        var jpegBase64 = Convert.ToBase64String(jpeg.ToArray());
+
+        var result = BarcodeProofreader.Scan(jpegBase64);
+
+        Assert.Contains(result.Barcodes, barcode =>
+            barcode.Format == "CODE_128" && barcode.Value == value);
     }
 
     [Fact]
