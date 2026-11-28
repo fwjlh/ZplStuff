@@ -47,12 +47,14 @@ public sealed class ZplCommandTokenizerTests
         Assert.Empty(result.Diagnostics);
     }
 
-    [Fact]
-    public void Tokenize_BinaryGraphicField_UsesDeclaredByteCountInsteadOfSearchingForFs()
+    [Theory]
+    [InlineData("B", "^FS~DG,B")]
+    [InlineData("C", "^FS~DG,C")]
+    public void Tokenize_BinaryGraphicField_UsesDeclaredByteCountInsteadOfSearchingForFs(
+        string compression, string binaryPayload)
     {
-        var binaryPayload = "A^FS~DG,B";
-        var source = "^XA^GFB," + binaryPayload.Length + "," + binaryPayload.Length + ",1," +
-            binaryPayload + "^FS^XZ";
+        var source = "^XA^GF" + compression + "," + binaryPayload.Length + "," +
+            binaryPayload.Length + ",1," + binaryPayload + "^FS^XZ";
 
         var result = ZplCommandTokenizer.Tokenize(source);
 
@@ -60,6 +62,28 @@ public sealed class ZplCommandTokenizerTests
         Assert.Equal(source.IndexOf(binaryPayload, StringComparison.Ordinal) + binaryPayload.Length,
             result.Commands[2].Offset);
         Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
+    public void Tokenize_BinaryGraphicField_WithCustomPrefix_SkipsPayloadByByteCount()
+    {
+        const string payload = "!XZ!DG";
+        var source = "^CC!^XA!GFB," + payload.Length + "," + payload.Length + ",1," +
+            payload + "!FS!XZ";
+
+        var result = ZplCommandTokenizer.Tokenize(source);
+
+        Assert.Equal(["CC", "XA", "GF", "FS", "XZ"], result.Commands.Select(command => command.Code));
+        Assert.Empty(result.Diagnostics);
+    }
+
+    [Fact]
+    public void Tokenize_BinaryGraphicField_WithIncompleteHeader_ReportsUnsafeSource()
+    {
+        var result = ZplCommandTokenizer.Tokenize("^XA^GFB,5");
+
+        Assert.Contains(result.Diagnostics, diagnostic =>
+            diagnostic.Code == "ZPL006" && diagnostic.Message.Contains("incomplete header", StringComparison.Ordinal));
     }
 
     [Fact]
