@@ -136,6 +136,55 @@ public sealed class PrinterServiceTests
         Assert.Null(result.ProductName);
     }
     [Fact]
+    public async Task InspectZebraAsync_QueriesModelFirmwareAndSystemStatusWithoutPrinting()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var peerTask = Task.Run(async () =>
+        {
+            var commands = new List<string>();
+            foreach (var response in new[]
+            {
+                "\"ZT411,V75.20.19Z,12,8192KB,Cutter\"\\r\\n",
+                "\"1,1,00000000,00000004,0,00000000,00000000\"\\r\\n"
+            })
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                await using var stream = client.GetStream();
+                using var received = new MemoryStream();
+                var buffer = new byte[1];
+                while (await stream.ReadAsync(buffer) > 0)
+                {
+                    received.WriteByte(buffer[0]);
+                    if (buffer[0] == (byte)'\\n') break;
+                }
+                commands.Add(Encoding.ASCII.GetString(received.ToArray()));
+                await stream.WriteAsync(Encoding.ASCII.GetBytes(response));
+            }
+            return commands;
+        });
+
+        var result = await service.InspectZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        var commands = await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal(new[]
+        {
+            "! U1 getvar \"device.host_identification\"\\r\\n",
+            "! U1 getvar \"zpl.system_status\"\\r\\n"
+        }, commands);
+        Assert.Equal("identified", result.Outcome);
+        Assert.Equal("ZT411", result.Model);
+        Assert.Equal("V75.20.19Z", result.Firmware);
+        Assert.Equal("12", result.PrintheadDotsPerMm);
+        Assert.Equal("8192KB", result.Memory);
+        Assert.Equal("Cutter", result.Options);
+        Assert.Equal("1,1,00000000,00000004,0,00000000,00000000", result.SystemStatusRaw);
+    }
+
+    [Fact]
     public async Task SendTestLabelAsync_SendsExactlyOneConfirmedLabel()
     {
         const string zpl = "^XA^FO10,10^FDTEST^FS^PQ1^XZ";
