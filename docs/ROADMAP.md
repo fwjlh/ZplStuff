@@ -61,7 +61,7 @@
 - [ ] Authentication and authorization before network-hosted use.
 
 ## Printing and packaging
-- [x] Saved/configured network printer profiles and explicitly confirmed single-label test print.
+- [x] Saved/configured network printer profiles and explicitly confirmed single-label test print, validated against parsed ZPL commands and structure (including custom command prefixes and command-like field data).
 - [ ] Printer capability discovery, USB and Windows spooler adapters.
 - [x] Cross-platform self-contained publish instructions.
 - [x] Add PowerShell/Bash self-contained publish scripts and browser-opening local launchers.
