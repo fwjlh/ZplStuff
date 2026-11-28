@@ -13,6 +13,7 @@ public sealed partial class PrinterService(
     private const int MaximumZplCharacters = 1_000_000;
     private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ConnectionTestTimeout = TimeSpan.FromSeconds(3);
+    private const int MaximumIdentityResponseBytes = 512;
 
     [GeneratedRegex(@"\{\{[^}]+\}\}", RegexOptions.CultureInvariant)]
     private static partial Regex UnresolvedPlaceholderPattern();
@@ -53,6 +54,60 @@ public sealed partial class PrinterService(
             stopwatch.ElapsedMilliseconds, DateTimeOffset.UtcNow);
     }
 
+    public async Task<PrinterIdentityResult> IdentifyZebraAsync(
+        PrinterConnectionTestRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var profile = await profileStore.GetAsync(request.ProfileName, cancellationToken)
+            ?? TryGetConfiguredProfile(request.ProfileName)
+            ?? throw new ArgumentException("The selected printer profile is not configured.");
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(ConnectionTestTimeout);
+        using var client = new TcpClient { NoDelay = true };
+        await client.ConnectAsync(profile.Host, profile.Port, timeout.Token);
+        await using var stream = client.GetStream();
+        var command = Encoding.ASCII.GetBytes("! U1 getvar \\"device.product_name\\"\\r\\n");
+        await stream.WriteAsync(command, timeout.Token);
+        await stream.FlushAsync(timeout.Token);
+
+        var response = new byte[MaximumIdentityResponseBytes];
+        var length = 0;
+        try
+        {
+            while (length < response.Length)
+            {
+                var read = await stream.ReadAsync(response.AsMemory(length, 1), timeout.Token);
+                if (read == 0 || response[length] == (byte)\\n)
+                    break;
+                length += read;
+            }
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "no-response", null,
+                "No response was received to the read-only Zebra SGD query before the three-second timeout.", DateTimeOffset.UtcNow);
+        }
+
+        var text = Encoding.ASCII.GetString(response, 0, length).Trim();
+        if (text.Length == 0)
+            return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "no-response", null,
+                "The connection closed without returning a device product name.", DateTimeOffset.UtcNow);
+        if (text == "\\\"?\\\"")
+            return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unsupported", null,
+                "The device did not recognise the device.product_name setting; Zebra Link-OS identity is not confirmed.", DateTimeOffset.UtcNow);
+        if (text.Length >= 2 && text[0] == \\" && text[^1] == \\")
+        {
+            var productName = text[1..^1].Trim();
+            if (productName.Length is > 0 and <= 128 && productName.All(character => !char.IsControl(character)))
+                return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "identified", productName,
+                    "The device returned a product name to the read-only Zebra SGD query. This is not a firmware, readiness or print-quality check.", DateTimeOffset.UtcNow);
+        }
+
+        return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
+            "The endpoint replied, but its response did not match the expected quoted Zebra SGD product-name format.", DateTimeOffset.UtcNow);
+    }
     public async Task<PrinterSendResult> SendTestLabelAsync(
         PrinterTestPrintRequest request,
         CancellationToken cancellationToken)
