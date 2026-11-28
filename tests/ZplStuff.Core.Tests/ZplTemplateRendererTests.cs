@@ -66,6 +66,18 @@ public sealed class ZplTemplateRendererTests
     }
 
     [Fact]
+    public void Render_RejectsInvalidNumberFormat()
+    {
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateRenderer.Render(
+                "{{Total|number:Q}}",
+                new Dictionary<string, string?> { ["Total"] = "12.5" }));
+
+        Assert.Contains("Total", exception.Message);
+        Assert.Contains("invalid number format", exception.Message);
+    }
+
+    [Fact]
     public void Render_LeavesMissingFormattedPlaceholdersAndReportsVariable()
     {
         var result = ZplTemplateRenderer.Render("{{Total|number:N2}}", new Dictionary<string, string?>());
