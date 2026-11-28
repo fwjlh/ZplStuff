@@ -221,8 +221,6 @@ for (const [required, label] of [
 }
 if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelaryLabelIndex')) errors.push("app.js is missing Labelary preview mode label navigation.");
 if (!appSource.includes('renderModeInput.addEventListener("change"')) errors.push("app.js is missing renderer mode switching.");
-if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelaryLabelIndex')) errors.push("app.js is missing Labelary preview mode label navigation.");
-if (!appSource.includes('renderModeInput.addEventListener("change"')) errors.push("app.js is missing renderer mode switching.");
 if (styles.includes("fonts.googleapis.com")) {
     errors.push("styles.css must not require an external font service.");
 }
