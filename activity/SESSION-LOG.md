@@ -442,3 +442,11 @@
 
 - A follow-up trace found that the character supplied to ^CC/^CT was being re-read as the start of another command. The tokenizer now consumes that parameter as part of the delimiter-setting command and advances source coordinates correctly.
 - The custom-prefix tests assert an empty diagnostic list, guarding against this regression.
+
+
+## ZPL lexical-analysis scope documented — 2026-11-28
+
+- Added a dedicated parsing guide that distinguishes lexical recognition from full ZPL II validation and from renderer/printer compatibility.
+- Documented current support for standard and configurable delimiters, opaque field payloads, source coordinates and malformed-input diagnostics.
+- Recorded the next conformance stages: a versioned fixture corpus, command-specific grammar, structured diagnostics and golden-image comparison.
+- Linked the guide from README to prevent the initial tokenizer from being mistaken for a complete ZPL parser.
