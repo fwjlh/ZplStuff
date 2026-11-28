@@ -36,7 +36,7 @@
 - [x] Multi-label rendering and Previous/Next navigation.
 - [x] Switch the main preview between the local renderer and Labelary online rendering, including remote multi-label navigation, timeout, bounded response and PNG integrity checks.
 - [x] Explicit Labelary verification with timeout, bounded response, request/output pixel-area limits and PNG chunk, CRC, image-data and image-dimension validation, including malformed-image and cancellation regression tests.
-- [x] Tokenise commands and report source-position diagnostics.
+- [x] Tokenise commands and report source-position diagnostics, including length-aware skipping of binary/compressed-binary `^GF` payloads so embedded command-looking bytes cannot corrupt label boundaries.
 - [x] Count actual `^XA` commands for preview limits without mistaking field-data text for extra labels.
 - [x] Validate `^FO` field-origin coordinate and justification syntax.
 - [x] Show structured ZPL diagnostics beside the editor with clickable source locations.
