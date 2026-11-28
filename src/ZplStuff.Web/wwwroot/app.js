@@ -443,8 +443,22 @@ function exportProofreadJson(){
 }
 function exportProofreadCsv(){
  if(!latestProofreadReport)return;
- const columns=["status","format","value","message"];
- const rows=latestProofreadReport.findings.map(finding=>columns.map(column=>csvCell(finding[column]??"")).join(","));
+ const columns=["recordType","scope","verdict","expectedCount","matchedCount","missingCount","unexpectedCount","inconclusiveCount","status","format","value","message"];
+ const summary={
+  recordType:"summary",
+  scope:latestProofreadDescription,
+  verdict:latestProofreadReport.verdict,
+  expectedCount:latestProofreadReport.expectedCount,
+  matchedCount:latestProofreadReport.matchedCount,
+  missingCount:latestProofreadReport.missingCount,
+  unexpectedCount:latestProofreadReport.unexpectedCount,
+  inconclusiveCount:latestProofreadReport.inconclusiveCount
+ };
+ const rows=[summary,...latestProofreadReport.findings.map(finding=>({
+  recordType:"finding",
+  scope:latestProofreadDescription,
+  ...finding
+ }))].map(record=>columns.map(column=>csvCell(record[column]??"")).join(","));
  const csv=[columns.join(","),...rows].join("\r\n");
  downloadReport("\uFEFF"+csv,"barcode-proofread-report.csv","text/csv;charset=utf-8");
 }
