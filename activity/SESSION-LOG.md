@@ -511,3 +511,12 @@
 - Added positive and negative tests for missing coordinates, non-numeric values, invalid justification, excess parameters, signed coordinates, and custom command prefixes.
 - Updated the parsing guide and roadmap to identify exactly which command grammar is currently validated. Broader command grammars remain explicitly unsupported until implemented.
 - Tests are committed but NOT RUN: .NET 10 SDK is unavailable in this environment.
+
+
+## Editor-integrated ZPL diagnostics — 2026-11-28
+
+- Extended the local preview response with structured diagnostics from the Core inspector while preserving existing image, warning and unsupported-command fields.
+- Added an expandable diagnostics panel beneath the source editor. It displays severity, stable diagnostic code, line, column and message; selecting an item focuses and selects the corresponding source command.
+- The panel clears stale source positions immediately during edits and reports that validation is pending until the next debounced preview completes.
+- Added the initial `^FO` parameter validator to the normal preview/inspection path, so malformed field origins are now visible in the editor instead of being hidden in the Core library.
+- Browser interaction and API integration tests still need to be run. .NET 10 SDK is unavailable in this environment, so no build or xUnit pass is claimed.
