@@ -4,9 +4,9 @@ ZplStuff uses [BinaryKits.Zpl.Viewer](https://github.com/BinaryKits/BinaryKits.Z
 
 ## ImageSharp licensing and dependency policy
 
-The application must not add a direct `SixLabors.ImageSharp` or other Six Labors package reference. `BinaryKits.Zpl.Viewer` brings ImageSharp in transitively through `BinaryKits.Zpl.Label`. `Directory.Packages.props` enables central transitive pinning and selects ImageSharp 4.1.4 without adding a direct `PackageReference`. The transitive dependency grant in the Six Labors Split License is Apache 2.0; the build-time key enforcement described by Six Labors applies to direct package references. This keeps the application out of the direct-dependency licence path.
+The application must not add a direct `SixLabors.ImageSharp` or other Six Labors package reference. `BinaryKits.Zpl.Viewer` brings ImageSharp in transitively through `BinaryKits.Zpl.Label`. `Directory.Packages.props` enables central transitive pinning and selects ImageSharp 3.2.1 without adding a direct `PackageReference`. The transitive dependency grant in the Six Labors Split License is Apache 2.0; the build-time key enforcement described by Six Labors applies to direct package references. This keeps the application out of the direct-dependency licence path.
 
-The pin moves the renderer's dependency from the vulnerable 3.1.12 line to the current patched 4.1.4 release. This is a version-selection change only; a .NET 10 restore/build and NuGet vulnerability audit must confirm the actual resolved graph and compatibility before release. Do not suppress advisory warnings to make the audit appear clean. If the renderer is replaced or upgraded, inspect the complete restored dependency graph and current upstream licence terms again.
+The pin retains the ImageSharp 3.x API line used to build BinaryKits.Zpl.Label while moving from vulnerable 3.1.12 to the 3.2.1 security-backport release. Upstream 3.2.0 release notes record the v3 security backports, and 3.2.1 includes further security fixes. NuGet advisory records may lag those upstream fixes; do not suppress warnings. Verify the resolved graph, current advisory status and runtime compatibility on restore/build before release. If the renderer is replaced or upgraded, inspect the complete restored dependency graph and current upstream licence terms again.
 
 ## Request flow
 
