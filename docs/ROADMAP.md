@@ -42,7 +42,8 @@
 - [x] Show structured ZPL diagnostics beside the editor with clickable source locations.
 - [x] Preserve diagnostics when source analysis succeeds but no renderable label image is returned.
 - [x] Add fixture-driven coverage for text, custom delimiters, graphic fields, Code 128 and QR barcodes, graphic boxes and multiple labels.
-- [ ] Expand command/font/graphic compatibility fixtures with printer-originated samples.
+- [x] Expand representative command/graphic compatibility fixtures for shipping-label command mixes; fixture provenance explicitly distinguishes hand-authored examples from physical-printer captures.
+- [ ] Add printer-originated command/font/graphic compatibility fixtures with model, firmware and capture provenance.
 
 ## Templates and data
 - [x] `{{Variable}}` substitution with missing/unused diagnostics.
