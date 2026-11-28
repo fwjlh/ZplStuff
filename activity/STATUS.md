@@ -2,7 +2,7 @@
 
 Updated: 2026-11-28
 
-Latest implementation/log commit: `fa229728bfcde3e9998a0e6282ac83a57339ea4f`
+Latest implementation/log commit: `ab7f75e891d90d3e7ecb687ab742bc776adaf486`
 
 ## Active repository
 
@@ -26,6 +26,7 @@ Latest implementation/log commit: `fa229728bfcde3e9998a0e6282ac83a57339ea4f`
 - Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A and Data Matrix command mappings.
 - QR mode prefixes and generated EAN-8/EAN-13/UPC-A check digits are normalized.
 - Dynamic `^FV`, `^FH` hexadecimal data, Code 128 subset/function control sequences, UPC-E check-digit rules and unimplemented barcode commands are reported as inconclusive rather than false failures.
+- UPC-E (`^B9`) is now explicitly discovered by the extractor; it is reported inconclusive until ZPL number-system/check-digit normalization is implemented.
 - Image decoding checks encoded byte length and image dimensions before bitmap allocation.
 
 ## Tests added (not yet executed)
@@ -50,7 +51,7 @@ Latest implementation/log commit: `fa229728bfcde3e9998a0e6282ac83a57339ea4f`
 
 1. On a .NET 10 machine, run `dotnet restore`, `dotnet build`, `dotnet test` and `node scripts/verify-browser.mjs`.
 2. Fix every compile, test and browser-verifier failure; measure line and branch coverage.
-3. Add correct UPC-E and `^FH`/dynamic-field comparison support without guessing; expand command mapping tests from real ZPL samples.
+3. Add correct UPC-E and `^FH`/dynamic-field comparison support without guessing; expand command mapping tests from real ZPL samples. UPC-E command discovery is now covered, but its value normalization remains open.
 4. Extend whole-job proof-reading to Labelary mode and add an aggregate result export.
 5. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings.
 6. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
