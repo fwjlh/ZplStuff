@@ -54,6 +54,48 @@ public sealed class ZplInspectorTests
     }
 
     [Fact]
+    public void Inspect_UnclosedFormat_ReturnsStructuredDiagnostic()
+    {
+        var result = ZplInspector.Inspect("^XA^FO10,10");
+
+        var diagnostic = Assert.Single(result.Diagnostics);
+        Assert.Equal("ZPL005", diagnostic.Code);
+        Assert.Equal((0, 1, 1), (diagnostic.Offset, diagnostic.Line, diagnostic.Column));
+        Assert.Contains("Missing ^XZ format end.", result.Warnings);
+    }
+
+    [Fact]
+    public void Inspect_UnexpectedFormatEnd_ReturnsStructuredDiagnostic()
+    {
+        var result = ZplInspector.Inspect("^XZ");
+
+        var diagnostic = Assert.Single(result.Diagnostics);
+        Assert.Equal("ZPL004", diagnostic.Code);
+        Assert.Contains("Unexpected ^XZ", diagnostic.Message);
+    }
+
+    [Fact]
+    public void Inspect_NestedFormatStart_ReturnsStructuredDiagnostic()
+    {
+        var result = ZplInspector.Inspect("^XA^XA^XZ");
+
+        var diagnostic = Assert.Single(result.Diagnostics);
+        Assert.Equal("ZPL003", diagnostic.Code);
+        Assert.Equal(3, diagnostic.Offset);
+    }
+
+    [Fact]
+    public void Inspect_MultipleCompleteFormats_AreValid()
+    {
+        var result = ZplInspector.Inspect("^XA^XZ^XA^XZ");
+
+        Assert.True(result.HasFormatStart);
+        Assert.True(result.HasFormatEnd);
+        Assert.Empty(result.Diagnostics);
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
     public void Inspect_CustomCommandPrefix_RecognizesFormatBoundaries()
     {
         var result = ZplInspector.Inspect("^CC!!XA!XZ");
