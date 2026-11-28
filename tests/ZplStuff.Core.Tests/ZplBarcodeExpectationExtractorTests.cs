@@ -138,6 +138,39 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_HexadecimalFieldEncoding_Ci28DecodesUtf8Bytes()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^CI28^XA^BCN,100,Y,N,N^FH_^FDPRICE_E2_82_AC123^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Equal("PRICE€123", expectation.Value);
+        Assert.Null(expectation.Limitation);
+    }
+
+    [Fact]
+    public void Extract_HexadecimalFieldEncoding_InvalidCi28Utf8RemainsInconclusive()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^CI28^BCN,100,Y,N,N^FH_^FDABC_E2_82^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("invalid UTF-8", expectation.Limitation ?? string.Empty);
+    }
+
+    [Fact]
+    public void Extract_HexadecimalFieldEncoding_UnsupportedCharacterSetRemainsInconclusive()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^CI27^BCN,100,Y,N,N^FH_^FDABC_E9123^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("^CI28 UTF-8 only", expectation.Limitation ?? string.Empty);
+    }
+
+    [Fact]
     public void Extract_FieldWithoutHexIndicator_DoesNotDecodeUnderscoreText()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
