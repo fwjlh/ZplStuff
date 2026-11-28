@@ -11,6 +11,7 @@ The Core tokenizer currently:
 - Reports malformed introducers and unterminated field payloads as structured diagnostics with stable codes, severity, UTF-16 offsets and one-based line/column positions.
 - Checks that format starts and ends are correctly paired, while allowing multiple complete labels in one source.
 - Validates `^FO` field-origin syntax: integer X/Y coordinates and an optional justification value of 0, 1 or 2.
+- Returns structured inspection diagnostics with local preview responses so the editor can display errors with source locations.
 
 A small checked-in fixture corpus exercises ordinary text, custom command delimiters, graphic-field payloads and multiple labels. Each fixture has an expected command sequence and is also checked through the format-structure inspector. The fixtures are regression examples, not an exhaustive printer compatibility suite.
 
