@@ -36,6 +36,30 @@ public sealed class BarcodeProofreaderTests
     }
 
     [Fact]
+    public void Scan_RenderedTextOnlyLabel_ReturnsNoBarcodes()
+    {
+        const string zpl = "^XA^FO20,20^A0N,30,30^FDNO BARCODE^FS^XZ";
+        var rendered = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203));
+        var imageBase64 = Assert.Single(rendered.ImagesBase64);
+
+        var result = BarcodeProofreader.Scan(imageBase64);
+
+        Assert.False(result.IsReadable);
+        Assert.Empty(result.Barcodes);
+    }
+
+    [Fact]
+    public void Scan_EncodedImageAboveLimit_RejectsRequest()
+    {
+        var oversized = Convert.ToBase64String(new byte[7_500_001]);
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreader.Scan(oversized));
+
+        Assert.Contains("size limit", exception.Message);
+    }
+
+    [Fact]
     public void Scan_RenderedCode128Label_DetectsExpectedBarcode()
     {
         const string value = "ABC123456789";
