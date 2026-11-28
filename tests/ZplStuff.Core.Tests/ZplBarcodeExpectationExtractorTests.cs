@@ -232,6 +232,17 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_HexadecimalFieldEncoding_CiNationalSetsRetainCodePage850ExtendedBytes()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^CI2^BCN,100,Y,N,N^FH_^FDCAF_82^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Equal("CAFé", expectation.Value);
+        Assert.Null(expectation.Limitation);
+    }
+
+    [Fact]
     public void Extract_HexadecimalFieldEncoding_CustomCiRemappingRemainsInconclusive()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
