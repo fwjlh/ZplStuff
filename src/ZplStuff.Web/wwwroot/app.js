@@ -103,6 +103,9 @@ function currentImageBase64(){
  if(!image?.src.startsWith("data:image/png;base64,"))return null;
  return image.src.slice("data:image/png;base64,".length);
 }
+function selectedLabelIndex(){
+ return renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex;
+}
 function clearProofread(){
  proofreadGeneration++;
  proofreadPanel.hidden=true;
@@ -172,7 +175,7 @@ function exportPng(){
  if(!image)return;
  const link=document.createElement("a");
  link.href=image.src;
- link.download="label-"+(currentLabelIndex+1)+".png";
+ link.download="label-"+(selectedLabelIndex()+1)+".png";
  link.click();
 }
 async function exportJpg(){
@@ -188,7 +191,7 @@ async function exportJpg(){
   setInspection("The preview image is not ready for JPEG export");
   return;
  }
- const labelIndex=renderModeInput.value==="labelary"?labelaryLabelIndex:currentLabelIndex;
+ const labelIndex=selectedLabelIndex();
  const sourceSnapshot=renderedZplSource;
  const generation=proofreadGeneration;
  const canvas=document.createElement("canvas");
