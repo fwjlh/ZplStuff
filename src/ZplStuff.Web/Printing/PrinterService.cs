@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Diagnostics;
@@ -17,9 +16,6 @@ public sealed partial class PrinterService(
 
     [GeneratedRegex(@"\{\{[^}]+\}\}", RegexOptions.CultureInvariant)]
     private static partial Regex UnresolvedPlaceholderPattern();
-
-    [GeneratedRegex(@"\^PQ\s*(\d+)(?=,|\^|$|\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex PrintQuantityPattern();
 
     public async Task<IReadOnlyList<PrinterProfile>> GetProfilesAsync(CancellationToken cancellationToken)
     {
@@ -117,7 +113,6 @@ public sealed partial class PrinterService(
         if (quantities.Length > 1
             || quantities.Length == 1 && !HasSinglePrintQuantity(zpl, commands, quantities[0]))
             throw new ArgumentException("A test print must request exactly one label using ^PQ1 or omit ^PQ.");
-
     }
 
     private static bool HasSinglePrintQuantity(
