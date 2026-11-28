@@ -646,3 +646,10 @@
 - Editor changes invalidate first-row and database-batch responses and restore their controls.
 - Local batch generation now suppresses stale errors and only resets its button when its own request remains current, avoiding an older request changing the state of a newer one.
 - Extended static browser checks for control recovery and local batch generation sequencing.
+
+
+## Profile-list refresh ordering — 2026-11-28
+
+- Added request generations to database and printer profile loading so older overlapping responses cannot replace newer profile lists or vault status.
+- Refreshing database profiles invalidates cached query rows and any in-flight query, first-label preview or database batch response.
+- Added static browser checks for both profile-list generation guards.
