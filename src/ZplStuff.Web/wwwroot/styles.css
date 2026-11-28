@@ -136,3 +136,5 @@ button.verify:hover:not(:disabled){background:#302a4b;border-color:#9580c7}
 .proofread-panel li[data-status="missing"] strong,.proofread-panel li[data-status="unexpected"] strong{color:#c44b4b}
 .proofread-panel li[data-status="inconclusive"] strong{color:#9a6a12}
 .proofread-panel li span{font-family:inherit;color:var(--muted,#64748b)}
+
+.proofread-note{margin:8px 0 0;color:var(--muted,#64748b);font-size:.82rem}
