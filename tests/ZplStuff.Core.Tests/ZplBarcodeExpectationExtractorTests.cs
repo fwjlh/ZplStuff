@@ -160,6 +160,35 @@ public sealed class ZplBarcodeExpectationExtractorTests
     }
 
     [Fact]
+    public void Extract_HexadecimalFieldEncoding_Ci13DecodesCodePage850()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^CI13^BCN,100,Y,N,N^FH_^FDCAF_82^FS^XZ");
+
+        Assert.Equal("CAFé", Assert.Single(result).Value);
+    }
+
+    [Fact]
+    public void Extract_HexadecimalFieldEncoding_Ci27DecodesWindows1252()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^CI27^BCN,100,Y,N,N^FH_^FDEUR_80^FS^XZ");
+
+        Assert.Equal("EUR€", Assert.Single(result).Value);
+    }
+
+    [Fact]
+    public void Extract_HexadecimalFieldEncoding_UndefinedWindows1252ByteRemainsInconclusive()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^CI27^BCN,100,Y,N,N^FH_^FDABC_81^FS^XZ");
+
+        var expectation = Assert.Single(result);
+        Assert.Null(expectation.Value);
+        Assert.Contains("undefined Windows-1252", expectation.Limitation ?? string.Empty);
+    }
+
+    [Fact]
     public void Extract_HexadecimalFieldEncoding_UnsupportedCharacterSetRemainsInconclusive()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
