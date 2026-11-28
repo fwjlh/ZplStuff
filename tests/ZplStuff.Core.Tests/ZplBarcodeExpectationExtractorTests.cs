@@ -61,15 +61,37 @@ public sealed class ZplBarcodeExpectationExtractorTests
         Assert.Equal(["ONE", "TWO"], result.Select(item => item.Value));
     }
 
-    [Fact]
-    public void Extract_HexadecimalFieldEncoding_ReportsLimitation()
+    [Theory]
+    [InlineData("^FH^FDABC_2D123", "ABC-123")]
+    [InlineData("^FH_^FDABC_2D123", "ABC-123")]
+    [InlineData("^FH\\\\^FDABC\\\\2D123", "ABC-123")]
+    public void Extract_HexadecimalFieldEncoding_DecodesAsciiBytes(
+        string fieldCommands, string expected)
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
-            "^XA^BCN,100,Y,N,N^FH_^FDABC_2D123^FS^XZ");
+            "^XA^BCN,100,Y,N,N" + fieldCommands + "^FS^XZ");
+
+        Assert.Equal(expected, Assert.Single(result).Value);
+    }
+
+    [Fact]
+    public void Extract_HexadecimalFieldEncoding_NonAsciiByteRemainsInconclusive()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BCN,100,Y,N,N^FH_^FDABC_E9123^FS^XZ");
 
         var expectation = Assert.Single(result);
         Assert.Null(expectation.Value);
-        Assert.Contains("^FH", expectation.Limitation ?? string.Empty);
+        Assert.Contains("non-ASCII", expectation.Limitation ?? string.Empty);
+    }
+
+    [Fact]
+    public void Extract_FieldWithoutHexIndicator_DoesNotDecodeUnderscoreText()
+    {
+        var result = ZplBarcodeExpectationExtractor.Extract(
+            "^XA^BCN,100,Y,N,N^FDABC_2D123^FS^XZ");
+
+        Assert.Equal("ABC_2D123", Assert.Single(result).Value);
     }
 
     [Fact]
