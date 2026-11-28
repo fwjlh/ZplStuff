@@ -109,7 +109,7 @@ public sealed class LoopbackOnlyMiddlewareTests
             return Task.CompletedTask;
         });
         var context = CreateContext("localhost", IPAddress.Loopback);
-        context.Request.Headers.Origin = origin;
+        context.Request.Headers["Origin"] = origin;
 
         await middleware.InvokeAsync(context);
 
@@ -127,7 +127,7 @@ public sealed class LoopbackOnlyMiddlewareTests
             return Task.CompletedTask;
         });
         var context = CreateContext("localhost", IPAddress.Loopback);
-        context.Request.Headers.Origin = "http://localhost:5173";
+        context.Request.Headers["Origin"] = "http://localhost:5173";
         context.Request.Headers["Sec-Fetch-Site"] = "same-origin";
 
         await middleware.InvokeAsync(context);
