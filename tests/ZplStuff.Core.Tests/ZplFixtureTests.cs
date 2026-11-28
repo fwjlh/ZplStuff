@@ -15,7 +15,7 @@ public sealed class ZplFixtureTests
     [InlineData("multiple-labels.zpl", 10)]
     [InlineData("warehouse-shipping-label.zpl", 16)]
     [InlineData("printer-command-mix.zpl", 23)]
-    public void Inspect_RealWorldFixture_HasExpectedCommandsAndValidStructure(string fixtureName, int expectedCommandCount)
+    public void Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure(string fixtureName, int expectedCommandCount)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", fixtureName);
         Assert.True(File.Exists(path), $"Fixture was not copied to test output: {path}");
