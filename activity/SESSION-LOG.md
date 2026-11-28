@@ -637,3 +637,12 @@
 - First-row label rendering checks the editor source, label dimensions/DPI and cached row-set identity before replacing the main preview.
 - Database batch and local batch responses are discarded if the ZPL source changes while generation is in flight, so stale output is not downloaded.
 - Added static browser-check assertions for the sequence guards.
+
+
+## Database control recovery and stale batch suppression — 2026-11-28
+
+- Invalidating a pending database operation now restores the affected controls immediately, rather than leaving a disabled button behind when an older response is intentionally ignored.
+- Profile, SQL and parameter changes invalidate pending database query previews, first-row previews and database batch generation; cached rows are cleared.
+- Editor changes invalidate first-row and database-batch responses and restore their controls.
+- Local batch generation now suppresses stale errors and only resets its button when its own request remains current, avoiding an older request changing the state of a newer one.
+- Extended static browser checks for control recovery and local batch generation sequencing.
