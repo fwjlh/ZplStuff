@@ -182,11 +182,11 @@ export async function render(){
  preview.style.aspectRatio=widthInput.value+"/"+heightInput.value;
  document.querySelector("#preview-size").textContent=widthInput.value+" × "+heightInput.value+" in · "+dpiInput.value+" DPI";
  if(!editor.value.trim()){
-  showError("Enter ZPL to see the local preview");
+  showError(renderModeInput.value==="labelary"?"Enter ZPL to render with Labelary":"Enter ZPL to see the local preview");
   return;
  }
  activeRequest=new AbortController();
- setInspection("Rendering locally…");
+ setInspection(renderModeInput.value==="labelary"?"Rendering with Labelary…":"Rendering locally…");
  try{
   const labelaryMode=renderModeInput.value==="labelary";
   const endpoint=labelaryMode
@@ -220,7 +220,7 @@ export async function render(){
   );
  }catch(error){
   if(error.name!=="AbortError"&&requestId===latestRequest)
-   showError("Could not reach the local rendering endpoint.");
+   showError(renderModeInput.value==="labelary"?"Could not reach Labelary. Check your internet connection and try again.":"Could not reach the local rendering endpoint.");
  }
 }
 function scheduleEditorRender(){
@@ -238,7 +238,9 @@ function scheduleEditorRender(){
 async function verifyWithLabelary(){
  renderModeInput.value="labelary";
  labelaryLabelIndex=0;
- await render();
+ const pending=render();
+ verifyButton.disabled=true;
+ await pending;
 }
 editor.value=sample;
 editor.addEventListener("input",scheduleEditorRender);
@@ -266,8 +268,7 @@ document.addEventListener("keydown",event=>{
  }
 });
 verifyButton.addEventListener("click",verifyWithLabelary);
-renderModeInput.addEventListener("change",()=>{verifyButton.disabled=renderModeInput.value==="labelary";});
 document.querySelector("#previous-label").addEventListener("click",()=>changeLabel(-1));
 document.querySelector("#next-label").addEventListener("click",()=>changeLabel(1));
-renderModeInput.addEventListener("change",()=>{labelaryLabelIndex=0;verifyButton.disabled=renderModeInput.value==="labelary";render();});
+renderModeInput.addEventListener("change",()=>{labelaryLabelIndex=0;const pending=render();verifyButton.disabled=renderModeInput.value==="labelary";void pending;});
 render();
