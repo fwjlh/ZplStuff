@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const testRoots = [
+    join(root, "TestResults"),
     join(root, "tests", "ZplStuff.Core.Tests", "TestResults"),
     join(root, "tests", "ZplStuff.Web.Tests", "TestResults")
 ];
