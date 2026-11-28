@@ -1196,3 +1196,12 @@
 - The earlier activity entry claiming the ImageSharp vulnerability was remediated by pinning 3.2.0 is superseded by this correction. Cryptography package updates, redundant CodePages removal and NPOI licence property remain in place.
 - Commits: `91d55694c9d106ba532c393ccdd58064f7fe2048` (test syntax repair), `e981b1efbf6d6823b9795465abfdb4adeee05ca2` (remove direct ImageSharp pin).
 - User must pull and rerun restore/build/test; no test pass is claimed.
+
+## Six Labors build-key avoidance — 2026-11-28
+
+- Confirmed the Web project references `BinaryKits.Zpl.Viewer` but does not directly reference `SixLabors.ImageSharp`; neither test project directly references a Six Labors package.
+- Kept ImageSharp transitive through the renderer. Six Labors' current documentation says build-time key enforcement applies to direct package dependencies. Its Split License grants Apache 2.0 terms for transitive dependencies, so this arrangement does not require a Six Labors build key.
+- Documented the dependency boundary in `docs/RENDERING.md`: do not add direct ImageSharp/Six Labors references; re-check the dependency graph and license if the renderer changes.
+- Documentation commit: `640f5807ab872ad40362d0f9ba5f2e28e6b86ee3`.
+- This resolves the build-time key requirement by dependency structure, not by bypassing validation. It does not establish that all outstanding NuGet security advisories are resolved, and the .NET build has not been run here.
+- Reference: https://docs.sixlabors.com/articles/imagesharp/index.html
