@@ -2,7 +2,7 @@
 
 Updated: 2026-11-28
 
-Latest implementation/log commit: `975af72db339993744ea3967adb056f414b8a111`
+Latest implementation/log commit: `0db466326e0a5410cf9f5fc14c28c8800559d80d`
 
 ## Active repository
 
@@ -23,7 +23,7 @@ Latest implementation/log commit: `975af72db339993744ea3967adb056f414b8a111`
 - Template/database preview endpoints return substituted ZPL so the comparison checks the actual row/sample values, not unresolved placeholders.
 - Report verdicts: `passed`, `failed`, `inconclusive`, and `no-barcodes`.
 - Aggregate proof-read reports can be exported as versioned JSON or spreadsheet-friendly CSV, including summary totals and per-label findings. CSV cells are escaped and guarded against spreadsheet formula injection.
-- Findings distinguish matched, missing, unexpected and inconclusive values.
+- Findings distinguish matched, missing, unexpected and inconclusive values. Repeated identical barcode values are preserved as separate physical detections so duplicate ZPL fields can be matched one-for-one.
 - Local renderer and Labelary online mode both proof-read every page in a multi-label job, aggregate the results, and identify findings by label. Labelary pages are rendered individually at their corresponding page indices before local ZXing scanning.
 - Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A, UPC-E and Data Matrix command mappings.
 - QR mode prefixes and generated EAN-8/EAN-13/UPC-A check digits are normalized.
