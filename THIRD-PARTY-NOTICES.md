@@ -1,27 +1,41 @@
 # Third-party notices
 
-ZplStuff uses the following third-party packages. Their licence texts and notices remain with the corresponding packages and upstream repositories; include the applicable notices when redistributing the application.
+ZplStuff is intended for commercial redistribution. No dependency may be introduced if it requires a paid licence, recurring maintenance fee, royalty, licence key, or revenue-share payment for the intended use.
 
-## Runtime dependencies
+The tables below list direct package references. This is not yet the complete transitive dependency inventory; release packaging is blocked until the resolved dependency graph for every target runtime is generated and checked against upstream licence terms and security advisories. Preserve all upstream copyright and licence notices when redistributing.
+
+## Runtime direct dependencies
 
 | Package | Version | Licence | Purpose |
 |---|---:|---|---|
-| BinaryKits.Zpl.Viewer | 1.3.1 | MIT | Local ZPL analysis and PNG rendering |
-| ZXing.Net.Bindings.SkiaSharp | 0.16.25 | Apache-2.0 | Local barcode decoding from rendered images |
+| BinaryKits.Zpl.Viewer | 1.3.1 | MIT | Local ZPL parsing and PNG rendering |
+| ZXing.Net.Bindings.SkiaSharp | 0.16.25 | Apache-2.0 | Barcode decoding from rendered images |
 | Microsoft.Data.SqlClient | 6.1.8 | MIT | SQL Server connectivity |
-| Microsoft.Data.Sqlite | 10.0.15 | MIT | Read-only SQLite connectivity |
+| Microsoft.Data.Sqlite | 10.0.15 | MIT | SQLite connectivity |
 | ExcelDataReader | 3.9.0 | MIT | XLS/XLSX workbook reading |
-| System.Text.Encoding.CodePages | 10.0.0 | MIT | Legacy XLS code-page support |
 
-## Test dependencies
+## Test direct dependencies
 
 | Package | Version | Licence | Purpose |
 |---|---:|---|---|
 | Microsoft.NET.Test.Sdk | 18.12.0 | MIT | .NET test host |
+| Microsoft.Data.Sqlite | 10.0.15 | MIT | SQLite test fixtures |
+| Microsoft.AspNetCore.TestHost | 10.0.15 | MIT | HTTP integration test host |
 | xunit | 2.9.3 | Apache-2.0 | Unit and integration tests |
 | xunit.runner.visualstudio | 3.1.5 | Apache-2.0 | VSTest adapter |
-| coverlet.collector | 10.1.1 | MIT | Line and branch coverage collection |
-| NPOI | 2.8.1 | Apache-2.0 | Generate XLS/XLSX test fixtures |
+| coverlet.collector | 10.1.1 | MIT | Coverage collection |
+
+## Known transitive dependency requiring release review
+
+| Package | Current resolved version previously reported | Licence position | Release status |
+|---|---:|---|---|
+| SixLabors.ImageSharp | 3.1.12 | Six Labors Split License; transitive dependency use is covered by its Apache-2.0 grant | **Blocked:** published security advisories affect this version; remove or resolve to a patched, licence-compatible dependency before release |
+
+ImageSharp is brought in transitively by BinaryKits.Zpl.Label, which is itself a dependency of BinaryKits.Zpl.Viewer. Do not add a direct ImageSharp package reference as a workaround: the direct-dependency licensing terms differ from the transitive-dependency grant. The current renderer dependency must be replaced, forked, or otherwise remediated without creating a paid-key obligation.
+
+## Removed dependency
+
+NPOI 2.8.1 was removed from the test project because its binary package includes an Open Source Maintenance Fee EULA for revenue-generating users. Workbook test fixtures are now generated with .NET's built-in ZIP and XML APIs. The test project no longer accepts that EULA or depends on NPOI.
 
 ## Upstream references
 
@@ -31,7 +45,8 @@ ZplStuff uses the following third-party packages. Their licence texts and notice
 - [Microsoft.Data.SqlClient](https://github.com/dotnet/SqlClient)
 - [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore)
 - [ExcelDataReader](https://github.com/ExcelDataReader/ExcelDataReader)
-- [NPOI](https://github.com/nissl-lab/npoi)
+- [SixLabors ImageSharp licence](https://github.com/SixLabors/ImageSharp/blob/main/LICENSE)
+- [SixLabors ImageSharp security advisories](https://github.com/SixLabors/ImageSharp/security/advisories)
 - [xUnit](https://github.com/xunit/xunit)
 - [Coverlet](https://github.com/coverlet-coverage/coverlet)
 
