@@ -2,8 +2,8 @@
 
 Updated: 2026-11-28
 
-Latest implementation commit: `2c477cae08c81f8d8361ba9f0fb90d19d0fe8918`
-Latest session-log commit: `b965269ed4e42d714dae5091f32f3ca3fb4a0b8b`
+Latest implementation commit: `640f5807ab872ad40362d0f9ba5f2e28e6b86ee3`
+Latest session-log commit: `946fbf1d267c4465361ea13c7e2ac701a1358470`
 
 ## Active repository
 
@@ -171,3 +171,11 @@ Latest session-log commit: `b965269ed4e42d714dae5091f32f3ca3fb4a0b8b`
 - Fixed the encoding-test file syntax error reported by the user's Release build: removed two orphaned `InlineData` attributes and the extra closing brace.
 - Reverted the explicit ImageSharp 3.2.0 reference because that release enforces a Six Labors licence key at build time. The remaining transitive ImageSharp 3.1.12 dependency comes from `BinaryKits.Zpl.Label`; its reported NU1902/NU1903 advisories are unresolved. Do not suppress them or bypass licence enforcement. A durable fix requires replacing/updating the upstream renderer dependency or an appropriately licensed patched ImageSharp release.
 - The previous status note that ImageSharp was patched is superseded. Cryptography dependency pins, CodePages reference cleanup and NPOI EULA property remain applied. Build/test verification is pending another user-side Release build.
+
+## Six Labors licence-key dependency decision — 2026-11-28
+
+- The Web project directly references `BinaryKits.Zpl.Viewer`; ImageSharp is only a transitive dependency of its `BinaryKits.Zpl.Label` dependency. Neither test project directly references a Six Labors package.
+- Do not add a direct `SixLabors.ImageSharp` or other Six Labors PackageReference. Six Labors' current documentation limits build-time key enforcement to direct package references and its Split License provides Apache 2.0 terms for transitive dependencies. This arrangement therefore avoids the build-time key without bypassing validation.
+- The dependency boundary and rationale are documented in `docs/RENDERING.md`. Re-check licensing and the full restored dependency graph if the renderer changes.
+- This is separate from the outstanding ImageSharp/NuGet security-advisory review; do not describe those advisories as resolved by this licensing change.
+- Build/tests remain unverified in this environment.
