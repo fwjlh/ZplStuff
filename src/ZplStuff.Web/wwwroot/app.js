@@ -14,6 +14,9 @@ let editorRenderTimer=null;
 let activeFileReader=null;
 let fileReadGeneration=0;
 let renderedAltText="Locally rendered ZPL label";
+let labelaryLabelCount=1;
+let labelaryLabelIndex=0;
+const renderModeInput=document.querySelector("#render-mode");
 const sample="^XA\n^FO40,35^A0N,42,42^FDZPL STUFF^FS\n^FO40,100^GB560,3,3^FS\n^FO40,130^A0N,26,26^FDYour label starts here^FS\n^FO40,185^A0N,20,20^FDLocal preview workspace^FS\n^FO40,250^GB560,110,2^FS\n^FO58,275^A0N,22,22^FDORDER: 100042^FS\n^FO58,315^A0N,18,18^FDHANDLE WITH CARE^FS\n^XZ";
 
 export function currentRequest(){
@@ -93,10 +96,31 @@ function displayRenderedLabel(altText){
  document.querySelector("#next-label").disabled=currentLabelIndex===renderedImages.length-1;
 }
 function changeLabel(direction){
+ if(renderModeInput.value==="labelary"){
+  const nextIndex=labelaryLabelIndex+direction;
+  if(nextIndex<0||nextIndex>=labelaryLabelCount)return;
+  labelaryLabelIndex=nextIndex;
+  void render();
+  return;
+ }
  const nextIndex=currentLabelIndex+direction;
  if(nextIndex<0||nextIndex>=renderedImages.length)return;
  currentLabelIndex=nextIndex;
  displayRenderedLabel(renderedAltText);
+}
+function displayLabelaryImage(result){
+ renderedImages=[];
+ preview.replaceChildren();
+ const image=document.createElement("img");
+ image.alt="Labelary-rendered ZPL label "+(labelaryLabelIndex+1);
+ image.src="data:image/png;base64,"+result.imageBase64;
+ preview.append(image);
+ labelaryLabelCount=Math.max(1,Number(result.labelCount)||1);
+ const navigation=document.querySelector("#label-navigation");
+ navigation.hidden=labelaryLabelCount<2;
+ document.querySelector("#label-position").textContent="Label "+(labelaryLabelIndex+1)+" of "+labelaryLabelCount+" · Labelary";
+ document.querySelector("#previous-label").disabled=labelaryLabelIndex===0;
+ document.querySelector("#next-label").disabled=labelaryLabelIndex>=labelaryLabelCount-1;
 }
 function showError(message,diagnostics=[]){
  renderDiagnostics(diagnostics);
@@ -164,7 +188,11 @@ export async function render(){
  activeRequest=new AbortController();
  setInspection("Rendering locally…");
  try{
-  const response=await fetch("/api/preview/render",{
+  const labelaryMode=renderModeInput.value==="labelary";
+  const endpoint=labelaryMode
+   ?"/api/verification/labelary?labelIndex="+labelaryLabelIndex
+   :"/api/preview/render";
+  const response=await fetch(endpoint,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify(currentRequest()),
@@ -173,6 +201,11 @@ export async function render(){
   const result=await response.json();
   if(requestId!==latestRequest)return;
   if(!response.ok){showError(result.error||"The renderer could not process this label.",result.diagnostics??[]);return;}
+  if(labelaryMode){
+   displayLabelaryImage(result);
+   setInspection("Labelary online · label "+(labelaryLabelIndex+1)+" of "+labelaryLabelCount);
+   return;
+  }
   renderDiagnostics(result.diagnostics??[]);
   if(!result.imagesBase64.length){showError(result.warnings.join(" ")||"No complete label was found.",result.diagnostics??[]);return;}
   showRenderedImages(result.imagesBase64,"Locally rendered ZPL label");
@@ -203,37 +236,9 @@ function scheduleEditorRender(){
  },180);
 }
 async function verifyWithLabelary(){
- const previewWasPending=editorRenderTimer!==null;
- clearTimeout(editorRenderTimer);
- editorRenderTimer=null;
- if(previewWasPending)void render();
- clearVerification();
- const requestId=verificationId;
- verificationRequest=new AbortController();
- verifyButton.disabled=true;
- verifyButton.textContent="Verifying…";
- setInspection("Sending label to Labelary…");
- try{
-  const response=await fetch("/api/verification/labelary",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify(currentRequest()),
-   signal:verificationRequest.signal
-  });
-  const result=await response.json();
-  if(requestId!==verificationId)return;
-  if(!response.ok)throw new Error(result.error||result.detail||"Labelary verification failed.");
-  document.querySelector("#labelary-image").src="data:image/png;base64,"+result.imageBase64;
-  document.querySelector("#labelary-result").hidden=false;
-  setInspection("Labelary verified · "+result.labelCount+" label(s) reported");
- }catch(error){
-  if(error.name!=="AbortError"&&requestId===verificationId)setInspection(error.message);
- }finally{
-  if(requestId===verificationId){
-   verifyButton.disabled=false;
-   verifyButton.textContent="Verify with Labelary";
-  }
- }
+ renderModeInput.value="labelary";
+ labelaryLabelIndex=0;
+ await render();
 }
 editor.value=sample;
 editor.addEventListener("input",scheduleEditorRender);
@@ -261,6 +266,8 @@ document.addEventListener("keydown",event=>{
  }
 });
 verifyButton.addEventListener("click",verifyWithLabelary);
+renderModeInput.addEventListener("change",()=>{verifyButton.disabled=renderModeInput.value==="labelary";});
 document.querySelector("#previous-label").addEventListener("click",()=>changeLabel(-1));
 document.querySelector("#next-label").addEventListener("click",()=>changeLabel(1));
+renderModeInput.addEventListener("change",()=>{labelaryLabelIndex=0;verifyButton.disabled=renderModeInput.value==="labelary";render();});
 render();
