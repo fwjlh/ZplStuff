@@ -722,3 +722,12 @@
 
 - Follow-up: validation is invalidated when the ZPL editor or sample-data JSON changes, including programmatic updates from variable detection and Excel import. The Validate button is restored immediately and outdated responses now explain why they were discarded.
 - Re-ran the in-session JavaScript parse and HTML selector audit after the validation UI work: all four modules parse and all 74 referenced HTML IDs resolve.
+
+
+## Studio interface redesign — 2026-11-28
+
+- Reworked the workspace header, identity, label setup card, editor/preview panel hierarchy and footer while preserving all existing application control IDs and feature modules.
+- Replaced the original compact dark styling with a cohesive design system: clearer typography, refined surfaces, restrained cyan/blue accents, stronger editor/preview contrast, consistent controls, focus-visible states, responsive tablet/mobile layouts and reduced-motion support.
+- Kept all existing template, database, Excel, diagnostics, printer and verification workflows in place; no feature controls were removed.
+- Extended the browser verification script to assert the redesigned shell and critical editor/preview controls.
+- External Google Fonts are an optional enhancement; system fallbacks remain available offline.
