@@ -1,11 +1,15 @@
 import { editor } from "./app.js";
 
+let printerProfileLoadSequence=0;
+
 async function loadPrinterProfiles(selectedName){
+ const sequence=++printerProfileLoadSequence;
  const select=document.querySelector("#printer-profile");
  try{
   const response=await fetch("/api/printers");
   if(!response.ok)throw new Error("Could not load printer profiles.");
   const profiles=await response.json();
+  if(sequence!==printerProfileLoadSequence)return;
   select.replaceChildren();
   if(profiles.length===0){
    const option=document.createElement("option");
@@ -32,7 +36,8 @@ async function loadPrinterProfiles(selectedName){
   updatePrinterProfileEditor();
   updatePrinterButton();
  }catch(error){
-  document.querySelector("#printer-status").textContent=error.message;
+  if(sequence===printerProfileLoadSequence)
+   document.querySelector("#printer-status").textContent=error.message;
  }
 }
 
