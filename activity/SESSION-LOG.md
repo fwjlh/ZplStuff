@@ -853,3 +853,11 @@
 
 - Follow-up review confirmed that recognizing B9 must not imply that UPC-E value normalization is implemented. Removed B9 from the static-comparison allow-list while retaining it in the recognized barcode-command set, so the extractor emits an explicit inconclusive expectation and the existing UPC-E regression test verifies that behaviour.
 - Follow-up commit: 94814aa4be03f94ee8be806ab4b72180e25e0e8b. Build/test execution remains blocked by the missing .NET 10 SDK.
+
+
+## Selected-page export naming fix — 2026-11-28
+
+- Static UI review found that PNG exports in Labelary mode used the local-renderer page index, which remains zero, so exporting a later remote page downloaded correctly but named it as label 1. JPEG export already used the selected remote/local index.
+- Added one selected-page index helper and used it for both PNG and JPEG export names and JPEG proof-reading. Updated the browser static verifier to guard the shared selection logic and PNG filename.
+- Commits: 87340d46c5379effe7b4530245565f0e43aa7b62 (UI), 83768cc5e1664a6c04560645e71b613c63ba30cd (verifier).
+- Verification remains unexecuted: Node verifier cannot be run without a materialized checkout in this environment; .NET 10 SDK is also unavailable.
