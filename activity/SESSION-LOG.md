@@ -528,3 +528,11 @@
 - Included diagnostics in both validation-related 400 responses and renderer 422 problem responses.
 - Updated the editor error path to keep returned diagnostics visible and clickable instead of clearing them when preview generation fails.
 - This closes the first-pass diagnostic workflow from source analysis through API response to editor navigation. Integration behaviour remains unverified until the app can be built and run.
+
+
+## Field-origin grammar refinement — 2026-11-28
+
+- Checked the `^FO` parameter rules against Zebra's current programming guide. Corrected the validator to honour documented defaults for omitted coordinates and to enforce the documented 0–32000 coordinate range instead of requiring both values and accepting signed negatives.
+- Added regression cases for omitted X/Y values, each supported justification value, negative and out-of-range coordinates, non-numeric input and excess parameters.
+- Linked the official Zebra command reference from the parsing guide. The `^FT` command is intentionally not treated as identical: its omitted-coordinate behavior has different stateful defaults and needs its own validator.
+- Tests remain committed but NOT RUN because the .NET 10 SDK is unavailable here.
