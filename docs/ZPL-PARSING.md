@@ -11,7 +11,7 @@ The scanner currently:
 - Tracks delimiter changes made by `^CC` and `^CT`.
 - Normalizes command codes to uppercase while preserving the original introducer, zero-based UTF-16 source offset, and one-based line/column.
 - Treats `^FD`, `^FV`, `^FX` and `^GF` payloads as opaque data through the next active `^FS` delimiter.
-- Reports malformed introducers and unterminated field payloads with source positions.
+- Reports malformed introducers and unterminated field payloads as structured diagnostics with stable codes, severity, UTF-16 offsets and one-based line/column positions.
 
 ## Important boundaries
 
