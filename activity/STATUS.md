@@ -140,3 +140,13 @@ Latest session-log commit: `2e1bec1369ab329c59cc50f9fe2a79f2c8cb0f4f`
 - Official Zebra caveats are retained: `^CI31` is G-Series-only and scalable-font support is recommended; `^CI33`-`^CI36` require supported x.16-or-later firmware. The decoder's data mapping does not guarantee that every printer model/font renders a given barcode identically.
 - Commits: `6f00a817667f401b3a1e0ab3fa18d32b4964d1db` (decoder), `12b5e9304b42cbb2edcb900f6a41df0192a5e9e3` (tests), `8e85b29f9226169a20454b553a91d945dd6c6235` (dependency).
 - Tests have not been executed in this environment.
+
+
+## Zebra national character-set replacement maps — 2026-11-28
+
+- Retrieved the international-character-set table from Zebra's official ZPL Programming Guide (page 135) and implemented all documented ASCII replacement positions for `^CI0` through `^CI12` over the Zebra CP850 base table.
+- The decoder now applies national overrides for USA1/USA2, UK, Holland, Denmark/Norway, Sweden/Finland, Germany, France 1/2, Italy, Spain, Miscellaneous and Japan-with-yen modes. Bytes outside the override positions retain CP850 mappings.
+- Custom `^CI` source/destination remapping pairs are explicitly marked inconclusive rather than ignored. Added table-driven regression cases for all 13 national modes, a CP850 extended-byte case and a custom-remapping inconclusive case.
+- Official source: https://cpws.zebra.com/cpws/docs/zpl/zpl-zbi2-pm-en.pdf (page 135, international character sets).
+- Commits: `2837885576c2ced4d57d19006ee5fe55ca94f058` (mapping), `cf15b3a14d322e2bf3dda966c8b490770deb1bd8` and `f84d42a7bb64f0cedd02ea365c0b1e136edaca39` (tests).
+- Tests remain unexecuted; no .NET 10 SDK is available.
