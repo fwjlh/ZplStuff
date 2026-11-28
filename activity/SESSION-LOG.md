@@ -1014,3 +1014,11 @@
 - Added a browser action labelled `Test connection (no print)` and clear reporting that TCP reachability does not prove printer model, ZPL support, readiness or physical printing.
 - Added a service regression test that accepts the TCP connection and verifies that the peer receives zero bytes, route registration coverage and browser static-verifier assertions.
 - Documented the distinction between network reachability and printer capability. Runtime tests remain unexecuted.
+
+
+## Expanded ZPL printer-compatibility fixture corpus — 2026-11-28
+
+- Added two representative shipping-label fixtures covering `^CI28`, `^PW`, `^LL`, `^LH`, `^LS`, `^BY`, Code 128, QR, graphic boxes, field comments and `^PQ1`.
+- Extended fixture inspection and exact-token-sequence regression coverage.
+- Added fixture provenance documentation. These are deterministic hand-authored compatibility samples, not falsely labelled physical-printer captures. The roadmap keeps genuine printer-originated captures as a separate outstanding task pending model/firmware/source details.
+- Tests are authored but have not been executed in this environment.
