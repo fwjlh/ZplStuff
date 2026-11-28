@@ -411,3 +411,11 @@
 - Adjusted the main local-render endpoint to let `OutOfMemoryException` propagate rather than disguising a fatal process resource failure as an ordinary 422 rendering error.
 - Corrected an engineering decision note that described a 15 MB Labelary image cap; the implemented and documented limit is 20 MB.
 - No .NET build or tests have been run in this environment.
+
+
+## ZPL command tokenisation foundation — 2026-11-28
+
+- Added a small Core tokenizer for caret and tilde commands, normalizing command codes and recording zero-based source offsets plus one-based line/column positions.
+- Invalid or truncated command introducers now produce source-position diagnostics instead of being silently ignored.
+- Updated ZPL inspection to use tokenized commands, making format-start/end detection case-insensitive and including tokenizer diagnostics.
+- Added focused tests for caret/tilde commands, multiline positions, lowercase codes, empty input and malformed introducers. Tests are committed but have not been run because this environment does not provide the .NET 10 SDK.
