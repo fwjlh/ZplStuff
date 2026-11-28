@@ -60,6 +60,7 @@ public static class BarcodeProofreadComparator
                 continue;
             }
 
+            var matched = unmatched[matchIndex];
             unmatched.RemoveAt(matchIndex);
             matchedCount++;
             findings.Add(new BarcodeProofreadFinding(
