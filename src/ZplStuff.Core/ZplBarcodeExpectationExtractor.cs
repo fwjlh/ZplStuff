@@ -115,8 +115,13 @@ public static class ZplBarcodeExpectationExtractor
             if (decodedField.Limitation is not null)
                 return new ZplBarcodeExpectation(barcode.Code, null, decodedField.Limitation);
             value = decodedField.Value!;
-            if (barcode.Code == "BC" && ContainsCode128Control(value))
-                return new ZplBarcodeExpectation(barcode.Code, null, "Code 128 field uses subset or function control codes.");
+            if (barcode.Code == "BC")
+            {
+                var code128 = NormalizeCode128(zpl, commands, barcodeIndex, value);
+                if (code128.Limitation is not null)
+                    return new ZplBarcodeExpectation(barcode.Code, null, code128.Limitation);
+                value = code128.Value!;
+            }
             if (barcode.Code == "B9")
             {
                 if (!TryNormalizeUpcE(value, out var upcEValue))
@@ -338,15 +343,88 @@ public static class ZplBarcodeExpectationExtractor
         return string.Concat(value, checkDigit.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
-    private static bool ContainsCode128Control(string value)
+    private static FieldValueResult NormalizeCode128(
+        string zpl,
+        IReadOnlyList<ZplCommandToken> commands,
+        int barcodeIndex,
+        string value)
     {
-        for (var index = 0; index < value.Length - 1; index++)
+        var mode = ReadCode128Mode(zpl, commands, barcodeIndex);
+        if (mode != "N")
+            return new FieldValueResult(null, "Code 128 mode " + mode + " is not yet compared.");
+
+        var normalized = new System.Text.StringBuilder(value.Length);
+        var subset = 'B';
+        for (var index = 0; index < value.Length; index++)
         {
-            if (value[index] == '>' && (value[index + 1] == ':' || value[index + 1] == ';'
-                || char.IsAsciiDigit(value[index + 1])))
-                return true;
+            if (value[index] != '>')
+            {
+                normalized.Append(value[index]);
+                continue;
+            }
+
+            if (index + 1 >= value.Length)
+                return new FieldValueResult(null, "Code 128 field ends with an incomplete invocation code.");
+
+            var invocation = value[++index];
+            if (!TryApplyCode128Invocation(invocation, index == 1, ref subset, normalized))
+                return new FieldValueResult(null, "Code 128 field uses an invocation or function code that is not yet compared.");
         }
 
-        return false;
+        return new FieldValueResult(normalized.ToString(), null);
+    }
+
+    private static string ReadCode128Mode(
+        string zpl,
+        IReadOnlyList<ZplCommandToken> commands,
+        int barcodeIndex)
+    {
+        var command = commands[barcodeIndex];
+        var nextCommand = commands[barcodeIndex + 1];
+        var parameters = zpl[(command.Offset + 3)..nextCommand.Offset].Split(',');
+        if (parameters.Length < 6 || string.IsNullOrWhiteSpace(parameters[5]))
+            return "N";
+
+        return parameters[5].Trim().ToUpperInvariant();
+    }
+
+    private static bool TryApplyCode128Invocation(
+        char invocation,
+        bool isFirstInvocation,
+        ref char subset,
+        System.Text.StringBuilder normalized)
+    {
+        switch (invocation)
+        {
+            case '9' when isFirstInvocation:
+                subset = 'A';
+                return true;
+            case ':' when isFirstInvocation:
+                subset = 'B';
+                return true;
+            case ';' when isFirstInvocation:
+                subset = 'C';
+                return true;
+            case '5':
+                subset = 'C';
+                return true;
+            case '6':
+                subset = 'B';
+                return true;
+            case '7':
+                subset = 'A';
+                return true;
+            case '8':
+                normalized.Append((char)29);
+                return true;
+            case '0' when subset is 'A' or 'B':
+                normalized.Append('>');
+                return true;
+            case '=' when subset == 'B':
+                normalized.Append('~');
+                return true;
+            default:
+                return false;
+        }
     }
 }
