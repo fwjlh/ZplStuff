@@ -989,3 +989,12 @@
 - Carried the bounds through matched and unmatched proof-read findings and displayed them in the browser report, making it easier to locate a decoded symbol in a dense label.
 - Added regression assertions for location propagation and non-zero decoded bounds; execution remains deferred under the agreed workflow constraint.
 - Bounds are approximate decoder geometry, not print-quality, quiet-zone or physical-measurement verification.
+
+
+## Visual barcode location overlays — 2026-11-28
+
+- Extended decoded barcode geometry with the source image width and height so pixel coordinates can be scaled accurately to the displayed label.
+- Added a dedicated browser module that overlays matched, unexpected and inconclusive decoded barcode locations on the local preview. Overlay coordinates are scaled against the exact scanned image dimensions and are filtered to the currently selected page in multi-label jobs.
+- Labelary aggregate findings retain their page association but do not draw on the unrelated local preview. Findings from scans without decoder result points remain available in the report without a fabricated overlay.
+- Added browser static-verifier assertions for overlay wiring, page association and outcome styling, plus regression assertions for source image dimensions in scanner/comparator tests.
+- Runtime build and tests remain unexecuted under the agreed workflow constraint.
