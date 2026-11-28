@@ -11,6 +11,8 @@ let verificationId=0;
 let renderedImages=[];
 let currentLabelIndex=0;
 let editorRenderTimer=null;
+let activeFileReader=null;
+let fileReadGeneration=0;
 let renderedAltText="Locally rendered ZPL label";
 const sample="^XA\n^FO40,35^A0N,42,42^FDZPL STUFF^FS\n^FO40,100^GB560,3,3^FS\n^FO40,130^A0N,26,26^FDYour label starts here^FS\n^FO40,185^A0N,20,20^FDLocal preview workspace^FS\n^FO40,250^GB560,110,2^FS\n^FO58,275^A0N,22,22^FDORDER: 100042^FS\n^FO58,315^A0N,18,18^FDHANDLE WITH CARE^FS\n^XZ";
 
@@ -114,10 +116,34 @@ function save(){
 function openFile(event){
  const file=event.target.files?.[0];
  if(!file)return;
+ if(activeFileReader)activeFileReader.abort();
+ const generation=++fileReadGeneration;
+ const maximumFileBytes=4_000_000;
+ if(file.size>maximumFileBytes){
+  setInspection("File is too large · maximum 4 MB");
+  event.target.value="";
+  return;
+ }
  const reader=new FileReader();
+ activeFileReader=reader;
  reader.addEventListener("load",()=>{
-  editor.value=String(reader.result??"");
+  if(generation!==fileReadGeneration)return;
+  activeFileReader=null;
+  const source=String(reader.result??"");
+  if(source.length>1_000_000){
+   setInspection("File is too large · maximum 1 million characters");
+   return;
+  }
+  editor.value=source;
   render();
+ });
+ reader.addEventListener("error",()=>{
+  if(generation!==fileReadGeneration)return;
+  activeFileReader=null;
+  setInspection("Could not read the selected ZPL file");
+ });
+ reader.addEventListener("abort",()=>{
+  if(generation===fileReadGeneration)activeFileReader=null;
  });
  reader.readAsText(file);
  event.target.value="";
@@ -177,6 +203,10 @@ function scheduleEditorRender(){
  },180);
 }
 async function verifyWithLabelary(){
+ const previewWasPending=editorRenderTimer!==null;
+ clearTimeout(editorRenderTimer);
+ editorRenderTimer=null;
+ if(previewWasPending)void render();
  clearVerification();
  const requestId=verificationId;
  verificationRequest=new AbortController();
