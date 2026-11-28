@@ -436,3 +436,9 @@
 - Added graphic-field (^GF) payload handling alongside ^FD, ^FV and ^FX; command-looking bytes inside graphic data are no longer misclassified.
 - Added regression tests for custom command prefixes, custom control prefixes and graphic payload boundaries.
 - These additions improve lexical compatibility but do not claim complete ZPL II grammar coverage. Runtime compilation and xUnit execution are still pending a .NET 10 SDK.
+
+
+## Delimiter parameter consumption fix — 2026-11-28
+
+- A follow-up trace found that the character supplied to ^CC/^CT was being re-read as the start of another command. The tokenizer now consumes that parameter as part of the delimiter-setting command and advances source coordinates correctly.
+- The custom-prefix tests assert an empty diagnostic list, guarding against this regression.
