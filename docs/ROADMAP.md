@@ -29,6 +29,7 @@
 - [x] Saved template definitions, version history, restore and deletion.
 - [x] Portable template JSON import/export.
 - [x] Placeholder detection and variable catalogue with occurrence counts; auto-populate missing sample values.
+- [x] Discard stale variable-detection results if the editor source changes while the request is running.
 - [ ] Typed variable catalogue, formatting rules and template validation.
 - [x] SQL Server and SQLite read-only query adapters with parameterized values.
 - [x] Preview database query rows before generating label batches.
