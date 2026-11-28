@@ -12,7 +12,7 @@ public static class RenderingEndpoints
     {
         app.MapPost("/api/preview/render", (RenderRequest request) =>
         {
-            var inspection = ZplInspector.Inspect(request.Zpl);
+            var inspection = ZplInspector.Inspect(request.Zpl ?? string.Empty);
             try
             {
                 var rendering = LocalZplRenderer.Render(request);
