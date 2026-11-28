@@ -14,7 +14,15 @@ public static class RenderingEndpoints
         {
             try
             {
-                return Results.Ok(LocalZplRenderer.Render(request));
+                var rendering = LocalZplRenderer.Render(request);
+                var inspection = ZplInspector.Inspect(request.Zpl);
+                return Results.Ok(new
+                {
+                    rendering.ImagesBase64,
+                    rendering.Warnings,
+                    rendering.UnsupportedCommands,
+                    Diagnostics = inspection.Diagnostics
+                });
             }
             catch (ArgumentException exception)
             {
