@@ -831,3 +831,12 @@
 - Updated README, rendering documentation, roadmap, workspace note and browser verifier. Updated the status handover to distinguish local whole-job scanning from Labelary page-by-page scanning.
 - Commits for this follow-up: `146c18d`, `8debb16`, `08423ab`, `502d2e5`, `dbee3df`, `cbb0cb3`, `907aeeb`, `0c35fd7`, `527e238`, `8d5ec54`.
 - Verification remains unexecuted: .NET 10 SDK is unavailable, and the container cannot access GitHub to materialise the source for the Node verifier. No build, tests, browser run or coverage report has been performed.
+
+
+## ZPL prefix and label-source selection regression fix — 2026-11-28
+
+- Changed label selection to filter the original token stream by source offsets instead of re-tokenizing an isolated label substring. This preserves command-prefix declarations such as `^CC!` made before the first `^XA`, while keeping field-data offsets correct for later labels.
+- Added a Core regression test for a custom command prefix declared before the label.
+- Local multi-label proof-reading is now an aggregate pass over every rendered image; Labelary mode checks the displayed page as navigation occurs. JPEG export still checks its actual JPEG bytes before download.
+- Commits: `a0eb286`, `124b81c`.
+- No build, tests or browser verification were run; the .NET 10 SDK and container GitHub network access remain unavailable.
