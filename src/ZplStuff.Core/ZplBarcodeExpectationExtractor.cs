@@ -16,7 +16,7 @@ public static class ZplBarcodeExpectationExtractor
 
     private static readonly HashSet<string> SupportedBarcodeCommands = new(StringComparer.Ordinal)
     {
-        "B2", "B3", "B7", "B8", "BA", "BC", "BE", "BK", "BO", "BQ", "BU", "BX"
+        "B2", "B3", "B7", "B8", "B9", "BA", "BC", "BE", "BK", "BO", "BQ", "BU", "BX"
     };
 
     public static IReadOnlyList<ZplBarcodeExpectation> Extract(string? zpl, int labelIndex = 0)
