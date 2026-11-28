@@ -494,3 +494,11 @@
 - Debounced source-editor preview requests by 180 ms so normal typing no longer starts a render for every keystroke.
 - On each edit, immediately cancels any in-flight local render and external Labelary verification, updates the line count, and marks the preview as pending. This prevents a slower response for old source from replacing the current edit.
 - Explicit sample loading and file opening continue to request an immediate preview. Browser integration checks and runtime behaviour still need execution in a browser.
+
+
+## Editor responsiveness and accessibility — 2026-11-28
+
+- Added a 180 ms debounce to editor-driven local previews, cancelling in-flight renders and Labelary verification immediately when source changes so stale responses cannot replace current work.
+- Kept explicit sample and file-open actions immediate.
+- Marked the preview inspection status as a polite, atomic live region so assistive technology can announce render and verification state changes.
+- Updated the roadmap. Browser execution and accessibility testing remain outstanding.
