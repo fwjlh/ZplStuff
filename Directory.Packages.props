@@ -20,5 +20,8 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
     <!-- Transitive-only pin: keep ImageSharp on the patched 3.x line without making it a direct dependency. -->
     <PackageVersion Include="SixLabors.ImageSharp" Version="3.2.1" />
+    <!-- Keep these patched if they appear as transitive SQL/client dependencies; no direct references are added. -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageVersion Include="System.Security.Cryptography.Xml" Version="10.0.13" />
   </ItemGroup>
 </Project>
