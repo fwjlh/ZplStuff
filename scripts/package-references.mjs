@@ -14,7 +14,7 @@ function decodeXmlPackageValue(value) {
         return String.fromCodePoint(codePoint);
     });
 
-    if (decoded.includes("\u0000") || /&[^;\s]*;/.test(decoded)) return null;
+    if (/[$@%]\(/.test(decoded) || decoded.includes("\u0000") || /&[^;\s]*;/.test(decoded)) return null;
     return decoded;
 }
 
