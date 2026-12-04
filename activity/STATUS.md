@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `503c9ff0f55b1c94154bc37c17e4e008e183d0e5`
-Latest regression-test commit: `618df4d3487030459eb4a10f9f64d81536627d4b`
-Latest roadmap commit: `566cd5ac6cd0430a7fe21526ee094fe77f8fe194`
-Latest session-log commit: `89d0f53708be6a4e5364db6d73df55516e91dcf4`
+Latest implementation commit: `f872e8ccb0dc531a9fa39f5faf2e857069e3764b`
+Latest regression-test commit: `2c81cee4fc0a4c3a6aea530acaf09b1228b8cc86`
+Latest roadmap commit: `05a062d0288fee153eb2509ac680327322b87a05`
+Latest session-log commit: `5c69eef45af0a0e96c52436cab5175a705624ecf`
 
 ## Active repository
 
@@ -46,7 +46,7 @@ Ten production safeguards now bound the barcode proof-reading path:
 2. Decoded barcode count is capped at 2,000 per image.
 3. Individual decoded values above 4,096 characters are rejected.
 4. Results are ordered by image Y/X and stable format/value tie-breakers.
-5. Degenerate or non-finite result-point geometry is omitted rather than shown as a misleading overlay.
+5. Point-only or non-finite result-point geometry is omitted; one-pixel-thin horizontal/vertical overlays preserve useful linear barcode locations.
 6. Expected and detected comparator inputs are each capped at 2,000.
 7. Null entries and malformed detected format/value pairs are rejected.
 8. Expectations without a static command/value are reported as inconclusive.
