@@ -127,4 +127,15 @@ public sealed class ReadOnlySqlValidatorTests
     {
         Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate("SELECT 1 /* never closed"));
     }
+
+    [Fact]
+    public void Validate_PreCancelledRequest_StopsBeforeTokenizing()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() =>
+            ReadOnlySqlValidator.Validate("SELECT " + new string('x', 90_000), cancellation.Token));
+    }
+
 }

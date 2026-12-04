@@ -500,4 +500,28 @@ public sealed class DatabaseQueryServiceTests
         if (File.Exists(databasePath + "-wal"))
             File.Delete(databasePath + "-wal");
     }
+
+    [Fact]
+    public async Task QueryAsync_PreCancelledRequest_StopsBeforeOpeningConnection()
+    {
+        var service = CreateService(Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".db"));
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.QueryAsync(
+            new DatabaseQueryRequest("Test", "SELECT 1", new Dictionary<string, string?>()),
+            cancellation.Token));
+    }
+
+    [Fact]
+    public async Task TestConnectionAsync_PreCancelledRequest_StopsBeforeOpeningConnection()
+    {
+        var service = CreateService(Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".db"));
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            service.TestConnectionAsync("Test", cancellation.Token));
+    }
+
 }
