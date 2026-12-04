@@ -17,6 +17,8 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
 }
 & node (Join-Path $PSScriptRoot "verify-browser.mjs")
 if ($LASTEXITCODE -ne 0) { throw "Browser source verification failed." }
+& node (Join-Path $PSScriptRoot "verify-launchers.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Launcher source verification failed." }
 & dotnet restore $solution
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
 & node (Join-Path $PSScriptRoot "verify-licenses.mjs")
