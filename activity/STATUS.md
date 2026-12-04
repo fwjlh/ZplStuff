@@ -2,8 +2,8 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `5810c7fe42568980fde5a03ef3d92a6a0707d891`
-Latest session-log commit: `14a6ce8ce4c5b7d29977ef281dd21d8fa4f23386`
+Latest implementation commit: `2850830cb7ba75ead9f5c158900e4c5580b658da`
+Latest session-log commit: `98eefea31d6d3b45f4a7aed577d2844b10830ad9`
 
 ## Active repository
 
@@ -62,6 +62,27 @@ Latest session-log commit: `14a6ce8ce4c5b7d29977ef281dd21d8fa4f23386`
 
 - Incomplete and malformed `^FH` escape sequences are reported as inconclusive; they are not guessed as literal barcode data.
 - Matched, missing and inconclusive expected-field findings now include the ZPL barcode field ordinal. Decoded findings also carry approximate image-pixel bounds from ZXing result points, displayed in the browser report. Regression tests and documentation are committed; runtime execution remains deferred.
+
+## Latest hardening — parser and batch resource boundaries
+
+Ten production safeguards were added to public Core parsing and template-generation paths:
+
+1. ZPL tokenization rejects source above 1 MB before scanning.
+2. ZPL tokenization stops after 50,000 commands and returns a ZPL007 error diagnostic.
+3. Read-only SQL validation rejects queries above 100,000 characters even when called directly outside the Web service.
+4. SQL lexical analysis is capped at 20,000 tokens.
+5. Nested SQL block comments are capped at depth 256.
+6. Template variable-data accounting checks remaining capacity before addition.
+7. Substituted-template output accounting checks remaining capacity before addition.
+8. Empty batch requests are rejected rather than returning a successful empty ZPL file.
+9. Null batch rows are rejected with their one-based row number.
+10. Aggregate batch output accounting checks remaining capacity before addition.
+
+Regression tests cover ZPL source and command limits, SQL query/token/comment limits, empty/null batch input and existing aggregate-output boundaries. The SQL token-limit fixture was kept below the independent query-character limit so it exercises the intended guard.
+
+Implementation commits: `d0c945d105c1c3dbffc7c149aae60e590f188a67`, `2290d9abc9190417c61fd6712d5c093bf5f993ae`, `d23650217d7f039b5b3d606e8276ba05cd8335ab`, `c629a6e97d2f39752002a31f3503f8d8f5b64d14`, `2850830cb7ba75ead9f5c158900e4c5580b658da`. Regression commits: `d452790b9ab813ca7ee34ac114d664f577d1397e`, `e48bdba22d3c86c4bba8ee6969df1a1cbc3aca49`, `b636a543d14d05baa6f05c526217ed26ed36ddba`, `afb136a03fa122273f7b4d25eb9c3450aa4aeeec`.
+
+No .NET SDK is available in this environment. No restore, build or xUnit execution was performed; the new tests are committed but unexecuted. The 1 MB tokenizer ceiling aligns with the existing render and barcode-analysis source limit.
 
 ## Scanner project provenance
 
