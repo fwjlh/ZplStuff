@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `c6c3c76e060d04184c008e97cb4ca4fe452dbe70`
-Latest regression-test commit: `c888dac61bd83526b231d9126cb406d20ac1aa93`
-Latest roadmap commit: `74c08c1eecf1483a66bf9371cdb497a724125b4b`
-Latest session-log commit: `ea58034a7a8fec4024a278d17769dc445775b9d2`
+Latest implementation commit: `503c9ff0f55b1c94154bc37c17e4e008e183d0e5`
+Latest regression-test commit: `618df4d3487030459eb4a10f9f64d81536627d4b`
+Latest roadmap commit: `566cd5ac6cd0430a7fe21526ee094fe77f8fe194`
+Latest session-log commit: `49fbb09d0d60e9976a51443fee6c11c58f0f8bb7`
 
 ## Active repository
 
@@ -38,6 +38,35 @@ Latest session-log commit: `ea58034a7a8fec4024a278d17769dc445775b9d2`
 
 ## Latest hardening
 
+## Latest hardening — barcode proof-reading resource and input boundaries
+
+Ten production safeguards now bound the barcode proof-reading path:
+
+1. Animated/multi-frame images are rejected instead of silently scanning only one frame.
+2. Decoded barcode count is capped at 2,000 per image.
+3. Individual decoded values above 4,096 characters are rejected.
+4. Results are ordered by image Y/X and stable format/value tie-breakers.
+5. Degenerate or non-finite result-point geometry is omitted rather than shown as a misleading overlay.
+6. Expected and detected comparator inputs are each capped at 2,000.
+7. Null entries and malformed detected format/value pairs are rejected.
+8. Expectations without a static command/value are reported as inconclusive.
+9. Format/value queue indexing provides linear-time one-to-one matching while preserving duplicate physical detections.
+10. Negative label indexes and ZPL over 1 MB are rejected before image Base64 decoding.
+
+Nine new regression tests cover comparison caps, null/malformed records and endpoint early validation. Existing duplicate occurrence tests cover queue matching. Implementation commits: 4d584e2daf55530684ca88202806ed1cba4dbdc7, 5690b79370a802ef26baf4fe5f87857f2cee9cdd, 695ab5d7d659a800ba1c6ee58142709c078f41cf, d0554e383079d0a86c4403d2b682ca00efd9d16a, 503c9ff0f55b1c94154bc37c17e4e008e183d0e5. Test commits: b8bbf70de476a4ea79705c8feb30ec6fd4c77020, f344729e381033855b1babba456c301a76a65641, 618df4d3487030459eb4a10f9f64d81536627d4b. Roadmap: 566cd5ac6cd0430a7fe21526ee094fe77f8fe194.
+
+Verification: source/test files were read back from main and remain below 20 KB. dotnet --info returned exit 127 (dotnet not found); restore, build and xUnit execution remain unrun. No test pass is claimed.
+
+## Next six unfinished release items
+
+1. Full .NET 10 restore/build/xUnit/browser verification and line/branch coverage on the development machine.
+2. Genuine printer-originated command/font/graphic fixtures with model, firmware, resolution and capture provenance.
+3. Authoritative Zebra custom ^CI source/destination remapping and representative fixtures.
+4. Remaining Asian conversion-table decoding backed by authoritative mapping data and fixtures.
+5. USB and Windows spooler adapters, including discovery, driver errors and cancellation on a Windows/device host.
+6. Hosted authentication/authorization and HTTPS with deployment validation before network-hosted use.
+
+Subsequent gates: Windows/Linux/macOS published-output validation, barcode DPI/rotation/quiet-zone/JPEG compatibility, and physical print-quality checks. The app remains localhost-only; commercial release is not cleared.
 ## Latest hardening — Labelary PNG chunk and palette validation
 
 Ten production validation gaps were closed in the remote PNG response parser:
