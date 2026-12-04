@@ -1849,7 +1849,7 @@
 - Preserved the existing custom command-prefix label workflow. Because the check uses parsed tokens, command-looking text inside ^FD payload remains harmless and is not treated as executable ZPL.
 - Added 22 integration theory cases proving each blocked command is rejected before a TCP connection is opened, plus a regression proving command-like field text is not mistaken for a command.
 - Production/test commit: 7febd18ec304a400744ea8181295dcb1bba933e7.
-- Documentation/roadmap/decision commit: pending at log creation.
+- Documentation/roadmap/decision/session-log commit: ccbc46778826b0b58a17ee1df9565191cb381298.
 - dotnet is not installed (exit 127); the C# build and xUnit suite could not run. The regression tests are committed but unexecuted; no pass is claimed.
 - Next: update status pointers, read back all changed files and continue the next security audit. The app remains localhost-only; this change does not authorise network-hosted printer access. No workflows were added.
 
