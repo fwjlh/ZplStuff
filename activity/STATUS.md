@@ -2,7 +2,7 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `4e5592d99c3ee27a367e93afd6c6e1c2b4975f79`
+Latest implementation commit: `5810c7fe42568980fde5a03ef3d92a6a0707d891`
 Latest session-log commit: `a9c5ae3e992edc855f394ebdf8fb0b676d9b8501`
 
 ## Active repository
@@ -35,6 +35,11 @@ Latest session-log commit: `a9c5ae3e992edc855f394ebdf8fb0b676d9b8501`
 - Decoded findings retain approximate ZXing image-pixel bounds and source image dimensions. The local preview now overlays matched, unexpected and inconclusive decoded locations, scaled to the scanned image and filtered to the selected page in multi-label jobs. Findings without decoder geometry remain visible in the report without invented coordinates.
 
 ## Latest hardening
+
+- Browser response and API privacy hardening: ten response protections implemented in ResponseSecurityHeadersMiddleware (same-origin CSP, nosniff, frame denial, no-referrer, Permissions Policy, COOP, CORP, cross-domain policy denial, HTTPS-only HSTS, and API no-store/Pragma/Expires). Implementation commit: `4e5592d99c3ee27a367e93afd6c6e1c2b4975f79`; Program wiring: `1066258a5c5866832d4c73b4618e89cc9c4ae281`; regression tests: `b1983fa078afeeb5ce6334524b68aa0eeb3cee56`, `fbc010083e6fe71cf2d48e9d8a91e22e5a3eae9d`; security documentation: `c088e8c76cfbe3b41e95c2d8e01ca314b1bab288`; roadmap: `2a942e21e4458c417085b5b9680c2725d42961af`.
+- Publish and launcher reliability: Windows and Unix publish scripts now fail early for missing/old .NET SDK, missing Node.js or missing project file; Windows launcher refuses an occupied port and checks the application identity in /health; Linux/macOS launcher checks curl, refuses an already-running ZplStuff instance and validates application identity/status before opening the browser. Added an 11-assertion static launcher verifier and wired it into both full verification scripts. Implementation commits: `b7d7ed68051ec18a7bb2bba8dc6e54d44df69c2c`, `aaf670e38b0b57d33660e78d63ea89766a84a047`, `ba5d29bf128d4aad145af19d2f5d50b57740bfa2`, `5810c7fe42568980fde5a03ef3d92a6a0707d891`; verifier: `528887fd2574caac9d004ac9434c628b94640369`; verification wiring: `4afef727c90adc7649116292d1986c09e734731b`, `cbbf70c38f06313f8c291cbd930e33f9456f122d`; deployment docs: `fbe751af636eef7dc8cf895163fdfb94d2058f8f`; roadmap: `4dd4d7a3a0c8113f1b7665aa89c0bdd477600c94`.
+- The full .NET verification command remains blocked because dotnet is not installed in this execution environment. No C# build or xUnit test pass is claimed. The new Node launcher verifier has not yet been executed in this environment.
+
 
 - Browser and API response security (2026-12-04): added a restrictive same-origin Content Security Policy; MIME sniffing and framing protections; no-referrer; restrictive Permissions Policy; same-origin opener/resource policies; legacy cross-domain policy denial; HTTPS-only HSTS; and no-store/Pragma/Expires on all API responses while leaving static asset caching unchanged. Middleware runs before loopback rejection so rejected responses receive the same headers. Added regression tests for policy headers, HTTPS-only HSTS, API cache prevention, static-file cache separation and middleware continuation. Implementation commit: `4e5592d99c3ee27a367e93afd6c6e1c2b4975f79`; wiring commit: `1066258a5c5866832d4c73b4618e89cc9c4ae281`; test commits: `b1983fa078afeeb5ce6334524b68aa0eeb3cee56`, `fbc010083e6fe71cf2d48e9d8a91e22e5a3eae9d`. Documentation/roadmap commits: `c088e8c76cfbe3b41e95c2d8e01ca314b1bab288`, `2a942e21e4458c417085b5b9680c2725d42961af`. No .NET SDK is available in this environment; tests are authored but unexecuted.
 
