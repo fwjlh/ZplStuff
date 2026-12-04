@@ -27,7 +27,7 @@ internal static class PrinterHostValidator
             return false;
         }
 
-        return asciiName.Split('.').All(IsValidLabel);
+        return asciiName.Length <= 253 && asciiName.Split('.').All(IsValidLabel);
     }
 
     private static bool IsValidLabel(string label) =>
