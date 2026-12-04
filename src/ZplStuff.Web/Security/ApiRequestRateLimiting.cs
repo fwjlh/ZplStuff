@@ -12,6 +12,11 @@ public static class ApiRequestRateLimiting
     private const int GeneralLimit = 120;
     private const int ExpensiveLimit = 20;
     private const int SensitiveOperationLimit = 3;
+    private const int PrinterProbeLimit = 10;
+    private const int ProfileMutationLimit = 20;
+    private const int DatabaseTestLimit = 5;
+    private const int TemplateWriteLimit = 30;
+    private const int ClientBucketCount = 256;
 
     public static IServiceCollection AddZplStuffRateLimiting(this IServiceCollection services)
     {
@@ -53,7 +58,11 @@ public static class ApiRequestRateLimiting
             return "unknown";
 
         var normalized = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
-        return normalized.ToString();
+        var hash = 2166136261u;
+        foreach (var value in normalized.GetAddressBytes())
+            hash = (hash ^ value) * 16777619u;
+
+        return "bucket-" + (hash % ClientBucketCount);
     }
 
     private static (string Category, int Limit) GetPolicy(PathString path)
@@ -64,11 +73,35 @@ public static class ApiRequestRateLimiting
         if (path.StartsWithSegments("/api/data/profiles/unlock"))
             return ("vault-unlock", SensitiveOperationLimit);
 
+        if (IsPrinterProbe(path))
+            return ("printer-probe", PrinterProbeLimit);
+
+        if (path.StartsWithSegments("/api/data/profiles/test"))
+            return ("database-test", DatabaseTestLimit);
+
+        if (IsProfileMutation(path))
+            return ("profile-mutation", ProfileMutationLimit);
+
+        if (IsTemplateWrite(path))
+            return ("template-write", TemplateWriteLimit);
+
         if (IsExpensiveOperation(path))
             return ("resource-intensive", ExpensiveLimit);
 
         return ("general", GeneralLimit);
     }
+
+    private static bool IsPrinterProbe(PathString path) =>
+        path.StartsWithSegments("/api/printers/test-connection")
+        || path.StartsWithSegments("/api/printers/identify-zebra")
+        || path.StartsWithSegments("/api/printers/inspect-zebra");
+
+    private static bool IsProfileMutation(PathString path) =>
+        path.StartsWithSegments("/api/printers/profiles")
+        || path.StartsWithSegments("/api/data/profiles");
+
+    private static bool IsTemplateWrite(PathString path) =>
+        path.StartsWithSegments("/api/templates");
 
     private static bool IsExpensiveOperation(PathString path) =>
         path.StartsWithSegments("/api/preview/render")
