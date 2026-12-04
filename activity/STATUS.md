@@ -4,8 +4,8 @@ Updated: 2026-12-04
 
 Latest implementation commit: `07135c3a87be8b677840996dab07586923160869`
 Latest regression-test commit: `07135c3a87be8b677840996dab07586923160869`
-Latest roadmap commit: `84964cdf9fd2cd660f89ce87c151517f85469c7b`
-Latest session-log commit: `84964cdf9fd2cd660f89ce87c151517f85469c7b`
+Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
+Latest session-log commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
 
 ## Active repository
 
@@ -1214,3 +1214,6 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Node.js 22.16.0 syntax check and isolated execution passed: four valid SPDX expressions accepted and thirteen malformed, unapproved, unsupported or oversized expressions rejected. The full repository Node suite and all .NET/PowerShell checks remain unexecuted in this host; no full-suite pass is claimed.
 - Activity, decision and hardening-roadmap commit: `84964cdf9fd2cd660f89ce87c151517f85469c7b`.
 - Primary commercial-release blocker remains the BinaryKits.Zpl.Viewer dependency chain that brings in SixLabors.ImageSharp. Strict licence metadata validation does not itself establish permission to redistribute every dependency.
+
+
+- Activity-record recovery: a batched GitHub retrieval returned empty bodies for three large records; full pre-change versions were restored from the parent commit and additions reapplied. Readback confirms complete historical content remains present. Recovery commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`.

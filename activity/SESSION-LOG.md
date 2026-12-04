@@ -2169,3 +2169,6 @@
 - Implementation/test commit: `07135c3a87be8b677840996dab07586923160869`.
 - Verification: Node.js 22.16.0 syntax check and isolated execution passed: four valid expressions accepted; thirteen malformed, unapproved, unsupported or oversized expressions rejected. Committed source/test readback was verified. Full repository Node suite, .NET build/xUnit and PowerShell verification remain unexecuted because this host has no local checkout, .NET SDK or PowerShell; no full-suite pass is claimed.
 - No workflows or unrelated repository content changed. Renderer migration away from the ImageSharp transitive dependency remains the primary commercial-release blocker.
+
+
+- Audit correction: a batched GitHub content retrieval returned empty bodies for three large activity/decision/roadmap files. The first write briefly replaced those records with only the appended text. The complete original files were recovered from the pre-change commit, the new entries were reapplied, and the full historical contents were confirmed present (session log 268,375 characters; decisions 13,368; hardening roadmap 10,139) before finalisation. No production source or test files were affected by this documentation recovery. Recovery commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`.
