@@ -1569,3 +1569,5 @@
 - Readback verification is required after this activity entry and status pointer refresh.
 - Environment check: `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests could not run; no passing result is claimed.
 - The six release gates remain open: full .NET 10 verification; genuine printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. The application remains localhost-only.
+
+- Follow-up: expanded the symlink regression suite beyond the Templates root to cover a linked template-ID directory and a linked saved-definition file. Commit: `154e01b8304706cbc8de51a9ba75f36863570ee4`. Tests are authored but unexecuted because the .NET SDK is unavailable.
