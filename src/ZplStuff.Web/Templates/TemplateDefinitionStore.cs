@@ -298,7 +298,13 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
     {
         var directory = Path.GetDirectoryName(path)!;
         Directory.CreateDirectory(directory);
+        EnsureNoReparsePoints(dataDirectory, directory);
         RestrictUnixPermissions(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        var parentDirectory = Directory.GetParent(directory)?.FullName;
+        if (parentDirectory is not null
+            && !Path.GetFullPath(parentDirectory).Equals(Path.GetFullPath(dataDirectory),
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+            RestrictUnixPermissions(parentDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         var temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {

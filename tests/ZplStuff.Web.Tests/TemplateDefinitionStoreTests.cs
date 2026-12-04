@@ -410,6 +410,9 @@ public sealed class TemplateDefinitionStoreTests
                 File.GetUnixFileMode(definitionPath));
             var versionDirectory = Path.Combine(templatesDirectory, saved.Id, "Versions");
             var versionPath = Path.Combine(versionDirectory, "0001.json");
+            var templateIdDirectory = Path.Combine(templatesDirectory, saved.Id);
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
+                File.GetUnixFileMode(templateIdDirectory));
             Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
                 File.GetUnixFileMode(versionDirectory));
             Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite,
