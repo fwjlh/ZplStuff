@@ -2,8 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `a54d254357d4864a102d53c32f4efb3fddbce288`
-Latest session-log commit: `282918f0b935b3e8e64155b01240a4ffd882b621`
+Latest implementation commit: `c6c3c76e060d04184c008e97cb4ca4fe452dbe70`
+Latest regression-test commit: `c888dac61bd83526b231d9126cb406d20ac1aa93`
+Latest roadmap commit: `74c08c1eecf1483a66bf9371cdb497a724125b4b`
+Latest session-log commit: `75433eed27b25e9349fd94c1a251a367f49d43e3`
 
 ## Active repository
 
@@ -11,7 +13,7 @@ Latest session-log commit: `282918f0b935b3e8e64155b01240a4ffd882b621`
 - Branch: `main`
 - Keep `fwjlh/DocumentBarcodeScanner` separate. A documentation-only provenance acknowledgement was added there; no scanner application source, dependencies or configuration were changed.
 - Latest implementation work is committed directly to `main`.
-- Latest recursive tree review: 116 tracked files; no GitHub Actions workflows; no source/test file exceeds 25 KB. The cumulative activity log is intentionally larger.
+- Latest recursive tree review: 117 tracked files; no GitHub Actions workflows; no source/test file exceeds 25 KB. The Labelary verifier test suite is split to keep each source file within the preferred 20 KB target. The cumulative activity log is intentionally larger.
 
 ## Current feature: label image export and automatic barcode proof-reading
 
@@ -36,6 +38,26 @@ Latest session-log commit: `282918f0b935b3e8e64155b01240a4ffd882b621`
 
 ## Latest hardening
 
+## Latest hardening — Labelary PNG chunk and palette validation
+
+Ten production validation gaps were closed in the remote PNG response parser:
+
+1. Reject chunk names containing non-ASCII-letter bytes.
+2. Reject chunk names with the PNG reserved third-letter bit set.
+3. Reject unknown critical chunks rather than accepting unrecognised decoding semantics.
+4. Reject duplicate PLTE chunks.
+5. Require PLTE to precede transparency and image-data chunks.
+6. Require palette data to contain complete RGB entries within the 1–256 entry bound.
+7. Require indexed-colour PNGs to provide PLTE before IDAT.
+8. Limit indexed palette entries to the declared bit depth.
+9. Reject PLTE for grayscale and grayscale-alpha images.
+10. Validate tRNS uniqueness, ordering, colour-type-specific length and indexed-palette dependency/size.
+
+Ten focused HTTP regression tests were added in LabelaryPngStructureTests.cs, using CRC-correct malformed PNG chunks to exercise the intended validation rules. Existing LabelaryVerifierTests.cs was split from the new tests to preserve the preferred source-file size.
+
+Implementation commits: 1375d454114d5b0755439f526edc0966ac9d6112, 4cce7d41048e9970a1f4ad848ae324c82ffaa7d2, 364d22d74ed4550f5f12204950a37257e434b3e9, c6c3c76e060d04184c008e97cb4ca4fe452dbe70. Regression-test commits: 37a322c7918e98960b8546a7f14b81a7f443bc54, 5e367990669cec0f62bca2688cc8a98f19437c3c, 4b42aca1f98e5038cb790a476b833724e95c8f35, 9556298e26eeace67e9773088893132b95f067d1, f169c471454290986b7f6f6e21b45ff0017bac37, 4ab8787292169f67d3cd3388f7f4c90a7c1219a4, d18a699e8fae19d1a64836df7f4fc6369fdf7429, c888dac61bd83526b231d9126cb406d20ac1aa93. Roadmap: 74c08c1eecf1483a66bf9371cdb497a724125b4b.
+
+No .NET SDK is installed (dotnet --info returned exit 127), so restore, build and xUnit tests remain unrun. No passing test status is claimed. The app remains localhost-only; this work does not clear hosted-use or commercial-release gates.
 ## Latest hardening — template persistence, validation and import boundaries
 
 Ten production safeguards were added across template storage, validation, database results and Excel import:
