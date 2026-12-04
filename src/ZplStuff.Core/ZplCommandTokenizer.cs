@@ -31,8 +31,9 @@ public static class ZplCommandTokenizer
     private const int MaximumSourceCharacters = 1_000_000;
     private const int MaximumCommands = 50_000;
 
-    public static ZplTokenization Tokenize(string? source)
+    public static ZplTokenization Tokenize(string? source, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (string.IsNullOrEmpty(source))
             return new ZplTokenization([], []);
         if (source.Length > MaximumSourceCharacters)
@@ -53,6 +54,7 @@ public static class ZplCommandTokenizer
 
         while (index < source.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var introducer = source[index];
             if (introducer != commandPrefix && introducer != controlPrefix)
             {
@@ -99,7 +101,7 @@ public static class ZplCommandTokenizer
             index += 3;
 
             if (introducer == commandPrefix && code == "GF"
-                && TrySkipBinaryGraphicPayload(source, ref index, ref line, ref column, out var graphicError))
+                && TrySkipBinaryGraphicPayload(source, ref index, ref line, ref column, cancellationToken, out var graphicError))
             {
                 if (graphicError is not null)
                 {
@@ -110,7 +112,7 @@ public static class ZplCommandTokenizer
                         line,
                         column,
                         ZplDiagnosticSeverity.Error));
-                    AdvanceToEnd(source, ref index, ref line, ref column);
+                    AdvanceToEnd(source, ref index, ref line, ref column, cancellationToken);
                     break;
                 }
 
@@ -120,7 +122,7 @@ public static class ZplCommandTokenizer
             if (introducer == commandPrefix && IsFieldPayloadCommand(code))
             {
                 var terminator = string.Concat(commandPrefix, "FS");
-                var terminatorIndex = source.IndexOf(terminator, index, StringComparison.OrdinalIgnoreCase);
+                var terminatorIndex = FindFieldTerminator(source, index, commandPrefix, cancellationToken);
                 if (terminatorIndex < 0)
                 {
                     ZplDiagnosticCollector.TryAdd(diagnostics, new ZplDiagnostic(
@@ -136,6 +138,7 @@ public static class ZplCommandTokenizer
 
                 while (index < terminatorIndex)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
                     Advance(source[index], ref line, ref column);
                     index++;
                 }
@@ -165,6 +168,7 @@ public static class ZplCommandTokenizer
         ref int index,
         ref int line,
         ref int column,
+        CancellationToken cancellationToken,
         out string? error)
     {
         error = null;
@@ -192,7 +196,8 @@ public static class ZplCommandTokenizer
         var searchFrom = firstComma + 1;
         for (var comma = 1; comma < commaOffsets.Length; comma++)
         {
-            commaOffsets[comma] = source.IndexOf(',', searchFrom);
+            cancellationToken.ThrowIfCancellationRequested();
+            commaOffsets[comma] = FindCharacter(source, ',', searchFrom, cancellationToken);
             if (commaOffsets[comma] < 0)
             {
                 error = "Binary ^GF graphic data has an incomplete header; the remaining source cannot be tokenized safely.";
@@ -223,6 +228,7 @@ public static class ZplCommandTokenizer
 
         for (var offset = payloadStart; offset < payloadStart + byteCount; offset++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (source[offset] > 0xff)
             {
                 error = "Binary ^GF payload contains a character outside the single-byte range; byte-accurate tokenization is unavailable.";
@@ -232,6 +238,7 @@ public static class ZplCommandTokenizer
 
         while (index < payloadStart + byteCount)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Advance(source[index], ref line, ref column);
             index++;
         }
@@ -239,13 +246,37 @@ public static class ZplCommandTokenizer
         return true;
     }
 
+    private static int FindFieldTerminator(string source, int start, char prefix, CancellationToken cancellationToken)
+    {
+        for (var index = start; index <= source.Length - 3; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (source[index] == prefix && char.ToUpperInvariant(source[index + 1]) == 'F'
+                && char.ToUpperInvariant(source[index + 2]) == 'S')
+                return index;
+        }
+        return -1;
+    }
+
+    private static int FindCharacter(string source, char target, int start, CancellationToken cancellationToken)
+    {
+        for (var index = start; index < source.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (source[index] == target)
+                return index;
+        }
+        return -1;
+    }
+
     private static bool IsFieldPayloadCommand(string code) =>
         code is "FD" or "FV" or "FX" or "GF";
 
-    private static void AdvanceToEnd(string source, ref int index, ref int line, ref int column)
+    private static void AdvanceToEnd(string source, ref int index, ref int line, ref int column, CancellationToken cancellationToken)
     {
         while (index < source.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Advance(source[index], ref line, ref column);
             index++;
         }

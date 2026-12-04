@@ -13,9 +13,10 @@ public static class ZplTemplateVariableInspector
     private const int MaximumTemplateCharacters = 1_000_000;
     private const int MaximumVariableCount = 500;
 
-    public static IReadOnlyList<TemplateVariable> Inspect(string template)
+    public static IReadOnlyList<TemplateVariable> Inspect(string template, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(template);
+        cancellationToken.ThrowIfCancellationRequested();
         if (template.Length > MaximumTemplateCharacters)
             throw new ArgumentException("The template exceeds the 1 MB character limit.", nameof(template));
 
@@ -24,6 +25,7 @@ public static class ZplTemplateVariableInspector
         var formats = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
         foreach (Match match in TemplatePlaceholderPattern.GetRegex().Matches(template))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var name = match.Groups[1].Value;
             if (!occurrences.TryAdd(name, 1))
             {
@@ -40,6 +42,7 @@ public static class ZplTemplateVariableInspector
             formats[name].Add(match.Groups[2].Success ? match.Groups[2].Value : string.Empty);
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         return names.Select(name =>
         {
             var rules = formats[name]

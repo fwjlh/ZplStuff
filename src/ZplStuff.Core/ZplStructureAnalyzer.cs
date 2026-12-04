@@ -2,15 +2,17 @@ namespace ZplStuff.Core;
 
 public static class ZplStructureAnalyzer
 {
-    public static IReadOnlyList<ZplDiagnostic> Analyze(IReadOnlyList<ZplCommandToken> commands)
+    public static IReadOnlyList<ZplDiagnostic> Analyze(IReadOnlyList<ZplCommandToken> commands, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(commands);
+        cancellationToken.ThrowIfCancellationRequested();
 
         var diagnostics = new List<ZplDiagnostic>();
         ZplCommandToken? openFormat = null;
 
         foreach (var command in commands)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (!command.IsCommandPrefix)
                 continue;
 
@@ -46,6 +48,7 @@ public static class ZplStructureAnalyzer
             }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         if (openFormat is not null && diagnostics.Count < ZplDiagnosticCollector.MaximumDiagnostics)
         {
             ZplDiagnosticCollector.TryAdd(diagnostics, CreateDiagnostic(

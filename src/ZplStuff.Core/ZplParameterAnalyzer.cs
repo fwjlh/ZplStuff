@@ -7,14 +7,17 @@ public static class ZplParameterAnalyzer
 {
     public static IReadOnlyList<ZplDiagnostic> Analyze(
         string source,
-        IReadOnlyList<ZplCommandToken> commands)
+        IReadOnlyList<ZplCommandToken> commands,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(commands);
+        cancellationToken.ThrowIfCancellationRequested();
 
         var diagnostics = new List<ZplDiagnostic>();
         for (var index = 0; index < commands.Count; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var command = commands[index];
             if (!command.IsCommandPrefix || command.Code != "FO")
                 continue;

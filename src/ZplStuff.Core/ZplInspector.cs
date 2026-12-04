@@ -9,18 +9,20 @@ public sealed record ZplInspection(
 
 public static class ZplInspector
 {
-    public static ZplInspection Inspect(string? zpl)
+    public static ZplInspection Inspect(string? zpl, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(zpl))
             return new ZplInspection(0, false, false, ["ZPL is empty."], []);
 
-        var tokenization = ZplCommandTokenizer.Tokenize(zpl);
+        var tokenization = ZplCommandTokenizer.Tokenize(zpl, cancellationToken);
         var hasStart = tokenization.Commands.Any(IsFormatStart);
         var hasEnd = tokenization.Commands.Any(IsFormatEnd);
+        var structureDiagnostics = ZplStructureAnalyzer.Analyze(tokenization.Commands, cancellationToken);
+        var parameterDiagnostics = ZplParameterAnalyzer.Analyze(zpl!, tokenization.Commands, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         var diagnostics = ZplDiagnosticCollector.Limit(
-            tokenization.Diagnostics
-                .Concat(ZplStructureAnalyzer.Analyze(tokenization.Commands))
-                .Concat(ZplParameterAnalyzer.Analyze(zpl!, tokenization.Commands)));
+            tokenization.Diagnostics.Concat(structureDiagnostics).Concat(parameterDiagnostics));
         var warnings = diagnostics.Select(diagnostic => diagnostic.Message).Distinct().ToList();
 
         if (!hasStart)

@@ -20,21 +20,24 @@ public static class ZplTemplateValidator
     private const int MaximumFormatDiagnostics = 2_000;
     public static TemplateValidationResult Validate(
         string template,
-        IReadOnlyDictionary<string, string?> values)
+        IReadOnlyDictionary<string, string?> values,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(template);
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(values);
         if (template.Length > 1_000_000)
             throw new ArgumentException("The template exceeds the 1 MB character limit.", nameof(template));
-        ValidateSampleData(values);
+        ValidateSampleData(values, cancellationToken);
         var sampleValues = values.ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.OrdinalIgnoreCase);
-        var inspection = ZplInspector.Inspect(template);
+        var inspection = ZplInspector.Inspect(template, cancellationToken);
         var formatDiagnostics = new List<TemplateValidationIssue>();
         var positionOffset = 0;
         var currentLine = 1;
         var currentColumn = 1;
         foreach (System.Text.RegularExpressions.Match match in TemplatePlaceholderPattern.GetFormattingCandidateRegex().Matches(template))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (TemplatePlaceholderPattern.GetRegex().IsMatch(match.Value))
                 continue;
 
@@ -61,7 +64,8 @@ public static class ZplTemplateValidator
                 column));
         }
 
-        var variables = ZplTemplateVariableInspector.Inspect(template);
+        cancellationToken.ThrowIfCancellationRequested();
+        var variables = ZplTemplateVariableInspector.Inspect(template, cancellationToken);
         var variableNames = variables.Select(variable => variable.Name)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var missing = variables
@@ -76,13 +80,14 @@ public static class ZplTemplateValidator
         var dataDiagnostics = new List<string>();
         try
         {
-            _ = ZplTemplateRenderer.Render(template, values);
+            _ = ZplTemplateRenderer.Render(template, values, cancellationToken);
         }
         catch (ArgumentException exception)
         {
             dataDiagnostics.Add(exception.Message);
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         return new TemplateValidationResult(
             inspection.Diagnostics,
             inspection.Warnings,
@@ -92,8 +97,9 @@ public static class ZplTemplateValidator
             dataDiagnostics);
     }
 
-    private static void ValidateSampleData(IReadOnlyDictionary<string, string?> values)
+    private static void ValidateSampleData(IReadOnlyDictionary<string, string?> values, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (values.Count > 500)
             throw new ArgumentException("A maximum of 500 sample variables is supported.", nameof(values));
 
@@ -101,6 +107,7 @@ public static class ZplTemplateValidator
         var totalCharacters = 0;
         foreach (var entry in values)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (!names.Add(entry.Key))
                 throw new ArgumentException("Sample variable names must be unique, ignoring case.", nameof(values));
             var valueLength = entry.Value?.Length ?? 0;
