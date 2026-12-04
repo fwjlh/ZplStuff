@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `55409764bd94f209c013aecf2d966c41f4cc25d3`
-Latest regression-test commit: `d1e60c44b4ce6ad6d005750e8e161066cccd21a8`
+Latest implementation commit: `a1f4f714f462f21cf8504ef989c3535d00729bf8`
+Latest regression-test commit: `a1f4f714f462f21cf8504ef989c3535d00729bf8`
 Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
-Latest session-log commit: `ff71afd5b1883fe9bc4fb0d83babab62ffc19fa0`
+Latest session-log commit: `a2ea0b9dccb9bf97e5ab37d9bb0d93193329e6a5`
 
 ## Active repository
 
@@ -1289,3 +1289,13 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Next 20 items are enumerated in the latest `activity/SESSION-LOG.md` entry: provision .NET 10 verification; replace BinaryKits/ImageSharp; preserve ZPL commands, fonts, barcodes and bounded graphics; add golden-image tests; generate lock files and re-audit/publish; design fail-closed remote authentication/authorization/CSRF/HTTPS and user isolation; complete authoritative Asian/printer fixtures; implement Windows USB/spooler; validate cross-platform publishing and physical output.
 - Application remains localhost-only. Commercial release, remote hosting and hardware-dependent work remain blocked pending their explicit verification gates.
 - Session assessment log commit: `ff71afd5b1883fe9bc4fb0d83babab62ffc19fa0`.
+
+## Latest licensing-audit hardening — percent-escaped MSBuild references (2026-12-04)
+
+- **Completed qualifying production item:** decode MSBuild `%XX` escapes after XML entity decoding before normalizing PackageReference IDs and checking unresolved property/item/metadata expressions. Percent-escaped package IDs are now classified consistently; decoded dynamic expressions fail closed and disable the ImageSharp transitive-only exception.
+- Regression cases cover an encoded dot in the ImageSharp package ID, percent-encoded property/item/metadata expressions, and a mixed XML-entity plus MSBuild-escape expression.
+- Production/test commit: `a1f4f714f462f21cf8504ef989c3535d00729bf8`.
+- Focused Node.js 22.16.0 reconstructed harness: 8 assertions passed; `node --check` passed for the reconstructed helper. Full repository Node tests were not run. .NET 10 and PowerShell are unavailable in this host; their checks remain unexecuted.
+- Both changed source/test files were fetched from `main` after commit. Sizes: helper 2,521 characters; combined Node regression suite 18,709 characters.
+- Session-log commit: `a2ea0b9dccb9bf97e5ab37d9bb0d93193329e6a5`.
+- Remaining critical work: provision a .NET 10 verification host; replace BinaryKits/ImageSharp with a commercially suitable renderer and preserve ZPL/font/barcode/graphic compatibility; complete the remaining security, platform and hardware release gates. The app remains localhost-only.
