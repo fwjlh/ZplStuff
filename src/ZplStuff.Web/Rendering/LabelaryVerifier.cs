@@ -11,6 +11,7 @@ public static class LabelaryVerifier
 {
     private const int MaximumZplCharacters = 1_000_000;
     private const int MaximumImageBytes = 20_000_000;
+    private const int MaximumPngChunks = 4_096;
     private const double MaximumPixelArea = 12_000_000;
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
     private static readonly uint[] PngCrcTable = CreatePngCrcTable();
@@ -21,6 +22,8 @@ public static class LabelaryVerifier
         CancellationToken cancellationToken,
         int labelIndex = 0)
     {
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(request);
         ValidateRequest(request, labelIndex);
         var dpmm = request.Dpi switch { 203 => 8, 300 => 12, 600 => 24, _ => 0 };
         var width = request.WidthInches.ToString("0.###", CultureInfo.InvariantCulture);
@@ -32,7 +35,7 @@ public static class LabelaryVerifier
         message.Content = new StringContent(request.Zpl, Encoding.UTF8, "application/x-www-form-urlencoded");
         using var response = await client.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
 
-        if (!response.IsSuccessStatusCode)
+        if (response.StatusCode != System.Net.HttpStatusCode.OK)
         {
             throw new HttpRequestException($"Labelary returned HTTP {(int)response.StatusCode}.");
         }
@@ -47,11 +50,11 @@ public static class LabelaryVerifier
             throw new HttpRequestException("Labelary did not return a PNG image.");
         }
 
+        var count = ReadLabelCount(response);
         var image = await ReadLimitedAsync(response, cancellationToken);
         if (!IsStructurallyValidPng(image))
             throw new HttpRequestException("Labelary's response did not contain a complete PNG image.");
 
-        var count = ReadLabelCount(response);
         return new LabelaryVerification(Convert.ToBase64String(image), count);
     }
 
@@ -75,7 +78,9 @@ public static class LabelaryVerifier
 
         var offset = PngSignature.Length;
         var firstChunk = true;
-        var hasImageData = false;
+        var chunkCount = 0;
+        var hasImageDataChunk = false;
+        var hasImageDataPayload = false;
         var hasImageDataEnded = false;
         var hasPalette = false;
         var paletteEntries = 0;
@@ -84,6 +89,9 @@ public static class LabelaryVerifier
         byte bitDepth = 0;
         while (offset <= image.Length - 12)
         {
+            if (++chunkCount > MaximumPngChunks)
+                return false;
+
             var chunkLength = BinaryPrimitives.ReadUInt32BigEndian(image.Slice(offset, 4));
             if (chunkLength > int.MaxValue || chunkLength > (uint)(image.Length - offset - 12))
                 return false;
@@ -131,7 +139,7 @@ public static class LabelaryVerifier
 
             if (isPalette)
             {
-                if (hasPalette || hasTransparency || hasImageData || colorType is 0 or 4
+                if (hasPalette || hasTransparency || hasImageDataChunk || colorType is 0 or 4
                     || length is < 3 or > 768 || length % 3 != 0)
                     return false;
                 if (colorType == 3 && length / 3 > (1 << bitDepth))
@@ -141,7 +149,7 @@ public static class LabelaryVerifier
             }
             else if (isTransparency)
             {
-                if (hasTransparency || hasImageData
+                if (hasTransparency || hasImageDataChunk
                     || colorType == 3 && (!hasPalette || length > paletteEntries)
                     || !IsValidTransparencyChunk(colorType, length))
                     return false;
@@ -151,9 +159,10 @@ public static class LabelaryVerifier
             {
                 if (hasImageDataEnded || colorType == 3 && !hasPalette)
                     return false;
-                hasImageData |= length > 0;
+                hasImageDataChunk = true;
+                hasImageDataPayload |= length > 0;
             }
-            else if (hasImageData)
+            else if (hasImageDataChunk)
             {
                 hasImageDataEnded = true;
             }
@@ -162,7 +171,7 @@ public static class LabelaryVerifier
                 return false;
             offset += length + 12;
             if (isEnd)
-                return hasImageData && offset == image.Length;
+                return hasImageDataPayload && offset == image.Length;
         }
 
         return false;
