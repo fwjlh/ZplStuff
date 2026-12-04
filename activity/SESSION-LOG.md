@@ -2057,3 +2057,11 @@
 - Further hostile-package review found that recursive directory walking and unbounded notice-file copies could exhaust stack, memory or publish-disk resources even after path traversal was closed.
 - Replaced recursive traversal with iterative `opendirSync` enumeration. Enforced 50,000 total package entries, 64 directory levels, 5 MB per licence/notice file and 50 MB aggregate licence/notice content before copying.
 - Added three regressions for excessive depth, oversized individual files and aggregate notice size. Exact Node suite run in the local harness: 11 passed, 0 failed. Node syntax checks passed for helper, collector, auditor and test suite. .NET and PowerShell remain unavailable and unexecuted.
+
+
+## Final readback — bounded NuGet licence traversal
+
+- Re-fetched the iterative traversal helper, 11-case regression suite, collector/auditor integrations, PowerShell mirror, both verification scripts, security/roadmap documentation and activity records from `main`.
+- Confirmed limits: 50,000 package entries, 64 directory levels, 5 MB per licence/notice file and 50 MB aggregate. Exact Node suite: 11 passed, 0 failed. Node syntax checks passed for helper, collector, auditor and tests.
+- PowerShell execution, .NET restore/build/xUnit/coverage and cross-platform publish/hardware verification remain unexecuted because `pwsh`, `dotnet`, target OS hosts and printers are unavailable in this environment.
+- Main tree is complete (171 entries), with no workflow paths. No local working-tree state is inferred from GitHub API.

@@ -2,9 +2,9 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `f32de2e28c7ecb944b82c80653cf54fe09850bbf`
-Latest regression-test commit: `dc60283b0fa7f75e95829cf8db727d467ce21d3a`
-Latest roadmap commit: `75926638768002332ceaf420876724e58f9094c4`
+Latest implementation commit: `fee1ebc9882131ceb55940183305cdfee6945802`
+Latest regression-test commit: `fee1ebc9882131ceb55940183305cdfee6945802`
+Latest roadmap commit: `fee1ebc9882131ceb55940183305cdfee6945802`
 Latest session-log commit: `ad1cf66a7896cd06f5c8edfe68b71e1b54acb016`
 
 ## Active repository
@@ -1075,3 +1075,11 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Licence collection now uses iterative directory enumeration and fails closed above 50,000 package entries or 64 directory levels. Individual notice files are capped at 5 MB and aggregate notice content at 50 MB before copying.
 - Added three resource-exhaustion regressions (depth, individual file size, aggregate file size). Exact Node regression suite: 11 passed, 0 failed.
 - This is an additional build/publish reliability safeguard; it does not replace the pending ImageSharp-free renderer migration or clear commercial release.
+
+
+## Final readback — bounded NuGet licence traversal
+
+- Read back the iterative package traversal, 50,000-entry and 64-level bounds, 5 MB per-file and 50 MB aggregate notice limits, all eleven regression tests, both Node licence scripts, PowerShell audit mirror, both verification entry points and updated security/roadmap/activity records.
+- Exact Node regression suite: 11 passed, 0 failed. `node --check` passed for the helper, collector, auditor and regression suite in the local harness.
+- The PowerShell mirror is read-back verified but not executed (`pwsh` unavailable). .NET restore/build/xUnit and coverage remain unexecuted (`dotnet` unavailable). No Windows/macOS/Linux publish or printer hardware checks were claimed.
+- Latest implementation/test/docs commit: `fee1ebc9882131ceb55940183305cdfee6945802`. Repository tree remains complete at 171 entries with no GitHub Actions workflows.
