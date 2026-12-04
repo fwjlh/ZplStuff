@@ -56,6 +56,40 @@ public sealed class ApiRequestRateLimitingTests
         Assert.Equal(StatusCodes.Status429TooManyRequests, (int)(await client.GetAsync(path)).StatusCode);
     }
 
+
+    [Fact]
+    public async Task TemplateAnalysisRoutes_ShareTheResourceIntensiveBudget()
+    {
+        using var host = await CreateHostAsync();
+        var client = host.GetTestClient();
+
+        for (var index = 0; index < 10; index++)
+        {
+            Assert.Equal(StatusCodes.Status200OK,
+                (int)(await client.GetAsync("/api/templates/variables")).StatusCode);
+            Assert.Equal(StatusCodes.Status200OK,
+                (int)(await client.GetAsync("/api/templates/validate")).StatusCode);
+        }
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests,
+            (int)(await client.GetAsync("/api/templates/variables")).StatusCode);
+    }
+
+    [Fact]
+    public async Task BarcodeProofreading_HasAnIndependentBudgetFromRendering()
+    {
+        using var host = await CreateHostAsync();
+        var client = host.GetTestClient();
+
+        for (var index = 0; index < 10; index++)
+            Assert.Equal(StatusCodes.Status200OK,
+                (int)(await client.GetAsync("/api/preview/proofread")).StatusCode);
+
+        for (var index = 0; index < 20; index++)
+            Assert.Equal(StatusCodes.Status200OK,
+                (int)(await client.GetAsync("/api/preview/render")).StatusCode);
+    }
+
     [Fact]
     public async Task GeneralApiOperations_AreLimitedToOneHundredTwentyRequestsPerMinute()
     {
