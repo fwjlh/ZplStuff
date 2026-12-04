@@ -1609,3 +1609,9 @@
 - Documentation, decision and roadmap commit: `d8ce378748af7362519825c39ea73264c0f23f62`.
 - Verification: GitHub source/test readback is required after this entry. `dotnet --info` returned `dotnet: command not found` (exit 127), so restore, build and xUnit tests were not run. No passing test result is claimed.
 - The application remains loopback-only. The SQL lexical guard is still defence in depth, not a substitute for SELECT-only database permissions. The six external release gates and commercial dependency/licence review remain open.
+
+
+- Follow-up verification: fetched the committed SQL guard, Core regression suite, database query service and Web tests, loopback middleware and tests, security/database docs, roadmap, decisions, status and session log back from `main`. All expected implementation and regression markers were present.
+- Readback sizes: `ReadOnlySqlValidator.cs` 8,536 chars; `ReadOnlySqlValidatorTests.cs` 5,196; `DatabaseQueryService.cs` 13,343; `DatabaseQueryServiceTests.cs` 17,939; `LoopbackOnlyMiddleware.cs` 3,176; `LoopbackOnlyMiddlewareTests.cs` 9,525. All changed code/test files are below the 25 KB hard limit and preferred source files are below 20 KB.
+- Recursive tree readback: 137 tracked files; no `.github/workflows/` entries. Main points to the status commit `5e2f0b0c9594580212978d0c486337aed23023dd` before this readback note.
+- Environment test: `dotnet --info` returned `bash: dotnet: command not found` (exit 127). Build/test execution remains blocked, not passed.
