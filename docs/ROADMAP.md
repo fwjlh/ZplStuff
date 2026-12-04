@@ -179,6 +179,18 @@
 - [x] Require exact same-origin Origin headers for state-changing requests while preserving safe requests without Origin.
 - [x] Keep static asset caching separate from private API response caching.
 
+## API request and import boundaries
+- [x] Reject explicit null JSON bodies on local rendering, template-variable inspection, template validation, template preview, template batch and Labelary verification routes.
+- [x] Reject explicit null JSON bodies on database profile unlock/save/test, database query and database-to-template routes.
+- [x] Reject explicit null JSON bodies on printer profile save, TCP connection test, Zebra identity, Zebra inspection and confirmed test-print routes.
+- [x] Reject explicit null JSON bodies on saved-template creation before entering storage logic.
+- [x] Reject missing, empty and over-10-MB Excel uploads before opening the uploaded stream.
+- [x] Independently validate uploaded Excel filenames in the workbook reader.
+- [x] Reject Excel filenames longer than 255 characters.
+- [x] Reject Excel filenames containing path separators or control characters.
+- [x] Exercise explicit JSON null across all 17 request-body routes in HTTP integration coverage.
+- [x] Cover empty/oversized uploads and null, traversal, separator, control-character and oversized filename inputs with regression tests.
+
 ## Printing and packaging
 - [x] Saved/configured network printer profiles and explicitly confirmed single-label test print, validated against parsed ZPL commands and structure (including custom command prefixes and command-like field data).
 - [x] Add an explicit, read-only Zebra SGD `device.product_name` probe with bounded response parsing, conservative unsupported/no-response outcomes and UI/API regression coverage.
