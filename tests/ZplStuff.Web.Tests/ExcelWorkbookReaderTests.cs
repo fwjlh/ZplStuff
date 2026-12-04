@@ -68,6 +68,30 @@ public sealed class ExcelWorkbookReaderTests
     }
 
     [Fact]
+    public void Read_RejectsHeaderAboveOneHundredTwentyEightCharacters()
+    {
+        using var stream = OpenXmlTestWorkbook.Create(new[] { "A" + new string('B', 128) });
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new ExcelWorkbookReader().Read(stream, "long-header.xlsx"));
+
+        Assert.Contains("128 characters", exception.Message);
+    }
+
+    [Fact]
+    public void Read_RejectsAggregateDataAboveFiveMegabytes()
+    {
+        var headers = Enumerable.Range(0, 100).Select(index => "Column" + index).ToArray();
+        var valueRow = Enumerable.Repeat(new string('x', 32_000), 100).ToArray();
+        using var stream = OpenXmlTestWorkbook.Create(headers, valueRow, valueRow);
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new ExcelWorkbookReader().Read(stream, "large-data.xlsx"));
+
+        Assert.Contains("5 MB", exception.Message);
+    }
+
+    [Fact]
     public void Read_UnsupportedExtension_RejectsFile()
     {
         using var stream = new MemoryStream(new byte[] { 1, 2, 3 });
