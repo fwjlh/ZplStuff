@@ -451,6 +451,28 @@ public sealed class DatabaseProfileStoreTests
         }
     }
 
+    [Fact]
+    public async Task UnlockAsync_ConcurrentCallsLeaveOneUnlockedStore()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+            var unlocks = Enumerable.Range(0, 8)
+                .Select(_ => Task.Run(() => store.UnlockAsync(
+                    "correct horse battery staple", CancellationToken.None)));
+
+            await Task.WhenAll(unlocks);
+
+            Assert.True(store.GetStatus().IsUnlocked);
+            Assert.Empty(store.ListProfiles());
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
     private static string CreateTemporaryDirectory()
     {
         var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
