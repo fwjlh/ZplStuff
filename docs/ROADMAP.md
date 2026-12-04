@@ -225,3 +225,27 @@
 - [x] Replace the destination only after the complete temporary payload has been written and flushed.
 - [x] Clean up temporary files after successful replacement, cancellation or write failure.
 - [x] Restrict template directories and definition/version files to owner-only Unix permissions, and re-check template destination paths immediately before replacement.
+
+
+## Persisted template integrity and hostile-storage hardening
+- [x] Bound template listing to 500 definitions and fail closed when storage exceeds the supported count.
+- [x] Bound version listing to 100 snapshots and fail closed on overflow.
+- [x] Bound save-time definition counting to 501 entries rather than enumerating an unbounded directory.
+- [x] Reject non-GUID definition filenames before opening their contents.
+- [x] Reject non-numeric or out-of-range version filenames before opening their contents.
+- [x] Require each persisted definition ID to match its canonical filename.
+- [x] Require each persisted version number to match its version filename.
+- [x] Reject persisted version numbers outside the supported 1–100 range.
+- [x] Reject persisted definitions with a default/unset update timestamp.
+- [x] Reapply the write-time template contract when loading persisted definitions.
+- [x] Reject persisted template names that are blank or exceed 100 characters.
+- [x] Reject persisted ZPL that is blank or exceeds 1 MB.
+- [x] Reject persisted non-finite or out-of-range label dimensions.
+- [x] Reject persisted DPI values outside 203, 300 and 600.
+- [x] Reject missing sample dictionaries and more than 500 persisted sample variables.
+- [x] Reject invalid or case-insensitively duplicated persisted sample variable names.
+- [x] Reject persisted sample values containing ZPL command introducers.
+- [x] Enforce the aggregate 1 MB sample-data character budget on loaded definitions.
+- [x] Convert malformed persisted JSON into a consistent invalid-data failure.
+- [x] Reject linked, dangling-link and reparse-point definition/version files during reads and storage accounting.
+- [x] Validate the complete version directory before recursive deletion; reject links, nested directories and excessive entries.

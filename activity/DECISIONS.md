@@ -50,3 +50,6 @@
 - Apply a dedicated 10-per-minute per-client-bucket budget to image-based barcode proof-reading because it decodes untrusted image data and performs multi-format scanning. Classify template-variable inspection and template validation with other resource-intensive operations at 20 per minute rather than the less restrictive template-write budget.
 
 - Use one private atomic-file writer for encrypted database profiles, printer profiles and saved templates. Create temporary files exclusively (never follow or overwrite an existing temporary path), apply owner-only Unix mode at creation, deny sharing, write asynchronously with write-through, flush to disk before replacement, and clean up after cancellation/failure. Restrict template directories and files to owner-only Unix permissions.
+
+
+- Treat saved template JSON as untrusted input on every read, not only on writes. Require canonical filename/ID/version agreement, reapply the full write contract to persisted definitions, bound directory enumeration, reject malformed JSON and reject symbolic links/reparse points in definition, version, accounting and recursive-deletion paths.
