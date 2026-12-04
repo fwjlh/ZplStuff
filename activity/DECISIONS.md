@@ -84,3 +84,6 @@
 
 
 - Treat package IDs, resolved versions and package-cache entries from NuGet lock/cache state as untrusted during licence auditing and publish-time notice collection. Validate path segments, reject links/reparse points and fail closed on special filesystem entries; a malicious lock file or package-cache symlink must not redirect file reads into unrelated local data.
+
+
+- Bound package-cache licence collection independently of NuGet archive limits: iterative traversal, 50,000 entries, 64 directory levels, 5 MB per licence/notice file and 50 MB aggregate licence/notice bytes. Reject oversized package metadata before copying it into publish output.

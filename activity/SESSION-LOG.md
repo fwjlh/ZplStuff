@@ -2050,3 +2050,10 @@
 - Re-fetched all changed production scripts, the new regression suite, security/roadmap documentation, decisions, status and session log from `main`. Verified Node and PowerShell path checks, cross-platform test invocation, and activity records. All changed source/test files remain below 25 KB.
 - Confirmed complete recursive tree (171 entries), no workflow paths, and latest main head `dc60283b0fa7f75e95829cf8db727d467ce21d3a` before this readback record.
 - Exact Node tests: 8 passed, 0 failed; Node syntax checks passed for the new helper, collector, auditor and tests. `pwsh` and `dotnet` are not installed, so PowerShell and .NET verification remain unexecuted.
+
+
+## Follow-on NuGet package traversal resource limits
+
+- Further hostile-package review found that recursive directory walking and unbounded notice-file copies could exhaust stack, memory or publish-disk resources even after path traversal was closed.
+- Replaced recursive traversal with iterative `opendirSync` enumeration. Enforced 50,000 total package entries, 64 directory levels, 5 MB per licence/notice file and 50 MB aggregate licence/notice content before copying.
+- Added three regressions for excessive depth, oversized individual files and aggregate notice size. Exact Node suite run in the local harness: 11 passed, 0 failed. Node syntax checks passed for helper, collector, auditor and test suite. .NET and PowerShell remain unavailable and unexecuted.

@@ -71,3 +71,8 @@ Template values are untrusted, including database and workbook results. The rend
 ## Build-time dependency metadata is untrusted
 
 NuGet lock-file package IDs and resolved versions are treated as untrusted path input by the licence audit and publish-time notice collector. The scripts validate package ID/version syntax, keep resolved package paths inside the configured cache, reject reparse points/symbolic links in package path components, and refuse linked or special entries during licence-file traversal. This prevents crafted lock metadata or a planted package-cache link from redirecting licence collection to unrelated local files. A failed check blocks licence collection and publish rather than following the link.
+
+
+## Bounded NuGet licence traversal
+
+The publish-time licence collector traverses package contents iteratively and fails closed after 50,000 entries or 64 directory levels. Individual licence/notice files are capped at 5 MB and aggregate copied licence/notice content at 50 MB. These limits bound directory enumeration, recursion/stack use, retained path lists and file-copy volume when dependency packages are untrusted.

@@ -109,3 +109,34 @@ test("publish-time licence collection rejects traversal in lock package IDs", ()
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /invalid path characters/);
 });
+
+
+test("licence traversal rejects package trees deeper than the configured bound", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-licence-depth-"));
+    let current = root;
+    for (let depth = 0; depth < 66; depth++) {
+        current = path.join(current, "d");
+        fs.mkdirSync(current);
+    }
+    assert.throws(() => findRedistributableLicenceFiles(root), /64-directory depth limit/);
+});
+
+test("licence traversal rejects an oversized individual notice file", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-licence-file-size-"));
+    const licence = path.join(root, "LICENSE");
+    fs.writeFileSync(licence, "x");
+    fs.truncateSync(licence, 5 * 1024 * 1024 + 1);
+    assert.throws(() => findRedistributableLicenceFiles(root), /5 MB per-file limit/);
+});
+
+test("licence traversal rejects aggregate notice data above its bound", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-licence-total-size-"));
+    for (let index = 0; index < 10; index++) {
+        const licence = path.join(root, "LICENSE-" + index);
+        fs.writeFileSync(licence, "x");
+        fs.truncateSync(licence, 5 * 1024 * 1024);
+    }
+    const extra = path.join(root, "LICENSE-extra");
+    fs.writeFileSync(extra, "x");
+    assert.throws(() => findRedistributableLicenceFiles(root), /50 MB aggregate limit/);
+});

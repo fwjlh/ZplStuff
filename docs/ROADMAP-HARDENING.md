@@ -121,3 +121,10 @@
 - Resolve package directories beneath the configured NuGet cache and reject symbolic links or non-directory path components.
 - Refuse symbolic links and special filesystem entries anywhere in package licence traversal so a planted `LICENSE` link cannot copy an unrelated local file into publish output.
 - Keep the same package-cache boundary checks in both Node.js and PowerShell licence auditors.
+
+
+## NuGet licence traversal resource limits
+
+- Traverse package directories iteratively, with a 50,000-entry cap and a 64-directory depth cap.
+- Limit each licence/notice file to 5 MB and aggregate licence/notice content to 50 MB before any file copy occurs.
+- Use streaming directory enumeration rather than materialising every directory's entries in one array.

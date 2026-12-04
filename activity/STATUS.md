@@ -1068,3 +1068,10 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Readback sizes: helper 3,164 chars; tests 4,926; collector 4,543; Node auditor 4,037; PowerShell auditor 5,635; verify.ps1 1,887; verify.sh 1,022. All source/test files are below the 25 KB hard limit.
 - Main tree: 171 entries, complete/not truncated; no `.github/workflows/` paths. Main was read back at `dc60283b0fa7f75e95829cf8db727d467ce21d3a` before this activity-only update.
 - Unexecuted: PowerShell parsing/execution (`pwsh` unavailable); .NET 10 restore/build/xUnit/coverage (`dotnet` unavailable); Windows/Linux/macOS published-output checks. No passing results are claimed for these gates.
+
+
+## Latest production hardening — bounded NuGet licence traversal (2026-12-04)
+
+- Licence collection now uses iterative directory enumeration and fails closed above 50,000 package entries or 64 directory levels. Individual notice files are capped at 5 MB and aggregate notice content at 50 MB before copying.
+- Added three resource-exhaustion regressions (depth, individual file size, aggregate file size). Exact Node regression suite: 11 passed, 0 failed.
+- This is an additional build/publish reliability safeguard; it does not replace the pending ImageSharp-free renderer migration or clear commercial release.
