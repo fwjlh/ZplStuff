@@ -29,7 +29,7 @@ export function inspectDirectPackageReferences(projectSource) {
     const packageIds = new Set();
     let hasUnresolvedReferences = false;
 
-    for (const match of projectSource.matchAll(/<PackageReference\b([^>]*)>/g)) {
+    for (const match of projectSource.matchAll(/<PackageReference\b((?:"[^"]*"|'[^']*'|[^'">])*)>/g)) {
         const include = match[1].match(/\bInclude\s*=\s*(["'])(.*?)\1/);
         if (!include) continue;
         const decodedInclude = decodeXmlPackageValue(include[2]);
