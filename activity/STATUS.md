@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `8bff10e1b9a4a1bfa4e2975a3339d709850180a6`
-Latest regression-test commit: `ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73`
-Latest roadmap commit: `85263bc88136ef430a2e52bf9128e958402a456c`
-Latest session-log commit: `0cd8b6d4e08b433e27243aa645d3e41d2862a63e`
+Latest implementation commit: `2947f566eb3cafdd717e25d75a89ff5a2dd96943`
+Latest regression-test commit: `2947f566eb3cafdd717e25d75a89ff5a2dd96943`
+Latest roadmap commit: `f9ca6098e5043a0b13f3b7ad01944643876678e1`
+Latest session-log commit: `bcdc817b7efc31d9b48878ef73e8a08ffefc3ad3`
 
 ## Active repository
 
@@ -922,3 +922,37 @@ Items 1–14 require careful security design and regression coverage; items 15�
 - Added 20 focused startup-binding safeguards and regression cases. Existing request-level LoopbackOnlyMiddleware remains as a second boundary.
 - Implementation commits: `415e1affbd336d434e1bb47c2d0d4196fcc2fe7a`, `2947f566eb3cafdd717e25d75a89ff5a2dd96943`.
 - .NET SDK unavailable (exit 127); build/tests not executed. No pass is claimed. Remote hosting remains unsupported pending authentication/authorization/HTTPS.
+
+
+## Latest security hardening — listener-level localhost enforcement (2026-12-04)
+
+- Startup now rejects wildcard/non-loopback configured URLs, invalid/ambiguous URL metadata, Kestrel endpoints without explicit loopback URLs, and HTTP_PORTS/HTTPS_PORTS port-only settings.
+- Request-level LoopbackOnlyMiddleware remains in place as a separate boundary. Remote hosting remains unsupported until authentication, authorization and HTTPS deployment support are completed and validated.
+- Implementation/test commits: `415e1affbd336d434e1bb47c2d0d4196fcc2fe7a`, `2947f566eb3cafdd717e25d75a89ff5a2dd96943`. Documentation commit: `f9ca6098e5043a0b13f3b7ad01944643876678e1`. Final session-log commit: `bcdc817b7efc31d9b48878ef73e8a08ffefc3ad3`.
+- Readback verified Program.cs wiring, validator, tests, security docs and hardening checklist. Recursive tree: 168 entries, no workflows, no oversized source/test files.
+- `dotnet --info` is unavailable (exit 127); build and xUnit tests were not run. No passing result is claimed.
+
+## Next 20 unfinished work items
+
+1. Define an explicit local/remote hosting configuration contract.
+2. Refuse remote mode unless authentication credentials and host allowlists are configured.
+3. Implement password verification with a vetted password hasher.
+4. Add short-lived HttpOnly, Secure, SameSite=Strict authentication cookies.
+5. Add credential-body-only login and authenticated logout endpoints.
+6. Return API 401/403 responses without browser login redirects.
+7. Apply a fallback authorization policy to all data, template, printer, rendering and proofreading APIs.
+8. Keep health/readiness endpoints anonymous and non-sensitive.
+9. Add bounded login-attempt rate limiting and lockout.
+10. Enforce same-origin anti-CSRF checks for all cookie-authenticated state changes.
+11. Validate explicit non-wildcard remote allowed-host configuration.
+12. Require HTTPS and secure-cookie settings before enabling remote mode.
+13. Define explicit user/role authorization boundaries.
+14. Isolate persisted data by user before enabling multi-user access.
+15. Capture genuine printer-originated ZPL command fixtures with model/firmware/DPI provenance.
+16. Capture printer-originated font/character-set fixtures with source metadata.
+17. Capture printer-originated graphic/barcode fixtures with binary payload preservation.
+18. Implement Windows USB printer discovery behind a platform-specific adapter.
+19. Implement Windows spooler submission, status and cancellation behind a platform-specific adapter.
+20. Add cross-platform publish/renderer smoke tests and run them on Windows, Linux and macOS.
+
+The physical printer and platform items cannot be counted complete without their actual devices/hosts. The .NET build/coverage/golden-image gate also remains blocked by the missing SDK here. Continue with authentication foundations next, preserving the localhost-only boundary.
