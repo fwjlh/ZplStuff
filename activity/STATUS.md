@@ -2,7 +2,7 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `d5e45a285104740fe9c2a80d0ea52461818b5da2`
+Latest implementation commit: `eb58ccaa2966b89fb120ade6774c25ef1d38f776`
 Latest session-log commit: `b5a2e3c2979a20e3f5c19d9e8ac290522d1d1f1c`
 
 ## Active repository
@@ -35,6 +35,10 @@ Latest session-log commit: `b5a2e3c2979a20e3f5c19d9e8ac290522d1d1f1c`
 - Decoded findings retain approximate ZXing image-pixel bounds and source image dimensions. The local preview now overlays matched, unexpected and inconclusive decoded locations, scaled to the scanned image and filtered to the selected page in multi-label jobs. Findings without decoder geometry remain visible in the report without invented coordinates.
 
 ## Latest hardening
+
+- Printer profile and Zebra SGD boundary hardening (2026-12-04): centralised host validation for saved and environment-configured printers; rejects URI syntax, whitespace, malformed DNS labels, oversized labels/domains and invalid IDN encodings while accepting valid IDNs, trailing-dot DNS names and IPv4/IPv6 literals. Configuration ports now require unsigned invariant decimal syntax and the configured profile list is capped at 50 valid entries with case-insensitive duplicate handling. Zebra product-name identification now requires a complete LF-terminated response and rejects non-ASCII control/binary response bytes instead of accepting truncated or corrupted identity strings. Added isolated regression coverage; split boundary tests into a separate file to preserve source-size limits. Implementation commits: `a9cabe75296e0eb06a61e281003020fadb2bfddf`, `b55ca2823e1f4c2eb2f3b75cb23c9d71162a13b9`, `4e1389b29caed7e8129690ff43fa97d8a66eee58`, `0339917c3e9f5d12826fa545406ac4c4b9d6710a`, `a5b5aada0742818fd9b129e6c61bfa3fd0b45c8a`, `007f31455c6665cbb455d8b860ec3bbb86cbcacc`, `1aa801b985cea79e1f0237293980b0cf4597ff55`, `eb58ccaa2966b89fb120ade6774c25ef1d38f776`; regression-test commits: `f10d5f1ca2c7a7f98d5777b33b593a7936cf5704`, `e22b7f1dc3201b7574b909302f0a9624351d1c2e`, `9b56053c1a0541730f36fc845e0d7a3b66497aaf`, `255b1caa2f077538a572103bed8fec3106ffd7cf`, `c789a76592c801b4e878adc59d2a35218c263133`, `4972df77e4d95cc751b953125f49c0c543b7f730`, `bc7d9a483b71a88171493ac4f6d04591c5ddad00`.
+- Verification: source and test files were read back from `main`; the new printer test suite is split into a 20,406-byte existing file and a 5,023-byte boundary suite, with the production service at 16,413 bytes. No .NET 10 SDK is available in this execution environment, so no build or test execution is claimed.
+
 
 - Hardened barcode expectation extraction against control-prefixed command lookalikes. `~FD`, `~FV`, `~FH`, `~FS` and `~CT` tokens no longer get mistaken for command-prefixed field data, field terminators, hex indicators or control-prefix changes. Added regressions proving a decoy `~FD`/`~FS` cannot replace the actual barcode payload and a control-prefixed `~CT` cannot invalidate a valid `^FH` indicator. Tests are committed but not executed.
 
