@@ -169,6 +169,33 @@ public sealed class ExcelWorkbookReaderTests
         AssertRejectedEntry("xl/link.xml", "target", unchecked((int)0xA1FF0000));
     }
 
+
+    [Fact]
+    public void Read_RejectsEntryWhoseActualExpansionExceedsDeclaredLength()
+    {
+        using var stream = OpenXmlTestWorkbook.Create(new[] { "Id" });
+        OpenXmlTestWorkbook.SetDeclaredExpandedLength(
+            stream, "xl/worksheets/sheet1.xml", 1);
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new ExcelWorkbookReader().Read(stream, "underreported-entry.xlsx"));
+
+        Assert.Contains("declared or permitted", exception.Message);
+    }
+
+    [Fact]
+    public void Read_RejectsEntryWhoseActualExpansionIsShorterThanDeclaredLength()
+    {
+        using var stream = OpenXmlTestWorkbook.Create(new[] { "Id" });
+        OpenXmlTestWorkbook.SetDeclaredExpandedLength(
+            stream, "xl/worksheets/sheet1.xml", 1_000_000);
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new ExcelWorkbookReader().Read(stream, "overreported-entry.xlsx"));
+
+        Assert.Contains("does not match its declared size", exception.Message);
+    }
+
     private static void AssertRejectedEntry(
         string path,
         string content = "",
