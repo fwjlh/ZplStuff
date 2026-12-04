@@ -13,6 +13,21 @@ $output = Join-Path $repositoryRoot "artifacts/publish/$Runtime"
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     throw ".NET 10 SDK is required to publish ZplStuff."
 }
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    throw "Node.js is required by the publish-time third-party licence collector."
+}
+if (-not (Test-Path $project -PathType Leaf)) {
+    throw "The ZplStuff Web project was not found at $project."
+}
+
+$sdkVersion = (& dotnet --version).Trim()
+if ($LASTEXITCODE -ne 0) {
+    throw "Unable to determine the installed .NET SDK version."
+}
+$sdkMajor = 0
+if (-not [int]::TryParse($sdkVersion.Split(".")[0], [ref]$sdkMajor) -or $sdkMajor -lt 10) {
+    throw "ZplStuff requires the .NET 10 SDK. Found $sdkVersion."
+}
 
 Write-Host "Publishing ZplStuff for $Runtime..."
 $publishArguments = @(
