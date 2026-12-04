@@ -1821,3 +1821,20 @@
 - Roadmap/decision commit: 02febb3102d109e52eccf6982d3c4c7c386ebf07.
 - Attempted dotnet test ZplStuff.sln --no-restore; execution failed with exit 127 because dotnet is not installed. No build or test pass is claimed.
 - Next: update status pointers and perform final readback. Continue to keep physical-printer, authoritative mapping, .NET 10 host and deployment-only release gates open until the required external resources are available. No workflows were added.
+
+
+## 2026-12-04 — Cancellable hostile Excel import
+
+- Re-read the repository instructions, complete current status, latest session history, roadmap and decisions. Scope remained fwjlh/ZplStuff and main only.
+- Audited XLS/XLSX import resource handling. The importer already bounded upload size, ZIP entry count, declared and actual expansion, rows, columns and result characters, but the synchronous validation/traversal path did not observe HTTP request cancellation. The endpoint also converted most exceptions to a 400 response, risking cancellation being misreported as malformed input.
+- Added optional CancellationToken support to ExcelWorkbookReader.Read without breaking existing callers.
+- Added cancellation checks before input inspection, size/name validation, signature reads, ZIP archive parsing, ExcelDataReader construction and result publication.
+- Added cancellation checks while enumerating ZIP metadata, before opening each expanded entry, before and after each 64 KB decompression read, and after archive validation.
+- Added cancellation checks for first-row/header processing, each header cell, before and after worksheet row reads, and for every named/unnamed cell processed.
+- Passed the HTTP request-aborted token from /api/data/excel into the importer and rethrew request cancellation rather than reporting it as an invalid workbook.
+- Added regression tests for pre-cancelled imports and cancellation triggered while ZIP data is being inspected. Existing importer callers remain source-compatible because the token is optional.
+- Completed 20 bounded cancellation safeguards across the importer and HTTP boundary. Exact checkpoints and the synchronous ExcelDataReader limitation are documented in docs/EXCEL.md.
+- Production/test commit: b4fe28493baa5a9ed77251ae2de3a53e8aa44c46.
+- Documentation/roadmap/decision commit: pending at log creation.
+- dotnet --info was attempted in the current environment and failed with exit 127 (dotnet: command not found). Restore, build and xUnit tests remain unrun; no pass is claimed. The two new regression tests are committed but unexecuted.
+- Next: finish documentation/status pointers, read back the committed source and tests, and continue with the next independent production hardening batch. Do not close the external .NET, printer fixture, Asian mapping, authentication, USB/spooler or cross-platform publishing gates without the required host/data/hardware evidence. No workflows were added.

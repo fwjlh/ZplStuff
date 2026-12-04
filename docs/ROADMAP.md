@@ -271,3 +271,6 @@
 - [x] Preserve monotonic one-pass line/column position tracking.
 - [x] Update the 5,000-malformed-format regression to assert the bounded result.
 - [x] Assert the suppression marker's exact line and column.
+
+
+- [x] Propagate request cancellation through XLS/XLSX signature checks, ZIP metadata and bounded decompression, ExcelDataReader setup, worksheet traversal and HTTP error handling; add pre-cancelled and mid-archive regression tests.

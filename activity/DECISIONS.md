@@ -57,3 +57,6 @@
 
 - Use provider-specific database value access: SQLite values are materialised with GetValue because its reader does not support the SQL Server streaming GetChars/GetBytes path. Apply the result-character/Base64 budget immediately after materialisation; retain bounded streaming for SQL Server.
 - Cap template-format diagnostics at 2,000, reserve the final slot for a source-positioned TPL999 suppression marker, and avoid retaining all valid placeholder match positions for adversarial templates.
+
+
+- Excel import must observe the HTTP request-aborted token throughout its own validation and traversal loops. ZIP expansion checks cancellation at bounded 64 KB read intervals. ExcelDataReader's synchronous read call cannot be interrupted mid-call, so check immediately before and after each call and never translate request cancellation into an invalid-workbook response.

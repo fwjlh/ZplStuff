@@ -32,3 +32,12 @@ The importer verifies that the file signature matches its `.xls` or `.xlsx` exte
 ## Library
 
 - [ExcelDataReader 3.9.0](https://www.nuget.org/packages/ExcelDataReader/3.9.0) — MIT license.
+
+
+## Request cancellation
+
+Excel import receives the HTTP request-aborted token. Cancellation is checked before file inspection, between signature/archive stages, for each ZIP entry, during bounded ZIP decompression, before ExcelDataReader setup, and between worksheet rows and cells. The endpoint rethrows request cancellation instead of converting it into an invalid-workbook response.
+
+The underlying ExcelDataReader row operation is synchronous and cannot be interrupted mid-call; cancellation is observed immediately before and after each call. ZIP expansion is read in 64 KB chunks so cancellation is observed during large entries.
+
+The importer now has explicit cancellation regression tests for an already-cancelled request and cancellation while ZIP data is being validated.
