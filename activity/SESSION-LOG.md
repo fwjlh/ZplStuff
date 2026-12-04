@@ -1430,4 +1430,4 @@
 - Size refactor commits: b60a547b54479b5514529e28d0b188a9dd1bbcaa (extractor) and fd91daccc5719e15a760c53a9ab299536029ff80 (new table file). No behavior change; .NET verification remains unavailable. Final status pointer: 985453302f2c864ee4f82b7d5372cec6a8cd0b21.
 
 - Final immutability review of the extracted mapping tables changed the mutable arrays to private backing storage with read-only span/list views; the read-only list wrapper is cached rather than allocated for each access. Existing national-set decoding continues to use the same table data.
-- Immutable-table commits: ef2930854c1a17bc6125d07ff48dad6c9dabbf09, b892155e952a858b98762c004988bbd5a772de0a, a53383dbe992ba5501092f626f6e6fce65797b18. Existing mapping regression tests are authored but remain unexecuted.
+- Immutable-table commits: ef2930854c1a17bc6125d07ff48dad6c9dabbf09, b892155e952a858b98762c004988bbd5a772de0a, a53383dbe992ba5501092f626f6e6fce65797b18. Status pointer: 5c3eadf28119b8ec592386c9910147f8afd0183f. Existing mapping regression tests are authored but remain unexecuted.
