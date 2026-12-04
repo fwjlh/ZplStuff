@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `86eed0362962dc08caec539eb345b9f3ded0218d`
-Latest regression-test commit: `181c486b3b80df998fbe4484a7831f9f66337d74`
+Latest implementation commit: `b2cda91e83fa7af28ee9fdba21b19867862671fb`
+Latest regression-test commit: `dc4d93e295fbf94ef66036171e5aa5c8e894ebde`
 Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
-Latest session-log commit: `c991db66e97b70e2fb98e14563b25be6aabded3c`
+Latest session-log commit: `460817f76a57fb61aac5ab1012f2925b9807ce3f`
 
 ## Active repository
 
@@ -1263,3 +1263,10 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Verification: reconstructed Node.js 22.16.0 harness passed five focused package-reference assertions; node --check passed for the reconstructed helper. The first harness run caught uppercase hexadecimal handling and the implementation was corrected before final verification. The complete repository Node suite was not run; no .NET or PowerShell tests were run.
 - Read-back: helper, auditor, tests and session log were fetched from main after their commits. Source files remain below 25 KB. No GitHub Actions/workflows were added.
 - Remaining release work is unchanged: provision .NET 10 verification; replace BinaryKits.Zpl.Viewer and remove ImageSharp transitively; add renderer compatibility/golden-image tests; implement and verify authentication/authorization/HTTPS before hosted use; complete authoritative printer/code-page fixtures, Windows USB/spooler and cross-platform/physical-print validation. The application remains localhost-only.
+
+
+## Follow-up correction — entity-encoded MSBuild expressions
+
+- Adversarial review identified that the MSBuild expression introducer could itself be XML-entity encoded. Added a post-decoding property/item/metadata expression check so &#x24;(RendererPackage) also marks package resolution as unknown and disables the ImageSharp transitive-only exception.
+- Added a regression case for the encoded dollar-sign form. Final implementation commit: b2cda91e83fa7af28ee9fdba21b19867862671fb. Regression commit: dc4d93e295fbf94ef66036171e5aa5c8e894ebde. Session correction record: 460817f76a57fb61aac5ab1012f2925b9807ce3f.
+- Reconstructed Node.js 22.16.0 focused harness passed seven assertions and syntax validation. The complete repository Node suite, .NET and PowerShell suites remain unexecuted.
