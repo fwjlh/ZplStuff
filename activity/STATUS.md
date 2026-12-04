@@ -5,7 +5,7 @@ Updated: 2026-12-04
 Latest implementation commit: `68052676461e92499474accdc56d84cfa9b185d2`
 Latest regression-test commit: `68052676461e92499474accdc56d84cfa9b185d2`
 Latest roadmap commit: `ccbc46778826b0b58a17ee1df9565191cb381298`
-Latest session-log commit: `ccbc46778826b0b58a17ee1df9565191cb381298`
+Latest session-log commit: `f018a0266481e3a300debbfae2bcc2b2bd242dae`
 
 ## Active repository
 
@@ -13,7 +13,7 @@ Latest session-log commit: `ccbc46778826b0b58a17ee1df9565191cb381298`
 - Branch: `main`
 - Keep `fwjlh/DocumentBarcodeScanner` separate. A documentation-only provenance acknowledgement was added there; no scanner application source, dependencies or configuration were changed.
 - Latest implementation work is committed directly to `main`.
-- Latest recursive tree review: 163 tracked files; no GitHub Actions workflows; no source/test file exceeds the 25 KB hard limit. ZplBarcodeExpectationExtractor.cs is about 23.4 KB; its Zebra character tables were split into ZplBarcodeCharacterTables.cs. The cumulative activity log is intentionally larger.
+- Latest recursive tree review: 165 tracked files; no GitHub Actions workflows; no source/test file exceeds the 25 KB hard limit. ZplBarcodeExpectationExtractor.cs is about 23.4 KB; its Zebra character tables were split into ZplBarcodeCharacterTables.cs. The cumulative activity log is intentionally larger.
 
 ## Current feature: label image export and automatic barcode proof-reading
 
@@ -829,3 +829,16 @@ These ten remain open; this batch completed independent local-storage hardening 
 - Implementation/regression commit: 68052676461e92499474accdc56d84cfa9b185d2. Documentation/roadmap/decision/session-log commit: ccbc46778826b0b58a17ee1df9565191cb381298.
 - Synchronous tokenizer, analyzer and individual image-draw calls cannot be interrupted mid-call; cancellation is checked immediately before and after those operations. See docs/RENDERING.md.
 - .NET SDK remains unavailable (dotnet test exit 127). Build and xUnit tests were not run; no pass is claimed.
+
+
+## Final verification — three hardening batches
+
+- Re-fetched all changed Excel importer, printer safety, template renderer, batch renderer, local renderer, endpoint, regression-test and documentation files from main.
+- Confirmed request cancellation reaches Excel import and ZIP expansion, template substitution, batch generation and local render loops. Confirmed HTTP handlers preserve request-abort cancellation.
+- Confirmed the test-print service applies the printer command safety gate before TCP connection; 22 blocked command codes and control-prefix commands are covered, while command-looking field data remains payload.
+- Confirmed regression additions: two Excel cancellation tests; 22 blocked-printer-command cases plus one payload-preservation case; three pre-cancelled template/render tests.
+- Current source/test file limits remain satisfied: no src/tests file exceeds 25 KB. Recursive tree: 165 entries, complete, no GitHub Actions/workflows.
+- Implementation commits: b4fe28493baa5a9ed77251ae2de3a53e8aa44c46, 7febd18ec304a400744ea8181295dcb1bba933e7, 68052676461e92499474accdc56d84cfa9b185d2.
+- Documentation commits: 9be110c961a1190e8e8a770eb66952f9c5598883, cbb65872a2121983c81913cc9297da168c1a4695, ccbc46778826b0b58a17ee1df9565191cb381298.
+- Final session-log commits: e4d5d8b1983adbfe96780e95c6dfde376542373e and f018a0266481e3a300debbfae2bcc2b2bd242dae.
+- dotnet --info and dotnet test ZplStuff.sln --no-restore both failed to start with exit 127 (dotnet not found). No restore, build or xUnit execution was possible; no passing tests are claimed.
