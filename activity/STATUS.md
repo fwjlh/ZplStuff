@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `03eee789cd600712b28116b2a7be18af650b1372`
-Latest regression-test commit: `d4eb1c0f75656c28048ef90ea5da4a8110ef461c`
-Latest roadmap commit: `c8aa2cba98a19de82f596a882a8e9ab0eaf7e3a0`
-Latest session-log commit: `be4e9ab31c184923fdfb80b20ab88e0243dd9f1e`
+Latest implementation commit: `5aaa53b035b16274d655f1af08bd97681abb0e3b`
+Latest regression-test commit: `5aaa53b035b16274d655f1af08bd97681abb0e3b`
+Latest roadmap commit: `5a159c424b532cc6112022d3ed90155a2cac0f1c`
+Latest session-log commit: `360dc84b4b6d1fdb33f41e9d73d55ad3604b73f7`
 
 ## Active repository
 
@@ -693,3 +693,29 @@ The .NET SDK remains unavailable: `dotnet --info` returned exit 127 (`dotnet: co
 10. Complete hosted authentication/authorization and HTTPS; validate Windows/Linux/macOS published outputs before permitting network hosting.
 
 These are still release gates, not claimed completions. Commercial dependency/licence review against actual publish output, legal/product terms, barcode stress/compatibility and physical print-quality validation remain open. The application remains localhost-only.
+
+
+## Latest hardening — barcode and template-analysis request budgets
+
+- Added a dedicated 10-request-per-minute API budget for `/api/preview/proofread`. This endpoint decodes untrusted image data and runs multi-format barcode scanning; it no longer inherits the general 120-request allowance.
+- Moved `/api/templates/variables` and `/api/templates/validate` into the existing 20-request-per-minute resource-intensive category instead of the less restrictive 30-request template-write category.
+- Added rate-limit regression coverage for barcode proof-reading and both template-analysis routes. The tests assert HTTP 429 on the first request beyond the configured budget.
+- Implementation and regression commit: `5aaa53b035b16274d655f1af08bd97681abb0e3b`. Security/roadmap/decision commit: `5a159c424b532cc6112022d3ed90155a2cac0f1c`. Session-log updates: `5c31e3a74f76b77fbd5d664d42acdaca85f55b9d`, `4f58e80e6e59f099ad43b0f103ab8577831060f2`, `360dc84b4b6d1fdb33f41e9d73d55ad3604b73f7`.
+- Existing bounded 256-bucket client state, IPv4-mapped address normalization, zero-length limiter queues and Retry-After handling remain unchanged.
+- `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests remain unrun; no pass is claimed. Node.js 22.16.0 is available, but the repository could not be cloned into this execution container because DNS resolution for github.com failed. GitHub API readback remains available.
+- The application remains localhost-only; no workflow was added.
+
+## Next ten unfinished release work items
+
+1. Restore the full solution on a .NET 10 development host and inspect the dependency/audit graph.
+2. Build the complete solution and resolve compiler, native-binding and package issues.
+3. Run every Core and Web xUnit suite, including Windows-specific tests.
+4. Generate line/branch coverage and close genuine uncovered production paths.
+5. Verify renderer and barcode golden images at supported DPI and output formats.
+6. Capture genuine printer-originated command/font/graphic fixtures with model, firmware, DPI and capture provenance.
+7. Add remaining Asian Zebra conversion tables from authoritative sources with source-backed fixtures.
+8. Implement and validate Windows USB discovery, adapter lifecycle, driver errors and cancellation on a Windows hardware host.
+9. Implement and validate Windows spooler submission, job/error reporting and cancellation on a Windows host.
+10. Complete hosted authentication/authorization and HTTPS, then validate Windows/Linux/macOS published outputs before allowing network hosting.
+
+These remain release gates; no unsupported hardware, SDK, mapping-data or deployment validation is claimed.
