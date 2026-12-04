@@ -29,6 +29,14 @@ public sealed class ReadOnlySqlValidatorTests
     }
 
     [Theory]
+    [InlineData("SELECT [xp_cmdshell]('whoami')")]
+    [InlineData("SELECT [sys].[xp_cmdshell]('whoami')")]
+    [InlineData("SELECT \"xp_cmdshell\"('whoami')")]
+    [InlineData("SELECT `xp_cmdshell`('whoami')")]
+    [InlineData("SELECT [OPENROWSET]('provider', 'connection', 'SELECT 1')")]
+    [InlineData("SELECT \"OPENQUERY\"(LinkedServer, 'SELECT 1')")]
+    [InlineData("SELECT [OPENDATASOURCE]('provider', 'connection').Catalog.Schema.Table")]
+    [InlineData("SELECT [load_extension]('extension.dll')")]
     [InlineData("UPDATE Labels SET Name = 'x'")]
     [InlineData("DELETE FROM Labels")]
     [InlineData("INSERT INTO Labels VALUES (1)")]
@@ -73,6 +81,22 @@ public sealed class ReadOnlySqlValidatorTests
         var exception = Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate(query));
 
         Assert.Contains("20,000 token", exception.Message);
+    }
+
+    [Fact]
+    public void Validate_QuotedIdentifiers_CountTowardTokenLimit()
+    {
+        var query = "SELECT " + string.Join(" ", Enumerable.Repeat("[Column]", 20_000));
+
+        var exception = Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate(query));
+
+        Assert.Contains("20,000 token", exception.Message);
+    }
+
+    [Fact]
+    public void Validate_BenignQuotedReservedIdentifier_RemainsAllowed()
+    {
+        ReadOnlySqlValidator.Validate("SELECT [DROP], \"UPDATE\", `DELETE` FROM Labels");
     }
 
     [Fact]

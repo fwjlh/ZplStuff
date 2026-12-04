@@ -6,6 +6,11 @@ public static class ReadOnlySqlValidator
     private const int MaximumTokens = 20_000;
     private const int MaximumBlockCommentDepth = 256;
 
+    private static readonly HashSet<string> ForbiddenCallableIdentifiers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "LOAD_EXTENSION", "OPENQUERY", "OPENROWSET", "OPENDATASOURCE"
+    };
+
     private static readonly HashSet<string> ForbiddenKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
         "ALTER", "ATTACH", "BACKUP", "BEGIN", "CALL", "COMMIT", "COPY", "CREATE", "DBCC", "DELETE", "DENY", "DETACH",
@@ -66,13 +71,21 @@ public static class ReadOnlySqlValidator
 
             if (current is '"' or '`')
             {
-                index = SkipQuotedValue(query, index + 1, current);
+                var identifierStart = index + 1;
+                var end = SkipQuotedValue(query, identifierStart, current);
+                ValidateQuotedIdentifier(query.AsSpan(identifierStart, end - identifierStart - 1));
+                AddToken(tokens, string.Empty);
+                index = end;
                 continue;
             }
 
             if (current == '[')
             {
-                index = SkipBracketIdentifier(query, index + 1);
+                var identifierStart = index + 1;
+                var end = SkipBracketIdentifier(query, identifierStart);
+                ValidateQuotedIdentifier(query.AsSpan(identifierStart, end - identifierStart - 1));
+                AddToken(tokens, string.Empty);
+                index = end;
                 continue;
             }
 
@@ -88,9 +101,7 @@ public static class ReadOnlySqlValidator
                 var start = index++;
                 while (index < query.Length && (char.IsLetterOrDigit(query[index]) || query[index] == '_'))
                     index++;
-                if (tokens.Count == MaximumTokens)
-                    throw new ArgumentException("The SQL query exceeds the 20,000 token limit.", nameof(query));
-                tokens.Add(query[start..index]);
+                AddToken(tokens, query[start..index]);
                 continue;
             }
 
@@ -98,6 +109,22 @@ public static class ReadOnlySqlValidator
         }
 
         return tokens;
+    }
+
+    private static void AddToken(List<string> tokens, string token)
+    {
+        if (tokens.Count >= MaximumTokens)
+            throw new ArgumentException("The SQL query exceeds the 20,000 token limit.", "query");
+        tokens.Add(token);
+    }
+
+    private static void ValidateQuotedIdentifier(ReadOnlySpan<char> identifier)
+    {
+        if (identifier.StartsWith("XP_", StringComparison.OrdinalIgnoreCase)
+            || identifier.StartsWith("SP_", StringComparison.OrdinalIgnoreCase)
+            || ForbiddenCallableIdentifiers.Contains(identifier.ToString()))
+            throw new ArgumentException(
+                "The query contains a command that is not permitted in read-only mode.", "query");
     }
 
     private static int SkipLineComment(string query, int index)
