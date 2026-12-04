@@ -1156,3 +1156,13 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 18. Capture printer-originated command/font/graphic fixtures with model, firmware, DPI and provenance.
 19. Implement Windows USB discovery and spooler submission/status/cancellation behind testable adapters.
 20. Verify Windows/Linux/macOS publish output, renderer smoke tests, barcode quality and physical print quality.
+
+
+## Autonomous session assessment — 2026-12-04
+
+- Repository assessment completed against `main`; full tree contains 171 entries and the branch listing contains only `main`. No GitHub Actions/workflows exist or were added.
+- Read operating instructions, status, session log, decisions, roadmaps and the renderer/security implementation. The commercial release blocker remains the direct `BinaryKits.Zpl.Viewer` dependency and its transitive `SixLabors.ImageSharp` dependency.
+- Current execution host has Node.js 22.16.0 but no `.NET` SDK or PowerShell. The repository is not available as a local checkout, so the GitHub API cannot provide working-tree status or execute .NET build/xUnit/coverage. No tests or build were run in this session.
+- Completed qualifying production items this session: **0**. No production or test files changed. This assessment is not counted as roadmap progress.
+- Next step remains a .NET 10 restore/build/xUnit/coverage run on the development machine, followed by an ImageSharp-free renderer replacement. Do not remove only the transitive version pin or downgrade ImageSharp as a substitute for removing the dependency. Keep the app localhost-only until the authentication/authorization/HTTPS gates are implemented and verified; keep hardware-dependent printer work blocked until real devices are available.
+- Session audit entry: `activity/SESSION-LOG.md`, commit `3b378c887121bd7f4512dc93bdfbc2afbb9f22d9`.
