@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
     findRedistributableLicenceFiles,
     resolveNuGetPackageDirectory
@@ -87,8 +88,8 @@ test("publish-time licence collection refuses a symlinked lock file", t => {
         }
         throw error;
     }
-    const script = new URL("../../scripts/collect-licenses.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [script.pathname, root], { encoding: "utf8" });
+    const script = fileURLToPath(new URL("../../scripts/collect-licenses.mjs", import.meta.url));
+    const result = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /must be a regular file/);
 });
@@ -100,8 +101,8 @@ test("publish-time licence collection rejects traversal in lock package IDs", ()
     fs.writeFileSync(path.join(webDirectory, "packages.lock.json"), JSON.stringify({
         dependencies: { "net10.0": { "../../outside": { type: "Transitive", resolved: "1.2.3" } } }
     }));
-    const script = new URL("../../scripts/collect-licenses.mjs", import.meta.url);
-    const result = spawnSync(process.execPath, [script.pathname, root], {
+    const script = fileURLToPath(new URL("../../scripts/collect-licenses.mjs", import.meta.url));
+    const result = spawnSync(process.execPath, [script, root], {
         encoding: "utf8",
         env: { ...process.env, NUGET_PACKAGES: path.join(root, "packages") }
     });

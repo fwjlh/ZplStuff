@@ -1055,3 +1055,6 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - The publish-time collector now rejects a symbolic-link/non-regular `packages.lock.json` before parsing it. The Node licence auditor skips repository symlinks during discovery and checks the complete package tree before reading the nuspec, preventing a linked nuspec from redirecting its read.
 - Added two end-to-end Node regression cases: symlinked lock-file rejection and traversal package-ID rejection by the actual collector. Total Node regression result: 8 passed, 0 failed.
 - PowerShell script was read back after correction but cannot be parsed/executed in this environment because `pwsh` is unavailable. Windows execution remains required.
+
+
+- Regression test child-process paths use `fileURLToPath` so the collector integration cases work with Windows drive-letter paths as well as POSIX paths. Exact Node suite: 8/8 passed.

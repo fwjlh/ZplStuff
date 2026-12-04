@@ -2037,3 +2037,9 @@
 - Extended the publish-time collector to require a regular lock file before parsing. Extended the Node licence auditor to ignore symlinked repository entries and validate the complete package tree before opening the nuspec.
 - Added end-to-end child-process regressions for a symlinked lock file and a traversal package ID in a crafted lock file. Exact committed test suite was executed with Node.js 22.16.0: 8 passed, 0 failed.
 - `node --check` passed for the package-path helper, collector, auditor and regression suite in the local test harness. PowerShell parsing/execution remains unrun (`pwsh` is not installed); .NET restore/build/xUnit remain unrun (`dotnet` is not installed).
+
+
+## Cross-platform regression harness path correction
+
+- Replaced URL `.pathname` with Node's `fileURLToPath` when launching the publish collector from regression tests. This avoids Windows drive-letter path corruption while retaining Linux/macOS support.
+- Re-ran the exact test suite under Node.js 22.16.0: 8 passed, 0 failed. The .NET SDK and PowerShell remain unavailable here.
