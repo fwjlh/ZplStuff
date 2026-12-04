@@ -46,6 +46,17 @@ public sealed class LoopbackBindingValidatorTests
         Assert.Throws<InvalidOperationException>(() => LoopbackBindingValidator.Validate(configuration));
     }
 
+
+    [Theory]
+    [InlineData("http_ports", "5055")]
+    [InlineData("https_ports", "5056")]
+    public void Validate_PortOnlyBindingSettings_RejectStartup(string key, string value)
+    {
+        var configuration = BuildConfiguration([new KeyValuePair<string, string?>(key, value)]);
+
+        Assert.Throws<InvalidOperationException>(() => LoopbackBindingValidator.Validate(configuration));
+    }
+
     [Fact]
     public void Validate_KestrelEndpoint_RejectsWildcardBinding()
     {

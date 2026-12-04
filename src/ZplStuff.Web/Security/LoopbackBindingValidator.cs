@@ -9,6 +9,7 @@ public static class LoopbackBindingValidator
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ValidateConfiguredUrls(configuration["urls"]);
+        ValidatePortOnlyBindings(configuration["http_ports"], configuration["https_ports"]);
         ValidateKestrelEndpoints(configuration.GetSection("Kestrel:Endpoints"));
     }
 
@@ -24,6 +25,13 @@ public static class LoopbackBindingValidator
                 throw new InvalidOperationException("ZplStuff only supports loopback listening addresses.");
             ValidateUrl(url.Trim());
         }
+    }
+
+    private static void ValidatePortOnlyBindings(string? httpPorts, string? httpsPorts)
+    {
+        if (!string.IsNullOrWhiteSpace(httpPorts) || !string.IsNullOrWhiteSpace(httpsPorts))
+            throw new InvalidOperationException(
+                "ZplStuff rejects HTTP_PORTS/HTTPS_PORTS because port-only settings bind beyond the loopback interface.");
     }
 
     private static void ValidateKestrelEndpoints(IConfigurationSection endpoints)
