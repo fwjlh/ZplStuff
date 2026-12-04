@@ -1545,3 +1545,15 @@
 - Implementation: `541d954fa0f2e8c79325dbe449bbbaa1dd2ff985`, `3bb0ff2dd9d55ef0edf9accfdd3d1ebf05a95e09`. Test updates: `8c3c319d97946f76561d0db894a1541bdf61a9e8`, `d1d553b7f28bb63b8e770beb51df70e600f86693`, `2b57f8b796f9a2ab8b97d54a9982ab3c031da310`. Roadmap: `fa5e063f34a13d91eb19699ece9bc451e5a595d7`. Status: `8a8b80b6411f9b1d97d958849d128ce3c179ea61`.
 - GitHub readback and source inspection completed after the commits. .NET SDK unavailable; `dotnet --info` is not executable here, so no restore/build/tests ran. No test pass is claimed.
 - Next six external gates remain open: full .NET 10 verification, genuine printer captures, authoritative Asian conversion tables, Windows USB/spooler, hosted authentication/HTTPS, and cross-platform published-output validation.
+
+
+## 2026-12-04 — XLSX actual decompression boundary
+
+- Re-read `_lookatMe.md`, `activity/STATUS.md`, the latest relevant activity log, `activity/DECISIONS.md` and `docs/ROADMAP.md` before changes. Repository scope: `fwjlh/ZplStuff` only, branch `main`.
+- The six unfinished release gates are still .NET 10 full verification, genuine printer captures, authoritative Asian mappings, Windows USB/spooler, hosted authentication/HTTPS and cross-platform publish validation. Hardware, authoritative references and target systems are unavailable here; no evidence was fabricated.
+- Reviewed `ExcelWorkbookReader.ValidateExpandedWorkbook`. It previously trusted ZIP central-directory uncompressed lengths and only summed metadata; it did not actually decompress entries before ExcelDataReader processed them.
+- Replaced metadata-only summing with bounded streaming decompression of every XLSX entry before workbook parsing. The preflight uses one fixed 64 KB buffer, checks actual per-entry bytes against the declared length and 20 MB cap, checks aggregate actual bytes against 50 MB, and rejects shorter-than-declared streams. It does not allocate based on untrusted entry lengths.
+- Added a fixture helper to mutate central-directory expanded-length metadata, plus regressions for both under-reported and over-reported expanded sizes.
+- Production: `2c87ce1eaafe6b864393c85b30cf9ac91e77c665`. Fixture: `2e0a01117c917a95f6cc5ae3c8f47557a6dedea2`. Tests: `80832dccacc00b53084f246b02987f436dc923c5`. Roadmap: `e5299c5fa2381b6c148cafd99449839c8cecb630`. Status: `4cc125e29a795f4f72e8177c2bbca7763f5b26e6`.
+- Readback of the changed source, fixture helper, tests and roadmap is required after this log update. No .NET SDK is installed; no restore/build/test ran. No test pass is claimed.
+- Next: continue safe, evidence-independent production work; preserve all six external release gates until their required evidence and target environments exist.
