@@ -18,6 +18,8 @@ public static class BarcodeProofreader
     private const int MaximumEncodedLength = 10_000_000;
     private const int MaximumImageBytes = 7_500_000;
     private const long MaximumPixelCount = 12_000_000;
+    private const int MaximumDetectedBarcodes = 2_000;
+    private const int MaximumBarcodeValueCharacters = 4_096;
 
     private static readonly BarcodeFormat[] SupportedFormats =
     [
@@ -48,6 +50,9 @@ public static class BarcodeProofreader
         if (codec is null)
             throw new ArgumentException("The supplied data is not a supported image.");
 
+        if (codec.FrameCount > 1)
+            throw new ArgumentException("Animated images are not supported for barcode proof-reading.");
+
         var imageInfo = codec.Info;
         if (imageInfo.Width <= 0 || imageInfo.Height <= 0)
             throw new ArgumentException("The supplied image has invalid dimensions.");
@@ -60,14 +65,31 @@ public static class BarcodeProofreader
 
         var reader = CreateReader();
         var results = reader.DecodeMultiple(bitmap) ?? [];
+        if (results.Length > MaximumDetectedBarcodes)
+            throw new ArgumentException("The image contains more than 2,000 detected barcodes.");
+
         var barcodes = results
             .Where(result => !string.IsNullOrWhiteSpace(result.Text))
-            .Select(result => new DetectedBarcode(result.BarcodeFormat.ToString(), result.Text, GetLocation(result.ResultPoints, bitmap.Width, bitmap.Height)))
-            .OrderBy(result => result.Format, StringComparer.Ordinal)
+            .Select(result => CreateDetectedBarcode(result, bitmap.Width, bitmap.Height))
+            .Where(result => result is not null)
+            .Select(result => result!)
+            .OrderBy(result => result.Location?.Y ?? double.MaxValue)
+            .ThenBy(result => result.Location?.X ?? double.MaxValue)
+            .ThenBy(result => result.Format, StringComparer.Ordinal)
             .ThenBy(result => result.Value, StringComparer.Ordinal)
             .ToArray();
 
         return new BarcodeProofreadResponse(barcodes.Length > 0, barcodes);
+    }
+
+    private static DetectedBarcode? CreateDetectedBarcode(Result result, int imageWidth, int imageHeight)
+    {
+        if (result.Text.Length > MaximumBarcodeValueCharacters)
+            return null;
+        return new DetectedBarcode(
+            result.BarcodeFormat.ToString(),
+            result.Text,
+            GetLocation(result.ResultPoints, imageWidth, imageHeight));
     }
 
     private static BarcodeImageLocation? GetLocation(ResultPoint[]? points, int imageWidth, int imageHeight)
@@ -80,7 +102,11 @@ public static class BarcodeProofreader
         var ys = finitePoints.Select(point => Math.Clamp((double)point.Y, 0, imageHeight)).ToArray();
         var left = xs.Min();
         var top = ys.Min();
-        return new BarcodeImageLocation(left, top, xs.Max() - left, ys.Max() - top, imageWidth, imageHeight);
+        var width = xs.Max() - left;
+        var height = ys.Max() - top;
+        if (width <= 0 || height <= 0)
+            return null;
+        return new BarcodeImageLocation(left, top, width, height, imageWidth, imageHeight);
     }
 
     private static byte[] DecodeImageBytes(string imageBase64)
