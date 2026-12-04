@@ -115,4 +115,16 @@ public sealed class PrinterServiceBoundaryTests
         }
     }
 
+    private static PrinterService CreateService(int port)
+    {
+        var settings = new Dictionary<string, string?>
+        {
+            ["PrinterProfiles:Test:Host"] = "127.0.0.1",
+            ["PrinterProfiles:Test:Port"] = port.ToString()
+        };
+        return new PrinterService(
+            new ConfigurationBuilder().AddInMemoryCollection(settings).Build(),
+            new PrinterProfileStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))));
+    }
+
 }
