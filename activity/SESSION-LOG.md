@@ -1753,3 +1753,9 @@
 - Production implementation commit: `af7f28406f56e929d4975f64e4e21e2a515e8d06`. Template path revalidation and version-permission test commit: `c143a8bbd854b69344c8b881071e682b7fa359ff`. Database/printer temporary-cleanup test commits: `3b656d822cb94a4d5405a6e7cd040aa0a2643141`, `7781e4693aff5adbdbd6e73bd079cb6699e734a7`. Security/roadmap/decision commit: `4a172237a6729c20a94c1a6be7949782dc9e56e2`.
 - Build availability check: `dotnet --info` returned `bash: dotnet: command not found`, exit 127. Restore, build and xUnit tests could not run; no passing result is claimed.
 - Readback of changed code, tests and docs plus final tree verification is the next step. No workflows are added. The application remains localhost-only.
+
+
+- Final GitHub readback completed from `main` for the shared writer, all three stores, all three store regression suites, roadmap, security guide, decisions, session log and status. Assertions confirmed exclusive creation, private Unix mode at creation, no sharing, write-through, async/durable flush, use by all three stores, destination revalidation, template/version permissions and temp-file cleanup coverage. The roadmap contains exactly ten completed persistence safeguards.
+- Readback sizes: PrivateFileWriter 1,054; DatabaseProfileStore 17,603; PrinterProfileStore 10,167; TemplateDefinitionStore 17,393; TemplateDefinitionStoreTests 16,427; PrinterProfileStoreTests 12,356; DatabaseProfileStoreTests 16,817; ROADMAP 20,819; SECURITY 8,418; DECISIONS 7,971 characters. All source/test files remain below 25 KB; changed source files remain below 20 KB.
+- Recursive `main` tree readback: 139 tracked files, zero workflow paths, zero source/test files above 25 KB, and no truncation. The new `PrivateFileWriter.cs` is present.
+- Final build check: `dotnet --info` unavailable (exit 127). No restore, build or xUnit test was run; regression tests are committed but unexecuted. No pass is claimed.
