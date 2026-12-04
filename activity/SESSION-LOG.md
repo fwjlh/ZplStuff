@@ -1486,3 +1486,17 @@
 
 
 - Follow-up review recalculated the multi-pair fixture output: the A→B and X→Z mappings transform AXYZ to BZYZ. Corrected the regression expectation before final verification. Test-only commit: 64e672dbb973bb7e2389a3e08c7cef0c5e7d6f69.
+
+
+## 2026-12-04 — Barcode proof-reading image and payload hardening
+
+- Re-read _lookatMe.md, activity/STATUS.md, activity/SESSION-LOG.md, activity/DECISIONS.md and docs/ROADMAP.md before making changes. Scope remained fwjlh/ZplStuff on main only.
+- Reviewed the current barcode scanner, comparator, proof-read endpoint and regression suites. Chose six source-backed hardening improvements that can be implemented without physical printer evidence.
+- The scanner now rejects Base64 whitespace before allocation/decoding, accepts only PNG/JPEG, caps each image axis at 12,000 pixels in addition to the 12-million-pixel area ceiling, and checks decoded bitmap dimensions against codec metadata.
+- Whitespace-only barcode values are retained through scanner filtering, comparator validation and detection indexing; previously they were incorrectly treated as absent even though spaces can be valid barcode payload data.
+- Barcode overlay bounds are now calculated in one pass without temporary LINQ arrays.
+- Added regression tests for whitespace Base64 rejection, unsupported BMP format, overlong single-axis images and whitespace-only barcode matching. Existing PNG/JPEG scan and overlay geometry tests remain in place.
+- Implementation/roadmap commit: a0321899401399001ba1592ae1da86db45cb0136. Comparator/BMP-fixture correction commit: e0a90966eeaeef4bdf51afb8cee5caa8f838e497.
+- Read back implementation, comparator, tests and roadmap from main. Changed source/test files remain below 10 KB and therefore below the 25 KB hard limit.
+- No .NET build or test command was run: this GitHub-only execution environment does not expose a .NET 10 execution host. Tests are authored but unexecuted; no pass is claimed.
+- Next: work on evidence-independent production hardening while keeping full .NET verification, printer-originated fixtures, hosted authentication, USB/spooler adapters and cross-platform publish validation as explicit release gates.

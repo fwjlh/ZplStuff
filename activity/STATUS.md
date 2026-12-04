@@ -2,9 +2,9 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `3dacd87531450a86e459dce83d1c0309bce056ef`
-Latest regression-test commit: `3dacd87531450a86e459dce83d1c0309bce056ef`
-Latest roadmap commit: `c9d168fa0cf67141a37d583358fc73bd2ec2ff36`
+Latest implementation commit: `a0321899401399001ba1592ae1da86db45cb0136`
+Latest regression-test commit: `e0a90966eeaeef4bdf51afb8cee5caa8f838e497`
+Latest roadmap commit: `a0321899401399001ba1592ae1da86db45cb0136`
 Latest session-log commit: `c9d168fa0cf67141a37d583358fc73bd2ec2ff36`
 
 ## Active repository
@@ -448,3 +448,22 @@ Added regressions for oversized barcode-analysis input, oversized encoded scanne
 
 
 - Follow-up test review corrected the multiple-pair expected value to reflect both declared mappings (A→B and X→Z); the regression now expects BZYZ for AXYZ. Test-only correction commit: 64e672dbb973bb7e2389a3e08c7cef0c5e7d6f69.
+
+## 2026-12-04 — Barcode proof-reading image and payload hardening
+
+Six production safeguards were implemented in the barcode proof-reading path:
+
+1. Reject Base64 whitespace before decoding. Convert.FromBase64String silently tolerates whitespace; browser-generated Base64 is canonical, so accepting alternate forms adds ambiguity without a supported use case.
+2. Restrict scanner input to PNG and JPEG, the formats emitted by local preview, JPEG export and Labelary. Unsupported image types are rejected before bitmap allocation.
+3. Enforce a 12,000-pixel maximum on each image axis as well as the existing 12-million-pixel area cap, preventing pathological thin/tall or wide images from bypassing a total-area-only limit.
+4. Preserve whitespace-only barcode payloads. ZXing results and comparator keys now treat only empty strings as absent; spaces are valid data and must not be silently discarded.
+5. Verify decoded bitmap dimensions against the codec's declared image dimensions before scanning.
+6. Calculate decoded overlay bounds in one pass, avoiding temporary finite-point, X-coordinate and Y-coordinate arrays.
+
+Regression tests added for Base64 whitespace, unsupported BMP input, a single-axis oversized image and whitespace-only barcode comparison. Existing PNG/JPEG render-and-scan and geometry-bound tests continue to exercise supported paths.
+
+Implementation/roadmap commit: a0321899401399001ba1592ae1da86db45cb0136.
+Follow-up comparator and stable BMP fixture correction: e0a90966eeaeef4bdf51afb8cee5caa8f838e497.
+Source/test sizes: BarcodeProofreader.cs 6,791 chars; BarcodeProofreadComparator.cs 7,146; BarcodeProofreaderTests.cs 6,048; BarcodeProofreadComparatorTests.cs 9,719. All are below 25 KB.
+
+No build or tests were run in this GitHub-only execution environment; no .NET 10 execution host is exposed here. The regression tests are committed but unexecuted. The Windows development-box big-bang verification remains the correct next test gate.
