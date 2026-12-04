@@ -1925,3 +1925,15 @@
 - .NET 10 SDK remains unavailable; no restore, build or xUnit test execution is claimed. New tests are committed but unexecuted.
 - Limitation: SQL Server synchronous field reads and SQLite synchronous value materialisation cannot be interrupted mid-call; cancellation is checked immediately before/after. Database provider async open/read/execute calls receive the cancellation token.
 - Next: complete readback and status pointers; then continue with the remaining release gates without treating missing SDK, physical printer captures, authoritative mapping sources or target deployment hosts as completed work.
+
+
+## Final readback — cancellable SQL and database processing
+
+- Re-fetched `ReadOnlySqlValidator.cs`, `DatabaseQueryService.cs`, both changed regression suites, `docs/DATABASES.md`, `docs/ROADMAP.md`, the extracted `docs/ROADMAP-HARDENING.md` and activity records from `main`.
+- Verified cancellation checks across SQL tokenization, line/block comments, quoted strings/identifiers, bracket identifiers, long identifiers, trailing-statement inspection, forbidden-token validation, parameter preflight/binding, database row/column traversal and provider-specific value reads.
+- Verified SQL Server `GetChars`/`GetBytes` and SQLite `GetValue` calls are bracketed by cancellation checks; async connection/reader/command calls receive the request token.
+- Verified three pre-cancelled regression tests are committed: SQL validation, query execution and database connection test.
+- Split completed cancellation checklists into `docs/ROADMAP-HARDENING.md` to keep `docs/ROADMAP.md` within the 25 KB file-size discipline. Roadmap readback: 24,983 characters; hardening history: 3,914 characters.
+- Recursive main tree: 166 entries, complete/not truncated, no `.github/workflows/` paths and no `src/` or `tests/` file above 25 KB.
+- SQL/database implementation commit: `e4db1848f3a4c6b626d6a45a145d1b0b1b3a7137`; regression commit: `9f13595bc1488df196e289859bccab7521de90c2`; documentation/roadmap split commit: `bb845c9f858d97f7d20cdced1b616e68178c2936`.
+- .NET 10 SDK remains unavailable (`dotnet --info` exit 127). Restore/build/xUnit tests remain unexecuted; no pass is claimed.
