@@ -24,6 +24,8 @@ public static class ZplTemplateBatchRenderer
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(rows);
 
+        if (rows.Count == 0)
+            throw new ArgumentException("A batch must contain at least one data row.", nameof(rows));
         if (rows.Count > MaximumRows)
             throw new ArgumentException("A maximum of 500 batch rows is supported.", nameof(rows));
 
@@ -32,7 +34,9 @@ public static class ZplTemplateBatchRenderer
 
         for (var index = 0; index < rows.Count; index++)
         {
-            var result = ZplTemplateRenderer.Render(template, rows[index]);
+            var row = rows[index]
+                ?? throw new ArgumentException($"Batch row {index + 1} is null.", nameof(rows));
+            var result = ZplTemplateRenderer.Render(template, row);
             var separatorLength = output.Length == 0 ? 0 : Environment.NewLine.Length;
             if (output.Length + separatorLength + result.Zpl.Length > MaximumOutputCharacters)
                 throw new ArgumentException("The generated batch exceeds the 5 MB output limit.", nameof(rows));
