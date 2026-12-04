@@ -408,6 +408,13 @@ public sealed class TemplateDefinitionStoreTests
                 File.GetUnixFileMode(templatesDirectory));
             Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite,
                 File.GetUnixFileMode(definitionPath));
+            var versionDirectory = Path.Combine(templatesDirectory, saved.Id, "Versions");
+            var versionPath = Path.Combine(versionDirectory, "0001.json");
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
+                File.GetUnixFileMode(versionDirectory));
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite,
+                File.GetUnixFileMode(versionPath));
+            Assert.Empty(Directory.EnumerateFiles(templatesDirectory, "*.tmp", SearchOption.AllDirectories));
         }
         finally
         {

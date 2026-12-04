@@ -305,6 +305,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
             EnsureNoReparsePoints(dataDirectory, temporaryPath);
             var json = JsonSerializer.SerializeToUtf8Bytes(definition, JsonOptions);
             await PrivateFileWriter.WriteNewAsync(temporaryPath, json, cancellationToken);
+            EnsureNoReparsePoints(dataDirectory, path);
             File.Move(temporaryPath, path, true);
         }
         finally
