@@ -3,6 +3,7 @@ import path from "node:path";
 
 const packageIdPattern = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 const packageVersionPattern = /^\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?(?:\+[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$/;
+const maximumPackageVersionLength = 240;
 const maximumPackageEntries = 50_000;
 const maximumDirectoryDepth = 64;
 const maximumLicenceFileBytes = 5n * 1024n * 1024n;
@@ -12,7 +13,10 @@ export function resolveNuGetPackageDirectory(packagesRoot, packageId, version) {
     if (typeof packageId !== "string" || !packageIdPattern.test(packageId)) {
         throw new Error("Package ID contains invalid path characters or exceeds the NuGet ID limit.");
     }
-    if (typeof version !== "string" || !packageVersionPattern.test(version)) {
+    if (typeof version !== "string" || version.length > maximumPackageVersionLength) {
+        throw new Error("Package version exceeds the 240-character path-segment limit.");
+    }
+    if (!packageVersionPattern.test(version)) {
         throw new Error("Package version is not a safe normalized NuGet version.");
     }
 

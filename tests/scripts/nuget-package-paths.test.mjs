@@ -31,6 +31,16 @@ test("package versions cannot introduce path segments", () => {
     }
 });
 
+
+test("package versions above the filesystem segment limit are rejected before path resolution", () => {
+    const root = path.join(os.tmpdir(), "zpl-nuget-cache");
+    const oversizedVersion = "1".repeat(241) + ".2.3";
+    assert.throws(
+        () => resolveNuGetPackageDirectory(root, "Safe.Package", oversizedVersion),
+        /240-character path-segment limit/
+    );
+});
+
 test("package cache symlink components are rejected", t => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-nuget-link-"));
     const outside = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-nuget-outside-"));
