@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `b4fe28493baa5a9ed77251ae2de3a53e8aa44c46`
-Latest regression-test commit: `b4fe28493baa5a9ed77251ae2de3a53e8aa44c46`
-Latest roadmap commit: `9be110c961a1190e8e8a770eb66952f9c5598883`
-Latest session-log commit: `9be110c961a1190e8e8a770eb66952f9c5598883`
+Latest implementation commit: `7febd18ec304a400744ea8181295dcb1bba933e7`
+Latest regression-test commit: `7febd18ec304a400744ea8181295dcb1bba933e7`
+Latest roadmap commit: `cbb65872a2121983c81913cc9297da168c1a4695`
+Latest session-log commit: `cbb65872a2121983c81913cc9297da168c1a4695`
 
 ## Active repository
 
@@ -810,3 +810,11 @@ These ten remain open; this batch completed independent local-storage hardening 
 - Implementation/regression commit: b4fe28493baa5a9ed77251ae2de3a53e8aa44c46. Documentation, roadmap, decisions and session-log commit: 9be110c961a1190e8e8a770eb66952f9c5598883.
 - Verification: GitHub source/test readback completed. dotnet --info failed with exit 127 because dotnet is not installed; restore, build and xUnit tests were not run. No pass is claimed.
 - Limitation: ExcelDataReader performs synchronous reads that cannot be interrupted mid-call; cancellation is checked immediately before and after each call. The XLSX archive validation loop itself checks between bounded decompression reads.
+
+
+## Latest production hardening — cancellable Excel import and safe test printing
+
+- Cancellable XLS/XLSX import: request-aborted tokens now flow through signature validation, ZIP metadata, bounded expansion, reader setup and worksheet traversal. Cancellation is propagated rather than translated into malformed-workbook errors. Regression tests cover pre-cancelled and mid-archive cancellation. Implementation/test commit: b4fe28493baa5a9ed77251ae2de3a53e8aa44c46; documentation/roadmap commit: 9be110c961a1190e8e8a770eb66952f9c5598883.
+- Safe test printing: parsed control-prefix commands and 22 printer-control/persistent-storage command codes are rejected before a printer TCP connection is opened. Custom command-prefix labels remain supported; command-looking text inside ^FD data remains payload. Added 22 command regression cases and a field-payload regression. Implementation/test commit: 7febd18ec304a400744ea8181295dcb1bba933e7; documentation/roadmap/decision/session-log commit: cbb65872a2121983c81913cc9297da168c1a4695.
+- These are production safeguards, not printer certification. Hardware-originated fixtures, physical print quality, USB/spooler adapters, authentication/authorization, cross-platform publishing and the full .NET 10 big-bang verification remain outstanding.
+- Current execution environment has no .NET SDK (dotnet --info exit 127). Builds and xUnit tests were not run; no pass is claimed.
