@@ -1295,3 +1295,19 @@
 - Implementation commit: `d5e45a285104740fe9c2a80d0ea52461818b5da2`.
 - No .NET 10 SDK is installed in this environment; build and tests remain unrun.
 - Next: resolve outstanding hardware and platform dependencies where available, and complete the .NET 10 big-bang verification on the development machine.
+
+
+## 2026-12-04 — printer profile and SGD protocol hardening
+
+- Read `_lookatMe.md`, current status, latest session log and decisions before editing; all work remained in `fwjlh/ZplStuff` on `main`.
+- Added a shared printer-host validator used by both saved profiles and environment configuration. It rejects URI components, whitespace, malformed DNS labels, labels over 63 characters, encoded DNS names over 253 characters and malformed IDN input; it accepts valid IDNs, fully-qualified names with a trailing dot, IPv4 and IPv6 literals.
+- Applied the same host validation to environment-configured profiles, preventing configuration-only profiles from bypassing saved-profile validation.
+- Changed configured printer ports to unsigned invariant decimal parsing; signed or culture-dependent representations are not accepted.
+- Bounded configured profiles to 50 valid entries and grouped duplicate names case-insensitively instead of allowing a dictionary construction exception.
+- Hardened Zebra product-name parsing: the response must end with LF within the 512-byte cap; truncated/unterminated responses and non-ASCII control/binary bytes are rejected as unexpected rather than being treated as valid identity.
+- Added regression cases for malformed DNS labels, overlong labels, valid IDN/trailing-dot/IP hosts, invalid configured URI hosts and signed ports, the 50-profile cap, unterminated SGD responses and binary response bytes.
+- Split new boundary cases into `PrinterServiceBoundaryTests.cs` so the existing printer service test file remains close to but below the 20 KB preferred size; no source/test file exceeds 25 KB.
+- Implementation commits: `a9cabe75296e0eb06a61e281003020fadb2bfddf`, `b55ca2823e1f4c2eb2f3b75cb23c9d71162a13b9`, `4e1389b29caed7e8129690ff43fa97d8a66eee58`, `0339917c3e9f5d12826fa545406ac4c4b9d6710a`, `a5b5aada0742818fd9b129e6c61bfa3fd0b45c8a`, `007f31455c6665cbb455d8b860ec3bbb86cbcacc`, `1aa801b985cea79e1f0237293980b0cf4597ff55`, `eb58ccaa2966b89fb120ade6774c25ef1d38f776`.
+- Regression-test commits: `f10d5f1ca2c7a7f98d5777b33b593a7936cf5704`, `e22b7f1dc3201b7574b909302f0a9624351d1c2e`, `9b56053c1a0541730f36fc845e0d7a3b66497aaf`, `255b1caa2f077538a572103bed8fec3106ffd7cf`, `c789a76592c801b4e878adc59d2a35218c263133`, `4972df77e4d95cc751b953125f49c0c543b7f730`, `bc7d9a483b71a88171493ac4f6d04591c5ddad00`.
+- No .NET 10 SDK is available here. Restore, build and xUnit tests were not run; no pass is claimed.
+- Next: complete remaining protocol hardening for Zebra inspection response framing, then tackle source-backed ZPL compatibility and printer fixture work. Real printer captures and physical print validation still require hardware; hosted use still requires authentication/authorization, HTTPS and deployment hardening.
