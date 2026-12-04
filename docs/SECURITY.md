@@ -46,3 +46,11 @@ Environment-provided connection strings are outside the encrypted vault. Supply 
 ## Request and resource limits
 
 The application applies limits to uploaded workbooks, ZPL source, rendered image size, database result rows/columns, template batches, printer send time and Labelary response size. These limits reduce accidental resource exhaustion but are not a substitute for network isolation and operating-system controls.
+
+## Browser response protections
+
+- Every response receives a restrictive Content Security Policy: scripts and connections are same-origin; objects are disabled; base URLs, form actions and frame ancestors are restricted. Inline style attributes remain allowed because the current interface applies measured preview/overlay styles dynamically; inline scripts remain disallowed.
+- Responses include MIME sniffing protection, clickjacking protection, a no-referrer policy, a restrictive browser Permissions Policy, same-origin opener/resource policies and the legacy cross-domain policy denial.
+- HSTS is emitted only when the incoming request is HTTPS. The application does not silently upgrade its documented local HTTP launch.
+- All `/api` responses are marked `no-store` with legacy no-cache headers because query results, profile metadata and generated label data can be sensitive. Static assets retain normal browser caching behaviour.
+- These headers strengthen browser handling but do not add user authentication, per-user authorization or a safe network-hosting boundary.
