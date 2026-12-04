@@ -1400,3 +1400,20 @@
 - Roadmap commit: 74c08c1eecf1483a66bf9371cdb497a724125b4b; status commit: a133374c0c5062950e2bacf5c118f580bc9af316.
 - Verification: changed source and test files were read back from main. dotnet --info returned bash: dotnet: command not found (exit 127); no restore, build or xUnit tests could run. Node 22.16.0 and npm 10.9.0 are available, but the browser verifier was not run because this batch changes C# only. No test pass is claimed.
 - Next: continue with implementable work that does not invent hardware or authoritative mapping evidence. Genuine printer fixtures, Zebra custom/Asian mappings, Windows USB/spooler support, hosted authentication/HTTPS and the full .NET 10 verification remain release blockers.
+
+## 2026-12-04 — Barcode proof-reading resource and input boundaries
+
+- Re-read _lookatMe.md in full, activity/STATUS.md, the latest session log, activity/DECISIONS.md and docs/ROADMAP.md before work. Repository scope remained fwjlh/ZplStuff/main only.
+- Selected ten production hardening items from the barcode proof-reading pipeline; hardware-originated fixtures, authoritative Zebra mappings, USB/spooler and hosted authentication remain evidence/platform/security-dependent and were not fabricated.
+- Barcode scanner now rejects animated/multi-frame images rather than silently inspecting only one frame.
+- Bounded decoded detections to 2,000 and individual decoded values to 4,096 characters; oversized values fail explicitly rather than disappearing from the report.
+- Barcode detections are ordered by image Y/X with stable format/value tie-breakers. Degenerate or invalid decoder point geometry is omitted rather than generating zero-area overlays.
+- Comparator now caps both expected and detected entries at 2,000, rejects null records and malformed detected values, and classifies missing static command/value expectations as inconclusive.
+- Replaced repeated linear FindIndex/RemoveAt matching with a format/value dictionary of queues and a matched-index bitmap. Duplicate physical barcode occurrences remain one-to-one, while matching work is linear in expected plus detected count.
+- Proof-read endpoint rejects negative label indexes and ZPL above 1 MB before image Base64 decoding, avoiding expensive image work for invalid requests.
+- Added nine regression tests: comparison caps for expected/detected input, null entries, missing format, missing static command, and endpoint early rejection for negative page and oversized ZPL. Existing duplicate-value tests continue to cover one-to-one occurrence matching; tests remain unexecuted in this environment.
+- Implementation commits: 4d584e2daf55530684ca88202806ed1cba4dbdc7, 5690b79370a802ef26baf4fe5f87857f2cee9cdd, 695ab5d7d659a800ba1c6ee58142709c078f41cf, d0554e383079d0a86c4403d2b682ca00efd9d16a, 503c9ff0f55b1c94154bc37c17e4e008e183d0e5.
+- Regression-test commits: b8bbf70de476a4ea79705c8feb30ec6fd4c77020, f344729e381033855b1babba456c301a76a65641, 618df4d3487030459eb4a10f9f64d81536627d4b.
+- Roadmap commit: 566cd5ac6cd0430a7fe21526ee094fe77f8fe194.
+- Verification: changed implementation and test files were read back from main; source/test files remain below 20 KB. `dotnet --info` returned `bash: dotnet: command not found` (exit 127), so no restore, build or xUnit tests could run. No test pass is claimed.
+- Next: continue with implementable production hardening. The full .NET 10 verification, physical-printer fixtures, authoritative ^CI remapping/Asian tables, Windows USB/spooler, hosted authentication/HTTPS, and cross-platform published-output/physical print validation remain release blockers.
