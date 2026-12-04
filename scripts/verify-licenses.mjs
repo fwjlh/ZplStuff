@@ -3,10 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findRedistributableLicenceFiles, readRegularFile, resolveNuGetPackageDirectory } from "./nuget-package-paths.mjs";
+import { isApprovedSpdxExpression } from "./spdx-license-expression.mjs";
 
 const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const packagesRoot = process.env.NUGET_PACKAGES ?? path.join(os.homedir(), ".nuget", "packages");
-const allowed = new Set(["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", "CC0-1.0", "Unlicense", "Zlib"]);
 const failures = [];
 const packages = new Map();
 const direct = new Set();
@@ -132,10 +132,11 @@ for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeC
     continue;
   }
   const expression = match[1].trim().replaceAll("&amp;", "&");
-  const ids = expression.match(/[A-Za-z0-9.+-]+/g) ?? [];
-  const unknown = ids.filter(token => !["AND", "OR", "WITH"].includes(token) && !allowed.has(token));
-  if (unknown.length) failures.push(`${id} ${version}: non-approved licence expression '${expression}'.`);
-  else console.log(`PASS ${id} ${version} [${expression}]`);
+  if (!isApprovedSpdxExpression(expression)) {
+    failures.push(`${id} ${version}: malformed or non-approved SPDX licence expression '${expression}'.`);
+  } else {
+    console.log(`PASS ${id} ${version} [${expression}]`);
+  }
 }
 
 if (failures.length) {

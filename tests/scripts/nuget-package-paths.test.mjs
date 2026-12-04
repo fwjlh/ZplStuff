@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { isApprovedSpdxExpression } from "../../scripts/spdx-license-expression.mjs";
 import { fileURLToPath } from "node:url";
 import {
     findRedistributableLicenceFiles,
@@ -290,4 +291,33 @@ test("package cache ancestors are checked for symbolic links", t => {
         () => resolveNuGetPackageDirectory(path.join(linkedParent, "packages"), "Safe.Package", "1.2.3"),
         /real directories/
     );
+});
+
+test("SPDX licence expressions accept only approved identifiers and valid operator grammar", () => {
+    for (const expression of [
+        "MIT",
+        "Apache-2.0 AND MIT",
+        "(MIT OR Apache-2.0) AND BSD-3-Clause",
+        "MIT OR (Apache-2.0 AND BSD-2-Clause)"
+    ]) {
+        assert.equal(isApprovedSpdxExpression(expression), true, expression);
+    }
+
+    for (const expression of [
+        "",
+        "MIT OR",
+        "MIT Apache-2.0",
+        "MIT || Apache-2.0",
+        "(MIT",
+        "MIT)",
+        "MIT OR OR Apache-2.0",
+        "MIT or Apache-2.0",
+        "MIT WITH Classpath-exception-2.0",
+        "GPL-3.0-only",
+        "MIT; Apache-2.0",
+        "(".repeat(17) + "MIT" + ")".repeat(17),
+        "M".repeat(513)
+    ]) {
+        assert.equal(isApprovedSpdxExpression(expression), false, expression);
+    }
 });
