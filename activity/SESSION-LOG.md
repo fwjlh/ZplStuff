@@ -1731,3 +1731,25 @@
 - GitHub readback verification fetched the production limiter, rate-limit tests, roadmap, security guidance, decisions, session log and status from `main`. Assertions confirmed the dedicated proof-read budget, both template route classifications, all four threshold/sharing/isolation test cases and documentation/activity markers. Readback sizes: limiter 4,615 characters; rate-limit tests 8,729; roadmap 19,658; security guide 7,940; decisions 7,529. All remain below the 25 KB hard limit; source remains below the preferred 20 KB target.
 - Recursive tree readback: 138 tracked files, zero `.github/workflows/` entries, and no source/test file above 25 KB. Tree is not truncated.
 - Final environment check remains: .NET SDK unavailable (`dotnet --info` exit 127); Node.js v22.16.0 present. C# restore/build/xUnit were not run. No test pass is claimed.
+
+
+## 2026-12-04 — Exclusive private atomic writes for local stores
+
+- Re-read `_lookatMe.md` in full, current status, the complete session log, roadmap and decisions before work. Scope remained `fwjlh/ZplStuff` only, on `main`.
+- Reviewed the five unchecked roadmap gates and the ten-item release list. .NET restore/build/tests/coverage, printer-originated fixtures, authoritative Asian mapping data, Windows USB/spooler, hosted auth/HTTPS and cross-platform publishing remain gated by SDK, hardware, source-data or deployment access. Continued with independently actionable local persistence hardening rather than claiming those gates complete.
+- Identified a hostile-local-path weakness shared by the database vault, printer profile store and template store: their random temporary files were created using `File.WriteAllTextAsync` (Create/overwrite semantics), and Unix permissions were applied only after content had been written. An attacker who could predict or race a temporary path could attempt to redirect a write through a pre-existing link.
+- Added `PrivateFileWriter` and migrated all three stores to it. The helper provides ten safeguards:
+  1. `FileMode.CreateNew` exclusively creates a new temporary file and refuses a pre-existing path.
+  2. Owner-read/write Unix mode is applied by the operating system during file creation.
+  3. `FileShare.None` denies concurrent access while the temporary file is populated.
+  4. Writes use asynchronous I/O with a fixed 8 KB buffer.
+  5. `FileOptions.WriteThrough` requests write-through behaviour.
+  6. The full payload is written before the helper returns.
+  7. `FlushAsync` completes the asynchronous flush before replacement.
+  8. `Flush(flushToDisk: true)` requests a durable file flush before replacement.
+  9. Existing destination paths are revalidated before replacement in the database and printer stores; template destinations and temporary paths are revalidated too.
+  10. Existing caller cleanup removes temporary files after success, cancellation or write failure; template directories, ID directories, version directories and JSON files are owner-only on Unix.
+- Added/extended regression coverage: template definition and version directory/file permissions; temporary-file cleanup after database, printer and template writes. Existing database/printer store tests continue to exercise their write/read/encryption/profile flows.
+- Production implementation commit: `af7f28406f56e929d4975f64e4e21e2a515e8d06`. Template path revalidation and version-permission test commit: `c143a8bbd854b69344c8b881071e682b7fa359ff`. Database/printer temporary-cleanup test commits: `3b656d822cb94a4d5405a6e7cd040aa0a2643141`, `7781e4693aff5adbdbd6e73bd079cb6699e734a7`. Security/roadmap/decision commit: `4a172237a6729c20a94c1a6be7949782dc9e56e2`.
+- Build availability check: `dotnet --info` returned `bash: dotnet: command not found`, exit 127. Restore, build and xUnit tests could not run; no passing result is claimed.
+- Readback of changed code, tests and docs plus final tree verification is the next step. No workflows are added. The application remains localhost-only.
