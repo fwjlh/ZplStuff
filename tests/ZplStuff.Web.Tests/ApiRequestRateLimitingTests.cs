@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -89,6 +90,73 @@ public sealed class ApiRequestRateLimitingTests
 
         for (var index = 0; index < 130; index++)
             Assert.Equal(StatusCodes.Status200OK, (int)(await client.GetAsync("/app.js")).StatusCode);
+    }
+
+
+    [Fact]
+    public async Task PrinterDiscoveryProbes_AreLimitedToTenRequestsPerMinute()
+    {
+        using var host = await CreateHostAsync();
+        var client = host.GetTestClient();
+
+        for (var index = 0; index < 10; index++)
+            Assert.Equal(StatusCodes.Status200OK, (int)(await client.GetAsync("/api/printers/inspect-zebra")).StatusCode);
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests, (int)(await client.GetAsync("/api/printers/inspect-zebra")).StatusCode);
+    }
+
+    [Fact]
+    public async Task DatabaseConnectionTests_AreLimitedToFiveRequestsPerMinute()
+    {
+        using var host = await CreateHostAsync();
+        var client = host.GetTestClient();
+
+        for (var index = 0; index < 5; index++)
+            Assert.Equal(StatusCodes.Status200OK, (int)(await client.GetAsync("/api/data/profiles/test")).StatusCode);
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests, (int)(await client.GetAsync("/api/data/profiles/test")).StatusCode);
+    }
+
+    [Fact]
+    public async Task ProfileMutations_AreLimitedToTwentyRequestsPerMinute()
+    {
+        using var host = await CreateHostAsync();
+        var client = host.GetTestClient();
+
+        for (var index = 0; index < 20; index++)
+            Assert.Equal(StatusCodes.Status200OK, (int)(await client.GetAsync("/api/printers/profiles")).StatusCode);
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests, (int)(await client.GetAsync("/api/printers/profiles")).StatusCode);
+    }
+
+    [Fact]
+    public async Task TemplateOperations_AreLimitedToThirtyRequestsPerMinute()
+    {
+        using var host = await CreateHostAsync();
+        var client = host.GetTestClient();
+
+        for (var index = 0; index < 30; index++)
+            Assert.Equal(StatusCodes.Status200OK, (int)(await client.GetAsync("/api/templates")).StatusCode);
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests, (int)(await client.GetAsync("/api/templates")).StatusCode);
+    }
+
+    [Fact]
+    public void ClientIdentity_UsesOneOfTwoHundredFiftySixBoundedBuckets()
+    {
+        var key = ApiRequestRateLimiting.GetClientKey(IPAddress.Parse("203.0.113.7"));
+
+        Assert.StartsWith("bucket-", key);
+        Assert.InRange(int.Parse(key["bucket-".Length..]), 0, 255);
+    }
+
+    [Fact]
+    public void ClientIdentity_NormalizesIpv4MappedIpv6()
+    {
+        var ipv4 = ApiRequestRateLimiting.GetClientKey(IPAddress.Parse("203.0.113.7"));
+        var mapped = ApiRequestRateLimiting.GetClientKey(IPAddress.Parse("::ffff:203.0.113.7"));
+
+        Assert.Equal(ipv4, mapped);
     }
 
     private static async Task<IHost> CreateHostAsync()
