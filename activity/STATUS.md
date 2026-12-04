@@ -5,7 +5,7 @@ Updated: 2026-12-04
 Latest implementation commit: `0a3cb14ce1fb5eb05193e3fb8933382658604b9a`
 Latest regression-test commit: `0a3cb14ce1fb5eb05193e3fb8933382658604b9a`
 Latest roadmap commit: `d8ce378748af7362519825c39ea73264c0f23f62`
-Latest session-log commit: `31b6b2ae336322d20c36797a895b3a289ad2b4b7`
+Latest session-log commit: `6d80f1b4fd6e94a8641caa4d251cff212f991133`
 
 ## Active repository
 
@@ -572,7 +572,7 @@ Loopback middleware additionally requires exact same-origin Origin proof for POS
 
 Implementation/test commits: `e6d4e422ad3c5058f96ee8bc43dd74bc9389bc64`, `99f855d1650943d2337d41cccffe3e05d6a974a9`, `32f3459845ca72c7c4a8d211c20be3ca40817bc4`, `542eca60fc5b76951f893ceab4a4aa71caddb051`, `0a3cb14ce1fb5eb05193e3fb8933382658604b9a`. Documentation/roadmap/decision commit: `d8ce378748af7362519825c39ea73264c0f23f62`. Session log commit: `31b6b2ae336322d20c36797a895b3a289ad2b4b7`.
 
-The .NET SDK is unavailable (`dotnet --info`: exit 127, command not found). Restore, build and xUnit tests were not run; no passing result is claimed. Readback verification remains required. No workflows were added. The app remains localhost-only and the SQL guard remains defence in depth.
+The .NET SDK is unavailable (`dotnet --info`: exit 127, command not found). Restore, build and xUnit tests were not run; no passing result is claimed. Readback verification completed from `main`: all changed source, tests, docs, roadmap, decisions, status and session-log files were fetched again; expected changes were present. Changed source/test files remain below 25 KB. No workflows were added. The app remains localhost-only and the SQL guard remains defence in depth.
 
 ## Next ten unfinished release work items
 
