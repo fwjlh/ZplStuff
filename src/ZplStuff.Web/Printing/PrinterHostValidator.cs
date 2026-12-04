@@ -13,7 +13,7 @@ internal static class PrinterHostValidator
         if (System.Net.IPAddress.TryParse(host, out _))
             return true;
 
-        var dnsName = host.EndsWith('.', StringComparison.Ordinal) ? host[..^1] : host;
+        var dnsName = host.EndsWith(".", StringComparison.Ordinal) ? host[..^1] : host;
         if (dnsName.Length is 0 or > 253)
             return false;
 
