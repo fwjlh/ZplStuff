@@ -6,6 +6,18 @@ if (-not (Test-Path $application)) {
     throw "ZplStuff.Web.exe was not found beside this launcher. Run publish.ps1 first."
 }
 
+$portProbe = [System.Net.Sockets.TcpClient]::new()
+try {
+    $portProbe.Connect("127.0.0.1", 5080)
+    throw "Port 5080 is already in use. Stop the existing service before starting another ZplStuff instance."
+}
+catch [System.Net.Sockets.SocketException] {
+    # A refused connection confirms that the local port is available.
+}
+finally {
+    $portProbe.Dispose()
+}
+
 $previousUrls = $env:ASPNETCORE_URLS
 $env:ASPNETCORE_URLS = $baseAddress
 $process = $null
@@ -20,8 +32,8 @@ try {
         }
 
         try {
-            $response = Invoke-WebRequest -Uri "$baseAddress/health" -TimeoutSec 1 -UseBasicParsing
-            if ($response.StatusCode -eq 200) {
+            $response = Invoke-RestMethod -Uri "$baseAddress/health" -TimeoutSec 1
+            if ($response.application -eq "ZplStuff" -and $response.status -eq "ok") {
                 $ready = $true
                 break
             }
