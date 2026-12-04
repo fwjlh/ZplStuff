@@ -1,6 +1,7 @@
 using System.Net.Sockets;
 using System.Text;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using ZplStuff.Core;
 
@@ -11,6 +12,7 @@ public sealed partial class PrinterService(
     PrinterProfileStore profileStore)
 {
     private const int MaximumZplCharacters = 1_000_000;
+    private const int MaximumConfiguredProfiles = 50;
     private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ConnectionTestTimeout = TimeSpan.FromSeconds(3);
     private const int MaximumIdentityResponseBytes = 512;
@@ -21,10 +23,12 @@ public sealed partial class PrinterService(
     public async Task<IReadOnlyList<PrinterProfile>> GetProfilesAsync(CancellationToken cancellationToken)
     {
         var profiles = configuration.GetSection("PrinterProfiles").GetChildren()
+            .Take(MaximumConfiguredProfiles)
             .Select(section => TryGetConfiguredProfile(section.Key))
             .Where(profile => profile is not null)
             .Select(profile => profile!)
-            .ToDictionary(profile => profile.Name, StringComparer.OrdinalIgnoreCase);
+            .GroupBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
 
         foreach (var savedProfile in await profileStore.ListAsync(cancellationToken))
             profiles[savedProfile.Name] = savedProfile;
@@ -74,13 +78,19 @@ public sealed partial class PrinterService(
 
         var response = new byte[MaximumIdentityResponseBytes];
         var length = 0;
+        var lineTerminated = false;
         try
         {
             while (length < response.Length)
             {
                 var read = await stream.ReadAsync(response.AsMemory(length, 1), timeout.Token);
-                if (read == 0 || response[length] == (byte)'\n')
+                if (read == 0)
                     break;
+                if (response[length] == (byte)'\n')
+                {
+                    lineTerminated = true;
+                    break;
+                }
                 length += read;
             }
         }
@@ -93,6 +103,13 @@ public sealed partial class PrinterService(
         if (length == response.Length)
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
                 "The endpoint response reached the 512-byte identification limit and was discarded.", DateTimeOffset.UtcNow);
+
+        if (!lineTerminated)
+            return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
+                "The endpoint closed or stopped responding before completing the SGD response line.", DateTimeOffset.UtcNow);
+        if (response.Take(length).Any(value => value != (byte)'\\r' && (value < 0x20 || value > 0x7e)))
+            return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
+                "The SGD response contained non-ASCII control or binary data.", DateTimeOffset.UtcNow);
 
         var text = Encoding.ASCII.GetString(response, 0, length).Trim();
         if (text.Length == 0)
@@ -262,7 +279,8 @@ public sealed partial class PrinterService(
         var host = section["Host"];
         if (host is null || !PrinterHostValidator.IsValid(host))
             return null;
-        if (!int.TryParse(section["Port"], out var port) || port is < 1 or > 65535)
+        if (!int.TryParse(section["Port"], NumberStyles.None, CultureInfo.InvariantCulture, out var port)
+            || port is < 1 or > 65535)
             return null;
 
         return new PrinterProfile(name, host, port);
