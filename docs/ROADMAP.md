@@ -57,6 +57,18 @@
 - [x] Expand representative command/graphic compatibility fixtures for shipping-label command mixes; fixture provenance explicitly distinguishes hand-authored examples from physical-printer captures.
 - [ ] Add printer-originated command/font/graphic compatibility fixtures with model, firmware and capture provenance.
 
+## Template persistence, validation and import boundaries
+- [x] Read saved template JSON through one bounded stream, enforcing the 3 MB limit while bytes are consumed.
+- [x] Make template storage accounting overflow-safe and reject unexpectedly large file counts before summing the data directory.
+- [x] Enforce aggregate saved-template sample-data limits with remaining-capacity arithmetic.
+- [x] Preflight template validation sample-data count and aggregate characters before running inspections.
+- [x] Reject case-insensitive duplicate sample keys before validation work.
+- [x] Build one case-insensitive sample lookup for missing-variable checks instead of repeatedly scanning the input dictionary.
+- [x] Advance malformed-format diagnostic source positions in one forward pass rather than rescanning the source for each issue.
+- [x] Bound SQL binary-to-Base64 output using the remaining response capacity before allocating the byte array.
+- [x] Enforce Excel aggregate result limits with remaining-capacity arithmetic.
+- [x] Limit trimmed Excel column headers to the same 128-character identifier boundary used by template variables.
+
 ## Templates and data
 - [x] `{{Variable}}` substitution with missing/unused diagnostics.
 - [x] JSON sample data preview and batch generation.
