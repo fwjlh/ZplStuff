@@ -445,3 +445,6 @@ Added regressions for oversized barcode-analysis input, oversized encoded scanne
 - Implementation commit: a5375ad4354650854a11b2db96c2366292dec539.
 - Source/test files remain below the 25 KB hard limit. .NET 10 is not installed in this execution environment; restore, build and xUnit tests were not run. No test pass is claimed.
 - Remaining first-batch gates: .NET 10 full verification; physical printer captures; Asian conversion tables; Windows USB/spooler; hosted authentication/HTTPS; cross-platform publish validation.
+
+
+- Follow-up test review corrected the multiple-pair expected value to reflect both declared mappings (A→B and X→Z); the regression now expects BZYZ for AXYZ. Test-only correction commit: 64e672dbb973bb7e2389a3e08c7cef0c5e7d6f69.

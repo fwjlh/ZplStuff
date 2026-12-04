@@ -1483,3 +1483,6 @@
 - Implementation commit: a5375ad4354650854a11b2db96c2366292dec539.
 - No .NET 10 SDK is available in this environment. Restore, build and xUnit tests were not run; no pass is claimed.
 - Next: preserve physical printer captures and Asian conversion tables as evidence-gated work; then implement Windows USB/spooler and hosted authentication/HTTPS only with the required Windows host and deployment identity-provider configuration. Full .NET 10 verification and cross-platform publish validation remain open.
+
+
+- Follow-up review recalculated the multi-pair fixture output: the A→B and X→Z mappings transform AXYZ to BZYZ. Corrected the regression expectation before final verification. Test-only commit: 64e672dbb973bb7e2389a3e08c7cef0c5e7d6f69.
