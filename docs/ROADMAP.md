@@ -129,6 +129,7 @@
 - [x] `{{Variable}}` substitution with missing/unused diagnostics.
 - [x] JSON sample data preview and batch generation.
 - [x] Saved template definitions, version history, restore and deletion.
+- [x] Reject symbolic links and filesystem reparse points in template storage paths before reading, writing or deleting template data.
 - [x] Portable template JSON import/export.
 - [x] Placeholder detection and variable catalogue with occurrence counts; auto-populate missing sample values.
 - [x] Discard stale variable-detection results if the editor source changes while the request is running.
