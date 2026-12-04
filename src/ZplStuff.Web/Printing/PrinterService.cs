@@ -107,7 +107,7 @@ public sealed partial class PrinterService(
         if (!lineTerminated)
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
                 "The endpoint closed or stopped responding before completing the SGD response line.", DateTimeOffset.UtcNow);
-        if (response.Take(length).Any(value => value != (byte)'\\r' && (value < 0x20 || value > 0x7e)))
+        if (response.Take(length).Any(value => value != (byte)'\r' && (value < 0x20 || value > 0x7e)))
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
                 "The SGD response contained non-ASCII control or binary data.", DateTimeOffset.UtcNow);
 
