@@ -376,6 +376,12 @@ test("unresolved MSBuild package properties disable transitive-only licence exce
     );
     assert.deepEqual([...result.packageIds], []);
     assert.equal(result.hasUnresolvedReferences, true);
+
+    const encodedProperty = inspectDirectPackageReferences(
+        '<PackageReference Include="&#x24;(RendererPackage)" />'
+    );
+    assert.deepEqual([...encodedProperty.packageIds], []);
+    assert.equal(encodedProperty.hasUnresolvedReferences, true);
 });
 
 test("unknown or invalid XML entities fail closed during package reference inspection", () => {
