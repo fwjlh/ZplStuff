@@ -1423,5 +1423,5 @@
 
 - Continued into the next implementable barcode-path issue: the ZPL extractor could previously accumulate up to the tokenizer's 50,000-command ceiling, only for the comparator to reject the result after image decoding. Added a 2,000 barcode-field extraction cap and reordered the endpoint to extract/validate ZPL expectations before decoding image bytes.
 - Added a Core regression for 2,001 barcode fields and an HTTP regression proving the endpoint rejects that ZPL before attempting to decode intentionally invalid image Base64.
-- Follow-on implementation commits: 20eb78940e9e167612ecac4bb193ab4d8517ca25, 8e101a5a994ec465e59e8780410e72d062edf38b. Regression commits: e8c4b368c91dd5602526fec3575e6de28104ab39, 5391c0f2ac6cefc086ca896003c19cd2dda29348. Roadmap commit: 28ffd4671fd3714652f8ff02baa6f0c3498556fa.
+- Follow-on implementation commits: 20eb78940e9e167612ecac4bb193ab4d8517ca25, 8e101a5a994ec465e59e8780410e72d062edf38b. Regression commits: e8c4b368c91dd5602526fec3575e6de28104ab39, 5391c0f2ac6cefc086ca896003c19cd2dda29348. Roadmap commit: 28ffd4671fd3714652f8ff02baa6f0c3498556fa. Status commit: 5e5aba3ab9c83e3bb3154ab435a73ee9bc0c8d9e.
 - These additional regressions are also authored but unexecuted because the .NET SDK is unavailable.
