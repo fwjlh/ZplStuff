@@ -356,6 +356,7 @@ public sealed partial class PrinterService(
             throw new ArgumentException("Resolve all template placeholders before test printing.");
 
         var tokenization = ZplCommandTokenizer.Tokenize(zpl);
+        PrinterTestPrintSafety.Validate(tokenization);
         var commands = tokenization.Commands.Where(command => command.IsCommandPrefix).ToArray();
         var starts = commands.Where(command => command.Code == "XA").ToArray();
         var ends = commands.Where(command => command.Code == "XZ").ToArray();
