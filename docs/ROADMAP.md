@@ -33,6 +33,8 @@
 - [ ] Run restore, build and all tests on .NET 10; measure line/branch coverage, close remaining uncovered paths and verify golden images, including the new barcode decoder.
 
 ## Core parser and batch resource boundaries
+- [x] Cap aggregate tokenizer, structural and parameter diagnostics at 2,000 entries with one source-positioned suppression diagnostic.
+- [x] Stop each analyzer immediately when its diagnostic budget is exhausted to prevent adversarial malformed input from growing response memory without bound.
 - [x] Reject ZPL tokenizer input above 1 MB before scanning or allocating command tokens.
 - [x] Cap tokenized ZPL commands at 50,000 and emit a source diagnostic when exceeded.
 - [x] Bound direct read-only SQL validation to 100,000 characters.

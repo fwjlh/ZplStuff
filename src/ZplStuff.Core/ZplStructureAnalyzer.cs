@@ -18,10 +18,11 @@ public static class ZplStructureAnalyzer
             {
                 if (openFormat is not null)
                 {
-                    diagnostics.Add(CreateDiagnostic(
+                    if (!ZplDiagnosticCollector.TryAdd(diagnostics, CreateDiagnostic(
                         "ZPL003",
                         "Nested ^XA encountered before the previous label was closed.",
-                        command));
+                        command)))
+                        break;
                 }
                 else
                 {
@@ -32,10 +33,11 @@ public static class ZplStructureAnalyzer
             {
                 if (openFormat is null)
                 {
-                    diagnostics.Add(CreateDiagnostic(
+                    if (!ZplDiagnosticCollector.TryAdd(diagnostics, CreateDiagnostic(
                         "ZPL004",
                         "Unexpected ^XZ format end without an open ^XA label.",
-                        command));
+                        command)))
+                        break;
                 }
                 else
                 {
@@ -44,9 +46,9 @@ public static class ZplStructureAnalyzer
             }
         }
 
-        if (openFormat is not null)
+        if (openFormat is not null && diagnostics.Count < ZplDiagnosticCollector.MaximumDiagnostics)
         {
-            diagnostics.Add(CreateDiagnostic(
+            ZplDiagnosticCollector.TryAdd(diagnostics, CreateDiagnostic(
                 "ZPL005",
                 "Missing ^XZ format end.",
                 openFormat));

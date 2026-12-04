@@ -30,13 +30,14 @@ public static class ZplParameterAnalyzer
             if (IsValidFieldOrigin(parameters))
                 continue;
 
-            diagnostics.Add(new ZplDiagnostic(
+            if (!ZplDiagnosticCollector.TryAdd(diagnostics, new ZplDiagnostic(
                 "ZPL006",
                 "Invalid ^FO field origin. Expected optional integer x,y coordinates from 0 to 32000 and an optional justification value from 0 to 2.",
                 command.Offset,
                 command.Line,
                 command.Column,
-                ZplDiagnosticSeverity.Error));
+                ZplDiagnosticSeverity.Error)))
+                break;
         }
 
         return diagnostics;

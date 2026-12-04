@@ -234,6 +234,18 @@ public sealed class ZplCommandTokenizerTests
     }
 
     [Fact]
+    public void Tokenize_ManyInvalidIntroducers_CapsDiagnosticsAndReportsSuppression()
+    {
+        var source = string.Concat(Enumerable.Repeat("^?", 3_000));
+
+        var result = ZplCommandTokenizer.Tokenize(source);
+
+        Assert.Equal(2_000, result.Diagnostics.Count);
+        Assert.Equal("ZPL008", result.Diagnostics[^1].Code);
+        Assert.Contains("suppressed", result.Diagnostics[^1].Message);
+    }
+
+    [Fact]
     public void Tokenize_EmptySource_ReturnsNoCommandsOrDiagnostics()
     {
         var result = ZplCommandTokenizer.Tokenize(null);

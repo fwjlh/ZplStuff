@@ -57,6 +57,18 @@ public sealed class ZplStructureAnalyzerTests
     }
 
     [Fact]
+    public void Analyze_ManyNestedStarts_CapsDiagnosticsAndReportsSuppression()
+    {
+        var commands = ZplCommandTokenizer.Tokenize(
+            string.Concat(Enumerable.Repeat("^XA", 3_000))).Commands;
+
+        var diagnostics = ZplStructureAnalyzer.Analyze(commands);
+
+        Assert.Equal(2_000, diagnostics.Count);
+        Assert.Equal("ZPL008", diagnostics[^1].Code);
+    }
+
+    [Fact]
     public void Analyze_NullCommands_Throws()
     {
         Assert.Throws<ArgumentNullException>(() => ZplStructureAnalyzer.Analyze(null!));

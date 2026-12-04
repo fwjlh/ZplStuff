@@ -65,13 +65,15 @@ public static class ZplCommandTokenizer
             var commandColumn = column;
             if (!TryReadCode(source, index, out var code))
             {
-                diagnostics.Add(new ZplDiagnostic(
+                if (!ZplDiagnosticCollector.TryAdd(diagnostics, new ZplDiagnostic(
                     "ZPL001",
                     $"Invalid command introducer at line {line}, column {column}.",
                     index,
                     line,
                     column,
-                    ZplDiagnosticSeverity.Error));
+                    ZplDiagnosticSeverity.Error)))
+                    break;
+
                 Advance(source[index], ref line, ref column);
                 index++;
                 continue;
@@ -79,7 +81,7 @@ public static class ZplCommandTokenizer
 
             if (commands.Count == MaximumCommands)
             {
-                diagnostics.Add(new ZplDiagnostic(
+                ZplDiagnosticCollector.TryAdd(diagnostics, new ZplDiagnostic(
                     "ZPL007",
                     "The ZPL source exceeds the 50,000 command limit.",
                     index,
@@ -101,7 +103,7 @@ public static class ZplCommandTokenizer
             {
                 if (graphicError is not null)
                 {
-                    diagnostics.Add(new ZplDiagnostic(
+                    ZplDiagnosticCollector.TryAdd(diagnostics, new ZplDiagnostic(
                         "ZPL006",
                         graphicError,
                         index,
@@ -121,7 +123,7 @@ public static class ZplCommandTokenizer
                 var terminatorIndex = source.IndexOf(terminator, index, StringComparison.OrdinalIgnoreCase);
                 if (terminatorIndex < 0)
                 {
-                    diagnostics.Add(new ZplDiagnostic(
+                    ZplDiagnosticCollector.TryAdd(diagnostics, new ZplDiagnostic(
                         "ZPL002",
                         $"Unterminated {commandPrefix}{code} field beginning at line {commandLine}, column {commandColumn}; expected {terminator}.",
                         index - 3,

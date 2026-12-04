@@ -63,6 +63,18 @@ public sealed class ZplParameterAnalyzerTests
     }
 
     [Fact]
+    public void Inspect_ManyInvalidFieldOrigins_CapsDiagnosticsAndReportsSuppression()
+    {
+        var source = string.Concat(Enumerable.Repeat("^FO-1,-1", 3_000));
+        var commands = ZplCommandTokenizer.Tokenize(source).Commands;
+
+        var diagnostics = ZplParameterAnalyzer.Analyze(source, commands);
+
+        Assert.Equal(2_000, diagnostics.Count);
+        Assert.Equal("ZPL008", diagnostics[^1].Code);
+    }
+
+    [Fact]
     public void Inspect_InvalidFieldOrigin_DoesNotHideStructureDiagnostics()
     {
         var result = ZplInspector.Inspect("^XA^FObad,20");
