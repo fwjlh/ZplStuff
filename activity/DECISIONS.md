@@ -78,3 +78,6 @@
 
 
 - Keep ZplStuff bound to loopback at the socket configuration layer as well as the request middleware. Reject wildcard, non-loopback, ambiguous URL and port-only Kestrel binding configuration during startup. Do not add a remote-hosting mode until authentication, authorization and HTTPS deployment requirements are implemented and validated.
+
+
+- Template substitution must account for ZPL's mutable command and control prefixes. Reject active prefix characters in every formatted value at the placeholder's actual position; do not assume `^` and `~` remain active after `^CC`/`^CT`. Reject placeholders that attempt to supply the prefix parameter itself. Keep the printer test-print command denylist as independent defence in depth.

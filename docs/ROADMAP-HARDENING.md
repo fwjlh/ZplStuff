@@ -99,3 +99,17 @@
 - [x] Validate each named Kestrel endpoint independently.
 - [x] Reject Kestrel endpoints without an explicit URL.
 - [x] Reject HTTP_PORTS and HTTPS_PORTS port-only settings that cannot prove loopback binding.
+
+
+## Template substitution with custom command prefixes
+
+- [x] Track the active command prefix as placeholder offsets advance through the template.
+- [x] Track the active control prefix independently from the command prefix.
+- [x] Reject substituted values containing the active command prefix.
+- [x] Reject substituted values containing the active control prefix.
+- [x] Honour command-prefix changes made by `^CC` and resets made by later `CC` commands.
+- [x] Honour control-prefix changes made by `^CT`.
+- [x] Reject a placeholder used as the command-prefix parameter rather than guessing its runtime value.
+- [x] Validate the formatted output value after number/date/text formatting, not only the raw input.
+- [x] Preserve existing rejection of the default `^` and `~` introducers.
+- [x] Add regression cases for custom command-prefix injection, custom control-prefix injection, prefix reset compatibility and dynamic prefix-definition rejection.

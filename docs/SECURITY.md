@@ -61,3 +61,8 @@ The application applies limits to uploaded workbooks, ZPL source, rendered image
 ## Loopback socket binding
 
 The application validates its listener configuration before building the web host. Explicit URLs and named Kestrel endpoints must use localhost or a loopback IP address; wildcard, external, ambiguous, path-bearing and credential-bearing URLs fail startup. Port-only HTTP_PORTS/HTTPS_PORTS settings are rejected because they do not express a loopback host and can bind beyond the local interface. The request middleware remains a second independent loopback host/client/origin check. This is still a localhost-only application, not a supported remote-hosting configuration.
+
+
+## Template substitution and custom ZPL prefixes
+
+Template values are untrusted, including database and workbook results. The renderer rejects the active ZPL command and control prefix characters at each placeholder location, not only the default `^` and `~` characters. It follows `^CC` and `^CT` changes in source order, honours later prefix resets, and rejects placeholders used to define the prefix itself. This prevents a value from injecting an early field terminator followed by printer-control commands when a template changes the prefix. The test-print command denylist remains a separate defence; it does not replace safe template substitution.

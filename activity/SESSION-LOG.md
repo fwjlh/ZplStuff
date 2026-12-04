@@ -1988,3 +1988,14 @@
 - Implementation/test commits: 415e1affbd336d434e1bb47c2d0d4196fcc2fe7a and 2947f566eb3cafdd717e25d75a89ff5a2dd96943. Documentation/activity commit: f9ca6098e5043a0b13f3b7ad01944643876678e1.
 - .NET SDK remains unavailable (`dotnet --info` exit 127); build and xUnit execution could not run. No passing result is claimed.
 - This is a listener-level localhost safeguard only. It does not provide user authentication, authorization or remote-hosting support. Continue to deny remote access until those features are completed and tested.
+
+
+## 2026-12-04 — Template variable injection through custom ZPL prefixes
+
+- Security review found that `ZplTemplateRenderer` rejected only the default `^` and `~` characters in variable values. ZPL permits a template to change its command prefix with `^CC` and its control prefix with `^CT`. A malicious database/workbook value containing the active custom field terminator and a printer command could therefore escape field data even though the default-prefix check passed.
+- Updated substitution to tokenize the template once and track the active command/control prefixes in source order at every placeholder. It rejects the formatted output if it contains either active prefix. It honours command-prefix changes/resets and control-prefix changes, and fails closed when a placeholder is used as the prefix parameter itself.
+- Added four regression cases: custom command-prefix field-terminator injection, custom control-prefix command injection, compatibility after restoring the original command prefix, and dynamic command-prefix definition through a placeholder.
+- Production implementation commit: `cfbb99dab037afc9d29f18bd0bf1acf7911fb4c3`; parameter-count refactor commit: `70032eb307bbb81de461ca663e2ba4ad6944dd21`. Regression tests are in the implementation commit.
+- Readback: fetched the production renderer and test suite from main. Verified both active-prefix updates, post-formatting validation, dynamic-prefix rejection and all four regression test methods. File sizes: renderer 9,386 characters; tests 9,202 characters, both under 20 KB.
+- Verification limitation: no .NET SDK is installed (`dotnet` is not present in this environment). Restore, build and xUnit execution could not run. Tests are authored but unexecuted; this item is marked implemented/unverified and does not count toward the completed-20 total.
+- Separate commercial blocker found during dependency review: `BinaryKits.Zpl.Viewer` still brings in `SixLabors.ImageSharp` transitively. `Directory.Packages.props`, `docs/COMMERCIAL-RELEASE.md` and `THIRD-PARTY-NOTICES.md` retain a transitive licensing exception. This does not satisfy the earlier objective to remove ImageSharp dependence. Do not remove the package pin until the renderer dependency is actually replaced and restored/tested.

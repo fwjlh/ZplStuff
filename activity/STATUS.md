@@ -2,8 +2,8 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `2947f566eb3cafdd717e25d75a89ff5a2dd96943`
-Latest regression-test commit: `2947f566eb3cafdd717e25d75a89ff5a2dd96943`
+Latest implementation commit: `70032eb307bbb81de461ca663e2ba4ad6944dd21`
+Latest regression-test commit: `cfbb99dab037afc9d29f18bd0bf1acf7911fb4c3`
 Latest roadmap commit: `f9ca6098e5043a0b13f3b7ad01944643876678e1`
 Latest session-log commit: `bcdc817b7efc31d9b48878ef73e8a08ffefc3ad3`
 
@@ -956,3 +956,14 @@ Items 1–14 require careful security design and regression coverage; items 15�
 20. Add cross-platform publish/renderer smoke tests and run them on Windows, Linux and macOS.
 
 The physical printer and platform items cannot be counted complete without their actual devices/hosts. The .NET build/coverage/golden-image gate also remains blocked by the missing SDK here. Continue with authentication foundations next, preserving the localhost-only boundary.
+
+
+## Latest security review — template substitution with custom ZPL prefixes (2026-12-04)
+
+- Found a production injection gap: template values were rejected for default `^`/`~` only, while ZPL can change command/control prefixes with `^CC` and `^CT`.
+- Implemented source-order active-prefix tracking at each placeholder; rejects formatted values containing active command/control prefixes and rejects dynamic prefix definitions supplied through placeholders. Prefix resets remain supported.
+- Added four regression cases covering custom command-prefix injection, custom control-prefix injection, reset compatibility and dynamic prefix definition.
+- Implementation commits: `cfbb99dab037afc9d29f18bd0bf1acf7911fb4c3`, `70032eb307bbb81de461ca663e2ba4ad6944dd21`.
+- Readback verified renderer and tests. Renderer 9,386 chars; test suite 9,202 chars.
+- Tests unexecuted because .NET SDK is absent. This item is implemented but unverified and is not counted as completed until the development-host test gate runs.
+- Dependency review reconfirmed that ImageSharp remains transitive through BinaryKits.Zpl.Viewer; commercial licensing cleanup remains outstanding.
