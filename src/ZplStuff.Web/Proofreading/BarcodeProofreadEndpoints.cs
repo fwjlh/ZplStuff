@@ -9,6 +9,13 @@ public static class BarcodeProofreadEndpoints
     {
         app.MapPost("/api/preview/proofread", (BarcodeProofreadRequest request) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A proof-read request is required." });
+            if (request.LabelIndex < 0)
+                return Results.BadRequest(new { error = "The label index cannot be negative." });
+            if (request.Zpl?.Length > 1_000_000)
+                return Results.BadRequest(new { error = "The ZPL source exceeds the 1 MB barcode-analysis limit." });
+
             try
             {
                 var scan = BarcodeProofreader.Scan(request.ImageBase64);
