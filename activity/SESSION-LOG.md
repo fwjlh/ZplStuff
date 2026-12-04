@@ -2023,3 +2023,10 @@
 - Node.js 22.16.0 regression execution: 6 tests passed, 0 failed. .NET verification remains unavailable because the .NET 10 SDK is not installed; no C# build or xUnit result is claimed.
 - Changed files: `scripts/nuget-package-paths.mjs`, `scripts/collect-licenses.mjs`, `scripts/verify-licenses.mjs`, `scripts/verify-licenses.ps1`, `scripts/verify.ps1`, `scripts/verify.sh`, `tests/scripts/nuget-package-paths.test.mjs`, `docs/SECURITY.md`, `docs/ROADMAP-HARDENING.md`, `activity/DECISIONS.md`, `activity/SESSION-LOG.md`, `activity/STATUS.md`.
 - Status: implemented and Node-regression-tested; committed readback and integration checks pending.
+
+
+## Readback correction — PowerShell licence audit integration
+
+- The first committed readback exposed malformed PowerShell replacement text and a duplicated launcher-verification guard. The malformed script was not treated as complete.
+- Reconstructed the PowerShell licence audit from its prior committed version, then added strict package ID/version validation, package-cache reparse-point checks, and regular-file nuspec validation. Reconstructed the PowerShell verification entry point with one guard per step.
+- Node regression suite remains 6/6 passed. PowerShell execution is unavailable in this Linux environment and is explicitly deferred to the Windows development host. Final committed readback is required before closing this work item.

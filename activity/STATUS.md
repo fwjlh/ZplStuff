@@ -1042,3 +1042,9 @@ The physical printer and platform items cannot be counted complete without their
 20. Validate Windows/Linux/macOS publish output, renderer smoke tests, physical print quality and barcode quiet zones.
 
 Hardware, target-host and physical-print work must remain blocked until the corresponding devices/hosts are available. The app remains localhost-only; commercial release remains blocked.
+
+
+## Corrective readback — PowerShell audit script
+
+- Readback caught a malformed PowerShell edit and duplicate verification guard in the initial NuGet path-hardening commit. Both files have been reconstructed from the prior committed versions with the intended changes applied cleanly.
+- Node tests remain 6/6 passed. PowerShell parsing/execution has not been run because PowerShell is unavailable here; Windows verification remains required.
