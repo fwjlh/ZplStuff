@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `f872e8ccb0dc531a9fa39f5faf2e857069e3764b`
-Latest regression-test commit: `2c81cee4fc0a4c3a6aea530acaf09b1228b8cc86`
-Latest roadmap commit: `05a062d0288fee153eb2509ac680327322b87a05`
-Latest session-log commit: `4a46ab2e5214201a5b05097b157d3e3212fccb2b`
+Latest implementation commit: `8e101a5a994ec465e59e8780410e72d062edf38b`
+Latest regression-test commit: `5391c0f2ac6cefc086ca896003c19cd2dda29348`
+Latest roadmap commit: `28ffd4671fd3714652f8ff02baa6f0c3498556fa`
+Latest session-log commit: `52ac099c1a2b440f37962f5b6247507bd41c04b0`
 
 ## Active repository
 
