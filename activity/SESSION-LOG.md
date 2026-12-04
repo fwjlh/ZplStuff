@@ -1937,3 +1937,17 @@
 - Recursive main tree: 166 entries, complete/not truncated, no `.github/workflows/` paths and no `src/` or `tests/` file above 25 KB.
 - SQL/database implementation commit: `e4db1848f3a4c6b626d6a45a145d1b0b1b3a7137`; regression commit: `9f13595bc1488df196e289859bccab7521de90c2`; documentation/roadmap split commit: `bb845c9f858d97f7d20cdced1b616e68178c2936`.
 - .NET 10 SDK remains unavailable (`dotnet --info` exit 127). Restore/build/xUnit tests remain unexecuted; no pass is claimed.
+
+
+## 2026-12-04 — Barcode image input validation and buffer zeroization
+
+- Continued the hostile-input review on the built-in barcode proof-reader. The endpoint accepts a bounded Base64 image containing potentially sensitive customer label content. The previous path used Convert.FromBase64String, created an additional intermediate allocation, retained decoded bytes until garbage collection, and relied on codec detection before establishing that the payload was a supported PNG/JPEG image.
+- Replaced permissive Base64 decoding with a bounded canonical validator. It rejects non-multiple-of-four lengths, whitespace, non-alphabet characters, misplaced/excess padding and non-zero padding bits. It computes decoded length before allocation, uses Convert.TryFromBase64String, verifies the exact byte count and zeroes partial buffers on failure.
+- Added cancellation checks every 4,096 encoded characters, plus a check immediately after decoding. The decoded image byte buffer is now zeroed in a finally block after all codec/bitmap use, including exception paths.
+- Added PNG/JPEG signature preflight before Skia codec creation and require the codec's format to match the preflight signature. Invalid image types are rejected before codec work. Null decoder result entries now fail closed with a controlled argument error.
+- Added regression coverage for malformed Base64 lengths, interior/excess padding, data-URI input, non-canonical pad bits and unsupported signatures. Added rotated Code 128 and 203/300/600-DPI barcode scans; retained the existing JPEG export regression and automatic-rotation setting.
+- Completed 22 barcode input and decoder safeguards, recorded in docs/ROADMAP-HARDENING.md.
+- Implementation/test commits: dbb2569a56d088d7fa67af7777b2b36091d84d3d, 1f8e8678d798edcef12128ca4708618ac0988177, 8bff10e1b9a4a1bfa4e2975a3339d709850180a6, ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73.
+- .NET 10 SDK check: dotnet --info failed with exit 127 (dotnet: command not found). Restore/build/xUnit tests could not run; the new regressions are committed but unexecuted. No test pass is claimed.
+- The decoder still uses synchronous Skia/ZXing calls; request cancellation is checked before/after those calls, not inside them. This work does not establish quiet-zone tolerance or physical print quality; those need dedicated generated-image and physical-printer verification.
+- Next: update status pointers, re-read committed files and continue with the next independently actionable production work. Printer-originated fixtures, Asian source mappings, remote authentication, Windows USB/spooler and cross-platform publish gates remain open.

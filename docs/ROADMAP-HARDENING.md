@@ -49,3 +49,29 @@
 - [x] Check cancellation before and after SQLite value materialisation.
 - [x] Check cancellation before opening a connection and after execution of the harmless SELECT 1 test.
 - [x] Check cancellation before returning completed query results.
+
+
+## Barcode image input validation and memory handling
+
+- [x] Reject encoded image payloads above the Base64 character limit before scanning.
+- [x] Check cancellation during long Base64 input scans at bounded 4,096-character intervals.
+- [x] Reject whitespace in encoded image input with a precise diagnostic.
+- [x] Reject characters outside the Base64 alphabet and padding marker.
+- [x] Reject Base64 padding that appears before the final two positions.
+- [x] Reject more than two Base64 padding characters.
+- [x] Require encoded Base64 length to be a multiple of four.
+- [x] Calculate decoded byte length before allocating the image buffer.
+- [x] Reject empty decoded payloads.
+- [x] Reject decoded payloads above the 7.5 MB image limit before allocation.
+- [x] Allocate exactly the validated decoded byte count.
+- [x] Decode with Convert.TryFromBase64String and verify the exact number of bytes written.
+- [x] Reject non-canonical Base64 pad bits.
+- [x] Zero partially decoded image buffers when Base64 validation fails.
+- [x] Zero decoded image buffers after successful scans and all codec/decoder failures.
+- [x] Check cancellation immediately after Base64 decoding and before codec construction.
+- [x] Require the PNG eight-byte or JPEG start signature before invoking Skia codec detection.
+- [x] Require the codec-reported format to match the preflight image signature.
+- [x] Reject null barcode result entries rather than dereferencing malformed decoder output.
+- [x] Preserve cancellation checkpoints while materialising every decoded barcode.
+- [x] Add regression cases for malformed alphabet/padding, non-canonical pad bits and unsupported image signatures.
+- [x] Verify existing JPEG export decoding and add rotated Code 128 and 203/300/600-DPI rendered barcode regressions.

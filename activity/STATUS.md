@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `e4db1848f3a4c6b626d6a45a145d1b0b1b3a7137`
-Latest regression-test commit: `9f13595bc1488df196e289859bccab7521de90c2`
-Latest roadmap commit: `bb845c9f858d97f7d20cdced1b616e68178c2936`
-Latest session-log commit: `685578e95408e53fa12c9d1b327cf10494f90f74`
+Latest implementation commit: `dbb2569a56d088d7fa67af7777b2b36091d84d3d`
+Latest regression-test commit: `ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73`
+Latest roadmap commit: pending barcode hardening documentation commit
+Latest session-log commit: pending barcode hardening documentation commit
 
 ## Active repository
 
@@ -893,3 +893,13 @@ Items 1–14 require careful security design and regression coverage; items 15�
 - Implementation: `e4db1848f3a4c6b626d6a45a145d1b0b1b3a7137`. Tests: `9f13595bc1488df196e289859bccab7521de90c2`. Roadmap/docs: `bb845c9f858d97f7d20cdced1b616e68178c2936`. Final session log: `685578e95408e53fa12c9d1b327cf10494f90f74`.
 - Readback confirmed all changed production and test files are below 25 KB; `docs/ROADMAP.md` is 24,983 characters after moving detailed completed cancellation checklists to `docs/ROADMAP-HARDENING.md`. Recursive tree: 166 entries, complete, no workflow paths, no source/test file above 25 KB.
 - Verification remains blocked: `dotnet --info` returns exit 127 (`dotnet: command not found`). Restore, build and xUnit tests have not run; no pass is claimed.
+
+
+## Latest production hardening — barcode image input validation and memory handling (2026-12-04)
+
+- Completed 22 barcode input/decoder safeguards. Base64 is now checked for canonical length, alphabet, whitespace, padding position/count and pad bits before exact-size allocation. Cancellation is checked during long scans. Partial and completed decoded image buffers are zeroed.
+- PNG/JPEG signatures are checked before codec creation and must agree with the codec-reported format. Null decoder result entries fail closed.
+- Added malformed Base64/signature regressions, rotated Code 128 decoding and 203/300/600-DPI barcode scans. Existing JPEG export decoding remains covered.
+- Implementation/test commits: dbb2569a56d088d7fa67af7777b2b36091d84d3d, 1f8e8678d798edcef12128ca4708618ac0988177, 8bff10e1b9a4a1bfa4e2975a3339d709850180a6, ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73.
+- .NET SDK remains unavailable (dotnet --info exit 127); restore/build/xUnit remain unexecuted. No pass is claimed.
+- Readback and tree verification remain to be completed before closing this batch.

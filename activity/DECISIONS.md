@@ -72,3 +72,6 @@
 
 
 - Extend request cancellation through the read-only SQL lexer and database query pipeline: comments, quoted values/identifiers, parameter validation/binding, row/column traversal and provider-specific materialisation. Preserve async provider cancellation and bracket synchronous reader calls with checks.
+
+
+- Validate barcode image Base64 canonically before allocation, check cancellation during long encoded scans, zero decoded image bytes after use, and preflight PNG/JPEG signatures before invoking the image codec. Keep rotation and supported-DPI compatibility tests as regression gates; do not infer physical print quality from a digital scan.

@@ -83,3 +83,10 @@ The underlying ZPL tokenizer, analyzer and individual image-draw calls are synch
 The HTTP request-aborted token now reaches ZPL tokenization, structure and parameter analysis, template-variable inspection, template validation, local preview label counting and barcode comparison. Large field-data scans, binary `^GF` header searches and payload traversal check cancellation while iterating. The barcode proof-reader checks around image decoding and immediately before/after the synchronous ZXing multi-format decode, then checks each result while building the response.
 
 Some third-party operations remain synchronous and cannot be interrupted internally: the BinaryKits ZPL analyzer, individual image drawing, Skia codec/bitmap calls, ZXing's `DecodeMultiple`, a single regular-expression match, and the barcode-expectation extractor. The application checks immediately before/after those operations where a request token is available. Cancellation is therefore prompt between operations, not guaranteed during one third-party call.
+
+
+## Barcode image input safety and compatibility
+
+The proof-reader validates Base64 as canonical, padding-correct input before allocating the decoded image buffer. It checks cancellation during long encoded-input scans, rejects whitespace and non-alphabet characters, and computes the decoded byte count before allocation. Decoded image bytes are cleared from memory after scanning and on decode failure. PNG and JPEG signatures are checked before codec construction and must agree with the codec's reported format. The scanner retains its frame-count, dimension, pixel-area and decoded-bitmap checks.
+
+Regression coverage includes malformed padding, non-canonical pad bits, unsupported signatures, JPEG export, rotated Code 128 labels and labels rendered at 203, 300 and 600 DPI. ZXing automatic rotation remains enabled. Successful decoding is still not a physical print-quality or quiet-zone certification.
