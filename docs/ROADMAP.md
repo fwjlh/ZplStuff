@@ -279,3 +279,30 @@
 - [x] Block printer-control and persistent-storage commands in confirmed test prints; preserve command-like field payload text.
 
 - [x] Propagate request cancellation through template substitution, batch generation and local rendering; preserve abort semantics in HTTP routes.
+
+
+## Cancellable parser, template-analysis and barcode-proofreading jobs
+
+- [x] Add optional cancellation tokens to ZPL tokenization, structure analysis, parameter analysis, inspection, template-variable inspection and template validation without breaking existing callers.
+- [x] Check cancellation before parser, analyzer, validator and proof-reader input work begins.
+- [x] Check cancellation at every outer ZPL tokenization iteration.
+- [x] Replace the long field-payload terminator search with a cancellation-aware scan.
+- [x] Search binary `^GF` header delimiters with cancellation-aware bounded character scans.
+- [x] Check cancellation while validating each declared binary graphic payload byte.
+- [x] Check cancellation while advancing over valid binary graphic payload bytes.
+- [x] Check cancellation while advancing over malformed or unterminated source tails.
+- [x] Check cancellation for every structure-analyzer command.
+- [x] Check cancellation for every parameter-analyzer command.
+- [x] Pass the same token from ZPL inspection into tokenization and both analyzers.
+- [x] Check cancellation while determining format boundaries and aggregating diagnostics.
+- [x] Check cancellation between template-placeholder matches.
+- [x] Check cancellation during sample-data preflight and aggregate-size validation.
+- [x] Check cancellation between malformed-format diagnostic candidates.
+- [x] Pass cancellation into nested ZPL inspection from template validation.
+- [x] Pass cancellation into variable-catalogue construction from template validation.
+- [x] Pass cancellation into template substitution from template validation.
+- [x] Check cancellation around image-byte decoding, codec inspection and bitmap decoding in barcode proof-reading.
+- [x] Check cancellation immediately before/after synchronous ZXing decoding and for each decoded-result materialisation.
+- [x] Check cancellation while validating, indexing, matching and reporting barcode comparison results.
+- [x] Forward HTTP request-aborted tokens through render inspection, variable inspection, template validation and barcode proof-reading; preserve cancellation rather than returning a malformed-input or generic 422 response.
+

@@ -76,3 +76,10 @@ These limits protect the local web process from accidental oversized requests. R
 Local preview, template preview, template substitution and batch generation observe the HTTP request-aborted token. Batch generation checks between rows and passes the token into each substitution. Local rendering checks before analysis, between label draws and after each draw. Request cancellation is rethrown by endpoints rather than converted into a rendering error.
 
 The underlying ZPL tokenizer, analyzer and individual image-draw calls are synchronous and cannot be interrupted mid-call. Cancellation is observed immediately before/after those calls and between bounded label/row units.
+
+
+## Cancellation behaviour
+
+The HTTP request-aborted token now reaches ZPL tokenization, structure and parameter analysis, template-variable inspection, template validation, local preview label counting and barcode comparison. Large field-data scans, binary `^GF` header searches and payload traversal check cancellation while iterating. The barcode proof-reader checks around image decoding and immediately before/after the synchronous ZXing multi-format decode, then checks each result while building the response.
+
+Some third-party operations remain synchronous and cannot be interrupted internally: the BinaryKits ZPL analyzer, individual image drawing, Skia codec/bitmap calls, ZXing's `DecodeMultiple`, a single regular-expression match, and the barcode-expectation extractor. The application checks immediately before/after those operations where a request token is available. Cancellation is therefore prompt between operations, not guaranteed during one third-party call.

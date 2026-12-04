@@ -66,3 +66,6 @@
 
 
 - Template substitution, batch generation and local rendering observe request cancellation between variable entries, placeholder matches, rows and labels. Pass the same token through nested render calls and rethrow request-abort cancellation at HTTP boundaries. Synchronous tokenizer/analyzer/image-draw operations are not interruptible mid-call; check immediately before and after them.
+
+
+- Propagate request-aborted cancellation through ZPL parsing/inspection, template-variable analysis and validation, local preview label counting and barcode proof-reading. Add cancellation checks to long field-data and binary graphic scans, analyzer loops, comparison loops and result materialisation. Keep synchronous third-party parser/decoder calls bracketed by cancellation checks rather than claiming they are interruptible.
