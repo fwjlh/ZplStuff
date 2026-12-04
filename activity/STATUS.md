@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `d0f7890ecb51632cf8b8a10d4e711166ade86d24`
-Latest regression-test commit: `fea5198f5de0ff754df6a2f20bc54033b4e82a24`
-Latest roadmap commit: `f352f745de4adae0641dd67a4c15eca8de69b369`
-Latest session-log commit: `062239c54663bb763e7caf5c57153da87a511f67`
+Latest implementation commit: `0a3cb14ce1fb5eb05193e3fb8933382658604b9a`
+Latest regression-test commit: `0a3cb14ce1fb5eb05193e3fb8933382658604b9a`
+Latest roadmap commit: `d8ce378748af7362519825c39ea73264c0f23f62`
+Latest session-log commit: `31b6b2ae336322d20c36797a895b3a289ad2b4b7`
 
 ## Active repository
 
@@ -551,3 +551,40 @@ The six release gates remain open: full .NET 10 verification; genuine printer-or
 - Validation: `dotnet --info` returned exit 127 (`dotnet: command not found`). No restore, build or xUnit tests ran; no pass is claimed. Source/test files remain below 25 KB.
 - Security limitation: path-component checks prevent pre-planted link redirection but are not a claim of race-free protection against a privileged local process replacing path components concurrently.
 - The six release gates remain open: full .NET 10 verification; genuine printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. The application remains localhost-only.
+
+
+## Latest hardening — SQL call-target, result-shape and loopback request boundaries
+
+Ten production safeguards were implemented and regression-tested:
+
+1. Quoted SQL identifiers count toward the 20,000-token ceiling.
+2. Bracketed, double-quoted and backtick-quoted identifiers are inspected for dangerous call targets.
+3. Quoted `XP_` and `SP_` identifiers are rejected, including case variants and trailing whitespace.
+4. Quoted `OPENROWSET`, `OPENQUERY` and `OPENDATASOURCE` targets are rejected.
+5. Quoted SQLite `load_extension` is rejected.
+6. Known SQL Server server-side file-reading functions are rejected in quoted and unquoted form.
+7. SQL Server query connections disable physical connection pooling.
+8. SQL Server query connections disable connection-string security-info persistence.
+9. Database result column names are non-empty, limited to 256 characters and free of control characters.
+10. Unknown provider-specific scalar result types are rejected instead of being generically materialised/stringified.
+
+Loopback middleware additionally requires exact same-origin Origin proof for POST, PUT, PATCH and DELETE; GET, HEAD and OPTIONS may omit Origin. Regression tests cover the state-changing/safe method matrix.
+
+Implementation/test commits: `e6d4e422ad3c5058f96ee8bc43dd74bc9389bc64`, `99f855d1650943d2337d41cccffe3e05d6a974a9`, `32f3459845ca72c7c4a8d211c20be3ca40817bc4`, `542eca60fc5b76951f893ceab4a4aa71caddb051`, `0a3cb14ce1fb5eb05193e3fb8933382658604b9a`. Documentation/roadmap/decision commit: `d8ce378748af7362519825c39ea73264c0f23f62`. Session log commit: `31b6b2ae336322d20c36797a895b3a289ad2b4b7`.
+
+The .NET SDK is unavailable (`dotnet --info`: exit 127, command not found). Restore, build and xUnit tests were not run; no passing result is claimed. Readback verification remains required. No workflows were added. The app remains localhost-only and the SQL guard remains defence in depth.
+
+## Next ten unfinished release work items
+
+1. Run .NET 10 restore on the development machine and review the resolved package graph and audit output.
+2. Build the complete solution on .NET 10 and resolve compiler/package failures.
+3. Run all Core and Web xUnit suites, including platform-specific regression cases.
+4. Generate line/branch coverage and close genuine uncovered application paths.
+5. Verify renderer and barcode golden images on the development machine.
+6. Capture genuine printer-originated command/font/graphic fixtures with model, firmware, DPI and capture provenance.
+7. Add authoritative Asian Zebra character conversion tables and source-backed regression fixtures.
+8. Implement Windows USB device discovery and adapter lifecycle/error/cancellation handling.
+9. Implement Windows spooler submission, job/error reporting and cancellation.
+10. Implement hosted authentication/authorization/HTTPS and validate Windows/Linux/macOS published outputs before allowing network hosting.
+
+Subsequent commercial/quality gates: repeat the dependency licence audit against the restored graph and actual publish output; complete EULA/privacy/support/warranty terms; validate barcode rotation/skew/quiet-zone/low-contrast/JPEG behaviour; and run physical print-quality checks. These items are not marked complete by the current local hardening batch.
