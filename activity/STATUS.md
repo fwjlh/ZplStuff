@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `9849fbbae784f6ade8c0f053b57277209ddcf546`
-Latest regression-test commit: `3eec08fc977ef8fe3643efbaa488b2bfa1b78c2f`
-Latest roadmap commit: `121ed9984c82bcf519e605ce3f490d490d4b7bd7`
-Latest session-log commit: `254b298d315ae17a362c977522ea390f929292a9`
+Latest implementation commit: `03eee789cd600712b28116b2a7be18af650b1372`
+Latest regression-test commit: `d4eb1c0f75656c28048ef90ea5da4a8110ef461c`
+Latest roadmap commit: `c8aa2cba98a19de82f596a882a8e9ab0eaf7e3a0`
+Latest session-log commit: `1b27774b088d1139dbfb051165310bd8dcc31476`
 
 ## Active repository
 
@@ -658,3 +658,38 @@ Regression tests are in `LabelaryPngOrderingTests.cs`; production implementation
 10. Complete hosted authentication/authorization and HTTPS; validate Windows/Linux/macOS published outputs before permitting network hosting.
 
 Readback verification completed from `main`: all changed source, tests, security documentation, roadmap, decisions and activity files were fetched again; all expected implementation/test markers were present. Changed source/test sizes are below 25 KB, preferred source files below 20 KB, and the recursive tree contains 138 tracked files with no `.github/workflows/` paths. These ten are release gates, not claims of work completed. The SDK, physical printers, authoritative tables and target hosts are not available in this execution environment. Commercial dependency/licence review, legal/product terms, barcode stress/compatibility and physical print-quality validation also remain open.
+
+
+## Latest hardening — null request bodies and Excel upload validation
+
+Ten grouped production safeguards are now recorded in the roadmap:
+
+1. Reject null render requests before reading ZPL.
+2. Reject null template-variable inspection requests.
+3. Reject null template validation requests.
+4. Reject null template preview requests.
+5. Reject null template batch requests.
+6. Reject null Labelary verification requests.
+7. Reject null database profile unlock/save/test, query and database-template requests.
+8. Reject null printer profile-save, connection-test, identity, inspection and test-print requests.
+9. Reject null saved-template creation requests.
+10. Reject missing/empty/oversized Excel uploads before opening streams, and independently reject null/blank, path-bearing, control-character and overlong uploaded filenames in the workbook reader.
+
+The 17 JSON endpoints are covered by an HTTP integration test that sends JSON null and expects HTTP 400. Excel filename and upload-boundary regression tests were added. Implementation commit: `03eee789cd600712b28116b2a7be18af650b1372`; regression commits: `d4eb1c0f75656c28048ef90ea5da4a8110ef461c`; security/roadmap/decision commit: `c8aa2cba98a19de82f596a882a8e9ab0eaf7e3a0`; session log: `1b27774b088d1139dbfb051165310bd8dcc31476`.
+
+The .NET SDK remains unavailable: `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests were not run. No pass is claimed. Readback verification and final status refresh are pending.
+
+## Next ten unfinished release work items
+
+1. Run .NET 10 restore on the development host and inspect the full dependency/audit graph.
+2. Build the complete solution and resolve compiler, native-binding and package issues.
+3. Run all Core and Web xUnit suites, including platform-specific cases.
+4. Generate line/branch coverage and remediate genuine uncovered production paths.
+5. Verify local renderer and barcode golden images across supported DPI and output formats.
+6. Capture genuine printer-originated command/font/graphic fixtures with model, firmware, resolution and capture provenance.
+7. Add remaining Asian Zebra conversion tables from authoritative mapping sources with source-backed fixtures.
+8. Implement Windows USB discovery, adapter lifecycle, driver errors and cancellation on a Windows hardware host.
+9. Implement Windows spooler submission, job/error reporting and cancellation on a Windows host.
+10. Complete hosted authentication/authorization and HTTPS; validate Windows/Linux/macOS published outputs before permitting network hosting.
+
+These are still release gates, not claimed completions. Commercial dependency/licence review against actual publish output, legal/product terms, barcode stress/compatibility and physical print-quality validation remain open. The application remains localhost-only.
