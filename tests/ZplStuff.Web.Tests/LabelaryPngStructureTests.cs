@@ -66,7 +66,7 @@ public sealed class LabelaryPngStructureTests
     public async Task Verify_PngPaletteAfterImageData_RejectsResponse()
     {
         var png = CreatePng();
-        png[25] = 3;
+        png[25] = 2;
         png[24] = 1;
         WritePngChunkCrc(png, 8, 13);
         png = InsertPngChunk(png, "PLTE", [1, 2, 3], afterImageData: true);
