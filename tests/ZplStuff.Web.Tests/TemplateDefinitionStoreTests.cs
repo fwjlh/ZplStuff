@@ -293,6 +293,38 @@ public sealed class TemplateDefinitionStoreTests
         }
     }
 
+    [Fact]
+    public async Task SaveAsync_RejectsTemplateDirectorySymbolicLink()
+    {
+        var directory = CreateTemporaryDirectory();
+        var outside = CreateTemporaryDirectory();
+        try
+        {
+            var link = Path.Combine(directory, "Templates");
+            try
+            {
+                Directory.CreateSymbolicLink(link, outside);
+            }
+            catch (Exception exception) when (exception is UnauthorizedAccessException
+                or PlatformNotSupportedException or IOException)
+            {
+                return;
+            }
+
+            var store = new TemplateDefinitionStore(directory);
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                store.SaveAsync(CreateRequest(null, "Shipping", "Version one"), CancellationToken.None));
+            Assert.Empty(Directory.EnumerateFileSystemEntries(outside));
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+            if (Directory.Exists(outside))
+                Directory.Delete(outside, true);
+        }
+    }
+
     private static TemplateSaveRequest CreateRequest(string? id, string name, string zpl) =>
         new(id, name, zpl, 4, 6, 203, new Dictionary<string, string?> { ["OrderId"] = "A-100" });
 
