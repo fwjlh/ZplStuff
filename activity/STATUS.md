@@ -2,9 +2,9 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `991d6ce3f1cd8a6c62cc20784df541a1f8adeaa2`
-Latest regression-test commit: `154e01b8304706cbc8de51a9ba75f36863570ee4`
-Latest roadmap commit: `4eca9e799dced14989358346273a62c8b95a65a9`
+Latest implementation commit: `2cb59e3028ebabf51050d08250aaccdc13163f6e`
+Latest regression-test commit: `fea5198f5de0ff754df6a2f20bc54033b4e82a24`
+Latest roadmap commit: `f352f745de4adae0641dd67a4c15eca8de69b369`
 Latest session-log commit: `c855182710a819355beeeb87b9beefd25616fc94`
 
 ## Active repository
@@ -535,3 +535,19 @@ Validation: `dotnet --info` returned exit 127 (`dotnet: command not found`). No 
 The six release gates remain open: full .NET 10 verification; genuine printer-originated compatibility captures; authoritative Asian conversion tables; Windows USB/spooler adapters and device validation; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS published-output validation. The app remains localhost-only.
 
 - Follow-up regression coverage: added separate symbolic-link tests for a template-ID directory and a saved definition file (`154e01b8304706cbc8de51a9ba75f36863570ee4`). All three symlink tests remain conditional only on the host being able to create links.
+
+
+## Latest hardening — local database and printer profile storage
+
+- Re-read the repository operating instructions, status, latest activity log, roadmap and decisions before work. Scope remained `fwjlh/ZplStuff` on `main`.
+- Audited the encrypted database profile vault and saved printer profile store as local filesystem security boundaries. Both previously relied on configured paths without rejecting links planted in the storage tree.
+- Both stores now canonicalize their data-file paths and reject existing symbolic links, dangling links and filesystem reparse points in every path component before status checks, reads or atomic writes. Temporary paths are checked as well, and the final destination is checked again before replacement.
+- The encrypted database profile vault now applies owner-only Unix permissions to its Connections directory (0700) and profile/temp files (0600). Existing vault files are restricted before reading.
+- Saved printer profiles receive the same owner-only Unix directory/file modes, reducing the risk that another local account can read or tamper with configured printer destinations.
+- Added regressions for database-vault directory/file links, vault status path links, printer-profile directory/file links, and Unix permission modes. Symlink-specific tests skip only where the host cannot create links.
+- Database store implementation commits: `ba8478809fbc6e6b0178d0e3be0ae98e484ab3e4`, `f880123737dc04f24271cf2ab5c3e4277d57b654`, `fe75f2f4e2a449b5528402ddd7e38d7b5743ad0c`. Database tests: `96ad1c2aab8863705a8df2857d06070bca73ea41`, `8503b7f2173d0c480b4ee74f712d56eb71a80ef0`.
+- Printer store implementation commits: `da20bc4a1b6c019e3701a4a8e7bf4f312e2ec8d1`, `2cb59e3028ebabf51050d08250aaccdc13163f6e`, `d0f7890ecb51632cf8b8a10d4e711166ade86d24`. Printer tests: `e7a6443fda5cdcd6b2e967e2f98b26ff1cdef726`, `fea5198f5de0ff754df6a2f20bc54033b4e82a24`.
+- Roadmap: `f352f745de4adae0641dd67a4c15eca8de69b369`. Decision record: `324517b31138c67fa91b6fb7c70a7e39f9c9572b`.
+- Validation: `dotnet --info` returned exit 127 (`dotnet: command not found`). No restore, build or xUnit tests ran; no pass is claimed. Source/test files remain below 25 KB.
+- Security limitation: path-component checks prevent pre-planted link redirection but are not a claim of race-free protection against a privileged local process replacing path components concurrently.
+- The six release gates remain open: full .NET 10 verification; genuine printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. The application remains localhost-only.
