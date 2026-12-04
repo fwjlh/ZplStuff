@@ -1852,3 +1852,20 @@
 - Documentation/roadmap/decision commit: pending at log creation.
 - dotnet is not installed (exit 127); the C# build and xUnit suite could not run. The regression tests are committed but unexecuted; no pass is claimed.
 - Next: update status pointers, read back all changed files and continue the next security audit. The app remains localhost-only; this change does not authorise network-hosted printer access. No workflows were added.
+
+
+## 2026-12-04 — Cancellable template and local render jobs
+
+- Continued production hardening after Excel import cancellation and printer test-print command restrictions. Scope remained fwjlh/ZplStuff and main only.
+- Audited the CPU-heavy render path. The HTTP endpoints were synchronous and did not pass the request-aborted token into template substitution, 500-row batch generation or multi-label local rendering. A disconnected caller could therefore leave avoidable work running between rows/labels.
+- Added optional CancellationToken support to ZplTemplateRenderer.Render, ZplTemplateBatchRenderer.Render and LocalZplRenderer.Render. Existing callers remain compatible through optional default tokens.
+- Template substitution now checks cancellation before input validation, during variable enumeration, before substitution, during placeholder matching and before final output work.
+- Batch generation checks before validation, before each row, after row substitution, before output append and before returning the batch; it passes the token into each row's substitution.
+- Local rendering checks before validation, before tokenization, before/after ZPL analysis, before/after every image draw and before returning images.
+- Passed the HTTP request-aborted token through local preview, template preview, template batch and database-to-template batch endpoints. Broad error handlers rethrow request cancellation rather than converting it to HTTP 422.
+- Added pre-cancelled regression tests for template substitution, batch rendering and local rendering. Existing tests cover the normal rendering and batch flows.
+- Completed 20 cancellation safeguards across nested render services and HTTP routes. The synchronous tokenizer, analyzer and individual draw calls cannot be interrupted mid-call; this limitation and the before/after checkpoints are documented in docs/RENDERING.md.
+- Implementation/test commit: 68052676461e92499474accdc56d84cfa9b185d2.
+- Documentation/roadmap/decision/session-log commit: pending at log creation.
+- dotnet test could not start because the .NET SDK is not installed (exit 127). No build or xUnit test was run; the new regressions are committed but unexecuted.
+- Next: update status pointers, read back the committed files and continue the next actionable security/resource-boundary audit. No workflows were added.

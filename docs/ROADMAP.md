@@ -273,7 +273,9 @@
 - [x] Assert the suppression marker's exact line and column.
 
 
-- [x] Propagate request cancellation through XLS/XLSX signature checks, ZIP metadata and bounded decompression, ExcelDataReader setup, worksheet traversal and HTTP error handling; add pre-cancelled and mid-archive regression tests.
+- [x] Observe request cancellation through XLS/XLSX ZIP validation, decompression and worksheet traversal; preserve abort semantics.
 
 
-- [x] Prevent the confirmed test-print endpoint from becoming a printer administration channel: reject control-prefix commands and block format/graphic/font storage, object deletion, memory/configuration updates, reset/cancel/pause/start and diagnostic-label commands; preserve command-like field payload text.
+- [x] Block printer-control and persistent-storage commands in confirmed test prints; preserve command-like field payload text.
+
+- [x] Propagate request cancellation through template substitution, batch generation and local rendering; preserve abort semantics in HTTP routes.

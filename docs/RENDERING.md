@@ -69,3 +69,10 @@ These limits protect the local web process from accidental oversized requests. R
 - [Zebra ZPL Programming Guide — ^BC Code 128](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-bc.html)
 - [GS1 General Specifications — UPC-E zero-suppression rules](https://ref.gs1.org/standards/genspecs/)
 - [Zebra ZPL Programming Guide — ^GF graphic field](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-gf.html)
+
+
+## Request cancellation
+
+Local preview, template preview, template substitution and batch generation observe the HTTP request-aborted token. Batch generation checks between rows and passes the token into each substitution. Local rendering checks before analysis, between label draws and after each draw. Request cancellation is rethrown by endpoints rather than converted into a rendering error.
+
+The underlying ZPL tokenizer, analyzer and individual image-draw calls are synchronous and cannot be interrupted mid-call. Cancellation is observed immediately before/after those calls and between bounded label/row units.

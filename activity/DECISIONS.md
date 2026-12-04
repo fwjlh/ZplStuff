@@ -63,3 +63,6 @@
 
 
 - The confirmed single-label test-print action is not a printer administration interface. Reject all control-prefix commands and explicitly deny persistent-storage, object deletion, memory initialisation, configuration update, reset/cancel/pause/start and diagnostic-label commands. Apply the check to parsed tokens so command-like field payload text remains harmless.
+
+
+- Template substitution, batch generation and local rendering observe request cancellation between variable entries, placeholder matches, rows and labels. Pass the same token through nested render calls and rethrow request-abort cancellation at HTTP boundaries. Synchronous tokenizer/analyzer/image-draw operations are not interruptible mid-call; check immediately before and after them.
