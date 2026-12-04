@@ -2084,3 +2084,10 @@
 ## Manifest escaping fixture correction
 
 - Final fixture review corrected the line-splitting assertion to use actual newline characters and made ampersand escaping explicit before Markdown/HTML metacharacter escaping. The manifest remains generated from escaped package-controlled text.
+
+
+## 2026-12-04 — Bounded repository traversal in the Node licence auditor
+
+- The Node licence audit recursively enumerated repository files and materialised each directory's full contents. An adversarially deep or very large checkout could exhaust the JavaScript stack or memory before the dependency audit completed.
+- Replaced recursive traversal with iterative streaming directory enumeration, a 100,000-entry cap and a 64-directory depth cap. Symbolic links are skipped. Project files and lock files now use bounded descriptor-verified regular-file reads (2 MB and 20 MB respectively); lock metadata shapes and resolved-version types are validated.
+- Added regression tests for excessive repository depth and linked-directory escape. Existing path, package, file-read, atomic bundle and manifest tests remain in the same suite.

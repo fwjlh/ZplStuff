@@ -136,3 +136,10 @@
 - Read metadata and notice content from opened regular-file handles; compare file identity before/after opening and verify size/timestamps after bounded reads.
 - Generate the complete licence bundle in a temporary sibling directory; preserve the previous complete bundle if validation or copying fails.
 - Escape all untrusted package metadata and notice paths in Markdown table cells; retain only credential-free HTTP(S) project URLs.
+
+
+## Repository licence audit bounds
+
+- Traverse repository trees iteratively with a 100,000-entry cap and 64-directory depth cap; skip symbolic links rather than following them.
+- Read project files with a 2 MB cap and NuGet lock files with a 20 MB cap through descriptor-verified regular-file reads.
+- Validate every lock target/package metadata object and require resolved versions to be strings before package resolution.

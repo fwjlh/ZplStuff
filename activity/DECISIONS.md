@@ -1,92 +1,1101 @@
-# Decisions
+# Current status
 
-- Target .NET 10 with ASP.NET Core and a browser UI for portability.
-- Local preview is the default; remote Labelary verification requires explicit user action.
-- Start with Web, Core and Core.Tests; add projects only when justified.
-- Database queries use parameters and are read-only by default.
-- Excel support covers both legacy XLS and XLSX.
-- Printing is never an implicit side effect of preview.
-- No GitHub Actions/workflows, per owner instruction.
-- Use BinaryKits.Zpl.Viewer 1.3.1 for the first local PNG rendering adapter; keep Labelary as a separate opt-in verification path. The local library is not a guarantee of identical output across printer firmware/fonts.
-- Bound render requests to 1 MB source, 0.5–12 inch width, 0.5–24 inch height and 12 million output pixels.
+Updated: 2026-12-04
 
-- Labelary verification is a separate, explicit user action using the official POST API; do not invoke it from live preview. Limit request size, dimensions, timeout and response bytes; never log label contents; cap PNG output at 20 MB.
+Latest implementation commit: `fee1ebc9882131ceb55940183305cdfee6945802`
+Latest regression-test commit: `fee1ebc9882131ceb55940183305cdfee6945802`
+Latest roadmap commit: `fee1ebc9882131ceb55940183305cdfee6945802`
+Latest session-log commit: `5f7b5cdae7c4f9e9a65882c017a3238bfe0790e0`
 
-- Store template definitions and version snapshots as local JSON under App_Data by default; keep App_Data out of Git and cap storage at 500 MB.
-- Configure database profiles server-side. Force SQLite read-only mode and SQL Server read-intent; require SELECT-only database permissions because lexical SQL checks are not a security boundary.
-- Import only the first worksheet from XLS/XLSX, with file/ZIP/row/column/cell/result limits and template-compatible header identifiers.
-- Send test labels only to server-configured network TCP printer profiles. Require explicit confirmation and exactly one label; do not infer that socket delivery proves a physical print.
-- Keep all unauthenticated data and printer endpoints loopback-only until authentication and authorization are implemented.
+## Active repository
 
-- Store browser-managed database connection strings in a local AES-256-GCM vault. Derive the key with PBKDF2-HMAC-SHA256 (600,000 iterations); use random salt and nonce, bind the payload with versioned associated data, and never persist the master password.
-- The vault is explicitly unlocked/locked by the user and locked on application restart. Connection strings are never included in profile-list responses.
-- Provide a harmless `SELECT 1` connection test before query execution; keep database profiles server-side.
+- Repository: `fwjlh/ZplStuff`
+- Branch: `main`
+- Keep `fwjlh/DocumentBarcodeScanner` separate. A documentation-only provenance acknowledgement was added there; no scanner application source, dependencies or configuration were changed.
+- Latest implementation work is committed directly to `main`.
+- Latest recursive tree review: 165 tracked files; no GitHub Actions workflows; no source/test file exceeds the 25 KB hard limit. ZplBarcodeExpectationExtractor.cs is about 23.4 KB; its Zebra character tables were split into ZplBarcodeCharacterTables.cs. The cumulative activity log is intentionally larger.
 
-- Persist printer host/port profiles as local JSON (no credentials); saved profiles override same-named environment profiles. The test-print endpoint accepts a profile name only, preventing callers from supplying arbitrary destination hosts with each print request.
-- Portable template imports always create a new template ID; explicit deletion removes the definition and its version history.
+## Current feature: label image export and automatic barcode proof-reading
 
-- Template values reject ZPL control introducers (`^` and `~`) so database, Excel and sample data cannot inject ZPL commands through placeholder substitution. Literal control characters require deliberate field-hex encoding in the template.
+- Local renderer produces PNG images for each label.
+- Selected label can be exported as PNG or JPEG.
+- JPEG bytes are proof-read before the download starts.
+- Every rendered page is proof-read automatically after rendering; Labelary pages are individually rendered and scanned as one multi-label job.
+- Scanner uses ZXing.Net with the SkiaSharp binding.
+- Decoded symbology and value are compared with the exact ZPL used to render the image.
+- Template/database preview endpoints return substituted ZPL so the comparison checks the actual row/sample values, not unresolved placeholders.
+- Report verdicts: `passed`, `failed`, `inconclusive`, and `no-barcodes`.
+- Aggregate proof-read reports can be exported as versioned JSON or spreadsheet-friendly CSV, including summary totals and per-label findings. CSV cells are escaped and guarded against spreadsheet formula injection.
+- Findings distinguish matched, missing, unexpected and inconclusive values. Repeated identical barcode values are preserved as separate physical detections so duplicate ZPL fields can be matched one-for-one.
+- Local renderer and Labelary online mode both proof-read every page in a multi-label job, aggregate the results, and identify findings by label. Labelary pages are rendered individually at their corresponding page indices before local ZXing scanning.
+- Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A, UPC-E and Data Matrix command mappings.
+- QR mode prefixes and generated EAN-8/EAN-13/UPC-A check digits are normalized.
+- Valid `^B9` UPC-E fields use Zebra's ten-digit full manufacturer/product payload; the four documented zero-suppression cases and UPC-A-derived check digit are normalized to the eight-digit UPC-E value returned by ZXing.
+- Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators. Supported byte mappings include CP850 (`^CI13`), Windows-1252 (`^CI27`), strict UTF-8 (`^CI28`), strict UTF-16 BE/LE (`^CI29`/`^CI30`), documented Windows code pages 1250/1251/1253/1254/1255 (`^CI31`, `^CI33`-`^CI36`) and documented national replacement sets (`^CI0`-`^CI12`). Documented custom source/destination remapping is applied for ^CI0-^CI13; unsupported code pages and Asian conversion tables remain inconclusive until backed by authoritative tables and fixtures. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
+- Image decoding checks encoded byte length and image dimensions before bitmap allocation. Malformed or incomplete `^FH` hexadecimal escapes are explicitly inconclusive rather than being interpreted as literal data.
+- Expected-barcode findings identify their ordinal ZPL field number, making missing and inconclusive findings easier to locate on labels with multiple barcodes.
+- Decoded findings retain approximate ZXing image-pixel bounds and source image dimensions. The local preview now overlays matched, unexpected and inconclusive decoded locations, scaled to the scanned image and filtered to the selected page in multi-label jobs. Findings without decoder geometry remain visible in the report without invented coordinates.
 
-- Export the selected local preview as PNG or JPEG in the browser; JPEG conversion uses a white background and does not require an external service.
-- Integrate barcode proof-reading inside ZplStuff using ZXing.Net with its SkiaSharp binding, matching the scanner repository's ZXing decoding approach while avoiding a runtime dependency on DocumentBarcodeScanner or platform-specific OpenCV native runtimes. Proof-reading is an explicit action against the selected rendered image and reports decoded values; it is not a print-quality guarantee.
-- Compare decoded barcode values against the exact ZPL used to render the selected page. Return the substituted ZPL from template preview so template/database data is checked rather than unresolved placeholders. Use pass/fail/inconclusive states; dynamic `^FV`, hexadecimal `^FH`, Code 128 control sequences and unimplemented barcode commands must not be falsely reported as failures. Auto-check the displayed page after rendering and navigation; users visit each page to check a multi-label job.
+## Latest hardening
 
-- Validate XLSX ZIP package entry names and metadata before passing the archive to ExcelDataReader: reject rooted/backslash/dot-segment paths, ambiguous duplicate parts, control/drive syntax, oversized names or entries, directory payloads and Unix symlink/special-file entries. Keep the 50 MB aggregate expanded-size cap.
-- For XLSX ZIP entries, also cap individual path segments at 255 characters, reject trailing dots/spaces and inconsistent directory metadata, and reject non-empty entries whose compressed length is zero.
+## Follow-on hardening — XLSX path and metadata consistency
+
+Six further production checks are in place:
+
+1. Internal path segments are limited to 255 characters.
+2. Segments ending in a dot are rejected.
+3. Segments ending in a space are rejected.
+4. Unix directory/regular-file metadata must agree with the entry path.
+5. DOS directory attributes cannot be attached to non-directory paths.
+6. Non-empty entries with zero compressed-size metadata are rejected.
+
+Regression tests cover the six checks, including a deliberately corrupted ZIP central-directory entry. Implementation/test commit: `3dacd87531450a86e459dce83d1c0309bce056ef`. Roadmap and activity commit: `c9d168fa0cf67141a37d583358fc73bd2ec2ff36`.
+
+Readback sizes: importer 13,238 characters; ZIP test helper 5,737; Excel test suite 7,152. All remain below 25 KB. The .NET SDK is unavailable here, so tests remain unexecuted.
+
+## Latest hardening — XLSX package entry safety
+
+Ten production checks now run against XLSX ZIP metadata before ExcelDataReader receives the package:
+
+1. Reject empty internal entry names and names longer than 512 characters.
+2. Reject rooted internal paths.
+3. Reject backslash separators.
+4. Reject empty interior path segments.
+5. Reject dot and parent-directory path segments.
+6. Reject colon and control characters in package paths.
+7. Reject duplicate part names using case-insensitive comparison.
+8. Limit each expanded entry to 20 MB, in addition to the 50 MB aggregate expansion limit.
+9. Reject directory entries containing file payload.
+10. Reject Unix symbolic links and unsupported special-file entries.
+
+Ten focused regression cases/theories cover these boundaries, including a compressed entry whose expanded content exceeds the per-entry cap. The ZIP test helper can now add adversarial entries and external attributes.
+
+Implementation and test commit: `0dd44043e9bb2ab8d231e858000fa0acbdea5cfe`. Roadmap and session-log commit: `b57bba880e5cb563e6d3f1a11a8eccae21c1dab3`.
+
+Readback verification: importer 12,159 characters; ZIP test helper 4,647; Excel tests 5,997. All are below 25 KB. Node.js 22.16.0 is available. `dotnet --info` returns exit 127 because the .NET SDK is absent, so restore/build/xUnit tests remain unrun and no pass is claimed.
+
+## Latest hardening — barcode proof-reading resource and input boundaries
+
+Ten production safeguards now bound the barcode proof-reading path:
+
+1. Animated/multi-frame images are rejected instead of silently scanning only one frame.
+2. Decoded barcode count is capped at 2,000 per image.
+3. Individual decoded values above 4,096 characters are rejected.
+4. Results are ordered by image Y/X and stable format/value tie-breakers.
+5. Point-only or non-finite result-point geometry is omitted; one-pixel-thin horizontal/vertical overlays preserve useful linear barcode locations.
+6. Expected and detected comparator inputs are each capped at 2,000.
+7. Null entries and malformed detected format/value pairs are rejected.
+8. Expectations without a static command/value are reported as inconclusive.
+9. Format/value queue indexing provides linear-time one-to-one matching while preserving duplicate physical detections.
+10. Negative label indexes and ZPL over 1 MB are rejected before image Base64 decoding.
+
+Nine new regression tests cover comparison caps, null/malformed records and endpoint early validation. Existing duplicate occurrence tests cover queue matching. Follow-up hardening also caps ZPL expectation extraction at 2,000 fields and extracts expectations before image decoding; Core and HTTP regressions cover that ordering. Implementation commits: 4d584e2daf55530684ca88202806ed1cba4dbdc7, 5690b79370a802ef26baf4fe5f87857f2cee9cdd, 695ab5d7d659a800ba1c6ee58142709c078f41cf, d0554e383079d0a86c4403d2b682ca00efd9d16a, 503c9ff0f55b1c94154bc37c17e4e008e183d0e5. Test commits: b8bbf70de476a4ea79705c8feb30ec6fd4c77020, f344729e381033855b1babba456c301a76a65641, 618df4d3487030459eb4a10f9f64d81536627d4b. Roadmap: 566cd5ac6cd0430a7fe21526ee094fe77f8fe194.
+
+Verification: source/test files were read back from main and remain below 20 KB. dotnet --info returned exit 127 (dotnet not found); restore, build and xUnit execution remain unrun. No test pass is claimed.
+
+## Next six unfinished release items
+
+1. Full .NET 10 restore/build/xUnit/browser verification and line/branch coverage on the development machine.
+2. Genuine printer-originated command/font/graphic fixtures with model, firmware, resolution and capture provenance.
+3. Remaining Asian conversion-table decoding backed by authoritative mapping data and fixtures.
+4. USB and Windows spooler adapters, including discovery, driver errors and cancellation on a Windows/device host.
+5. Hosted authentication/authorization and HTTPS with deployment validation before network-hosted use.
+6. Windows/Linux/macOS published-output validation, including native renderer and desktop-launcher checks.
+
+Subsequent gates: Windows/Linux/macOS published-output validation, barcode DPI/rotation/quiet-zone/JPEG compatibility, and physical print-quality checks. The app remains localhost-only; commercial release is not cleared.
+## Latest hardening — Labelary PNG chunk and palette validation
+
+Ten production validation gaps were closed in the remote PNG response parser:
+
+1. Reject chunk names containing non-ASCII-letter bytes.
+2. Reject chunk names with the PNG reserved third-letter bit set.
+3. Reject unknown critical chunks rather than accepting unrecognised decoding semantics.
+4. Reject duplicate PLTE chunks.
+5. Require PLTE to precede transparency and image-data chunks.
+6. Require palette data to contain complete RGB entries within the 1–256 entry bound.
+7. Require indexed-colour PNGs to provide PLTE before IDAT.
+8. Limit indexed palette entries to the declared bit depth.
+9. Reject PLTE for grayscale and grayscale-alpha images.
+10. Validate tRNS uniqueness, ordering, colour-type-specific length and indexed-palette dependency/size.
+
+Eleven focused HTTP regression tests were added in LabelaryPngStructureTests.cs, using CRC-correct malformed PNG chunks to exercise the intended validation rules. Existing LabelaryVerifierTests.cs was split from the new tests to preserve the preferred source-file size.
+
+Implementation commits: 1375d454114d5b0755439f526edc0966ac9d6112, 4cce7d41048e9970a1f4ad848ae324c82ffaa7d2, 364d22d74ed4550f5f12204950a37257e434b3e9, c6c3c76e060d04184c008e97cb4ca4fe452dbe70. Regression-test commits: 37a322c7918e98960b8546a7f14b81a7f443bc54, 5e367990669cec0f62bca2688cc8a98f19437c3c, 4b42aca1f98e5038cb790a476b833724e95c8f35, 9556298e26eeace67e9773088893132b95f067d1, f169c471454290986b7f6f6e21b45ff0017bac37, 4ab8787292169f67d3cd3388f7f4c90a7c1219a4, d18a699e8fae19d1a64836df7f4fc6369fdf7429, c888dac61bd83526b231d9126cb406d20ac1aa93. Roadmap: 74c08c1eecf1483a66bf9371cdb497a724125b4b.
+
+No .NET SDK is installed (dotnet --info returned exit 127), so restore, build and xUnit tests remain unrun. No passing test status is claimed. The app remains localhost-only; this work does not clear hosted-use or commercial-release gates.
+## Latest hardening — template persistence, validation and import boundaries
+
+Ten production safeguards were added across template storage, validation, database results and Excel import:
+
+1. Saved template JSON is read from one opened stream with the 3 MB limit enforced while reading, closing the file-size-check/read race.
+2. Template storage byte accounting saturates instead of overflowing, and storage enumeration rejects more than 50,500 files.
+3. Storage-cap comparison uses remaining-capacity arithmetic after replacing existing definition/version files.
+4. Saved-template sample-data totals use remaining-capacity arithmetic.
+5. Template validation preflights sample-data count and aggregate character size before inspecting ZPL.
+6. Template validation rejects sample keys that differ only by case before building a case-insensitive dictionary.
+7. Missing-variable validation uses one case-insensitive lookup instead of repeated linear scans.
+8. Malformed-format diagnostic positions advance through the source once, avoiding repeated full-prefix scans.
+9. Database blob results are checked against the remaining Base64 budget before byte-array allocation.
+10. Excel import uses overflow-safe aggregate result accounting, a 128-character trimmed header limit and a preflight for Base64 cell expansion.
+
+Regression coverage was added for oversized stored files, storage above 500 MB, aggregate template sample data, case-insensitive duplicate keys, large malformed-format sets, Excel header/result limits and binary database result limits.
+
+Implementation commits: `913fef3736d720083a02c7a7bbc15571e6c51ebd`, `44d45d65d49a61193da8023ef4b5d3ebaa85d98d`, `156047d90bbf8641386a1eadb2d61a93cae1f5ac`, `2c111a7865d7c62c2609bb60b1995da6f3ebe0fd`, `a54d254357d4864a102d53c32f4efb3fddbce288`. Regression commits: `08d42dcf719cd531cff6f4efc8fa99361946ebe9`, `43d92b0f98ca373388f10b0c6cf2480ac84ccba5`, `7a1dfa0c6683fd6770b951b2e1c07f1643387d58`, `2451e89ab5206e1772eccd51b71ad2241d825bf4`.
+
+No .NET SDK is available in this environment. `dotnet --info` returned exit 127 (`dotnet: command not found`); no restore, build or xUnit tests were run. Source and test files were read back from main. Node.js 22.16.0 is present, but no repository Node verifier was executed in this batch.
 
 
-- Treat local database-vault and printer-profile storage as security boundaries: canonicalize configured paths, reject existing symbolic links/dangling links/reparse points in every path component before access, and use owner-only Unix directory/file modes for persisted profile data and atomic-write temporary files. This reduces static path-redirection and cross-user disclosure/tampering risk; it does not claim race-free protection against a privileged local attacker who can replace path components concurrently.
-
-- Treat SQL quoted identifiers as potential function call targets: reject quoted execution prefixes, external-rowset/extension-loading functions and known server-side file-reading functions. Count quoted identifiers against the same token budget as unquoted tokens. This lexical guard remains defence in depth; database permissions are authoritative.
-- Disable SQL Server connection pooling and security-info persistence for profile-driven queries so disposed query connections do not retain pooled credential-bearing sessions after vault lock.
-- Require an exact same-origin Origin header on state-changing HTTP methods; safe GET/HEAD/OPTIONS requests may omit Origin for local navigation and read-only clients.
-
-- Treat Zebra SGD responses as hostile network input: enforce a 512-byte line cap, printable ASCII, CR only immediately before LF, and strict quoted field grammar. Accept host-identification records only with five bounded fields and known printhead resolutions (6/8/12/24 dots/mm); expose system-status strings only when their seven-field quoted structure validates. Malformed values are inconclusive, never interpreted as device identity or status.
-
-- Treat Labelary as an untrusted external HTTP peer: accept only HTTP 200 and disable automatic redirects; validate the page-count header before reading the response body and cap it at the supported 100-label navigation range. Bound PNG chunk count to 4,096. Empty IDAT chunks still begin the PNG image-data ordering region, so palette/transparency ordering and contiguous-IDAT checks cannot be bypassed with zero-length chunks.
-
-- Treat every HTTP request body as hostile, including JSON `null`: reject null request DTOs before property access on all rendering, template-processing, database and printer POST routes. For Excel, reject missing/empty/over-limit uploads before opening the stream and validate the client-supplied filename independently of the uploaded bytes; reject path separators, control characters and names above 255 characters. Keep lower-level workbook validation even when the HTTP endpoint has already checked the file.
-
-- Apply a dedicated 10-per-minute per-client-bucket budget to image-based barcode proof-reading because it decodes untrusted image data and performs multi-format scanning. Classify template-variable inspection and template validation with other resource-intensive operations at 20 per minute rather than the less restrictive template-write budget.
-
-- Use one private atomic-file writer for encrypted database profiles, printer profiles and saved templates. Create temporary files exclusively (never follow or overwrite an existing temporary path), apply owner-only Unix mode at creation, deny sharing, write asynchronously with write-through, flush to disk before replacement, and clean up after cancellation/failure. Restrict template directories and files to owner-only Unix permissions.
+- Browser response and API privacy hardening: ten response protections implemented in ResponseSecurityHeadersMiddleware (same-origin CSP, nosniff, frame denial, no-referrer, Permissions Policy, COOP, CORP, cross-domain policy denial, HTTPS-only HSTS, and API no-store/Pragma/Expires). Implementation commit: `4e5592d99c3ee27a367e93afd6c6e1c2b4975f79`; Program wiring: `1066258a5c5866832d4c73b4618e89cc9c4ae281`; regression tests: `b1983fa078afeeb5ce6334524b68aa0eeb3cee56`, `fbc010083e6fe71cf2d48e9d8a91e22e5a3eae9d`; security documentation: `c088e8c76cfbe3b41e95c2d8e01ca314b1bab288`; roadmap: `2a942e21e4458c417085b5b9680c2725d42961af`.
+- Publish and launcher reliability: Windows and Unix publish scripts now fail early for missing/old .NET SDK, missing Node.js or missing project file; Windows launcher refuses an occupied port and checks the application identity in /health; Linux/macOS launcher checks curl, refuses an already-running ZplStuff instance and validates application identity/status before opening the browser. Added an 11-assertion static launcher verifier and wired it into both full verification scripts. Implementation commits: `b7d7ed68051ec18a7bb2bba8dc6e54d44df69c2c`, `aaf670e38b0b57d33660e78d63ea89766a84a047`, `ba5d29bf128d4aad145af19d2f5d50b57740bfa2`, `5810c7fe42568980fde5a03ef3d92a6a0707d891`; verifier: `528887fd2574caac9d004ac9434c628b94640369`; verification wiring: `4afef727c90adc7649116292d1986c09e734731b`, `cbbf70c38f06313f8c291cbd930e33f9456f122d`; deployment docs: `fbe751af636eef7dc8cf895163fdfb94d2058f8f`; roadmap: `4dd4d7a3a0c8113f1b7665aa89c0bdd477600c94`.
+- The full .NET verification command remains blocked because dotnet is not installed in this execution environment. No C# build or xUnit test pass is claimed. The new Node launcher verifier has not yet been executed in this environment.
 
 
-- Treat saved template JSON as untrusted input on every read, not only on writes. Require canonical filename/ID/version agreement, reapply the full write contract to persisted definitions, bound directory enumeration, reject malformed JSON and reject symbolic links/reparse points in definition, version, accounting and recursive-deletion paths.
+- Browser and API response security (2026-12-04): added a restrictive same-origin Content Security Policy; MIME sniffing and framing protections; no-referrer; restrictive Permissions Policy; same-origin opener/resource policies; legacy cross-domain policy denial; HTTPS-only HSTS; and no-store/Pragma/Expires on all API responses while leaving static asset caching unchanged. Middleware runs before loopback rejection so rejected responses receive the same headers. Added regression tests for policy headers, HTTPS-only HSTS, API cache prevention, static-file cache separation and middleware continuation. Implementation commit: `4e5592d99c3ee27a367e93afd6c6e1c2b4975f79`; wiring commit: `1066258a5c5866832d4c73b4618e89cc9c4ae281`; test commits: `b1983fa078afeeb5ce6334524b68aa0eeb3cee56`, `fbc010083e6fe71cf2d48e9d8a91e22e5a3eae9d`. Documentation/roadmap commits: `c088e8c76cfbe3b41e95c2d8e01ca314b1bab288`, `2a942e21e4458c417085b5b9680c2725d42961af`. No .NET SDK is available in this environment; tests are authored but unexecuted.
 
 
-- Use provider-specific database value access: SQLite values are materialised with GetValue because its reader does not support the SQL Server streaming GetChars/GetBytes path. Apply the result-character/Base64 budget immediately after materialisation; retain bounded streaming for SQL Server.
-- Cap template-format diagnostics at 2,000, reserve the final slot for a source-positioned TPL999 suppression marker, and avoid retaining all valid placeholder match positions for adversarial templates.
+- Printer profile and Zebra SGD boundary hardening (2026-12-04): centralised host validation for saved and environment-configured printers; rejects URI syntax, whitespace, malformed DNS labels, oversized labels/domains and invalid IDN encodings while accepting valid IDNs, trailing-dot DNS names and IPv4/IPv6 literals. Configuration ports now require unsigned invariant decimal syntax and the configured profile list is capped at 50 valid entries with case-insensitive duplicate handling. Zebra product-name identification now requires a complete LF-terminated response and rejects non-ASCII control/binary response bytes instead of accepting truncated or corrupted identity strings. Added isolated regression coverage; split boundary tests into a separate file to preserve source-size limits. Implementation commits: `a9cabe75296e0eb06a61e281003020fadb2bfddf`, `b55ca2823e1f4c2eb2f3b75cb23c9d71162a13b9`, `4e1389b29caed7e8129690ff43fa97d8a66eee58`, `0339917c3e9f5d12826fa545406ac4c4b9d6710a`, `a5b5aada0742818fd9b129e6c61bfa3fd0b45c8a`, `007f31455c6665cbb455d8b860ec3bbb86cbcacc`, `1aa801b985cea79e1f0237293980b0cf4597ff55`, `eb58ccaa2966b89fb120ade6774c25ef1d38f776`; regression-test commits: `f10d5f1ca2c7a7f98d5777b33b593a7936cf5704`, `e22b7f1dc3201b7574b909302f0a9624351d1c2e`, `9b56053c1a0541730f36fc845e0d7a3b66497aaf`, `255b1caa2f077538a572103bed8fec3106ffd7cf`, `c789a76592c801b4e878adc59d2a35218c263133`, `4972df77e4d95cc751b953125f49c0c543b7f730`, `bc7d9a483b71a88171493ac4f6d04591c5ddad00`.
+- Verification: source and test files were read back from `main`; the new printer test suite is split into a 20,406-byte existing file and a 5,023-byte boundary suite, with the production service at 16,413 bytes. No .NET 10 SDK is available in this execution environment, so no build or test execution is claimed.
 
 
-- Excel import must observe the HTTP request-aborted token throughout its own validation and traversal loops. ZIP expansion checks cancellation at bounded 64 KB read intervals. ExcelDataReader's synchronous read call cannot be interrupted mid-call, so check immediately before and after each call and never translate request cancellation into an invalid-workbook response.
+- Hardened barcode expectation extraction against control-prefixed command lookalikes. `~FD`, `~FV`, `~FH`, `~FS` and `~CT` tokens no longer get mistaken for command-prefixed field data, field terminators, hex indicators or control-prefix changes. Added regressions proving a decoy `~FD`/`~FS` cannot replace the actual barcode payload and a control-prefixed `~CT` cannot invalidate a valid `^FH` indicator. Tests are committed but not executed.
+
+- Tightened ZPL command-prefix state changes: only command-prefixed `^CC` and `^CT` now alter the active command/control introducers. Control-prefixed `~CC` and `~CT` are tokenized but cannot mutate parser state. Added regressions proving subsequent `^FO` and `~HS` retain their original introducers. Tests are committed but not executed.
+
+- Corrected ZPL tokenization for binary/compressed-binary `^GF` graphic fields. The tokenizer now reads the declared byte count and skips the exact payload length, rather than searching binary bytes for `^FS`; embedded command-like bytes therefore cannot create phantom commands or label boundaries. Incomplete headers, invalid counts, truncated payloads and non-single-byte source characters stop tokenization with a diagnostic. ASCII `^GFA` retains terminator-based handling. Regression coverage includes embedded `^FS`/control-prefix sequences, both binary compression types, custom command prefixes, malformed headers and truncated payloads. Tests are authored but not executed.
+
+- Printer test-print validation now uses parsed ZPL command tokens and structural analysis instead of raw regular expressions. It rejects malformed token streams, nested/multiple labels and unsafe print quantities while respecting custom command prefixes and ignoring command-like text inside field payloads. Regression tests added; execution remains deferred.
+- Added a three-second, TCP-only printer connection check that sends no data, with browser control, endpoint, zero-byte regression test and explicit limitations: port reachability does not establish printer model, ZPL support or readiness.
+- Added an explicit read-only Zebra SGD product-name probe with a three-second timeout, bounded response parsing and conservative identification outcomes. It is opt-in and does not modify printer settings or print; it does not establish firmware, readiness or print quality.
+- Hardened the local-only middleware against cross-origin browser requests by requiring exact Origin scheme/host/port matching and rejecting cross-site Fetch Metadata, with regression coverage and static-verifier assertions. This remains local-only protection, not authentication or permission to host the app on a network.
+- Expanded the ZPL fixture corpus with two hand-authored shipping-label command mixes covering label sizing/positioning, UTF-8 mode, Code 128, QR, graphic boxes, field comments and quantity control. Exact token sequences and structural inspection are covered; fixtures are explicitly not represented as physical-printer captures.
+
+- Incomplete and malformed `^FH` escape sequences are reported as inconclusive; they are not guessed as literal barcode data.
+- Matched, missing and inconclusive expected-field findings now include the ZPL barcode field ordinal. Decoded findings also carry approximate image-pixel bounds from ZXing result points, displayed in the browser report. Regression tests and documentation are committed; runtime execution remains deferred.
+
+## Latest hardening — parser and batch resource boundaries
+
+Ten production safeguards were added to public Core parsing and template-generation paths:
+
+1. ZPL tokenization rejects source above 1 MB before scanning.
+2. ZPL tokenization stops after 50,000 commands and returns a ZPL007 error diagnostic.
+3. Read-only SQL validation rejects queries above 100,000 characters even when called directly outside the Web service.
+4. SQL lexical analysis is capped at 20,000 tokens.
+5. Nested SQL block comments are capped at depth 256.
+6. Template variable-data accounting checks remaining capacity before addition.
+7. Substituted-template output accounting checks remaining capacity before addition.
+8. Empty batch requests are rejected rather than returning a successful empty ZPL file.
+9. Null batch rows are rejected with their one-based row number.
+10. Aggregate batch output accounting checks remaining capacity before addition.
+
+Regression tests cover ZPL source and command limits, SQL query/token/comment limits, empty/null batch input and existing aggregate-output boundaries. The SQL token-limit fixture was kept below the independent query-character limit so it exercises the intended guard.
+
+Implementation commits: `d0c945d105c1c3dbffc7c149aae60e590f188a67`, `2290d9abc9190417c61fd6712d5c093bf5f993ae`, `d23650217d7f039b5b3d606e8276ba05cd8335ab`, `c629a6e97d2f39752002a31f3503f8d8f5b64d14`, `2850830cb7ba75ead9f5c158900e4c5580b658da`. Regression commits: `d452790b9ab813ca7ee34ac114d664f577d1397e`, `e48bdba22d3c86c4bba8ee6969df1a1cbc3aca49`, `b636a543d14d05baa6f05c526217ed26ed36ddba`, `afb136a03fa122273f7b4d25eb9c3450aa4aeeec`.
+
+No .NET SDK is available in this environment. No restore, build or xUnit execution was performed; the new tests are committed but unexecuted. The 1 MB tokenizer ceiling aligns with the existing render and barcode-analysis source limit.
+
+## Scanner project provenance
+
+- ZplStuff adopted and adapted the barcode-scanning approach from `fwjlh/DocumentBarcodeScanner`; the two projects remain independent and there is no runtime project reference.
+- Acknowledgement and detailed improvement record: [DocumentBarcodeScanner/activity/2026-11-28-zplstuff-barcode-proofreading-adoption.md](https://github.com/fwjlh/DocumentBarcodeScanner/blob/main/activity/2026-11-28-zplstuff-barcode-proofreading-adoption.md).
+- ZplStuff-specific additions are recorded there: bounded image input, ZPL-derived expectations, symbology-aware one-to-one matching (including repeated values), conservative inconclusive outcomes, ZPL encoding/format normalization, whole-job checking and JSON/CSV reports.
+- No ZplStuff implementation changes were pushed into DocumentBarcodeScanner.
+
+## Tests added (not yet executed)
+
+- Core tests for ZPL barcode extraction, QR mode handling, GTIN/UPC-E check digits, ASCII `^FH` decoding/custom indicators and malformed-escape handling, Code 128 mode-N subset and invocation normalization, unsupported formats, dynamic fields, and multi-label selection.
+- Web tests for pass/fail/inconclusive comparison, duplicate values, wrong symbology, unexpected barcodes and ZPL field-number diagnostics.
+- Scanner tests for invalid input, oversize images, text-only labels, rendered Code 128 PNG and JPEG decoding, and approximate barcode image bounds.
+- Comparator tests for carrying decoded image bounds and source dimensions into matched findings.
+- Browser static-verifier checks for barcode overlay wiring, page scoping, coordinate scaling and outcome styling.
+- Endpoint tests for a rendered Code 128 pass, content mismatch and selected-label handling in multi-label jobs.
+- Template preview integration assertion that the endpoint returns the exact substituted ZPL.
+- Browser static verifier assertions for automatic checks, page selection, substituted source binding, JPEG proof-reading, whole-job Labelary scanning and safe JSON/CSV report exports.
+
+## Verification status
+
+**NOT BUILD-VERIFIED**
+
+- Per the current development constraint, assume the implementation is acceptable and continue feature work without blocking on unavailable local build/test execution. This is a workflow decision, not a claim that build/tests passed.
+- .NET 10 SDK is not installed in the current execution environment.
+- No restore, build, xUnit test run, browser test or coverage report has been executed for this feature.
+- Do not state that tests passed until they have actually been run in a .NET 10 environment.
+
+## Next six unfinished items
+
+1. Run the full .NET 10 restore, build, xUnit suite, browser verifier and line/branch coverage on the development machine; this execution environment has no .NET SDK.
+2. Capture genuine printer-originated ZPL fixtures with printer model, firmware, resolution, media and capture provenance; requires access to physical devices.
+3. Implement custom `^CI` source/destination remapping only from authoritative Zebra mapping tables and verified fixtures; do not guess missing mappings.
+4. Add Asian conversion-table decoding only when authoritative mapping data and representative fixtures are available.
+5. Implement USB and Windows spooler adapters with device discovery, driver errors and cancellation on a Windows/device test host.
+6. Select and implement a real authentication/authorization boundary with HTTPS and deployment validation before permitting network-hosted use.
+
+Cross-platform published-output validation (Windows/Linux/macOS), DPI/rotation/quiet-zone/JPEG barcode compatibility and physical print-quality checks remain subsequent release gates. The six items above are not marked complete merely because their blockers are documented.
+
+## Next work
+
+1. Obtain and document genuine printer-originated ZPL captures (model, firmware and capture provenance), then continue printer capability discovery beyond TCP reachability and additional barcode encoding coverage. Network-hosted use remains blocked pending real authentication, authorization, HTTPS and deployment hardening.
+2. Complete `^CI` custom source/destination remapping and Asian conversion-table decoding only when the required Zebra mapping data is available; national sets and documented single-byte code pages are now covered. Extend Code 128 invocation coverage using documented examples and real scanner fixtures. Keep unresolved `^FV` fields inconclusive.
+3. Validate barcode reading across renderer DPI, label size, rotation, quiet zones and JPEG quality settings when a suitable execution environment is available.
+4. Keep physical print quality claims separate from image-decoding results; test with real printers/scanners before claiming print verification.
 
 
-- The confirmed single-label test-print action is not a printer administration interface. Reject all control-prefix commands and explicitly deny persistent-storage, object deletion, memory initialisation, configuration update, reset/cancel/pause/start and diagnostic-label commands. Apply the check to parsed tokens so command-like field payload text remains harmless.
+## Additional parser hardening — 2026-11-28
+
+- Closed a malformed binary graphic header gap. Once `^GFB` or `^GFC` is detected, the required comma after the one-character compression selector must be present. Missing delimiters now produce `ZPL006` and stop tokenization; malformed binary data cannot fall back to terminator scanning and expose command-looking bytes as ZPL.
+- Added regression cases for a selector with no header, a missing selector delimiter and a malformed compressed header. Existing valid B/C, custom-prefix, embedded-command-byte and truncated-payload cases remain in place.
+- Updated the lexical-analysis guide to distinguish binary framing safety from full graphic semantic validation.
+- Commits: `4155b9e0b391cd2d14a8def42493708bb847158e` (implementation), `98ff457d1938e7234aaa9b0613417b303edbf55e` (tests).
+- Tests have not been executed; this change is source-reviewed only.
 
 
-- Template substitution, batch generation and local rendering observe request cancellation between variable entries, placeholder matches, rows and labels. Pass the same token through nested render calls and rethrow request-abort cancellation at HTTP boundaries. Synchronous tokenizer/analyzer/image-draw operations are not interruptible mid-call; check immediately before and after them.
+## Read-only Zebra printer inspection — 2026-11-28
+
+- Added an opt-in inspection endpoint and browser action that issues two separate SGD GET requests over separate TCP connections: `device.host_identification` and `zpl.system_status`.
+- The model-identification response is accepted only when it matches the documented five-field shape (model, firmware, dots/mm, memory, options). Unsupported or malformed responses are not guessed. The system-status value is returned raw because firmware flag meanings and availability vary; the UI does not turn it into an oversimplified ready/not-ready claim.
+- Each response is limited to 512 bytes, and the complete inspection has a five-second timeout. No `setvar`, `do`, ZPL format, print request or configuration change is sent.
+- Added loopback TCP regression tests for the exact two commands, valid model/firmware/status response, unsupported settings and oversized identity responses; added route and browser static-verifier assertions.
+- Official sources: Zebra `device.host_identification`, `zpl.system_status` and SGD firmware support documentation (linked in `docs/PRINTERS.md`).
+- Implementation commits include `1cf2413a5ef3abcb355cd3bc268441e19e0a6c42`, `ad75d05fe42ac11d74a9b015185a1d15361b564e`, `55014a9fe3607aaba1b3147ac07a1741a4395c3d`; regression coverage is in `1238f2cd323e6799924d2a786796539a49717db5` and `17dd8d4e475d7adc3563d91ed98cd7e8a65e52f0`.
+- Tests and browser verifier are authored but not executed in this environment. No printer hardware was available for physical validation.
+
+## Outstanding external verification and hardware dependencies
+
+- .NET 10 restore/build/test and coverage must be run on a machine with the .NET 10 SDK; this environment cannot verify C# compilation or xUnit execution.
+- Genuine printer-originated ZPL capture fixtures require access to named printer models and firmware, plus permission to capture their output. Hand-authored samples remain labelled as such.
+- Physical print quality validation requires representative printers, media, ribbons and scanner hardware; image decoding is not a substitute.
+- Cross-platform published-output validation requires Windows, Linux and macOS test hosts. USB and Windows spooler adapters also require appropriate OS/device test environments.
+- Hosted multi-user deployment remains blocked until a concrete authentication provider, authorization model, HTTPS termination and deployment boundary are selected and tested. The current host intentionally remains loopback-only.
 
 
-- Propagate request-aborted cancellation through ZPL parsing/inspection, template-variable analysis and validation, local preview label counting and barcode proof-reading. Add cancellation checks to long field-data and binary graphic scans, analyzer loops, comparison loops and result materialisation. Keep synchronous third-party parser/decoder calls bracketed by cancellation checks rather than claiming they are interruptible.
+## Strict UTF-16 barcode expectation decoding — 2026-11-28
+
+- Extended static `^FH` barcode expectation decoding to Zebra `^CI29` (UTF-16 big-endian) and `^CI30` (UTF-16 little-endian), using strict .NET Unicode decoders without BOM assumptions.
+- Odd byte counts, invalid UTF-16 sequences and unpaired surrogates remain inconclusive. The decoder does not use a host default encoding. Existing national remapping and Asian encodings remain unsupported until authoritative conversion-table mappings and fixtures are available.
+- Added regression coverage for both endian modes, valid ASCII payloads represented as UTF-16 bytes, odd byte counts and invalid surrogate sequences.
+- Official command reference: https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-ci.html
+- Implementation commits: `ea9bb1d9979390a60d3a14d475800cc02b5f4dfe`, `4bf2bc90e520d5fddea9219a3f686f88998f522b`; tests: `44e89977b2228de546f942b5bccab0347dd5bf16`, `fcff441c47d3395d7a37519fdf522746f166aa53`.
+- Tests have not been executed in this environment.
 
 
-- Extend request cancellation through the read-only SQL lexer and database query pipeline: comments, quoted values/identifiers, parameter validation/binding, row/column traversal and provider-specific materialisation. Preserve async provider cancellation and bracket synchronous reader calls with checks.
+- Follow-up response-framing review now preserves the exact quoted SGD system-status response for display and unquotes only the model-identification scalar before parsing. Unsupported status is detected without mutating the raw response. Regression assertions cover both quoted forms. Commits: `df32cc51805f1f2b3b059643a13652590fb495ef`, `16f0a8d887414728db94713b44bb5fc42e9c7886`.
 
 
-- Validate barcode image Base64 canonically before allocation, check cancellation during long encoded scans, zero decoded image bytes after use, and preflight PNG/JPEG signatures before invoking the image codec. Keep rotation and supported-DPI compatibility tests as regression gates; do not infer physical print quality from a digital scan.
+- Improved partial-result reliability for Zebra inspection: each SGD query now has its own two-second timeout within a five-second overall ceiling. A silent model-identification query is reported as unavailable while the independent system-status query still runs. Added a loopback TCP regression for this recovery path. The exact raw status payload remains preserved. Tests authored, not executed.
 
 
-- Keep ZplStuff bound to loopback at the socket configuration layer as well as the request middleware. Reject wildcard, non-loopback, ambiguous URL and port-only Kestrel binding configuration during startup. Do not add a remote-hosting mode until authentication, authorization and HTTPS deployment requirements are implemented and validated.
+- Refined Zebra inspection diagnostics so oversized identity and system-status responses are distinguished, and updated the regression fixture to match Zebra's individually quoted seven-field system-status CSV representation. Raw response framing is preserved verbatim. Commits: `f989cc7c185a634b99045c7027a4504236b00265`, `bf7f545406944299539b120599233d0a000e3d81`.
 
 
-- Template substitution must account for ZPL's mutable command and control prefixes. Reject active prefix characters in every formatted value at the placeholder's actual position; do not assume `^` and `~` remain active after `^CC`/`^CT`. Reject placeholders that attempt to supply the prefix parameter itself. Keep the printer test-print command denylist as independent defence in depth.
+## Additional Zebra national code-page decoding — 2026-11-28
+
+- Added strict decoding for documented Zebra `^CI31` (Code Page 1250), `^CI33` (1251), `^CI34` (1253), `^CI35` (1254) and `^CI36` (1255), using the .NET CodePages provider with exception fallbacks. Undefined bytes remain inconclusive rather than becoming replacement characters.
+- Added an explicit `System.Text.Encoding.CodePages` 10.0.0 dependency to ZplStuff.Core and regression cases for Central European, Cyrillic, Greek, Turkish and Hebrew mappings, plus an undefined-byte case.
+- Official Zebra caveats are retained: `^CI31` is G-Series-only and scalable-font support is recommended; `^CI33`-`^CI36` require supported x.16-or-later firmware. The decoder's data mapping does not guarantee that every printer model/font renders a given barcode identically.
+- Commits: `6f00a817667f401b3a1e0ab3fa18d32b4964d1db` (decoder), `12b5e9304b42cbb2edcb900f6a41df0192a5e9e3` (tests), `8e85b29f9226169a20454b553a91d945dd6c6235` (dependency).
+- Tests have not been executed in this environment.
 
 
-- Treat package IDs, resolved versions and package-cache entries from NuGet lock/cache state as untrusted during licence auditing and publish-time notice collection. Validate path segments, reject links/reparse points and fail closed on special filesystem entries; a malicious lock file or package-cache symlink must not redirect file reads into unrelated local data.
+## Zebra national character-set replacement maps — 2026-11-28
+
+- Retrieved the international-character-set table from Zebra's official ZPL Programming Guide (page 135) and implemented all documented ASCII replacement positions for `^CI0` through `^CI12` over the Zebra CP850 base table.
+- The decoder now applies national overrides for USA1/USA2, UK, Holland, Denmark/Norway, Sweden/Finland, Germany, France 1/2, Italy, Spain, Miscellaneous and Japan-with-yen modes. Bytes outside the override positions retain CP850 mappings.
+- Custom `^CI` source/destination remapping pairs are explicitly marked inconclusive rather than ignored. Added table-driven regression cases for all 13 national modes, a CP850 extended-byte case and a custom-remapping inconclusive case.
+- Official source: https://cpws.zebra.com/cpws/docs/zpl/zpl-zbi2-pm-en.pdf (page 135, international character sets).
+- Commits: `2837885576c2ced4d57d19006ee5fe55ca94f058` (mapping), `cf15b3a14d322e2bf3dda966c8b490770deb1bd8` and `f84d42a7bb64f0cedd02ea365c0b1e136edaca39` (tests).
+- Tests remain unexecuted; no .NET 10 SDK is available.
 
 
-- Bound package-cache licence collection independently of NuGet archive limits: iterative traversal, 50,000 entries, 64 directory levels, 5 MB per licence/notice file and 50 MB aggregate licence/notice bytes. Reject oversized package metadata before copying it into publish output.
+- Split the barcode expectation encoding regression suite into `ZplBarcodeExpectationEncodingTests.cs` so every source/test file remains below the 25 KB limit. All 30 `^FH`/`^CI` encoding tests were moved with their complete Fact/Theory/InlineData attributes; the original extractor tests now focus on command and field behavior. Final file sizes: encoding tests 14.1 KB; extractor tests 12.8 KB. Tests remain unexecuted.
 
 
-- Licence audit and publish tooling must not trust package cache path metadata between enumeration and file read. Use bounded descriptor-based reads with identity/snapshot verification. Generate licence notices into a staging directory and replace the published bundle only after every package succeeds, preserving the previous complete bundle on failure. Escape package-controlled values before writing Markdown.
+- Follow-up source audit removed duplicated encoding-test tail left by an earlier insertion. The split is now 20 unique encoding tests plus 22 unique extractor tests, each with complete test attributes and no duplicate method names. Tests remain unexecuted.
+
+
+## Build and dependency warning fixes — 2026-11-28
+
+- Fixed the reported Core compiler error by using `Length` for the array of filtered ZPL command tokens. The missing Core/Web reference assemblies reported by Visual Studio were downstream of this compile failure.
+- Updated the Web dependency graph to patched `SixLabors.ImageSharp` 3.2.0 and the Web test dependency graph to patched `System.Security.Cryptography.Pkcs` / `System.Security.Cryptography.Xml` 10.0.13.
+- Removed redundant CodePages package references from Core and Web, and explicitly accepted the NPOI OSMF EULA in the Web test project.
+- Changes are committed, but NuGet restore/audit, build and xUnit tests have not yet been run against the user's local .NET 10 SDK. Treat this as source-level remediation pending local verification.
+
+
+## Windows build follow-up and ImageSharp licensing blocker — 2026-11-28
+
+- Fixed the encoding-test file syntax error reported by the user's Release build: removed two orphaned `InlineData` attributes and the extra closing brace.
+- Reverted the explicit ImageSharp 3.2.0 reference because that release enforces a Six Labors licence key at build time. The remaining transitive ImageSharp 3.1.12 dependency comes from `BinaryKits.Zpl.Label`; its reported NU1902/NU1903 advisories are unresolved. Do not suppress them or bypass licence enforcement. A durable fix requires replacing/updating the upstream renderer dependency or an appropriately licensed patched ImageSharp release.
+- The previous status note that ImageSharp was patched is superseded. Cryptography dependency pins, CodePages reference cleanup and NPOI EULA property remain applied. Build/test verification is pending another user-side Release build.
+
+## Six Labors licence-key dependency decision — 2026-11-28
+
+- The Web project directly references `BinaryKits.Zpl.Viewer`; ImageSharp is only a transitive dependency of its `BinaryKits.Zpl.Label` dependency. Neither test project directly references a Six Labors package.
+- Do not add a direct `SixLabors.ImageSharp` or other Six Labors PackageReference. Six Labors' current documentation limits build-time key enforcement to direct package references and its Split License provides Apache 2.0 terms for transitive dependencies. This arrangement therefore avoids the build-time key without bypassing validation.
+- The dependency boundary and rationale are documented in `docs/RENDERING.md`. Re-check licensing and the full restored dependency graph if the renderer changes.
+- This is separate from the outstanding ImageSharp/NuGet security-advisory review; do not describe those advisories as resolved by this licensing change.
+- Build/tests remain unverified in this environment.
+
+
+## Commercial dependency and licence cleanup — 2026-11-28
+
+- Removed NPOI 2.8.1 from the Web test project. Its NuGet binary distribution includes an Open Source Maintenance Fee EULA for revenue-generating users. Replaced NPOI-generated XLSX fixtures with a small test-only Open XML ZIP/XML builder using .NET framework APIs. Removed the NPOI EULA acceptance property and cryptography package pins that were present for its dependency graph. The application continues to use ExcelDataReader for workbook reading.
+- Centralised every direct NuGet package version in `Directory.Packages.props`, enabled central transitive pinning, package lock-file generation and NuGet audit of all dependency levels.
+- Pinned the transitive-only ImageSharp dependency to 3.2.1, retaining the 3.x API line expected by BinaryKits.Zpl.Label while moving away from vulnerable 3.1.12. This remains transitive and is not a direct PackageReference; Six Labors' Split License grants Apache-2.0 terms for transitive dependencies. The pin must be confirmed by a real restore and runtime test. Do not suppress stale advisory records.
+- Added `scripts/verify-licenses.ps1`, a fail-closed audit of all resolved packages in generated lock files. It accepts a narrow SPDX allowlist and recognises the documented ImageSharp transitive Apache grant only for the pinned version and only when no project directly references ImageSharp. It explicitly warns that EULAs, notices, assets, fonts and trademark/patent issues still need manual review.
+- Reworked `THIRD-PARTY-NOTICES.md` to distinguish direct package references from transitive dependencies and to record the NPOI removal and ImageSharp licence boundary. Updated rendering documentation with the version pin and verification requirements.
+- Commits: `bd3ae4a253106cb021c79b87bbe28593e521a86a`, `7176633ccb5c95826802b5a98ef6eb00e374fd48`, `c3d8912dc17f22c31e894687c9ddb465a0db1f07`, `b5f724ecb911dd9bc67445d8dc8b5c8632174980`, `3261231c001ad26fef3f02e2930485e468960304`, `e8c261040d97a6615e0fa7c1668e18394ef36f01`, `6b6bd98116e0641959f7edcec28b52ef544865bf`, `1a301ca8b45a2c72cc31ecdcaf742205b2919a1e`, `ec9d0995b5423645cb017ed2cd727aa059c1d392`, `20ee0a530e431e9246df0355dfec04dc6a614425`, `e874037779094de7807428439bb68cb9418983b6`, `08bcbaac6f7539febc8ec610ddb0d2642311ddd2`, `f7b395d6c9e95570065cfef57c59437f6541e54f`, `d7a6dd30066fc1269f4306030e8cd1f69f8bd5d7`, `72251157695c689e5afc9d5dff6f7edceddf713c`.
+- Verification remains outstanding: no .NET 10 restore/build/test or lock-file generation has been run in this environment. The licence audit script has not yet been executed. Do not claim commercial clearance until the resolved transitive graph and packaged assets have been reviewed.
+
+
+## External renderer and bundled asset review — 2026-11-28
+
+- Reviewed the BinaryKits.Zpl.Viewer source distribution and confirmed the package is MIT-licensed and includes an embedded `ZplGS.ttf` font resource. The upstream repository has a root MIT licence and no separate font licence file or notice. Added this asset explicitly to the third-party register and retained the upstream MIT attribution. Confirm asset provenance with the upstream maintainer if possible before production distribution; the font remains a manual asset-review item rather than an assumed third-party freebie.
+- Reviewed Labelary's official service terms. The public API is stated to be free for personal and commercial use without signup/API key, currently subject to 3 requests/second and 5,000 requests/day, with no SLA or privacy guarantees on the free tier. Kept it optional and documented that the user deliberately sends ZPL externally; local preview/proof-reading remains local.
+- Added a cross-platform Node licence-audit script and wired it into both Windows PowerShell and Linux/macOS verification scripts after restore. It reads all generated NuGet lock files, inspects package nuspec SPDX expressions against a narrow allowlist, and fails closed for unknown/custom licence metadata. It treats ImageSharp 3.2.1 as acceptable only when it is not a direct project reference, applying the documented transitive Apache-2.0 grant. Manual review of EULAs, bundled assets, fonts, trademarks and patents remains required.
+- Added `docs/COMMERCIAL-RELEASE.md` and linked it from README. It records the commercial dependency policy and explicit release gates, including lock files, transitive licence review, vulnerability review, published-output inspection and product EULA/privacy terms.
+- Commits: `5c6271fe3024cda1fd73807a48cb12f03b325b91`, `6ecb1cca778a7b97297ba61880c4132cc5b888c2`, `86d1a92fd426fb015c22083fd0f0d805915853d2`, `8ae6c05d0790d98c2fa2f9c72ddb6a53f8f648c0`, `a3a2bba15ff2cde6496b14b72c83362f3a35cab4`, `5f274a2d688d329401623f59bdc96ec23fd74832`, `3e0ef5f4323babb425bf5cabe7d52d84f3152af5`, `59718de37b6250fa1843a7a598ac1862f26c88b9`.
+- No restore, build, tests, browser execution or licence-audit execution has been run in this environment. Generated package lock files do not yet exist. The commercial release gate remains open until the real dependency graph and publish outputs are verified.
+
+
+## Redistributable licence bundle — 2026-11-28
+
+- Added `scripts/collect-licenses.mjs`. It reads the Web project's restored lock file, collects every runtime package's upstream LICENSE/NOTICE/COPYING/COPYRIGHT/third-party files from the NuGet cache, preserves their relative paths, and creates a package/version/licence manifest. It fails the release workflow if a runtime package is missing from cache or ships no discoverable licence/notice file.
+- Wired licence collection into Windows and Linux/macOS verification after restore. Added a Web MSBuild publish target that runs the collector before publish and includes the generated licence bundle. The root `THIRD-PARTY-NOTICES.md` is copied to build and publish output as well. Generated licence files are ignored by Git and regenerated from the committed lock file at build/publish time.
+- Added central transitive pins for Pkcs/Xml 10.0.13 so those packages remain patched if they occur in the runtime/test graph, without introducing direct PackageReference entries.
+- Expanded the third-party register with known permissive renderer/scanner transitive packages and a Zebra trademark disclaimer. Updated testing and commercial release documentation to describe lock files, vulnerability auditing, licence checks and bundled notices.
+- Commits: `583af89b682f79291b5cd730f0ffe9d09dbb9840`, `bb4ab802b7ec09007eebd48d4d21b55d403b5c43`, `7406d30bfd018314f77383bc149206950faccfc1`, `cd5c6842d4c39c80ac0a146c669d579e3d005804`, `c8342ee97fd96f0014fb6af2d51ddaa4d5d04603`, `24df2653d01b034900ce49f12565e16bf9ebc385`, `1df8f581d61a825b015f74e772fe7916e6466d38`, `1bf79897630ffed43e12ec897ca96b2cc1335749`, `1003bb0fe43385453266234e3e6deb1214ea19bc`, `63c2a5345b741b7955f1600eb8f1972ab4f28d0e`, `a22cf612ccfed7cd1b54bfa11c3931f311f22478`, `505eff023ff60794e1da32bb765a0d7f4783dc49`, `4e60c9b493b705a391545efb83b2a1ab2d2166c8`, `3b13edb6d027493e9380d424b568d7be35996e17`.
+- Recursive Git tree review at HEAD `3b13edb6d027493e9380d424b568d7be35996e17`: 144 entries, no source/test/script file above 25 KB, no NPOI-named tracked files, no lock files yet. Lock files are generated by restore and must be committed after the first successful restore.
+- No .NET restore/build/test, Node execution, lock-file generation or licence collection has been executed in this environment. This is implementation progress, not commercial clearance. The release gate remains blocked until the scripts run successfully on a clean .NET 10 environment and all manual licence/asset checks pass.
+
+
+## Final licence packaging pass — 2026-11-28
+
+- Added an MSBuild publish target that runs the runtime licence collector before publishing and dynamically adds the generated licence bundle to the publish output. The root third-party notice file is copied to build and publish output. This makes the redistribution notices part of the shipped product rather than documentation that remains only in the source repository.
+- The collector preserves nested upstream licence/notice paths, creates a package/version manifest and fails closed if any runtime package has no discoverable upstream licence/notice file. The generated folder is ignored by Git and rebuilt from the committed Web lock file.
+- Clarified that BinaryKits.Zpl.Viewer's embedded `ZplGS.ttf` is covered by the upstream repository's root MIT licence (no separate font licence/restriction is published), and updated the ImageSharp notice to describe the 3.2.1 transitive pin accurately as pending restore verification.
+- Added a central transitive pin for Pkcs/Xml 10.0.13 if those packages appear in the dependency graph. No direct references were reintroduced.
+- Commits: `cfaca9dabeace76d085dc7bd897c6d6491f84f73`, `d736c3790c34b8963b3a802c604c9c9cb7b00316`, `e32a8f3c4ca56498c607fb0805e56f64b2947ee4`, `a627241129a8f3736492a0a179bc887d7cbf30e6`, `1f9da14ee4d81c186f3e8407d645e223e887a573`.
+- The full source tree remains below the 25 KB per-code-file limit. The repository now has automated controls for dependency version centralisation, lock-file generation, all-level NuGet audit, SPDX allowlisting, runtime licence-file collection and publish-time inclusion.
+- Still not build-verified: this environment has Node.js but no .NET SDK. No restore, package lock generation, C# build, tests or actual licence collector execution has occurred. The only remaining way to establish the actual package graph and publish output is a real .NET 10 restore/build/publish on a .NET 10 host. Do not mark the product commercially cleared until that verification and manual review are complete.
+
+
+## Product ownership and final publish-target review — 2026-11-28
+
+- Added an explicit commercial-release note that ZplStuff's own source has no open-source licence declaration. Public GitHub visibility does not grant reuse rights; do not describe ZplStuff itself as MIT/Apache. A product EULA, warranty/support terms and privacy/data-handling terms are required before selling binaries.
+- Moved the runtime licence collector to run before MSBuild computes publish content items, so the generated third-party licence bundle is available to the publish copy pipeline rather than being created too late.
+- Updated the font and ImageSharp notices to reflect the upstream MIT asset licence and the current transitive 3.2.1 pin pending actual restore verification.
+- Commits: `397326d5a2605d322c2c8fba945f1de6aed302d0`, `772da57ce119290a65dbb91e8489d41b9281db72`.
+- Current GitHub main tree review: 144 entries, no source/test/script file above 25 KB, no NPOI-named tracked files, and no generated NuGet lock files yet.
+- No .NET SDK is available in this execution environment, so restore/build/test/publish and licence scripts remain unexecuted. Do not state that ZplStuff is commercially cleared until those gates pass on a real .NET 10 host.
+
+
+- Added the official ImageSharp 3.2.1 release-notes link to the dependency register so the same-major security-backport decision has a direct upstream reference. Commit: `ae034f809f654e241c99bf47b544d008f3f900a5`.
+
+## Loopback boundary and printer-profile input hardening — 2026-12-04
+
+- Tightened local browser request validation: Origin must be a single, syntactically valid origin authority with no user-info, path, query or fragment. Duplicate Origin values fail closed.
+- Fetch Metadata accepts only one explicit `same-origin` or `none` value when present. Multiple values and unknown/same-site/cross-site values fail closed.
+- Printer profile JSON is read through a bounded stream, enforcing the 1 MB cap while bytes are consumed as well as checking the opened stream length. This closes the file-size check/read time-of-check-to-time-of-use gap.
+- Printer profile JSON uses strict UTF-8 decoding; malformed byte sequences are rejected rather than silently replaced.
+- Printer profile hosts must be hostnames or IP addresses, not URLs, user-info, paths, embedded ports or whitespace-containing values. Port remains a separate validated field.
+- Added regression tests for each new rejection path.
+- No build or tests were run: the connected environment has no .NET 10 SDK. Source changes and tests are not build-verified.
+- Genuine printer captures, hardware print quality and authoritative custom/Asian Zebra conversion tables remain external dependencies; no synthetic fixtures are represented as hardware evidence.
+
+
+## Database, workbook and Labelary boundary hardening — 2026-12-04
+
+Ten production hardening changes were implemented with regression coverage:
+
+1. Encrypted database profile files are read from a single opened stream with a strict 1 MB cap enforced during consumption, closing the size-check/read race.
+2. Encrypted profile JSON is decoded with strict UTF-8; invalid byte sequences fail closed.
+3. Salt, nonce and authentication-tag Base64 lengths are validated before decoding.
+4. Ciphertext Base64 input is length-bounded before allocation, in addition to the decoded ciphertext limit.
+5. SQL parameter names now use an explicit ASCII identifier grammar for consistent provider behaviour.
+6. SQL parameter values have a 100,000-character aggregate cap, preventing unbounded parameter payloads from bypassing query/result limits.
+7. SQLite text columns use the bounded character-reader path rather than materialising an unbounded string before checking result size.
+8. SQLite binary columns use the bounded byte-reader path rather than materialising an unbounded byte array before checking Base64 result size.
+9. XLSX expanded-size accumulation uses a remaining-capacity check instead of an unchecked LINQ sum, avoiding integer overflow around malicious archive metadata.
+10. Labelary's X-Total-Count is validated as exactly one positive invariant integer when present; malformed, non-positive and repeated values no longer silently become a one-label job.
+
+Regression tests were added for invalid UTF-8, aggregate SQL parameter size, non-ASCII parameter names, and invalid/repeated Labelary label-count headers. Existing SQLite large-result tests exercise the bounded column path.
+
+No build, restore or tests were run because the connected environment has no .NET 10 SDK. This batch is not build-verified. Hardware-dependent Zebra captures, custom/Asian conversion tables and physical print validation remain outstanding.
+
+
+## Barcode and render response hardening — 2026-12-04
+
+Six further production safeguards were implemented:
+
+1. Barcode expectation extraction rejects ZPL source above the same 1 MB ceiling used by rendering, before tokenization.
+2. The scanner's encoded image stream is now disposed deterministically alongside the Skia codec.
+3. Non-finite ZXing result points are excluded from overlay geometry.
+4. X coordinates are clamped to the decoded image bounds before overlay geometry is returned.
+5. Y coordinates are clamped to the decoded image bounds before overlay geometry is returned.
+6. Local multi-label rendering enforces an 18 MB aggregate Base64 response-character budget before allocating each encoded image string, in addition to the existing 15 MB raw PNG budget.
+
+Added regressions for oversized barcode-analysis input, oversized encoded scanner input and in-bounds decoded barcode overlay geometry. Existing rendering regressions cover valid image output. No build or tests were run because .NET 10 is unavailable in this environment.
+
+
+## 2026-12-04 — Zebra custom ^CI source/destination remapping
+
+- Implemented official Zebra custom character remapping for static barcode fields using character sets ^CI0 through ^CI13.
+- Interprets each documented source/destination pair in the correct direction: input byte d maps to output character position s. Applies remapping before the selected single-byte character-set conversion to both ordinary ASCII field data and ^FH-decoded bytes.
+- Enforces the documented maximum of 256 pairs and decimal byte range 0-255. Incomplete pairs, invalid numbers, unsupported character-set combinations and duplicate destination bytes remain explicitly inconclusive.
+- Added regression coverage for plain and ^FH fields, multiple pairs, mapping direction, state reset, malformed/out-of-range pairs, unsupported character sets, duplicate destinations, and the 256-pair boundary.
+- Official reference: https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-ci.html (Zebra documents remapping for firmware x.14 and later).
+- Implementation commit: a5375ad4354650854a11b2db96c2366292dec539.
+- Source/test files remain below the 25 KB hard limit. .NET 10 is not installed in this execution environment; restore, build and xUnit tests were not run. No test pass is claimed.
+- Remaining first-batch gates: .NET 10 full verification; physical printer captures; Asian conversion tables; Windows USB/spooler; hosted authentication/HTTPS; cross-platform publish validation.
+
+
+- Follow-up test review corrected the multiple-pair expected value to reflect both declared mappings (A→B and X→Z); the regression now expects BZYZ for AXYZ. Test-only correction commit: 64e672dbb973bb7e2389a3e08c7cef0c5e7d6f69.
+
+## 2026-12-04 — Barcode proof-reading image and payload hardening
+
+Six production safeguards were implemented in the barcode proof-reading path:
+
+1. Reject Base64 whitespace before decoding. Convert.FromBase64String silently tolerates whitespace; browser-generated Base64 is canonical, so accepting alternate forms adds ambiguity without a supported use case.
+2. Restrict scanner input to PNG and JPEG, the formats emitted by local preview, JPEG export and Labelary. Unsupported image types are rejected before bitmap allocation.
+3. Enforce a 12,000-pixel maximum on each image axis as well as the existing 12-million-pixel area cap, preventing pathological thin/tall or wide images from bypassing a total-area-only limit.
+4. Preserve whitespace-only barcode payloads. ZXing results and comparator keys now treat only empty strings as absent; spaces are valid data and must not be silently discarded.
+5. Verify decoded bitmap dimensions against the codec's declared image dimensions before scanning.
+6. Calculate decoded overlay bounds in one pass, avoiding temporary finite-point, X-coordinate and Y-coordinate arrays.
+
+Regression tests added for Base64 whitespace, unsupported BMP input, a single-axis oversized image and whitespace-only barcode comparison. Existing PNG/JPEG render-and-scan and geometry-bound tests continue to exercise supported paths.
+
+Implementation/roadmap commit: a0321899401399001ba1592ae1da86db45cb0136.
+Follow-up comparator and stable BMP fixture correction: e0a90966eeaeef4bdf51afb8cee5caa8f838e497.
+Source/test sizes: BarcodeProofreader.cs 6,791 chars; BarcodeProofreadComparator.cs 7,146; BarcodeProofreaderTests.cs 6,048; BarcodeProofreadComparatorTests.cs 9,719. All are below 25 KB.
+
+No build or tests were run in this GitHub-only execution environment; no .NET 10 execution host is exposed here. The regression tests are committed but unexecuted. The Windows development-box big-bang verification remains the correct next test gate.
+
+
+## 2026-12-04 — Bounded ZPL diagnostics across the inspection pipeline
+
+- Added a shared diagnostic collector with a hard 2,000-entry ceiling. When the budget is exhausted it preserves the first 1,999 diagnostics and adds one source-positioned ZPL008 suppression diagnostic.
+- Applied the budget to malformed tokenizer introducers, structural nesting/end errors and invalid ^FO parameter analysis. Each analyzer stops when its diagnostic budget is exhausted.
+- Applied the same ceiling to the combined ZplInspector result so independently bounded analyzer results cannot accumulate into a larger response.
+- This closes a response-memory amplification path: a 1 MB ZPL source containing repeated malformed introducers or invalid commands could previously generate a very large diagnostic list.
+- Added regression tests for repeated malformed introducers, nested ^XA commands, invalid ^FO commands and combined inspector output. Tests assert the exact 2,000-result ceiling and the final ZPL008 marker.
+- Implementation commit: b95257aedd277c0a4629fab0cbb1fbd77b670d8a.
+- Combined-report implementation/regression commit: 5b38143448bbb86dc353d45ab6a69db6a52bfcca.
+- Read back all changed source and test files from main. Largest changed file is below 11 KB; all remain under the 25 KB hard limit.
+- No .NET 10 build or tests were run in this GitHub-only execution environment; no passing test claim is made.
+
+
+## 2026-12-04 — Per-client API resource budgets
+
+- Added a fixed-window per-client request budget for every API route: 120 requests per minute for ordinary API operations.
+- Applied a stricter 20-request/minute budget to local rendering, template preview/batch, Labelary verification, database query and Excel import operations.
+- Limited printer test-print sends to 3 requests/minute and encrypted database-vault unlock attempts to 3 requests/minute.
+- All partitions use the direct connection IP (normalising IPv4-mapped IPv6); forwarded headers are deliberately ignored so untrusted clients cannot choose their own rate-limit identity.
+- Rate-limit queues are disabled to avoid retaining attacker-controlled requests in memory. Rejections return HTTP 429 with Retry-After: 60.
+- Non-API static assets are excluded. Security headers and loopback checks run before rate limiting, so rejected API requests retain the established security response policy.
+- Added six integration regressions covering expensive-operation budgets, general API budgets, printer send limits, vault unlock limits, independent category budgets and static asset exclusion.
+- Commits: implementation `3f733888cb593437b588842c4ce55782a00bb3c3`; tests `ed95ba9493f4cd9937de7847ecbd9c17af624618`; middleware wiring `ae7a32e3fce1b1b0630941eaa85e24ab082afe83`; namespace fixes `c0b43a932bb40c51367bee8f09fa9f91965a1a4f` and `3ef7a7542fb95d502462ffaeffbf3c48699faaf9`; roadmap `a56b1080275fe4d5c166951e108d90a10bc2a735`.
+- .NET 10 SDK is unavailable in this environment. No restore, build or xUnit test was run; the new integration tests are committed but unexecuted. No test pass is claimed.
+- The six release gates remain open: full .NET 10 verification; genuine printer-originated fixtures; authoritative Asian character mappings; Windows USB/spooler implementation and device validation; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS published-output validation.
+
+
+## 2026-12-04 — Bounded API limiter state and endpoint-specific abuse budgets
+
+- Reviewed the previous per-IP limiter against the hostile-client requirement. A partition keyed directly by arbitrary client IPs allowed an attacker to create unbounded limiter state by rotating source addresses.
+- Replaced raw IP partition keys with a deterministic FNV-1a bucket over normalized address bytes. The limiter now has at most 256 client buckets per operation category, bounding partition cardinality independently of the number of source addresses. IPv4-mapped IPv6 addresses normalize to the same bucket as their IPv4 address; missing remote addresses remain in a conservative shared bucket.
+- Added a dedicated 10/minute budget for printer TCP connection checks and Zebra identify/inspect probes, which otherwise allowed repeated outbound socket work under the ordinary API budget.
+- Added a 5/minute budget for database connection tests to constrain repeated provider/network/credential work.
+- Added a 20/minute budget for printer/database profile mutation endpoints.
+- Added a 30/minute budget for template operations, while preserving the stricter 20/minute category for resource-intensive template preview, batch and database-template routes by evaluating expensive routes first.
+- Added regression coverage for the printer probe, database test, profile mutation and template budgets, bounded bucket range and IPv4-mapped identity normalization. Existing expensive-route and general API tests remain.
+- Implementation commits: `541d954fa0f2e8c79325dbe449bbbaa1dd2ff985`, `3bb0ff2dd9d55ef0edf9accfdd3d1ebf05a95e09`. Test commits: `8c3c319d97946f76561d0db894a1541bdf61a9e8`, `d1d553b7f28bb63b8e770beb51df70e600f86693`, `2b57f8b796f9a2ab8b97d54a9982ab3c031da310`. Roadmap commit: `fa5e063f34a13d91eb19699ece9bc451e5a595d7`.
+- No .NET SDK is installed in this environment; the six added/updated regression cases were not executed. No build or test pass is claimed.
+- Existing release gates remain open: .NET 10 full verification; physical printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/HTTPS; Windows/Linux/macOS published-output validation.
+
+
+## 2026-12-04 — XLSX actual decompression boundary
+
+- Reviewed the ZIP preflight and found it only summed uncompressed sizes declared in the central directory. A malicious archive can under-report an entry's expanded length; trusting those declarations alone leaves the importer dependent on inconsistent metadata.
+- XLSX preflight now opens and streams every ZIP entry before ExcelDataReader sees the workbook. It uses a fixed 64 KB buffer, tracks actual bytes per entry and across the archive, rejects expansion beyond the declared entry length, rejects actual per-entry expansion above 20 MB, rejects aggregate actual expansion above 50 MB, and rejects entries whose actual length differs from their declared length.
+- The validation does not allocate a buffer based on attacker-controlled ZIP sizes. Invalid compressed streams continue through the existing invalid-workbook error handling.
+- Added test-fixture support to falsify central-directory expanded lengths and regressions for both under-reported and over-reported entry sizes.
+- Changed source/test files remain below the 25 KB hard limit: ExcelWorkbookReader.cs 14,022 characters; OpenXmlTestWorkbook.cs approximately 6 KB; ExcelWorkbookReaderTests.cs 8,165 characters.
+- Implementation commit: `2c87ce1eaafe6b864393c85b30cf9ac91e77c665`. Fixture helper: `2e0a01117c917a95f6cc5ae3c8f47557a6dedea2`. Tests: `80832dccacc00b53084f246b02987f436dc923c5`. Roadmap: `e5299c5fa2381b6c148cafd99449839c8cecb630`.
+- No .NET 10 SDK is available in this GitHub-only environment. Restore/build/tests were not run; no passing result is claimed.
+- The six external release gates remain open: full .NET 10 verification; printer-originated fixtures; authoritative Asian conversion tables; Windows USB/spooler; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS published-output validation.
+
+
+## Latest hardening — template storage reparse-point protection
+
+Template storage path construction now checks every existing component beneath the configured data directory and rejects symbolic links/filesystem reparse points before template paths are used. This blocks a planted `Templates` directory link, template-ID directory link, `Versions` directory link, or linked definition/version file from redirecting template reads, writes or deletion outside the intended storage tree. The path is also canonicalized and checked to remain beneath the configured data directory.
+
+Regression coverage creates a symbolic link for the `Templates` directory and verifies that saving fails closed without writing into the link target. The test skips only when the host cannot create symbolic links due to platform or permission limitations.
+
+Production commit: `991d6ce3f1cd8a6c62cc20784df541a1f8adeaa2`. Regression test: `26ccbfed46b195ee2b76a1023e9b280331ae20bd`. Roadmap: `4eca9e799dced14989358346273a62c8b95a65a9`.
+
+Validation: `dotnet --info` returned exit 127 (`dotnet: command not found`). No restore, build or xUnit tests ran; no pass is claimed. Changed source and test files remain below the 25 KB hard limit.
+
+The six release gates remain open: full .NET 10 verification; genuine printer-originated compatibility captures; authoritative Asian conversion tables; Windows USB/spooler adapters and device validation; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS published-output validation. The app remains localhost-only.
+
+- Follow-up regression coverage: added separate symbolic-link tests for a template-ID directory and a saved definition file (`154e01b8304706cbc8de51a9ba75f36863570ee4`). All three symlink tests remain conditional only on the host being able to create links.
+
+
+## Latest hardening — local database and printer profile storage
+
+- Re-read the repository operating instructions, status, latest activity log, roadmap and decisions before work. Scope remained `fwjlh/ZplStuff` on `main`.
+- Audited the encrypted database profile vault and saved printer profile store as local filesystem security boundaries. Both previously relied on configured paths without rejecting links planted in the storage tree.
+- Both stores now canonicalize their data-file paths and reject existing symbolic links, dangling links and filesystem reparse points in every path component before status checks, reads or atomic writes. Temporary paths are checked as well, and the final destination is checked again before replacement.
+- The encrypted database profile vault now applies owner-only Unix permissions to its Connections directory (0700) and profile/temp files (0600). Existing vault files are restricted before reading.
+- Saved printer profiles receive the same owner-only Unix directory/file modes, reducing the risk that another local account can read or tamper with configured printer destinations.
+- Added regressions for database-vault directory/file links, vault status path links, printer-profile directory/file links, and Unix permission modes. Symlink-specific tests skip only where the host cannot create links.
+- Database store implementation commits: `ba8478809fbc6e6b0178d0e3be0ae98e484ab3e4`, `f880123737dc04f24271cf2ab5c3e4277d57b654`, `fe75f2f4e2a449b5528402ddd7e38d7b5743ad0c`. Database tests: `96ad1c2aab8863705a8df2857d06070bca73ea41`, `8503b7f2173d0c480b4ee74f712d56eb71a80ef0`.
+- Printer store implementation commits: `da20bc4a1b6c019e3701a4a8e7bf4f312e2ec8d1`, `2cb59e3028ebabf51050d08250aaccdc13163f6e`, `d0f7890ecb51632cf8b8a10d4e711166ade86d24`. Printer tests: `e7a6443fda5cdcd6b2e967e2f98b26ff1cdef726`, `fea5198f5de0ff754df6a2f20bc54033b4e82a24`.
+- Roadmap: `f352f745de4adae0641dd67a4c15eca8de69b369`. Decision record: `324517b31138c67fa91b6fb7c70a7e39f9c9572b`.
+- Validation: `dotnet --info` returned exit 127 (`dotnet: command not found`). No restore, build or xUnit tests ran; no pass is claimed. Source/test files remain below 25 KB.
+- Security limitation: path-component checks prevent pre-planted link redirection but are not a claim of race-free protection against a privileged local process replacing path components concurrently.
+- The six release gates remain open: full .NET 10 verification; genuine printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. The application remains localhost-only.
+
+
+## Latest hardening — SQL call-target, result-shape and loopback request boundaries
+
+Ten production safeguards were implemented and regression-tested:
+
+1. Quoted SQL identifiers count toward the 20,000-token ceiling.
+2. Bracketed, double-quoted and backtick-quoted identifiers are inspected for dangerous call targets.
+3. Quoted `XP_` and `SP_` identifiers are rejected, including case variants and trailing whitespace.
+4. Quoted `OPENROWSET`, `OPENQUERY` and `OPENDATASOURCE` targets are rejected.
+5. Quoted SQLite `load_extension` is rejected.
+6. Known SQL Server server-side file-reading functions are rejected in quoted and unquoted form.
+7. SQL Server query connections disable physical connection pooling.
+8. SQL Server query connections disable connection-string security-info persistence.
+9. Database result column names are non-empty, limited to 256 characters and free of control characters.
+10. Unknown provider-specific scalar result types are rejected instead of being generically materialised/stringified.
+
+Loopback middleware additionally requires exact same-origin Origin proof for POST, PUT, PATCH and DELETE; GET, HEAD and OPTIONS may omit Origin. Regression tests cover the state-changing/safe method matrix.
+
+Implementation/test commits: `e6d4e422ad3c5058f96ee8bc43dd74bc9389bc64`, `99f855d1650943d2337d41cccffe3e05d6a974a9`, `32f3459845ca72c7c4a8d211c20be3ca40817bc4`, `542eca60fc5b76951f893ceab4a4aa71caddb051`, `0a3cb14ce1fb5eb05193e3fb8933382658604b9a`. Documentation/roadmap/decision commit: `d8ce378748af7362519825c39ea73264c0f23f62`. Session log commit: `31b6b2ae336322d20c36797a895b3a289ad2b4b7`.
+
+The .NET SDK is unavailable (`dotnet --info`: exit 127, command not found). Restore, build and xUnit tests were not run; no passing result is claimed. Readback verification completed from `main`: all changed source, tests, docs, roadmap, decisions, status and session-log files were fetched again; expected changes were present. Changed source/test files remain below 25 KB. No workflows were added. The app remains localhost-only and the SQL guard remains defence in depth.
+
+## Next ten unfinished release work items
+
+1. Run .NET 10 restore on the development machine and review the resolved package graph and audit output.
+2. Build the complete solution on .NET 10 and resolve compiler/package failures.
+3. Run all Core and Web xUnit suites, including platform-specific regression cases.
+4. Generate line/branch coverage and close genuine uncovered application paths.
+5. Verify renderer and barcode golden images on the development machine.
+6. Capture genuine printer-originated command/font/graphic fixtures with model, firmware, DPI and capture provenance.
+7. Add authoritative Asian Zebra character conversion tables and source-backed regression fixtures.
+8. Implement Windows USB device discovery and adapter lifecycle/error/cancellation handling.
+9. Implement Windows spooler submission, job/error reporting and cancellation.
+10. Implement hosted authentication/authorization/HTTPS and validate Windows/Linux/macOS published outputs before allowing network hosting.
+
+Subsequent commercial/quality gates: repeat the dependency licence audit against the restored graph and actual publish output; complete EULA/privacy/support/warranty terms; validate barcode rotation/skew/quiet-zone/low-contrast/JPEG behaviour; and run physical print-quality checks. These items are not marked complete by the current local hardening batch.
+
+
+## Latest printer hardening — Zebra SGD response boundaries
+
+Ten grouped production safeguards are now in place:
+
+1. Identity and inspection use the same named 512-byte response ceiling.
+2. Both readers apply one printable-ASCII line validator.
+3. Carriage return is accepted only as the final byte before LF.
+4. Empty response lines are rejected.
+5. Product names are limited to 128 characters.
+6. Product names containing embedded quotes or surrounding whitespace are rejected.
+7. Host-identification records require a matching outer quote pair.
+8. Embedded quotes and malformed field counts are rejected.
+9. Printhead resolution is accepted only for 6, 8, 12 or 24 dots/mm.
+10. Raw system status is returned only for exactly seven quoted, non-empty alphanumeric fields of at most 32 characters; malformed status is discarded.
+
+Regression cases cover embedded CR, unquoted identity, unsupported resolution, embedded quotes, overlong product names and malformed status fields. Readback verification completed from `main`: implementation, tests, security docs, roadmap, decisions, session log and status were fetched again; all expected markers were present. `PrinterService.cs` is 19,289 characters and its boundary tests are 14,251; both remain below 25 KB. Recursive tree contains 137 tracked files and no `.github/workflows/` paths. Implementation commits: `3d6cad27f0b0e009e36b1642d28baeecb29092ac`, `e21284c875bc1174945fdfcb856faf3e89e4cf9a`, `2b06cbc987f2c05eff52bb96d5a20efac86e74ef`, `fb88539756b907a0908160f9f5415f630ff8176a`, `1ef9ee77eb690f15b5cec3dd59b0f7bae50bf5da`, `1549e5dc9f69d2b001fbd590f7bcedc216abf7fc`; regression commits: `0eab102c7871097689f4ed06f6f33b37cfc32f3e`, `035f2212e6fc42a57a3baa001d33dc97bd28317d`; docs/roadmap/decision: `ba9343926a9def1f9d072a17e92b35cffc439145`; session log: `eae52b7e0d5944d02f369ffec71beaedeae58c33`.
+
+`dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests remain unrun; no pass is claimed. The application remains localhost-only. No workflows were added.
+
+## Next ten unfinished release work items
+
+1. Install/use .NET 10 SDK on the development host; restore and inspect the complete package/audit graph.
+2. Build the full solution and resolve any compiler, native binding and package issues.
+3. Run every Core and Web xUnit suite, including Windows-specific tests.
+4. Generate line and branch coverage and close real uncovered production paths.
+5. Run renderer and barcode golden-image comparisons at supported DPI and output formats.
+6. Capture genuine printer-originated command/font/graphic fixtures with printer model, firmware, resolution and capture provenance.
+7. Add remaining Asian Zebra character conversion tables from authoritative sources with source-backed fixtures.
+8. Implement Windows USB discovery and lifecycle/error/cancellation handling on a Windows hardware host.
+9. Implement Windows spooler submission, job/error reporting and cancellation on a Windows host.
+10. Complete hosted authentication/authorization and HTTPS, then validate published outputs on Windows/Linux/macOS before permitting network hosting.
+
+Commercial release still additionally requires dependency licence review against actual publish output, legal/product terms, barcode stress/compatibility testing and physical print-quality validation. These gates are not marked complete.
+
+
+## Latest hardening — Labelary response and PNG parser
+
+Ten production safeguards are now recorded and implemented:
+
+1. Require HTTP 200 only; reject other 2xx and redirect responses.
+2. Disable automatic redirects on the named Labelary client.
+3. Reject null HttpClient arguments explicitly.
+4. Reject null render-request arguments explicitly.
+5. Validate the X-Total-Count header before reading the response body.
+6. Cap reported page count at 100, matching supported label indices 0–99.
+7. Cap PNG chunk count at 4,096.
+8. Treat empty IDAT chunks as part of the image-data ordering region.
+9. Reject PLTE/tRNS after any IDAT chunk, including zero-length chunks.
+10. Require indexed-colour palettes before any IDAT and reject non-contiguous IDAT sequences after empty chunks.
+
+Regression tests are in `LabelaryPngOrderingTests.cs`; production implementation commits: `8d2c1db84f935938292fc35df088a10c24380546`, `9849fbbae784f6ade8c0f053b57277209ddcf546`; test commit: `3eec08fc977ef8fe3643efbaa488b2bfa1b78c2f`; security/roadmap/decision commit: `121ed9984c82bcf519e605ce3f490d490d4b7bd7`; session log: `818cfeee22cd3d0f3ba89a85fb02b08126b1cf63`.
+
+`dotnet --info` was attempted in the shell and returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests remain unrun; no passing result is claimed. Application remains localhost-only and no workflows were added.
+
+## Next ten unfinished release work items
+
+1. Run .NET 10 restore on the development host and inspect the full dependency/audit graph.
+2. Build the complete solution and resolve compiler, native-binding and package issues.
+3. Run all Core and Web xUnit suites, including platform-specific cases.
+4. Generate line/branch coverage and remediate genuine uncovered production paths.
+5. Verify local renderer and barcode golden images across supported DPI and output formats.
+6. Capture genuine printer-originated command/font/graphic fixtures with printer model, firmware, resolution and capture provenance.
+7. Add remaining Asian Zebra conversion tables from authoritative mapping sources with source-backed fixtures.
+8. Implement Windows USB discovery, adapter lifecycle, driver errors and cancellation on a Windows/device host.
+9. Implement Windows spooler submission, job/error reporting and cancellation on a Windows host.
+10. Complete hosted authentication/authorization and HTTPS; validate Windows/Linux/macOS published outputs before permitting network hosting.
+
+Readback verification completed from `main`: all changed source, tests, security documentation, roadmap, decisions and activity files were fetched again; all expected implementation/test markers were present. Changed source/test sizes are below 25 KB, preferred source files below 20 KB, and the recursive tree contains 138 tracked files with no `.github/workflows/` paths. These ten are release gates, not claims of work completed. The SDK, physical printers, authoritative tables and target hosts are not available in this execution environment. Commercial dependency/licence review, legal/product terms, barcode stress/compatibility and physical print-quality validation also remain open.
+
+
+## Latest hardening — null request bodies and Excel upload validation
+
+Ten grouped production safeguards are now recorded in the roadmap:
+
+1. Reject null render requests before reading ZPL.
+2. Reject null template-variable inspection requests.
+3. Reject null template validation requests.
+4. Reject null template preview requests.
+5. Reject null template batch requests.
+6. Reject null Labelary verification requests.
+7. Reject null database profile unlock/save/test, query and database-template requests.
+8. Reject null printer profile-save, connection-test, identity, inspection and test-print requests.
+9. Reject null saved-template creation requests.
+10. Reject missing/empty/oversized Excel uploads before opening streams, and independently reject null/blank, path-bearing, control-character and overlong uploaded filenames in the workbook reader.
+
+The 17 JSON endpoints are covered by an HTTP integration test that sends JSON null and expects HTTP 400. Excel filename and upload-boundary regression tests were added. Implementation commit: `03eee789cd600712b28116b2a7be18af650b1372`; regression commits: `d4eb1c0f75656c28048ef90ea5da4a8110ef461c`; security/roadmap/decision commit: `c8aa2cba98a19de82f596a882a8e9ab0eaf7e3a0`; session log: `1b27774b088d1139dbfb051165310bd8dcc31476`.
+
+The .NET SDK remains unavailable: `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests were not run. No pass is claimed. Readback verification completed from main: all 12 changed source, test, security, roadmap, decision and activity files were fetched again; all 13 grouped assertions passed. All changed source/test files remain below 25 KB and preferred source files below 20 KB. The recursive tree contains 138 tracked files and no workflow paths.
+
+## Next ten unfinished release work items
+
+1. Run .NET 10 restore on the development host and inspect the full dependency/audit graph.
+2. Build the complete solution and resolve compiler, native-binding and package issues.
+3. Run all Core and Web xUnit suites, including platform-specific cases.
+4. Generate line/branch coverage and remediate genuine uncovered production paths.
+5. Verify local renderer and barcode golden images across supported DPI and output formats.
+6. Capture genuine printer-originated command/font/graphic fixtures with model, firmware, resolution and capture provenance.
+7. Add remaining Asian Zebra conversion tables from authoritative mapping sources with source-backed fixtures.
+8. Implement Windows USB discovery, adapter lifecycle, driver errors and cancellation on a Windows hardware host.
+9. Implement Windows spooler submission, job/error reporting and cancellation on a Windows host.
+10. Complete hosted authentication/authorization and HTTPS; validate Windows/Linux/macOS published outputs before permitting network hosting.
+
+These are still release gates, not claimed completions. Commercial dependency/licence review against actual publish output, legal/product terms, barcode stress/compatibility and physical print-quality validation remain open. The application remains localhost-only.
+
+
+## Latest hardening — barcode and template-analysis request budgets
+
+- Added a dedicated 10-request-per-minute API budget for `/api/preview/proofread`. This endpoint decodes untrusted image data and runs multi-format barcode scanning; it no longer inherits the general 120-request allowance.
+- Moved `/api/templates/variables` and `/api/templates/validate` into the existing 20-request-per-minute resource-intensive category instead of the less restrictive 30-request template-write category.
+- Added rate-limit regression coverage for barcode proof-reading and both template-analysis routes. The tests assert HTTP 429 on the first request beyond the configured budget.
+- Implementation and regression commit: `5aaa53b035b16274d655f1af08bd97681abb0e3b`. Security/roadmap/decision commit: `5a159c424b532cc6112022d3ed90155a2cac0f1c`. Session-log updates: `5c31e3a74f76b77fbd5d664d42acdaca85f55b9d`, `4f58e80e6e59f099ad43b0f103ab8577831060f2`, `360dc84b4b6d1fdb33f41e9d73d55ad3604b73f7`.
+- Existing bounded 256-bucket client state, IPv4-mapped address normalization, zero-length limiter queues and Retry-After handling remain unchanged.
+- `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests remain unrun; no pass is claimed. Node.js 22.16.0 is available, but the repository could not be cloned into this execution container because DNS resolution for github.com failed. GitHub API readback remains available.
+- The application remains localhost-only; no workflow was added.
+
+## Next ten unfinished release work items
+
+1. Restore the full solution on a .NET 10 development host and inspect the dependency/audit graph.
+2. Build the complete solution and resolve compiler, native-binding and package issues.
+3. Run every Core and Web xUnit suite, including Windows-specific tests.
+4. Generate line/branch coverage and close genuine uncovered production paths.
+5. Verify renderer and barcode golden images at supported DPI and output formats.
+6. Capture genuine printer-originated command/font/graphic fixtures with model, firmware, DPI and capture provenance.
+7. Add remaining Asian Zebra conversion tables from authoritative sources with source-backed fixtures.
+8. Implement and validate Windows USB discovery, adapter lifecycle, driver errors and cancellation on a Windows hardware host.
+9. Implement and validate Windows spooler submission, job/error reporting and cancellation on a Windows host.
+10. Complete hosted authentication/authorization and HTTPS, then validate Windows/Linux/macOS published outputs before allowing network hosting.
+
+These remain release gates; no unsupported hardware, SDK, mapping-data or deployment validation is claimed.
+
+
+## Latest hardening — exclusive private atomic persistence
+
+- Added `src/ZplStuff.Web/Storage/PrivateFileWriter.cs` and migrated the encrypted database profile vault, printer profile store and saved-template store away from `File.WriteAllTextAsync` temporary-file creation.
+- Temporary files now use exclusive `CreateNew` semantics, owner-only Unix mode at creation, no sharing, asynchronous writes, write-through, asynchronous flush and a disk flush before replacement. This prevents a pre-existing temporary symlink/path from being followed or overwritten and avoids exposing sensitive contents before permissions are restricted.
+- Existing destination reparse-point checks are retained; template temp and destination paths are revalidated and template directories, ID directories, version directories and files are owner-only on Unix.
+- Regression tests verify template definition/version permissions and temporary-file cleanup after database, printer and template writes.
+- Implementation commit: `af7f28406f56e929d4975f64e4e21e2a515e8d06`; template path/version tests: `c143a8bbd854b69344c8b881071e682b7fa359ff`; DB/printer temp-cleanup tests: `3b656d822cb94a4d5405a6e7cd040aa0a2643141`, `7781e4693aff5adbdbd6e73bd079cb6699e734a7`; roadmap/security/decision: `4a172237a6729c20a94c1a6be7949782dc9e56e2`; session log: `01ba1ae282d8f46a05a38bc4d630e94818733c2e`.
+- `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests were not run. No pass is claimed.
+- Application remains localhost-only; no workflow was added.
+
+## Next ten unfinished release work items
+
+1. Run full .NET 10 restore and inspect dependency/audit output on the development host.
+2. Build the full solution and resolve any compiler, native-binding or package issues.
+3. Run all Core and Web xUnit suites, including platform-specific cases.
+4. Generate line/branch coverage and close genuine uncovered production paths.
+5. Verify local renderer and barcode golden images across supported DPI and PNG/JPEG output.
+6. Capture genuine printer-originated command/font/graphic fixtures with model, firmware, resolution and capture provenance.
+7. Add remaining Asian Zebra conversion tables only from authoritative mapping sources with source-backed fixtures.
+8. Implement Windows USB discovery, adapter lifecycle, driver errors and cancellation on a Windows hardware host.
+9. Implement Windows spooler submission, job/error reporting and cancellation on a Windows host.
+10. Complete hosted authentication/authorization and HTTPS, then validate Windows/Linux/macOS published outputs before permitting network hosting.
+
+These ten remain open; this batch completed independent local-storage hardening rather than pretending unavailable SDK, printer, mapping-data or deployment gates had been satisfied. Commercial dependency/licence review, barcode stress/compatibility and physical print-quality validation also remain release gates.
+
+
+## Final readback — private atomic persistence
+
+- Read back the shared writer, database/printer/template stores, all three store regression suites, roadmap, security guide, decisions, session log and status from `main`.
+- Verified exclusive temporary-file creation, Unix private mode at creation, no sharing, asynchronous write, write-through, async flush and disk flush before replacement; verified all three stores use the helper and retain destination-path checks.
+- Verified regression assertions for template definition/version permissions and temporary-file cleanup after database, printer and template writes.
+- Ten persistence safeguards are marked complete in `docs/ROADMAP.md`. Source/test sizes remain below the 25 KB hard limit; changed source files remain below 20 KB.
+- Recursive tree: 139 tracked files, no workflow paths, no source/test files above 25 KB, and no truncation. `PrivateFileWriter.cs` is tracked.
+- .NET SDK remains unavailable (`dotnet --info` exit 127); restore/build/xUnit remain unrun. No passing test claim.
+
+
+## Concurrent database-vault unlock hardening
+
+- Added a post-semaphore unlocked-state check so concurrent first-time unlock requests do not repeat the 600,000-iteration PBKDF2 derivation and encrypted-store read.
+- Added an eight-way concurrent-unlock regression test.
+- Implementation: `30c5f41646b7d63e8b7e018248619213a05691be`; regression: `e5cc542f5843caf0ef3f226764eb58dc4e7867c1`; roadmap: `d99062d5cfdf32a954ab9e1348c7a9179b56f515`.
+- Test execution remains blocked because the .NET SDK is not installed in this environment. The regression is committed but unexecuted.
+- The ten external release gates remain open; this concurrency improvement does not clear any release gate.
+
+
+## Latest hardening — persisted template integrity and hostile storage
+
+- Completed 20 production safeguards for saved-template integrity, bounded enumeration, canonical filename/metadata agreement, reparse-point protection and safe recursive deletion.
+- Persisted template definitions are now checked against the same validation contract as incoming writes. Malformed JSON and invalid stored data fail closed.
+- Definition and version reads validate the exact storage path; storage accounting rejects linked entries; recursive deletion preflights all entries and refuses links, nested directories or more than 100 entries.
+- Added TemplateStorageSafety.cs and TemplateStorageHardeningTests.cs. The new suite contains 12 focused facts and 14 invalid persisted-definition cases (26 regression cases).
+- Implementation and regression commit: 25dd560bfdf4cb80974643929f7cb51e5104f6f5. Roadmap/decision commit: 8b813c3b211e5e5cc9b9815a42eead39f01a21f5. Session-log commit: 87d9f569c7c134655c23273d542283bad31db35a.
+- Readback verification is being completed from main. The .NET 10 SDK is unavailable in this environment; restore, build and xUnit tests remain unrun. No pass is claimed.
+- The external release gates remain open: full .NET 10 restore/build/test/coverage and golden-image verification; genuine printer-originated fixtures; authoritative Asian conversion tables; Windows USB/spooler adapters; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. Commercial dependency/licence, barcode stress/compatibility and physical print-quality checks also remain open.
+
+
+## Latest hardening — SQLite query compatibility and bounded template diagnostics
+
+- SQLite results now use the provider-supported GetValue path with text-length and Base64-expansion checks; SQL Server retains bounded streaming reads.
+- Template-format diagnostics are capped at 2,000, with a source-positioned TPL999 suppression marker and early termination. The validator no longer retains a HashSet of every valid placeholder match.
+- Added/updated SQLite and template-validator regression coverage. The second batch records 20 production safeguards in docs/ROADMAP.md.
+- Implementation/regression commit: 3fa2b3e87232ad713903a3fcff228f3f57323c7b. Roadmap/decision commit: 02febb3102d109e52eccf6982d3c4c7c386ebf07. Session-log commit: 8c03ee9ad8ad9b2f3cea6aa40d572bac56febf42.
+- Build/test attempt: dotnet test ZplStuff.sln --no-restore could not start because dotnet is not installed (exit 127). No test pass is claimed.
+- .NET 10 restore/build/xUnit/coverage/golden-image verification, printer-originated captures, authoritative Asian mappings, Windows USB/spooler, hosted authentication/authorization/HTTPS, cross-platform publishing, commercial dependency/licence review and physical print-quality checks remain open release gates.
+
+
+## Final readback — two 20-safeguard hardening batches
+
+- Re-fetched all changed implementation, helper, regression-test, roadmap, decision, session-log and status files from main after the commits.
+- Verified all 20 persisted-template safeguards and all 20 SQLite/template-diagnostic safeguards are checked in the roadmap.
+- Verified template storage read validation, bounded enumeration, reparse-point checks, persisted-definition validation and safe recursive deletion are present in committed files.
+- Verified SQLite uses provider-supported GetValue materialisation with result-size checks; SQL Server retains bounded GetChars/GetBytes streaming. Verified the template-format diagnostic cap, TPL999 suppression marker and removal of the unbounded valid-match set.
+- Verified regression files contain 12 focused template-storage facts plus 14 invalid persisted-definition cases, the SQLite text/binary integration regression, and the bounded-format diagnostic regression.
+- Recursive tree readback: 163 tracked entries, no .github/workflows paths, no truncated tree, and no src/tests file above 25 KB. Changed source sizes: TemplateDefinitionStore 18,584 characters; TemplateStorageSafety 3,206; DatabaseQueryService 14,428; ZplTemplateValidator 5,110. Changed regression files: 12,743; 18,807; and 4,881 characters.
+- Current main: 5624edac06c3a7fed60043458eed865818962003. Implementation/regression commits: 25dd560bfdf4cb80974643929f7cb51e5104f6f5 and 3fa2b3e87232ad713903a3fcff228f3f57323c7b. Roadmap/decision commits: 8b813c3b211e5e5cc9b9815a42eead39f01a21f5, 3efc28f5b22b0614019bcdb82f7bb6c27b6c8d1d and 02febb3102d109e52eccf6982d3c4c7c386ebf07. Session-log commits: 87d9f569c7c134655c23273d542283bad31db35a and 8c03ee9ad8ad9b2f3cea6aa40d572bac56febf42.
+- Environment verification: dotnet --info and dotnet test ZplStuff.sln --no-restore both could not start (exit 127, dotnet not found). Restore, build and xUnit execution were not performed; no passing test claim. Node.js 22.16.0 and Git 2.47.3 are present; no Node verifier was run in this batch.
+- No workflows were added. The external release gates remain open.
+
+
+## Latest hardening — cancellable XLS/XLSX import
+
+- ExcelWorkbookReader.Read now accepts an optional CancellationToken and observes cancellation across file preflight, signature validation, ZIP metadata enumeration, bounded decompression, ExcelDataReader setup and worksheet traversal.
+- ZIP expansion checks cancellation between 64 KB reads. Worksheet processing checks before/after synchronous row reads and between cell operations.
+- The /api/data/excel endpoint passes the request-aborted token and rethrows request cancellation instead of returning a malformed-workbook 400 response.
+- Added regression tests for pre-cancelled imports and cancellation during ZIP validation. Existing call sites remain compatible.
+- Completed 20 cancellation safeguards recorded in docs/EXCEL.md and docs/ROADMAP.md.
+- Implementation/regression commit: b4fe28493baa5a9ed77251ae2de3a53e8aa44c46. Documentation, roadmap, decisions and session-log commit: 9be110c961a1190e8e8a770eb66952f9c5598883.
+- Verification: GitHub source/test readback completed. dotnet --info failed with exit 127 because dotnet is not installed; restore, build and xUnit tests were not run. No pass is claimed.
+- Limitation: ExcelDataReader performs synchronous reads that cannot be interrupted mid-call; cancellation is checked immediately before and after each call. The XLSX archive validation loop itself checks between bounded decompression reads.
+
+
+## Latest production hardening — cancellable Excel import and safe test printing
+
+- Cancellable XLS/XLSX import: request-aborted tokens now flow through signature validation, ZIP metadata, bounded expansion, reader setup and worksheet traversal. Cancellation is propagated rather than translated into malformed-workbook errors. Regression tests cover pre-cancelled and mid-archive cancellation. Implementation/test commit: b4fe28493baa5a9ed77251ae2de3a53e8aa44c46; documentation/roadmap commit: 9be110c961a1190e8e8a770eb66952f9c5598883.
+- Safe test printing: parsed control-prefix commands and 22 printer-control/persistent-storage command codes are rejected before a printer TCP connection is opened. Custom command-prefix labels remain supported; command-looking text inside ^FD data remains payload. Added 22 command regression cases and a field-payload regression. Implementation/test commit: 7febd18ec304a400744ea8181295dcb1bba933e7; documentation/roadmap/decision/session-log commit: cbb65872a2121983c81913cc9297da168c1a4695.
+- These are production safeguards, not printer certification. Hardware-originated fixtures, physical print quality, USB/spooler adapters, authentication/authorization, cross-platform publishing and the full .NET 10 big-bang verification remain outstanding.
+- Current execution environment has no .NET SDK (dotnet --info exit 127). Builds and xUnit tests were not run; no pass is claimed.
+
+
+## Latest hardening — cancellation through template, batch and local render paths
+
+- Template substitution, batch generation and local rendering accept optional CancellationToken parameters, preserving existing callers.
+- Cancellation is checked during value enumeration and placeholder substitution, between batch rows, and before/after local analysis and each label image draw.
+- Request-aborted tokens now flow through /api/preview/render, /api/templates/preview, /api/templates/batch and /api/templates/from-database. Request cancellation is not converted into a generic 422 response.
+- Added pre-cancelled regression tests for template substitution, batch generation and local rendering.
+- Implementation/regression commit: 68052676461e92499474accdc56d84cfa9b185d2. Documentation/roadmap/decision/session-log commit: ccbc46778826b0b58a17ee1df9565191cb381298.
+- Synchronous tokenizer, analyzer and individual image-draw calls cannot be interrupted mid-call; cancellation is checked immediately before and after those operations. See docs/RENDERING.md.
+- .NET SDK remains unavailable (dotnet test exit 127). Build and xUnit tests were not run; no pass is claimed.
+
+
+## Final verification — three hardening batches
+
+- Re-fetched all changed Excel importer, printer safety, template renderer, batch renderer, local renderer, endpoint, regression-test and documentation files from main.
+- Confirmed request cancellation reaches Excel import and ZIP expansion, template substitution, batch generation and local render loops. Confirmed HTTP handlers preserve request-abort cancellation.
+- Confirmed the test-print service applies the printer command safety gate before TCP connection; 22 blocked command codes and control-prefix commands are covered, while command-looking field data remains payload.
+- Confirmed regression additions: two Excel cancellation tests; 22 blocked-printer-command cases plus one payload-preservation case; three pre-cancelled template/render tests.
+- Current source/test file limits remain satisfied: no src/tests file exceeds 25 KB. Recursive tree: 165 entries, complete, no GitHub Actions/workflows.
+- Implementation commits: b4fe28493baa5a9ed77251ae2de3a53e8aa44c46, 7febd18ec304a400744ea8181295dcb1bba933e7, 68052676461e92499474accdc56d84cfa9b185d2.
+- Documentation commits: 9be110c961a1190e8e8a770eb66952f9c5598883, cbb65872a2121983c81913cc9297da168c1a4695, ccbc46778826b0b58a17ee1df9565191cb381298.
+- Final session-log commits: e4d5d8b1983adbfe96780e95c6dfde376542373e and f018a0266481e3a300debbfae2bcc2b2bd242dae.
+- dotnet --info and dotnet test ZplStuff.sln --no-restore both failed to start with exit 127 (dotnet not found). No restore, build or xUnit execution was possible; no passing tests are claimed.
+
+
+## Latest hardening — cancellable parsing, template analysis and barcode proof-reading (2026-12-04)
+
+- Completed 22 production cancellation safeguards across ZPL tokenization, structure/parameter analysis, ZPL inspection, template-variable inspection, template validation, local preview label counting, barcode scanning and barcode comparison.
+- Added cancellation-aware character scans for long field payloads and binary `^GF` header/payload processing. Existing synchronous operations are checked immediately before/after where they cannot be interrupted internally.
+- Forwarded request-aborted tokens through render inspection, template-variable inspection, template validation and barcode proof-reading. Barcode cancellation is rethrown instead of being converted to a 422 response.
+- Added eight pre-cancelled regression tests; existing local-render cancellation tests continue to cover the renderer path.
+- Implementation commits: `645f2c4b699fdc7fa9815d152fccab311d2ff69c`, `b16b5645681cd066f2b084264f98c1e9d6ec7d20`, `32fa7ffa26e31334a9f245298cf92178ea32d390`. Regression commits: `f667c8388825942d7254f936d0b1385edff3bb06`, `7a1ae32bc83cd2883aea0b81f436e84d419eb532`. Roadmap/docs: `370962f5b56e85c304e514248bb13af870c64d09`. Final session log: `4be392e9aea47a873db4a5a8898fbb6a21ba1a72`.
+- Readback: eleven production files and eight regression files verified from `main`; changed source/test files are below 25 KB. Recursive tree contains 165 entries, is not truncated and has no GitHub Actions workflows.
+- Verification: `dotnet --info` failed with exit 127 (`dotnet: command not found`). Restore, build and xUnit execution were not possible; no tests are claimed as passed.
+- Limitations: BinaryKits ZPL analysis, Skia codec/bitmap calls, ZXing `DecodeMultiple`, a single regex match and barcode expectation extraction remain synchronous. Cancellation is checked immediately before/after those calls where possible. The app remains localhost-only; no network-hosting or commercial-release gate is cleared.
+
+## Next 20 unfinished work items
+
+The roadmap's five remaining release gates are broad. The next engineering breakdown is:
+
+1. Add an explicit authentication mode/configuration contract for network hosting.
+2. Fail startup when remote hosting is requested without a configured authentication secret.
+3. Add password verification using a vetted framework password hasher.
+4. Add short-lived, HttpOnly, Secure, SameSite=Strict authentication cookies.
+5. Add login and logout endpoints with no credential-in-URL path.
+6. Add a uniform unauthenticated API 401 response without browser login redirects.
+7. Protect all data, template, printer, rendering and proof-reading APIs by a fallback authorization policy in remote mode.
+8. Keep health/readiness endpoints narrowly anonymous and non-sensitive.
+9. Add bounded login-attempt rate limiting and lockout behaviour.
+10. Enforce same-origin anti-CSRF checks for every cookie-authenticated state change.
+11. Reject wildcard/unspecified remote allowed-host configuration.
+12. Add deployment HTTPS enforcement and secure-cookie startup checks.
+13. Add explicit multi-user authorization policy boundaries before exposing shared data.
+14. Add per-user data-directory isolation rather than sharing one local App_Data tree.
+15. Capture printer-originated ZPL command fixtures with device model/firmware/DPI provenance.
+16. Capture printer-originated font and character-set fixtures with source metadata.
+17. Capture printer-originated graphic/barcode fixtures and preserve binary payloads exactly.
+18. Implement Windows USB discovery behind a platform-specific adapter boundary.
+19. Implement Windows spooler submission, status and cancellation behind a platform-specific adapter boundary.
+20. Add a repeatable cross-platform publish/renderer smoke-test harness for Windows, Linux and macOS.
+
+Items 1–14 require careful security design and regression coverage; items 15–19 require hardware/Windows validation; item 20 requires target-host execution. The existing localhost-only restriction remains in force until the authentication, authorization, HTTPS and deployment gates are actually validated.
+
+
+## Latest hardening — cancellable SQL validation and database reads (2026-12-04)
+
+- Completed 22 production cancellation safeguards across the read-only SQL lexer and database query service.
+- SQL validation now observes cancellation while scanning normal tokens, comments, quoted values, quoted identifiers, bracket identifiers, long identifiers and trailing-statement content. Forbidden-token validation checks cancellation too.
+- Database request preflight, SQL validation, parameter validation/binding, row/column traversal and final result publication now observe the same request token.
+- SQL Server synchronous `GetChars`/`GetBytes` and SQLite synchronous `GetValue` calls are checked immediately before/after; asynchronous database open/read/execute operations receive the cancellation token.
+- Added three pre-cancelled regression tests for SQL validation, query execution and connection testing.
+- Implementation: `e4db1848f3a4c6b626d6a45a145d1b0b1b3a7137`. Tests: `9f13595bc1488df196e289859bccab7521de90c2`. Roadmap/docs: `bb845c9f858d97f7d20cdced1b616e68178c2936`. Final session log: `685578e95408e53fa12c9d1b327cf10494f90f74`.
+- Readback confirmed all changed production and test files are below 25 KB; `docs/ROADMAP.md` is 24,983 characters after moving detailed completed cancellation checklists to `docs/ROADMAP-HARDENING.md`. Recursive tree: 166 entries, complete, no workflow paths, no source/test file above 25 KB.
+- Verification remains blocked: `dotnet --info` returns exit 127 (`dotnet: command not found`). Restore, build and xUnit tests have not run; no pass is claimed.
+
+
+## Latest production hardening — barcode image input validation and memory handling (2026-12-04)
+
+- Completed 22 barcode input/decoder safeguards. Base64 is now checked for canonical length, alphabet, whitespace, padding position/count and pad bits before exact-size allocation. Cancellation is checked during long scans. Partial and completed decoded image buffers are zeroed.
+- PNG/JPEG signatures are checked before codec creation and must agree with the codec-reported format. Null decoder result entries fail closed.
+- Added malformed Base64/signature regressions, rotated Code 128 decoding and 203/300/600-DPI barcode scans. Existing JPEG export decoding remains covered.
+- Implementation/test commits: dbb2569a56d088d7fa67af7777b2b36091d84d3d, 1f8e8678d798edcef12128ca4708618ac0988177, 8bff10e1b9a4a1bfa4e2975a3339d709850180a6, ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73.
+- .NET SDK remains unavailable (dotnet --info exit 127); restore/build/xUnit remain unexecuted. No pass is claimed.
+- Readback and tree verification remain to be completed before closing this batch.
+
+
+## Final verification — barcode image input validation and memory handling
+
+- Verified committed scanner and tests from main, including canonical Base64 validation, cancellation checkpoints, exact-size decode, zeroization, PNG/JPEG signature validation, codec-format agreement and null decoder-result rejection.
+- Verified regression additions for malformed Base64, unsupported signatures, non-canonical pad bits, JPEG, rotated Code 128 and 203/300/600-DPI Code 128 images.
+- Changed production/test files are 10,997 and 8,916 characters respectively. Recursive tree is complete with 166 entries; no workflows and no src/tests file above 25 KB.
+- Implementation commits: `dbb2569a56d088d7fa67af7777b2b36091d84d3d`, `8bff10e1b9a4a1bfa4e2975a3339d709850180a6`; regression commits: `1f8e8678d798edcef12128ca4708618ac0988177`, `ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73`; docs: `85263bc88136ef430a2e52bf9128e958402a456c`; session log: `0cd8b6d4e08b433e27243aa645d3e41d2862a63e`.
+- `dotnet --info` was attempted and failed with exit 127 (`dotnet: command not found`). Restore, build and xUnit tests remain unexecuted. No passing result is claimed.
+- Keep hosted authentication/authorization, printer-originated fixtures, Windows USB/spooler, cross-platform publish, physical print-quality and quiet-zone verification open. App remains localhost-only.
+
+
+## Latest security hardening — enforce localhost-only listener binding at startup (2026-12-04)
+
+- Added startup validation for configured URLs and named Kestrel endpoints. Wildcard/external/ambiguous addresses fail before the host starts; only localhost and explicit IPv4/IPv6 loopback addresses are accepted.
+- Rejected HTTP_PORTS/HTTPS_PORTS port-only configuration because it cannot establish a loopback-only bind.
+- Added 20 focused startup-binding safeguards and regression cases. Existing request-level LoopbackOnlyMiddleware remains as a second boundary.
+- Implementation commits: `415e1affbd336d434e1bb47c2d0d4196fcc2fe7a`, `2947f566eb3cafdd717e25d75a89ff5a2dd96943`.
+- .NET SDK unavailable (exit 127); build/tests not executed. No pass is claimed. Remote hosting remains unsupported pending authentication/authorization/HTTPS.
+
+
+## Latest security hardening — listener-level localhost enforcement (2026-12-04)
+
+- Startup now rejects wildcard/non-loopback configured URLs, invalid/ambiguous URL metadata, Kestrel endpoints without explicit loopback URLs, and HTTP_PORTS/HTTPS_PORTS port-only settings.
+- Request-level LoopbackOnlyMiddleware remains in place as a separate boundary. Remote hosting remains unsupported until authentication, authorization and HTTPS deployment support are completed and validated.
+- Implementation/test commits: `415e1affbd336d434e1bb47c2d0d4196fcc2fe7a`, `2947f566eb3cafdd717e25d75a89ff5a2dd96943`. Documentation commit: `f9ca6098e5043a0b13f3b7ad01944643876678e1`. Final session-log commit: `bcdc817b7efc31d9b48878ef73e8a08ffefc3ad3`.
+- Readback verified Program.cs wiring, validator, tests, security docs and hardening checklist. Recursive tree: 168 entries, no workflows, no oversized source/test files.
+- `dotnet --info` is unavailable (exit 127); build and xUnit tests were not run. No passing result is claimed.
+
+## Next 20 unfinished work items
+
+1. Define an explicit local/remote hosting configuration contract.
+2. Refuse remote mode unless authentication credentials and host allowlists are configured.
+3. Implement password verification with a vetted password hasher.
+4. Add short-lived HttpOnly, Secure, SameSite=Strict authentication cookies.
+5. Add credential-body-only login and authenticated logout endpoints.
+6. Return API 401/403 responses without browser login redirects.
+7. Apply a fallback authorization policy to all data, template, printer, rendering and proofreading APIs.
+8. Keep health/readiness endpoints anonymous and non-sensitive.
+9. Add bounded login-attempt rate limiting and lockout.
+10. Enforce same-origin anti-CSRF checks for all cookie-authenticated state changes.
+11. Validate explicit non-wildcard remote allowed-host configuration.
+12. Require HTTPS and secure-cookie settings before enabling remote mode.
+13. Define explicit user/role authorization boundaries.
+14. Isolate persisted data by user before enabling multi-user access.
+15. Capture genuine printer-originated ZPL command fixtures with model/firmware/DPI provenance.
+16. Capture printer-originated font/character-set fixtures with source metadata.
+17. Capture printer-originated graphic/barcode fixtures with binary payload preservation.
+18. Implement Windows USB printer discovery behind a platform-specific adapter.
+19. Implement Windows spooler submission, status and cancellation behind a platform-specific adapter.
+20. Add cross-platform publish/renderer smoke tests and run them on Windows, Linux and macOS.
+
+The physical printer and platform items cannot be counted complete without their actual devices/hosts. The .NET build/coverage/golden-image gate also remains blocked by the missing SDK here. Continue with authentication foundations next, preserving the localhost-only boundary.
+
+
+## Latest security review — template substitution with custom ZPL prefixes (2026-12-04)
+
+- Found a production injection gap: template values were rejected for default `^`/`~` only, while ZPL can change command/control prefixes with `^CC` and `^CT`.
+- Implemented source-order active-prefix tracking at each placeholder; rejects formatted values containing active command/control prefixes and rejects dynamic prefix definitions supplied through placeholders. Prefix resets remain supported.
+- Added four regression cases covering custom command-prefix injection, custom control-prefix injection, reset compatibility and dynamic prefix definition.
+- Implementation commits: `cfbb99dab037afc9d29f18bd0bf1acf7911fb4c3`, `70032eb307bbb81de461ca663e2ba4ad6944dd21`.
+- Readback verified renderer and tests. Renderer 9,386 chars; test suite 9,202 chars.
+- Tests unexecuted because .NET SDK is absent. This item is implemented but unverified and is not counted as completed until the development-host test gate runs.
+- Dependency review reconfirmed that ImageSharp remains transitive through BinaryKits.Zpl.Viewer; commercial licensing cleanup remains outstanding.
+
+
+## Reassessment — current autonomous development batch (2026-12-04)
+
+### Implemented but unverified (not counted as complete)
+
+- Template substitution now follows the active ZPL command/control prefix state at each placeholder. It rejects values containing the active prefix after formatting, honours `^CC`/`^CT` changes and resets, and rejects a placeholder used to define a prefix. Four regression cases were added. Implementation commits: `cfbb99dab037afc9d29f18bd0bf1acf7911fb4c3`, `70032eb307bbb81de461ca663e2ba4ad6944dd21`; documentation/decision commit: `f217d5ccd5f67ce8d3ec026ecc9252545ea4ce81`; final readback log: `c28eba472fd8ed03c9be9c2dac7f6c7240ee93e8`.
+- .NET verification is blocked because `dotnet` is not installed (exit 127). The regression tests are not executed. This work is therefore not included in any completed-item total.
+
+### Newly confirmed release blocker
+
+- `BinaryKits.Zpl.Viewer` remains a direct package dependency and brings in `SixLabors.ImageSharp` through `BinaryKits.Zpl.Label`. `Directory.Packages.props` still pins ImageSharp 3.2.1 and the commercial release documents rely on a transitive-only licensing exception. The user's objective is to remove this dependency, not rely on that exception. Replacing the renderer dependency while preserving local rendering and barcode proof-reading is the next production priority. Do not simply remove the pin or downgrade ImageSharp; that would not remove the dependency and could break the renderer or introduce vulnerabilities.
+
+### Next 20 highest-priority unfinished items
+
+1. Obtain a .NET 10 development environment and run restore/build/xUnit against current main; resolve real failures rather than assuming source-only correctness.
+2. Replace the BinaryKits renderer dependency with an implementation that has no ImageSharp dependency while preserving local rendering.
+3. Reproduce current renderer command coverage and unsupported-command diagnostics in the replacement renderer.
+4. Preserve text/font rendering and verify font asset redistribution rights in the replacement renderer.
+5. Preserve barcode rendering and compare generated barcodes with ZXing proof-reading at 203/300/600 DPI.
+6. Preserve graphic-field handling, including bounded binary `^GF` payloads, without ImageSharp.
+7. Add renderer golden-image regression coverage for supported commands, rotations, scaling and output formats.
+8. Restore the solution and generate committed NuGet lock files after the dependency migration.
+9. Re-run the transitive package/security/licence audit and inspect actual Windows/Linux/macOS publish contents.
+10. Define a fail-closed local/remote hosting mode; localhost-only remains the default.
+11. Implement remote-mode password verification using a vetted framework password hasher and an operator-supplied hash.
+12. Implement credential-body-only login/logout and short-lived HttpOnly, Secure, SameSite=Strict cookies.
+13. Add uniform API 401/403 behaviour and a fallback authorization policy for all data/template/printer/render/proofread APIs.
+14. Add anti-CSRF protection for every cookie-authenticated state change and bounded login throttling/lockout.
+15. Validate explicit non-wildcard allowed hosts and require HTTPS before remote mode can start.
+16. Define user/role authorization and per-user data-directory isolation before supporting multiple accounts.
+17. Add remaining Asian Zebra character conversion maps only from authoritative mapping sources with source-backed fixtures.
+18. Capture genuine printer-originated command/font/graphic fixtures with model, firmware, DPI and provenance.
+19. Implement Windows USB discovery and Windows spooler submission/status/cancellation behind platform adapters, validated on real Windows hardware.
+20. Run cross-platform Windows/Linux/macOS publish and renderer smoke tests, including barcode image quality and physical print verification.
+
+### Current blockers and rules
+
+- The .NET SDK is absent here, so build/test verification and the completion definition cannot be satisfied for C# changes in this environment. No tests are claimed as passed.
+- Printer-originated fixtures and physical print quality require actual printers; USB/spooler work requires a Windows host and devices. These are blocked and do not count as completed items.
+- The GitHub API exposes committed branch state only; it cannot establish the state of a separate local working tree. No local working-tree-clean claim is made.
+- No GitHub Actions/workflows were introduced. The application remains localhost-only.
+
+
+## Latest production security hardening — NuGet licence collector path traversal (2026-12-04)
+
+- Completed one production build/publish security item: lock-file package IDs and versions are now validated before becoming filesystem path segments; package paths are constrained to the NuGet cache and checked for symlinks/reparse points; recursive notice collection rejects linked and special entries instead of copying their targets.
+- The same path checks now protect both Node.js and PowerShell licence auditors. Eight Node built-in regression tests cover valid package paths, traversal/invalid IDs, malformed versions, cache symlinks, linked LICENSE files and regular nested notices. Verification scripts execute this regression suite.
+- Node.js 22.16.0: 8/8 regression tests passed. .NET SDK remains absent; C# restore/build/xUnit remain unexecuted. No .NET test pass is claimed.
+- Implementation/test commit and documentation/activity commit are recorded in the latest session log. This does not resolve the outstanding ImageSharp renderer dependency or clear commercial release.
+
+## Next 20 highest-priority unfinished items
+
+1. Obtain a .NET 10 SDK and run restore/build/xUnit; resolve actual compile/test failures and coverage gaps.
+2. Replace BinaryKits.Zpl.Viewer and its ImageSharp transitive dependency with a commercially suitable local renderer.
+3. Preserve current ZPL command coverage and unsupported-command diagnostics in the replacement renderer.
+4. Preserve text shaping/font output and establish redistribution rights for every bundled font.
+5. Preserve barcode output and compare local render/proof-read at 203, 300 and 600 DPI.
+6. Preserve bounded binary/compressed `^GF` graphics and add malformed-payload regressions.
+7. Add golden-image renderer tests for commands, rotations, scaling and image formats.
+8. Restore and commit lock files after the renderer dependency migration.
+9. Re-audit transitive package licences, advisories and actual Windows/Linux/macOS publish contents.
+10. Define fail-closed local/remote hosting modes with localhost-only as the default.
+11. Require an operator-supplied password hash and vetted password verification before remote mode starts.
+12. Add credential-body-only login/logout and short-lived secure authentication cookies.
+13. Enforce fallback authorization and consistent API 401/403 responses on every sensitive endpoint.
+14. Add cookie-authenticated CSRF protection and bounded login throttling/lockout.
+15. Require explicit non-wildcard allowed hosts and HTTPS before remote mode starts.
+16. Define user/role boundaries and per-user persisted-data isolation before multi-user hosting.
+17. Add authoritative Asian Zebra character maps with provenance-backed fixtures.
+18. Capture real printer-originated command/font/graphic fixtures with model, firmware, DPI and capture provenance.
+19. Implement Windows USB discovery and spooler submit/status/cancel adapters, verified on actual hardware.
+20. Validate Windows/Linux/macOS publish output, renderer smoke tests, physical print quality and barcode quiet zones.
+
+Hardware, target-host and physical-print work must remain blocked until the corresponding devices/hosts are available. The app remains localhost-only; commercial release remains blocked.
+
+
+## Corrective readback — PowerShell audit script
+
+- Readback caught a malformed PowerShell edit and duplicate verification guard in the initial NuGet path-hardening commit. Both files have been reconstructed from the prior committed versions with the intended changes applied cleanly.
+- Node tests remain 6/6 passed. PowerShell parsing/execution has not been run because PowerShell is unavailable here; Windows verification remains required.
+
+
+## Follow-on NuGet lock-file and auditor hardening (2026-12-04)
+
+- The publish-time collector now rejects a symbolic-link/non-regular `packages.lock.json` before parsing it. The Node licence auditor skips repository symlinks during discovery and checks the complete package tree before reading the nuspec, preventing a linked nuspec from redirecting its read.
+- Added two end-to-end Node regression cases: symlinked lock-file rejection and traversal package-ID rejection by the actual collector. Total Node regression result: 8 passed, 0 failed.
+- PowerShell script was read back after correction but cannot be parsed/executed in this environment because `pwsh` is unavailable. Windows execution remains required.
+
+
+- Regression test child-process paths use `fileURLToPath` so the collector integration cases work with Windows drive-letter paths as well as POSIX paths. Exact Node suite: 8/8 passed.
+
+
+## Final readback — NuGet licence path hardening
+
+- Re-fetched all 12 changed production, test, documentation and activity files from `main`. Confirmed the collector rejects symlinked/non-regular lock files, package ID/version path traversal, cache path symlinks and linked/special package entries. The Node auditor skips symlinked repository entries and rejects linked package trees before nuspec reads. The PowerShell audit validates package IDs/versions, reparse-point cache paths and regular nuspec files.
+- Confirmed both verification entry points run the new Node regression suite. Test paths use `fileURLToPath` for Windows/Linux/macOS compatibility.
+- Exact Node regression suite: 8 passed, 0 failed. `node --check` passed for the helper, collector, auditor and test suite in the local harness.
+- Readback sizes: helper 3,164 chars; tests 4,926; collector 4,543; Node auditor 4,037; PowerShell auditor 5,635; verify.ps1 1,887; verify.sh 1,022. All source/test files are below the 25 KB hard limit.
+- Main tree: 171 entries, complete/not truncated; no `.github/workflows/` paths. Main was read back at `dc60283b0fa7f75e95829cf8db727d467ce21d3a` before this activity-only update.
+- Unexecuted: PowerShell parsing/execution (`pwsh` unavailable); .NET 10 restore/build/xUnit/coverage (`dotnet` unavailable); Windows/Linux/macOS published-output checks. No passing results are claimed for these gates.
+
+
+## Latest production hardening — bounded NuGet licence traversal (2026-12-04)
+
+- Licence collection now uses iterative directory enumeration and fails closed above 50,000 package entries or 64 directory levels. Individual notice files are capped at 5 MB and aggregate notice content at 50 MB before copying.
+- Added three resource-exhaustion regressions (depth, individual file size, aggregate file size). Exact Node regression suite: 11 passed, 0 failed.
+- This is an additional build/publish reliability safeguard; it does not replace the pending ImageSharp-free renderer migration or clear commercial release.
+
+
+## Final readback — bounded NuGet licence traversal
+
+- Read back the iterative package traversal, 50,000-entry and 64-level bounds, 5 MB per-file and 50 MB aggregate notice limits, all eleven regression tests, both Node licence scripts, PowerShell audit mirror, both verification entry points and updated security/roadmap/activity records.
+- Exact Node regression suite: 11 passed, 0 failed. `node --check` passed for the helper, collector, auditor and regression suite in the local harness.
+- The PowerShell mirror is read-back verified but not executed (`pwsh` unavailable). .NET restore/build/xUnit and coverage remain unexecuted (`dotnet` unavailable). No Windows/macOS/Linux publish or printer hardware checks were claimed.
+- Latest implementation/test/docs commit: `fee1ebc9882131ceb55940183305cdfee6945802`. Repository tree remains complete at 171 entries with no GitHub Actions workflows.
+
+
+## Latest production hardening — NuGet file reads and publish-bundle integrity (2026-12-04)
+
+- Added bounded regular-file reads with descriptor/path identity checks and post-read metadata verification to prevent package-cache symlink swaps and unbounded lock/nuspec allocation. Lock files are capped at 20 MB, nuspecs at 2 MB, and notice reads retain the 5 MB limit.
+- Licence bundle generation now stages output and preserves the previous complete notice bundle if any package validation or copy fails. Untrusted metadata is escaped in the Markdown manifest; project URLs are limited to credential-free HTTP(S).
+- Five new regression cases extend the Node suite from 11 to 16. Exact execution is pending local harness setup; no pass is claimed yet.
+
+
+- Follow-up readback correction: fixed the Node auditor's safe-reader import, collector Markdown escaping regexes and staging cleanup on validation failures; repaired the manifest regression fixture. These were corrected before counting the NuGet file-read/bundle-integrity item complete.
+
+
+- Final manifest review: encode ampersands before Markdown/HTML metacharacters and correct the regression assertion to split on actual newline characters. Exact Node suite execution remains pending.
+
+
+- Repository-wide licence audit traversal is iterative and bounded (100,000 entries/64 levels), skips links, and bounds project/lock metadata reads. Validate lock JSON object shapes before processing package data.

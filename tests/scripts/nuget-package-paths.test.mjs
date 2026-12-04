@@ -216,3 +216,36 @@ test("licence manifest metadata cannot inject additional Markdown table rows", (
     assert.equal(manifest.split("\n").filter(line => line.startsWith("| Safe.Package ")).length, 1);
     assert.ok(manifest.includes("MIT \\| injected"));
 });
+
+
+test("Node licence auditor rejects repository trees deeper than its traversal bound", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-audit-depth-"));
+    let current = root;
+    for (let depth = 0; depth < 66; depth++) {
+        current = path.join(current, "d");
+        fs.mkdirSync(current);
+    }
+    const script = fileURLToPath(new URL("../../scripts/verify-licenses.mjs", import.meta.url));
+    const result = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /64-directory depth limit/);
+});
+
+test("Node licence auditor does not follow linked repository directories", t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-audit-link-root-"));
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-audit-link-outside-"));
+    fs.writeFileSync(path.join(outside, "packages.lock.json"), JSON.stringify({ dependencies: {} }));
+    try {
+        fs.symlinkSync(outside, path.join(root, "linked"), "dir");
+    } catch (error) {
+        if (["EPERM", "EACCES", "ENOTSUP"].includes(error.code)) {
+            t.skip("The current host does not permit creating directory symlinks.");
+            return;
+        }
+        throw error;
+    }
+    const script = fileURLToPath(new URL("../../scripts/verify-licenses.mjs", import.meta.url));
+    const result = spawnSync(process.execPath, [script, root], { encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /no packages.lock.json files/);
+});

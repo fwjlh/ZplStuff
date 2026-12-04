@@ -83,3 +83,8 @@ The publish-time licence collector traverses package contents iteratively and fa
 - Read lock files, nuspec metadata and notice files through bounded regular-file reads. Opened file identity and metadata are checked against the path, and the file is rechecked after reading so a swapped link or concurrent size/content change fails closed.
 - Licence collection writes a complete temporary notice bundle and only replaces the published bundle after every package has passed validation. A failed package audit preserves the last complete bundle.
 - Untrusted package metadata and notice paths are escaped before insertion into the generated Markdown manifest; only HTTP(S) project links without embedded credentials are retained.
+
+
+## Repository-wide licence audit traversal
+
+The Node licence auditor uses iterative directory enumeration and fails closed above 100,000 entries or 64 directory levels. It skips symbolic links, reads project files through a 2 MB bounded regular-file reader and lock files through a 20 MB bounded reader, and validates lock metadata shapes before consuming package IDs and versions. This prevents hostile repository trees or oversized metadata from exhausting stack or memory during the pre-build audit.

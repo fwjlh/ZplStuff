@@ -1096,3 +1096,9 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 
 
 - Final manifest review: encode ampersands before Markdown/HTML metacharacters and correct the regression assertion to split on actual newline characters. Exact Node suite execution remains pending.
+
+
+## Latest production hardening — bounded repository licence audit
+
+- The Node pre-build licence auditor now traverses repository directories iteratively with a 100,000-entry cap and 64-level depth cap, skips symbolic links, and bounds project/lock metadata reads to 2 MB/20 MB through descriptor-verified reads.
+- Lock-file target and package metadata are shape-checked; resolved versions must be strings. Added two integration regressions for excessive depth and symlink traversal.
