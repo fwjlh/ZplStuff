@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `07135c3a87be8b677840996dab07586923160869`
-Latest regression-test commit: `07135c3a87be8b677840996dab07586923160869`
+Latest implementation commit: `579c67c53b2e1748aa09d90bea3d586a08777179`
+Latest regression-test commit: `cdca48569f36b85a5fc5e0ca830e333991991d67`
 Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
-Latest session-log commit: `e354d94d9c0ee0339c85b437e0aab5516ecda162`
+Latest session-log commit: `9564a2704992b929eb77c8f8e1a701db3a5cb634`
 
 ## Active repository
 
@@ -1226,3 +1226,13 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Commercial blocker remains BinaryKits.Zpl.Viewer → SixLabors.ImageSharp 3.2.1 (transitive). A renderer replacement cannot be safely implemented and verified without a .NET 10 build/test host. No lock files are committed; restore must generate them before the documented licence audit.
 - Application remains localhost-only. Hosted authentication/authorization/HTTPS and physical-printer/USB work remain gated. Next priorities are the existing 20-item list below, starting with full .NET 10 verification and the ImageSharp-free renderer migration.
 - Detailed assessment and execution boundaries: `activity/SESSION-LOG.md`, commit `e354d94d9c0ee0339c85b437e0aab5516ecda162`.
+
+
+## Latest production hardening — NuGet direct-reference licence exception
+
+- **Completed qualifying production item 1:** fixed a licence-audit bypass where direct NuGet references could be missed when XML Include was not the first PackageReference attribute or when package ID casing differed. Direct package references are now parsed independently of attribute order, normalized case-insensitively and split as MSBuild semicolon-separated item values. The ImageSharp transitive-only exception uses the same normalized comparison.
+- Added two regression tests. Implementation/test commit: `cdca48569f36b85a5fc5e0ca830e333991991d67`; read-back integration correction: `579c67c53b2e1748aa09d90bea3d586a08777179`.
+- Node.js 22.16.0 focused parser tests: 2 passed, 0 failed. Focused auditor integration harness: 4 assertions passed, proving reordered and case-variant direct references do not receive the transitive exception. Syntax checks passed on the reconstructed helper/auditor harness. Full repository Node suite was not run.
+- .NET 10 restore/build/xUnit/coverage and PowerShell verification remain unexecuted because the SDK/shell are unavailable. No local Git checkout is present, so local working-tree status cannot be established.
+- The primary ImageSharp-free renderer migration, hosted authentication/authorization/HTTPS, authoritative printer fixtures, USB/spooler support and cross-platform publish/device validation remain outstanding. Application remains localhost-only.
+- Detailed audit and patch-correction record: `activity/SESSION-LOG.md`, commit `9564a2704992b929eb77c8f8e1a701db3a5cb634`.
