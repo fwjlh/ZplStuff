@@ -56,6 +56,37 @@ public sealed class ReadOnlySqlValidatorTests
     }
 
     [Fact]
+    public void Validate_QueryAboveOneHundredThousandCharacters_RejectsBeforeTokenizing()
+    {
+        var query = "SELECT " + new string('x', 100_001);
+
+        var exception = Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate(query));
+
+        Assert.Contains("100,000 characters", exception.Message);
+    }
+
+    [Fact]
+    public void Validate_MoreThanTwentyThousandTokens_RejectsQuery()
+    {
+        var query = "SELECT " + string.Join(",", Enumerable.Repeat("Value", 20_000));
+
+        var exception = Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate(query));
+
+        Assert.Contains("20,000 token", exception.Message);
+    }
+
+    [Fact]
+    public void Validate_ExcessiveNestedBlockComments_RejectsQuery()
+    {
+        var query = "SELECT 1 " + string.Concat(Enumerable.Repeat("/*", 257))
+            + " comment " + string.Concat(Enumerable.Repeat("*/", 257));
+
+        var exception = Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate(query));
+
+        Assert.Contains("nested block-comment depth", exception.Message);
+    }
+
+    [Fact]
     public void Validate_UnterminatedString_RejectsQuery()
     {
         Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate("SELECT 'not closed"));
