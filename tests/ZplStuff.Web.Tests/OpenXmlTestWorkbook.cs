@@ -92,6 +92,33 @@ internal static class OpenXmlTestWorkbook
         throw new InvalidOperationException("The requested ZIP entry was not found in the central directory.");
     }
 
+
+    public static void SetDeclaredExpandedLength(MemoryStream stream, string path, uint length)
+    {
+        var bytes = stream.ToArray();
+        for (var offset = 0; offset <= bytes.Length - 46; offset++)
+        {
+            if (BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(offset, 4)) != 0x02014b50)
+                continue;
+            var nameLength = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(offset + 28, 2));
+            var entryNameEnd = offset + 46 + nameLength;
+            if (entryNameEnd > bytes.Length)
+                continue;
+            var entryName = Encoding.UTF8.GetString(bytes, offset + 46, nameLength);
+            if (!entryName.Equals(path, StringComparison.Ordinal))
+                continue;
+
+            BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset + 24, 4), length);
+            stream.Position = 0;
+            stream.SetLength(0);
+            stream.Write(bytes);
+            stream.Position = 0;
+            return;
+        }
+
+        throw new InvalidOperationException("The requested ZIP entry was not found in the central directory.");
+    }
+
     private static void Add(ZipArchive archive, string path, string content)
     {
         var entry = archive.CreateEntry(path, CompressionLevel.Optimal);
