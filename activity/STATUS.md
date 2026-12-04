@@ -2,9 +2,9 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `2c87ce1eaafe6b864393c85b30cf9ac91e77c665`
-Latest regression-test commit: `80832dccacc00b53084f246b02987f436dc923c5`
-Latest roadmap commit: `e5299c5fa2381b6c148cafd99449839c8cecb630`
+Latest implementation commit: `991d6ce3f1cd8a6c62cc20784df541a1f8adeaa2`
+Latest regression-test commit: `26ccbfed46b195ee2b76a1023e9b280331ae20bd`
+Latest roadmap commit: `4eca9e799dced14989358346273a62c8b95a65a9`
 Latest session-log commit: `c22b1fb6686e51411eb1847d0e796e6a48841425`
 
 ## Active repository
@@ -520,3 +520,16 @@ No build or tests were run in this GitHub-only execution environment; no .NET 10
 - Implementation commit: `2c87ce1eaafe6b864393c85b30cf9ac91e77c665`. Fixture helper: `2e0a01117c917a95f6cc5ae3c8f47557a6dedea2`. Tests: `80832dccacc00b53084f246b02987f436dc923c5`. Roadmap: `e5299c5fa2381b6c148cafd99449839c8cecb630`.
 - No .NET 10 SDK is available in this GitHub-only environment. Restore/build/tests were not run; no passing result is claimed.
 - The six external release gates remain open: full .NET 10 verification; printer-originated fixtures; authoritative Asian conversion tables; Windows USB/spooler; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS published-output validation.
+
+
+## Latest hardening — template storage reparse-point protection
+
+Template storage path construction now checks every existing component beneath the configured data directory and rejects symbolic links/filesystem reparse points before template paths are used. This blocks a planted `Templates` directory link, template-ID directory link, `Versions` directory link, or linked definition/version file from redirecting template reads, writes or deletion outside the intended storage tree. The path is also canonicalized and checked to remain beneath the configured data directory.
+
+Regression coverage creates a symbolic link for the `Templates` directory and verifies that saving fails closed without writing into the link target. The test skips only when the host cannot create symbolic links due to platform or permission limitations.
+
+Production commit: `991d6ce3f1cd8a6c62cc20784df541a1f8adeaa2`. Regression test: `26ccbfed46b195ee2b76a1023e9b280331ae20bd`. Roadmap: `4eca9e799dced14989358346273a62c8b95a65a9`.
+
+Validation: `dotnet --info` returned exit 127 (`dotnet: command not found`). No restore, build or xUnit tests ran; no pass is claimed. Changed source and test files remain below the 25 KB hard limit.
+
+The six release gates remain open: full .NET 10 verification; genuine printer-originated compatibility captures; authoritative Asian conversion tables; Windows USB/spooler adapters and device validation; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS published-output validation. The app remains localhost-only.
