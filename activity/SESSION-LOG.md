@@ -1414,6 +1414,6 @@
 - Added nine regression tests: comparison caps for expected/detected input, null entries, missing format, missing static command, and endpoint early rejection for negative page and oversized ZPL. Existing duplicate-value tests continue to cover one-to-one occurrence matching; tests remain unexecuted in this environment.
 - Implementation commits: 4d584e2daf55530684ca88202806ed1cba4dbdc7, 5690b79370a802ef26baf4fe5f87857f2cee9cdd, 695ab5d7d659a800ba1c6ee58142709c078f41cf, d0554e383079d0a86c4403d2b682ca00efd9d16a, 503c9ff0f55b1c94154bc37c17e4e008e183d0e5.
 - Regression-test commits: b8bbf70de476a4ea79705c8feb30ec6fd4c77020, f344729e381033855b1babba456c301a76a65641, 618df4d3487030459eb4a10f9f64d81536627d4b.
-- Roadmap commit: 566cd5ac6cd0430a7fe21526ee094fe77f8fe194.
+- Roadmap commit: 566cd5ac6cd0430a7fe21526ee094fe77f8fe194. Status commit: 909892530dcd66f760295ffd00a61d591d37cafc.
 - Verification: changed implementation and test files were read back from main; source/test files remain below 20 KB. `dotnet --info` returned `bash: dotnet: command not found` (exit 127), so no restore, build or xUnit tests could run. No test pass is claimed.
 - Next: continue with implementable production hardening. The full .NET 10 verification, physical-printer fixtures, authoritative ^CI remapping/Asian tables, Windows USB/spooler, hosted authentication/HTTPS, and cross-platform published-output/physical print validation remain release blockers.
