@@ -40,6 +40,9 @@
 - [x] Bound direct read-only SQL validation to 100,000 characters.
 - [x] Cap SQL lexical tokens at 20,000.
 - [x] Cap nested SQL block-comment depth at 256.
+- [x] Count quoted SQL identifiers against the token budget and reject quoted execution, external-rowset, extension-loading and server-side file-reading call targets.
+- [x] Disable SQL Server connection pooling and security-info persistence for profile-driven read-only queries.
+- [x] Bound database result column names and reject unsupported provider-specific scalar types before unbounded formatting.
 - [x] Use remaining-capacity arithmetic for template variable-data limits.
 - [x] Use remaining-capacity arithmetic for substituted-template output limits.
 - [x] Reject empty template batches instead of returning a successful empty export.
@@ -163,6 +166,7 @@
 - [x] Emit HSTS only for HTTPS requests, without changing local HTTP launch behaviour.
 - [x] Mark API responses no-store to prevent sensitive query, profile and label data being cached.
 - [x] Send legacy Pragma no-cache and Expires headers for API compatibility.
+- [x] Require exact same-origin Origin headers for state-changing requests while preserving safe requests without Origin.
 - [x] Keep static asset caching separate from private API response caching.
 
 ## Printing and packaging

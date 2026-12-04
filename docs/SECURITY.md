@@ -4,7 +4,7 @@ ZplStuff is designed as a local-first tool. It is not currently an authenticated
 
 ## Run locally
 
-- The development launch profile binds to loopback (`127.0.0.1`). A runtime middleware check also rejects requests whose Host is not `localhost`/a loopback IP, whose remote client IP is not loopback, whose browser Origin is not the exact request origin (scheme, host and port), or whose Fetch Metadata marks the request as cross-site or otherwise not same-origin. Requests without an Origin header remain available for local non-browser clients. This is defence in depth if the process is accidentally bound to a LAN interface; it is not a substitute for authentication.
+- The development launch profile binds to loopback (`127.0.0.1`). A runtime middleware check also rejects requests whose Host is not `localhost`/a loopback IP, whose remote client IP is not loopback, whose browser Origin is not the exact request origin (scheme, host and port), or whose Fetch Metadata marks the request as cross-site or otherwise not same-origin. State-changing methods (POST, PUT, PATCH and DELETE) require an exact Origin header; safe GET, HEAD and OPTIONS requests may omit it for local navigation and non-browser reads. This blocks cross-site form submissions that target the loopback API while retaining local read-only clients. This is defence in depth if the process is accidentally bound to a LAN interface; it is not a substitute for authentication.
 - Do not bind to `0.0.0.0`, expose the port to a LAN, or deploy to a public host until authentication, authorization, HTTPS and deployment hardening are implemented.
 - Any local process or browser able to reach the loopback API can use the running application. The database vault protects credentials at rest; it is not an API login system.
 
@@ -24,7 +24,8 @@ Environment-provided connection strings are outside the encrypted vault. Supply 
 - The query service accepts read-only SELECT/WITH statements and uses parameterized values.
 - SQL Server connections request read-only application intent. SQLite connections are opened in read-only mode.
 - Use a database account that has only the minimum required SELECT permissions. A lexical SQL guard is not a replacement for database permissions or a full SQL parser.
-- Query time, row count, column count, parameter count and returned character volume are bounded.
+- Query time, row count, column count, parameter count, returned character volume and result-column names are bounded. Unsupported provider-specific scalar types are rejected instead of being materialised or stringified without a known size bound.
+- SQL Server connections disable physical connection pooling so closing a query does not leave a pooled session holding the profile's credentials or server session state.
 - Template substitution rejects `^` and `~` in data values, preventing values from introducing ZPL format/control commands. This applies equally to database, Excel and manually entered sample data.
 
 ## Labels and external services

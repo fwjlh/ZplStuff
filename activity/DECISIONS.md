@@ -36,3 +36,7 @@
 
 
 - Treat local database-vault and printer-profile storage as security boundaries: canonicalize configured paths, reject existing symbolic links/dangling links/reparse points in every path component before access, and use owner-only Unix directory/file modes for persisted profile data and atomic-write temporary files. This reduces static path-redirection and cross-user disclosure/tampering risk; it does not claim race-free protection against a privileged local attacker who can replace path components concurrently.
+
+- Treat SQL quoted identifiers as potential function call targets: reject quoted execution prefixes, external-rowset/extension-loading functions and known server-side file-reading functions. Count quoted identifiers against the same token budget as unquoted tokens. This lexical guard remains defence in depth; database permissions are authoritative.
+- Disable SQL Server connection pooling and security-info persistence for profile-driven queries so disposed query connections do not retain pooled credential-bearing sessions after vault lock.
+- Require an exact same-origin Origin header on state-changing HTTP methods; safe GET/HEAD/OPTIONS requests may omit Origin for local navigation and read-only clients.

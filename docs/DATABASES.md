@@ -16,7 +16,7 @@ $env:DatabaseProviders__Warehouse = "SqlServer"
 dotnet run --project src/ZplStuff.Web
 ```
 
-The application forces `ApplicationIntent=ReadOnly` for SQL Server connections. This is a read-intent routing hint, not an authorization boundary. The database identity must still be granted only the reads it needs. Avoid sysadmin, db_owner or write permissions.
+The application forces `ApplicationIntent=ReadOnly`, disables connection pooling and disables connection-string security-info persistence for SQL Server connections. Disabling pooling means disposing a query connection closes its physical session instead of retaining a pooled session after the encrypted vault is locked. Read-only application intent is a routing hint, not an authorization boundary. The database identity must still be granted only the reads it needs. Avoid sysadmin, db_owner or write permissions.
 
 ### SQLite (PowerShell)
 
@@ -80,13 +80,15 @@ Use **Preview query results** first to run the read-only query and inspect up to
 ## Safety and limits
 
 - Only one `SELECT` or `WITH ... SELECT` statement is accepted.
-- DML, DDL, administrative commands, external-query functions, multiple statements and common side-effect functions are rejected by the SQL guard.
+- DML, DDL, administrative commands, external-query functions, server-side file-reading functions, extension-loading functions, multiple statements and common side-effect functions are rejected by the SQL guard. Dangerous call targets are checked even when written as bracketed, double-quoted or backtick-quoted identifiers; quoted identifiers also count toward the lexical token ceiling.
 - **The SQL guard is defence in depth, not a SQL parser or a security boundary.** Always use a dedicated database identity with SELECT-only permissions. SQL functions and provider extensions vary; the application cannot prove that every possible SELECT expression is side-effect-free.
 - SQL values are passed as database parameters; never concatenate parameter values into SQL.
 - Maximum query length: 100,000 characters.
 - Maximum parameters: 100.
 - Maximum returned rows: 500.
 - Maximum returned columns: 100.
+- Maximum result column-name length: 256 characters; blank and control-character names are rejected.
+- Only known scalar result types are formatted; unsupported provider-specific values fail closed.
 - Maximum result payload: 5 MB.
 - Command timeout: 30 seconds.
 - Duplicate result column names are rejected; use unique aliases.
