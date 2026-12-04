@@ -1557,3 +1557,15 @@
 - Production: `2c87ce1eaafe6b864393c85b30cf9ac91e77c665`. Fixture: `2e0a01117c917a95f6cc5ae3c8f47557a6dedea2`. Tests: `80832dccacc00b53084f246b02987f436dc923c5`. Roadmap: `e5299c5fa2381b6c148cafd99449839c8cecb630`. Status: `4cc125e29a795f4f72e8177c2bbca7763f5b26e6`.
 - Readback of the changed source, fixture helper, tests and roadmap is required after this log update. No .NET SDK is installed; no restore/build/test ran. No test pass is claimed.
 - Next: continue safe, evidence-independent production work; preserve all six external release gates until their required evidence and target environments exist.
+
+
+## 2026-12-04 — Template storage reparse-point protection
+
+- Re-read the repository's full operating instructions, current status, latest activity history, roadmap and engineering decisions before beginning. Scope remained `fwjlh/ZplStuff` on `main` only.
+- Reviewed template persistence and its regression suite. The store previously combined validated GUID identifiers with filesystem paths but did not reject a symbolic link/reparse point planted beneath the configured data directory.
+- Added canonical path containment checks and rejection of existing symbolic-link/reparse-point components beneath the trusted data root. The checks cover the Templates directory, template-ID/version directories and definition/version file paths before the store uses those paths.
+- Added a regression that links the Templates directory to an external target and asserts the save fails closed without writing into that target. Hosts that cannot create symbolic links due to OS permissions or platform support skip the symlink-specific assertion; the production guard remains active.
+- Production commit: `991d6ce3f1cd8a6c62cc20784df541a1f8adeaa2`. Regression test commit: `26ccbfed46b195ee2b76a1023e9b280331ae20bd`. Roadmap commit: `4eca9e799dced14989358346273a62c8b95a65a9`. Status commit: `7196d7f96cb35cd76d9f530a44c94a09a2f18943`.
+- Readback verification is required after this activity entry and status pointer refresh.
+- Environment check: `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests could not run; no passing result is claimed.
+- The six release gates remain open: full .NET 10 verification; genuine printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. The application remains localhost-only.
