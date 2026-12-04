@@ -2,6 +2,10 @@ namespace ZplStuff.Core;
 
 public static class ReadOnlySqlValidator
 {
+    private const int MaximumQueryCharacters = 100_000;
+    private const int MaximumTokens = 20_000;
+    private const int MaximumBlockCommentDepth = 256;
+
     private static readonly HashSet<string> ForbiddenKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
         "ALTER", "ATTACH", "BACKUP", "BEGIN", "CALL", "COMMIT", "COPY", "CREATE", "DBCC", "DELETE", "DENY", "DETACH",
@@ -13,6 +17,8 @@ public static class ReadOnlySqlValidator
     public static void Validate(string query)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
+        if (query.Length > MaximumQueryCharacters)
+            throw new ArgumentException("SQL must contain no more than 100,000 characters.", nameof(query));
         var tokens = ReadTokens(query);
         if (tokens.Count == 0 || (!tokens[0].Equals("SELECT", StringComparison.OrdinalIgnoreCase)
             && !tokens[0].Equals("WITH", StringComparison.OrdinalIgnoreCase)))
@@ -82,6 +88,8 @@ public static class ReadOnlySqlValidator
                 var start = index++;
                 while (index < query.Length && (char.IsLetterOrDigit(query[index]) || query[index] == '_'))
                     index++;
+                if (tokens.Count == MaximumTokens)
+                    throw new ArgumentException("The SQL query exceeds the 20,000 token limit.", nameof(query));
                 tokens.Add(query[start..index]);
                 continue;
             }
@@ -106,6 +114,8 @@ public static class ReadOnlySqlValidator
         {
             if (query[index] == '/' && HasNext(query, index, '*'))
             {
+                if (depth == MaximumBlockCommentDepth)
+                    throw new ArgumentException("The SQL query exceeds the nested block-comment depth limit.", nameof(query));
                 depth++;
                 index += 2;
                 continue;
