@@ -2,8 +2,8 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `2850830cb7ba75ead9f5c158900e4c5580b658da`
-Latest session-log commit: `98eefea31d6d3b45f4a7aed577d2844b10830ad9`
+Latest implementation commit: `a54d254357d4864a102d53c32f4efb3fddbce288`
+Latest session-log commit: `282918f0b935b3e8e64155b01240a4ffd882b621`
 
 ## Active repository
 
@@ -29,12 +29,34 @@ Latest session-log commit: `98eefea31d6d3b45f4a7aed577d2844b10830ad9`
 - Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A, UPC-E and Data Matrix command mappings.
 - QR mode prefixes and generated EAN-8/EAN-13/UPC-A check digits are normalized.
 - Valid `^B9` UPC-E fields use Zebra's ten-digit full manufacturer/product payload; the four documented zero-suppression cases and UPC-A-derived check digit are normalized to the eight-digit UPC-E value returned by ZXing.
-- Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators; non-ASCII bytes are decoded using Zebra CP850 under `^CI13`, Windows-1252 under `^CI27`, and strict UTF-8 under `^CI28`. Invalid UTF-8, undefined Windows-1252 bytes, default/national character sets and other code pages remain inconclusive. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
+- Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators. Supported byte mappings include CP850 (`^CI13`), Windows-1252 (`^CI27`), strict UTF-8 (`^CI28`), strict UTF-16 BE/LE (`^CI29`/`^CI30`), documented Windows code pages 1250/1251/1253/1254/1255 (`^CI31`, `^CI33`-`^CI36`) and documented national replacement sets (`^CI0`-`^CI12`). Custom source/destination remapping and unsupported code pages remain inconclusive until backed by authoritative tables and fixtures. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
 - Image decoding checks encoded byte length and image dimensions before bitmap allocation. Malformed or incomplete `^FH` hexadecimal escapes are explicitly inconclusive rather than being interpreted as literal data.
 - Expected-barcode findings identify their ordinal ZPL field number, making missing and inconclusive findings easier to locate on labels with multiple barcodes.
 - Decoded findings retain approximate ZXing image-pixel bounds and source image dimensions. The local preview now overlays matched, unexpected and inconclusive decoded locations, scaled to the scanned image and filtered to the selected page in multi-label jobs. Findings without decoder geometry remain visible in the report without invented coordinates.
 
 ## Latest hardening
+
+## Latest hardening — template persistence, validation and import boundaries
+
+Ten production safeguards were added across template storage, validation, database results and Excel import:
+
+1. Saved template JSON is read from one opened stream with the 3 MB limit enforced while reading, closing the file-size-check/read race.
+2. Template storage byte accounting saturates instead of overflowing, and storage enumeration rejects more than 50,500 files.
+3. Storage-cap comparison uses remaining-capacity arithmetic after replacing existing definition/version files.
+4. Saved-template sample-data totals use remaining-capacity arithmetic.
+5. Template validation preflights sample-data count and aggregate character size before inspecting ZPL.
+6. Template validation rejects sample keys that differ only by case before building a case-insensitive dictionary.
+7. Missing-variable validation uses one case-insensitive lookup instead of repeated linear scans.
+8. Malformed-format diagnostic positions advance through the source once, avoiding repeated full-prefix scans.
+9. Database blob results are checked against the remaining Base64 budget before byte-array allocation.
+10. Excel import uses overflow-safe aggregate result accounting, a 128-character trimmed header limit and a preflight for Base64 cell expansion.
+
+Regression coverage was added for oversized stored files, storage above 500 MB, aggregate template sample data, case-insensitive duplicate keys, large malformed-format sets, Excel header/result limits and binary database result limits.
+
+Implementation commits: `913fef3736d720083a02c7a7bbc15571e6c51ebd`, `44d45d65d49a61193da8023ef4b5d3ebaa85d98d`, `156047d90bbf8641386a1eadb2d61a93cae1f5ac`, `2c111a7865d7c62c2609bb60b1995da6f3ebe0fd`, `a54d254357d4864a102d53c32f4efb3fddbce288`. Regression commits: `08d42dcf719cd531cff6f4efc8fa99361946ebe9`, `43d92b0f98ca373388f10b0c6cf2480ac84ccba5`, `7a1dfa0c6683fd6770b951b2e1c07f1643387d58`, `2451e89ab5206e1772eccd51b71ad2241d825bf4`.
+
+No .NET SDK is available in this environment. `dotnet --info` returned exit 127 (`dotnet: command not found`); no restore, build or xUnit tests were run. Source and test files were read back from main. Node.js 22.16.0 is present, but no repository Node verifier was executed in this batch.
+
 
 - Browser response and API privacy hardening: ten response protections implemented in ResponseSecurityHeadersMiddleware (same-origin CSP, nosniff, frame denial, no-referrer, Permissions Policy, COOP, CORP, cross-domain policy denial, HTTPS-only HSTS, and API no-store/Pragma/Expires). Implementation commit: `4e5592d99c3ee27a367e93afd6c6e1c2b4975f79`; Program wiring: `1066258a5c5866832d4c73b4618e89cc9c4ae281`; regression tests: `b1983fa078afeeb5ce6334524b68aa0eeb3cee56`, `fbc010083e6fe71cf2d48e9d8a91e22e5a3eae9d`; security documentation: `c088e8c76cfbe3b41e95c2d8e01ca314b1bab288`; roadmap: `2a942e21e4458c417085b5b9680c2725d42961af`.
 - Publish and launcher reliability: Windows and Unix publish scripts now fail early for missing/old .NET SDK, missing Node.js or missing project file; Windows launcher refuses an occupied port and checks the application identity in /health; Linux/macOS launcher checks curl, refuses an already-running ZplStuff instance and validates application identity/status before opening the browser. Added an 11-assertion static launcher verifier and wired it into both full verification scripts. Implementation commits: `b7d7ed68051ec18a7bb2bba8dc6e54d44df69c2c`, `aaf670e38b0b57d33660e78d63ea89766a84a047`, `ba5d29bf128d4aad145af19d2f5d50b57740bfa2`, `5810c7fe42568980fde5a03ef3d92a6a0707d891`; verifier: `528887fd2574caac9d004ac9434c628b94640369`; verification wiring: `4afef727c90adc7649116292d1986c09e734731b`, `cbbf70c38f06313f8c291cbd930e33f9456f122d`; deployment docs: `fbe751af636eef7dc8cf895163fdfb94d2058f8f`; roadmap: `4dd4d7a3a0c8113f1b7665aa89c0bdd477600c94`.
