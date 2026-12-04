@@ -38,13 +38,27 @@ public sealed class ZplTemplateBatchRendererTests
     }
 
     [Fact]
-    public void Render_EmptyRows_ReturnsEmptyBatch()
+    public void Render_EmptyRows_RejectsBatch()
     {
-        var result = ZplTemplateBatchRenderer.Render("^XA^XZ", []);
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateBatchRenderer.Render("^XA^XZ", []));
 
-        Assert.Equal(0, result.RowCount);
-        Assert.Empty(result.Zpl);
-        Assert.Empty(result.Diagnostics);
+        Assert.Contains("at least one data row", exception.Message);
+    }
+
+    [Fact]
+    public void Render_NullRow_IdentifiesTheInvalidRow()
+    {
+        var rows = new IReadOnlyDictionary<string, string?>[]
+        {
+            new Dictionary<string, string?> { ["Id"] = "100" },
+            null!
+        };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateBatchRenderer.Render("^XA^FD{{Id}}^FS^XZ", rows));
+
+        Assert.Contains("row 2 is null", exception.Message);
     }
 
     [Fact]
