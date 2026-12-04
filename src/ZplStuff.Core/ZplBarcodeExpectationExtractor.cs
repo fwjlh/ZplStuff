@@ -8,6 +8,7 @@ public sealed record ZplBarcodeExpectation(
 public static class ZplBarcodeExpectationExtractor
 {
     private const int MaximumZplCharacters = 1_000_000;
+    private const int MaximumBarcodeExpectations = 2_000;
     private const string CodePage850Extended =
         "\u00C7\u00FC\u00E9\u00E2\u00E4\u00E0\u00E5\u00E7\u00EA\u00EB\u00E8\u00EF\u00EE\u00EC\u00C4\u00C5" +
         "\u00C9\u00E6\u00C6\u00F4\u00F6\u00F2\u00FB\u00F9\u00FF\u00D6\u00DC\u00F8\u00A3\u00D8\u00D7\u0192" +
@@ -86,6 +87,9 @@ public static class ZplBarcodeExpectationExtractor
             var command = commands[index];
             if (!command.IsCommandPrefix || !BarcodeCommands.Contains(command.Code))
                 continue;
+
+            if (expectations.Count == MaximumBarcodeExpectations)
+                throw new ArgumentException("A maximum of 2,000 barcode fields can be proof-read per label.", nameof(zpl));
 
             if (!SupportedBarcodeCommands.Contains(command.Code))
             {
