@@ -198,8 +198,8 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         if (reader.GetFieldType(index) == typeof(byte[]))
         {
             var length = reader.GetBytes(index, 0, null, 0, 0);
-            var encodedLength = ((length + 2) / 3) * 4;
-            if (encodedLength > remainingCharacters)
+            var maximumBytes = (long)(remainingCharacters / 4) * 3;
+            if (length > maximumBytes)
                 throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
             var bytes = new byte[(int)length];
             reader.GetBytes(index, 0, bytes, 0, bytes.Length);
