@@ -154,6 +154,7 @@
 - [x] XLS and XLSX first-worksheet import.
 - [x] Password-encrypted local database profile storage and lock/unlock.
 - [x] Canonicalize encrypted-vault storage paths and reject symbolic links, dangling links and filesystem reparse points before status, read or atomic write operations.
+- [x] Re-check unlocked vault state after acquiring the operation gate so concurrent unlock requests do not repeat PBKDF2 derivation and encrypted-store reads.
 - [x] Restrict Unix encrypted-vault directories to owner-only access and encrypted profile/temp files to owner read/write permissions.
 - [ ] Authentication and authorization before network-hosted use.
 
