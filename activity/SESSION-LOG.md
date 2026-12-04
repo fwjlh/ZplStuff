@@ -1638,3 +1638,9 @@
 - Source file size: `PrinterService.cs` 19,289 characters; boundary tests 14,251 characters. Both are below the 25 KB hard limit and the source is below the preferred 20 KB threshold.
 - `dotnet --info` was attempted in the execution environment and returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests were not run. No pass is claimed.
 - Next action: read back all changed source, tests, documentation and activity files from `main`; refresh status pointers; continue with evidence-independent hardening. No workflows were added and the application remains localhost-only.
+
+
+- Readback verification completed from `main`: printer service, boundary tests, security documentation, roadmap, decisions, session log and status were all fetched after the commits. Every expected source/test/documentation marker was present.
+- Final changed-file sizes: `PrinterService.cs` 19,289 characters; `PrinterServiceBoundaryTests.cs` 14,251; `SECURITY.md` 6,911; `ROADMAP.md` 17,254; `DECISIONS.md` 6,235. All code/test files are below 25 KB; source remains below the preferred 20 KB threshold.
+- Recursive Git tree verification: 137 tracked files and no `.github/workflows/` paths. Current main before this final readback log commit: `551a4e0b3bb84d8de59d4beb260a81239cbf2e4e`.
+- Build/test availability check repeated: `dotnet --info` exits 127 because dotnet is not installed. No restore, build or xUnit tests were run. This remains a development-host blocker, not a successful test result.
