@@ -105,6 +105,7 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
     private async Task<string> ReadBoundedJsonAsync(CancellationToken cancellationToken)
     {
         EnsureSafeStoragePath(filePath);
+        RestrictUnixPermissions(filePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
         await using var stream = new FileStream(
             filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 8192,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
@@ -144,19 +145,28 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
         var directory = Path.GetDirectoryName(filePath)!;
         EnsureSafeStoragePath(filePath);
         Directory.CreateDirectory(directory);
+        RestrictUnixPermissions(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         var temporaryPath = filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
         EnsureSafeStoragePath(temporaryPath);
         try
         {
             await File.WriteAllTextAsync(temporaryPath, json, cancellationToken);
+            RestrictUnixPermissions(temporaryPath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
             EnsureSafeStoragePath(filePath);
             File.Move(temporaryPath, filePath, true);
+            RestrictUnixPermissions(filePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
         }
         finally
         {
             if (File.Exists(temporaryPath))
                 File.Delete(temporaryPath);
         }
+    }
+
+    private static void RestrictUnixPermissions(string path, UnixFileMode permissions)
+    {
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() || OperatingSystem.IsFreeBSD())
+            File.SetUnixFileMode(path, permissions);
     }
 
     private static void EnsureSafeStoragePath(string targetPath)
