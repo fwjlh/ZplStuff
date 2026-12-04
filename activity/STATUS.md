@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `5aaa53b035b16274d655f1af08bd97681abb0e3b`
-Latest regression-test commit: `17dfa2717c9fb03b07056ca9606d724f5465b787`
-Latest roadmap commit: `5a159c424b532cc6112022d3ed90155a2cac0f1c`
-Latest session-log commit: `8c839331f42447a2c0c2cef56eefec9f8d277b0a`
+Latest implementation commit: `af7f28406f56e929d4975f64e4e21e2a515e8d06`
+Latest regression-test commit: `7781e4693aff5adbdbd6e73bd079cb6699e734a7`
+Latest roadmap commit: `4a172237a6729c20a94c1a6be7949782dc9e56e2`
+Latest session-log commit: `01ba1ae282d8f46a05a38bc4d630e94818733c2e`
 
 ## Active repository
 
@@ -13,7 +13,7 @@ Latest session-log commit: `8c839331f42447a2c0c2cef56eefec9f8d277b0a`
 - Branch: `main`
 - Keep `fwjlh/DocumentBarcodeScanner` separate. A documentation-only provenance acknowledgement was added there; no scanner application source, dependencies or configuration were changed.
 - Latest implementation work is committed directly to `main`.
-- Latest recursive tree review: 130 tracked files; no GitHub Actions workflows; no source/test file exceeds the 25 KB hard limit. ZplBarcodeExpectationExtractor.cs is about 23.4 KB; its Zebra character tables were split into ZplBarcodeCharacterTables.cs. The cumulative activity log is intentionally larger.
+- Latest recursive tree review: 139 tracked files; no GitHub Actions workflows; no source/test file exceeds the 25 KB hard limit. ZplBarcodeExpectationExtractor.cs is about 23.4 KB; its Zebra character tables were split into ZplBarcodeCharacterTables.cs. The cumulative activity log is intentionally larger.
 
 ## Current feature: label image export and automatic barcode proof-reading
 
@@ -719,3 +719,29 @@ These are still release gates, not claimed completions. Commercial dependency/li
 10. Complete hosted authentication/authorization and HTTPS, then validate Windows/Linux/macOS published outputs before allowing network hosting.
 
 These remain release gates; no unsupported hardware, SDK, mapping-data or deployment validation is claimed.
+
+
+## Latest hardening — exclusive private atomic persistence
+
+- Added `src/ZplStuff.Web/Storage/PrivateFileWriter.cs` and migrated the encrypted database profile vault, printer profile store and saved-template store away from `File.WriteAllTextAsync` temporary-file creation.
+- Temporary files now use exclusive `CreateNew` semantics, owner-only Unix mode at creation, no sharing, asynchronous writes, write-through, asynchronous flush and a disk flush before replacement. This prevents a pre-existing temporary symlink/path from being followed or overwritten and avoids exposing sensitive contents before permissions are restricted.
+- Existing destination reparse-point checks are retained; template temp and destination paths are revalidated and template directories, ID directories, version directories and files are owner-only on Unix.
+- Regression tests verify template definition/version permissions and temporary-file cleanup after database, printer and template writes.
+- Implementation commit: `af7f28406f56e929d4975f64e4e21e2a515e8d06`; template path/version tests: `c143a8bbd854b69344c8b881071e682b7fa359ff`; DB/printer temp-cleanup tests: `3b656d822cb94a4d5405a6e7cd040aa0a2643141`, `7781e4693aff5adbdbd6e73bd079cb6699e734a7`; roadmap/security/decision: `4a172237a6729c20a94c1a6be7949782dc9e56e2`; session log: `01ba1ae282d8f46a05a38bc4d630e94818733c2e`.
+- `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests were not run. No pass is claimed.
+- Application remains localhost-only; no workflow was added.
+
+## Next ten unfinished release work items
+
+1. Run full .NET 10 restore and inspect dependency/audit output on the development host.
+2. Build the full solution and resolve any compiler, native-binding or package issues.
+3. Run all Core and Web xUnit suites, including platform-specific cases.
+4. Generate line/branch coverage and close genuine uncovered production paths.
+5. Verify local renderer and barcode golden images across supported DPI and PNG/JPEG output.
+6. Capture genuine printer-originated command/font/graphic fixtures with model, firmware, resolution and capture provenance.
+7. Add remaining Asian Zebra conversion tables only from authoritative mapping sources with source-backed fixtures.
+8. Implement Windows USB discovery, adapter lifecycle, driver errors and cancellation on a Windows hardware host.
+9. Implement Windows spooler submission, job/error reporting and cancellation on a Windows host.
+10. Complete hosted authentication/authorization and HTTPS, then validate Windows/Linux/macOS published outputs before permitting network hosting.
+
+These ten remain open; this batch completed independent local-storage hardening rather than pretending unavailable SDK, printer, mapping-data or deployment gates had been satisfied. Commercial dependency/licence review, barcode stress/compatibility and physical print-quality validation also remain release gates.
