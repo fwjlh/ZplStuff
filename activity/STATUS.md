@@ -755,3 +755,12 @@ These ten remain open; this batch completed independent local-storage hardening 
 - Ten persistence safeguards are marked complete in `docs/ROADMAP.md`. Source/test sizes remain below the 25 KB hard limit; changed source files remain below 20 KB.
 - Recursive tree: 139 tracked files, no workflow paths, no source/test files above 25 KB, and no truncation. `PrivateFileWriter.cs` is tracked.
 - .NET SDK remains unavailable (`dotnet --info` exit 127); restore/build/xUnit remain unrun. No passing test claim.
+
+
+## Concurrent database-vault unlock hardening
+
+- Added a post-semaphore unlocked-state check so concurrent first-time unlock requests do not repeat the 600,000-iteration PBKDF2 derivation and encrypted-store read.
+- Added an eight-way concurrent-unlock regression test.
+- Implementation: `30c5f41646b7d63e8b7e018248619213a05691be`; regression: `e5cc542f5843caf0ef3f226764eb58dc4e7867c1`; roadmap: `d99062d5cfdf32a954ab9e1348c7a9179b56f515`.
+- Test execution remains blocked because the .NET SDK is not installed in this environment. The regression is committed but unexecuted.
+- The ten external release gates remain open; this concurrency improvement does not clear any release gate.
