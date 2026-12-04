@@ -4,8 +4,8 @@ Updated: 2026-12-04
 
 Latest implementation commit: `70032eb307bbb81de461ca663e2ba4ad6944dd21`
 Latest regression-test commit: `cfbb99dab037afc9d29f18bd0bf1acf7911fb4c3`
-Latest roadmap commit: `f9ca6098e5043a0b13f3b7ad01944643876678e1`
-Latest session-log commit: `bcdc817b7efc31d9b48878ef73e8a08ffefc3ad3`
+Latest roadmap commit: `f217d5ccd5f67ce8d3ec026ecc9252545ea4ce81`
+Latest session-log commit: `c28eba472fd8ed03c9be9c2dac7f6c7240ee93e8`
 
 ## Active repository
 
@@ -967,3 +967,45 @@ The physical printer and platform items cannot be counted complete without their
 - Readback verified renderer and tests. Renderer 9,386 chars; test suite 9,202 chars.
 - Tests unexecuted because .NET SDK is absent. This item is implemented but unverified and is not counted as completed until the development-host test gate runs.
 - Dependency review reconfirmed that ImageSharp remains transitive through BinaryKits.Zpl.Viewer; commercial licensing cleanup remains outstanding.
+
+
+## Reassessment — current autonomous development batch (2026-12-04)
+
+### Implemented but unverified (not counted as complete)
+
+- Template substitution now follows the active ZPL command/control prefix state at each placeholder. It rejects values containing the active prefix after formatting, honours `^CC`/`^CT` changes and resets, and rejects a placeholder used to define a prefix. Four regression cases were added. Implementation commits: `cfbb99dab037afc9d29f18bd0bf1acf7911fb4c3`, `70032eb307bbb81de461ca663e2ba4ad6944dd21`; documentation/decision commit: `f217d5ccd5f67ce8d3ec026ecc9252545ea4ce81`; final readback log: `c28eba472fd8ed03c9be9c2dac7f6c7240ee93e8`.
+- .NET verification is blocked because `dotnet` is not installed (exit 127). The regression tests are not executed. This work is therefore not included in any completed-item total.
+
+### Newly confirmed release blocker
+
+- `BinaryKits.Zpl.Viewer` remains a direct package dependency and brings in `SixLabors.ImageSharp` through `BinaryKits.Zpl.Label`. `Directory.Packages.props` still pins ImageSharp 3.2.1 and the commercial release documents rely on a transitive-only licensing exception. The user's objective is to remove this dependency, not rely on that exception. Replacing the renderer dependency while preserving local rendering and barcode proof-reading is the next production priority. Do not simply remove the pin or downgrade ImageSharp; that would not remove the dependency and could break the renderer or introduce vulnerabilities.
+
+### Next 20 highest-priority unfinished items
+
+1. Obtain a .NET 10 development environment and run restore/build/xUnit against current main; resolve real failures rather than assuming source-only correctness.
+2. Replace the BinaryKits renderer dependency with an implementation that has no ImageSharp dependency while preserving local rendering.
+3. Reproduce current renderer command coverage and unsupported-command diagnostics in the replacement renderer.
+4. Preserve text/font rendering and verify font asset redistribution rights in the replacement renderer.
+5. Preserve barcode rendering and compare generated barcodes with ZXing proof-reading at 203/300/600 DPI.
+6. Preserve graphic-field handling, including bounded binary `^GF` payloads, without ImageSharp.
+7. Add renderer golden-image regression coverage for supported commands, rotations, scaling and output formats.
+8. Restore the solution and generate committed NuGet lock files after the dependency migration.
+9. Re-run the transitive package/security/licence audit and inspect actual Windows/Linux/macOS publish contents.
+10. Define a fail-closed local/remote hosting mode; localhost-only remains the default.
+11. Implement remote-mode password verification using a vetted framework password hasher and an operator-supplied hash.
+12. Implement credential-body-only login/logout and short-lived HttpOnly, Secure, SameSite=Strict cookies.
+13. Add uniform API 401/403 behaviour and a fallback authorization policy for all data/template/printer/render/proofread APIs.
+14. Add anti-CSRF protection for every cookie-authenticated state change and bounded login throttling/lockout.
+15. Validate explicit non-wildcard allowed hosts and require HTTPS before remote mode can start.
+16. Define user/role authorization and per-user data-directory isolation before supporting multiple accounts.
+17. Add remaining Asian Zebra character conversion maps only from authoritative mapping sources with source-backed fixtures.
+18. Capture genuine printer-originated command/font/graphic fixtures with model, firmware, DPI and provenance.
+19. Implement Windows USB discovery and Windows spooler submission/status/cancellation behind platform adapters, validated on real Windows hardware.
+20. Run cross-platform Windows/Linux/macOS publish and renderer smoke tests, including barcode image quality and physical print verification.
+
+### Current blockers and rules
+
+- The .NET SDK is absent here, so build/test verification and the completion definition cannot be satisfied for C# changes in this environment. No tests are claimed as passed.
+- Printer-originated fixtures and physical print quality require actual printers; USB/spooler work requires a Windows host and devices. These are blocked and do not count as completed items.
+- The GitHub API exposes committed branch state only; it cannot establish the state of a separate local working tree. No local working-tree-clean claim is made.
+- No GitHub Actions/workflows were introduced. The application remains localhost-only.
