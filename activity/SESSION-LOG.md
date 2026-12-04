@@ -1530,3 +1530,5 @@
 - Implementation commit: `3f733888cb593437b588842c4ce55782a00bb3c3`. Test commit: `ed95ba9493f4cd9937de7847ecbd9c17af624618`. Program wiring: `ae7a32e3fce1b1b0630941eaa85e24ab082afe83`. Namespace fixes: `c0b43a932bb40c51367bee8f09fa9f91965a1a4f`, `3ef7a7542fb95d502462ffaeffbf3c48699faaf9`. Roadmap commit: `a56b1080275fe4d5c166951e108d90a10bc2a735`. Status commit: `22df3bc10337fcb991c4a7b9f0ea0c9b4aa79c75`.
 - No .NET SDK is available; restore/build/xUnit tests were not run. No passing result is claimed.
 - Next: continue evidence-independent production hardening, but keep all six external release gates visible and do not enable network hosting before real authentication/authorization is implemented.
+
+- Environment verification command: `dotnet --info` returned `bash: dotnet: command not found` (exit 127). Restore, build and xUnit execution were therefore not possible.
