@@ -5,7 +5,7 @@ Updated: 2026-12-04
 Latest implementation commit: `03eee789cd600712b28116b2a7be18af650b1372`
 Latest regression-test commit: `d4eb1c0f75656c28048ef90ea5da4a8110ef461c`
 Latest roadmap commit: `c8aa2cba98a19de82f596a882a8e9ab0eaf7e3a0`
-Latest session-log commit: `1b27774b088d1139dbfb051165310bd8dcc31476`
+Latest session-log commit: `be4e9ab31c184923fdfb80b20ab88e0243dd9f1e`
 
 ## Active repository
 
@@ -677,7 +677,7 @@ Ten grouped production safeguards are now recorded in the roadmap:
 
 The 17 JSON endpoints are covered by an HTTP integration test that sends JSON null and expects HTTP 400. Excel filename and upload-boundary regression tests were added. Implementation commit: `03eee789cd600712b28116b2a7be18af650b1372`; regression commits: `d4eb1c0f75656c28048ef90ea5da4a8110ef461c`; security/roadmap/decision commit: `c8aa2cba98a19de82f596a882a8e9ab0eaf7e3a0`; session log: `1b27774b088d1139dbfb051165310bd8dcc31476`.
 
-The .NET SDK remains unavailable: `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests were not run. No pass is claimed. Readback verification and final status refresh are pending.
+The .NET SDK remains unavailable: `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests were not run. No pass is claimed. Readback verification completed from main: all 12 changed source, test, security, roadmap, decision and activity files were fetched again; all 13 grouped assertions passed. All changed source/test files remain below 25 KB and preferred source files below 20 KB. The recursive tree contains 138 tracked files and no workflow paths.
 
 ## Next ten unfinished release work items
 
