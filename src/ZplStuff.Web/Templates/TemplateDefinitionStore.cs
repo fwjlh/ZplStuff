@@ -29,7 +29,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         try
         {
             var definitionPath = GetDefinitionPath(id);
-            var current = await ReadDefinitionAsync(definitionPath, cancellationToken);
+            var current = await ReadDefinitionAsync(definitionPath, cancellationToken, id);
             if (current is null && await CountTemplatesAsync(cancellationToken) >= MaximumTemplates)
                 throw new InvalidOperationException("A maximum of 500 saved templates is supported.");
 
@@ -72,11 +72,16 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         var files = Directory.EnumerateFiles(directory, "*.json", SearchOption.TopDirectoryOnly)
             .Take(MaximumTemplates + 1)
             .ToArray();
+        if (files.Length > MaximumTemplates)
+            throw new InvalidDataException("Saved template storage contains more than 500 definitions.");
         var templates = new List<TemplateListItem>();
         foreach (var file in files)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var definition = await ReadDefinitionAsync(file, cancellationToken);
+            var expectedId = Path.GetFileNameWithoutExtension(file);
+            if (!Guid.TryParseExact(expectedId, "N", out _))
+                throw new InvalidDataException("Saved template storage contains an invalid definition filename.");
+            var definition = await ReadDefinitionAsync(file, cancellationToken, expectedId);
             if (definition is not null)
                 templates.Add(new TemplateListItem(definition.Id, definition.Name, definition.Version, definition.UpdatedUtc));
         }
@@ -94,8 +99,11 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
             if (!File.Exists(definitionPath))
                 return false;
 
-            File.Delete(definitionPath);
             var versionsDirectory = GetVersionsDirectory(templateId);
+            if (Directory.Exists(versionsDirectory))
+                TemplateStorageSafety.EnsureSafeVersionDeletionTree(dataDirectory, versionsDirectory);
+
+            File.Delete(definitionPath);
             if (Directory.Exists(versionsDirectory))
                 Directory.Delete(versionsDirectory, true);
 
@@ -112,8 +120,11 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         }
     }
 
-    public Task<TemplateDefinition?> GetAsync(string id, CancellationToken cancellationToken) =>
-        ReadDefinitionAsync(GetDefinitionPath(ValidateId(id)), cancellationToken);
+    public Task<TemplateDefinition?> GetAsync(string id, CancellationToken cancellationToken)
+    {
+        var templateId = ValidateId(id);
+        return ReadDefinitionAsync(GetDefinitionPath(templateId), cancellationToken, templateId);
+    }
 
     public async Task<IReadOnlyList<TemplateVersionItem>> ListVersionsAsync(
         string id,
@@ -126,11 +137,20 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         var files = Directory.EnumerateFiles(directory, "*.json", SearchOption.TopDirectoryOnly)
             .Take(MaximumVersions + 1)
             .ToArray();
+        if (files.Length > MaximumVersions)
+            throw new InvalidDataException("Saved template history contains more than 100 versions.");
         var versions = new List<TemplateVersionItem>();
         foreach (var file in files)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var definition = await ReadDefinitionAsync(file, cancellationToken);
+            var fileVersion = Path.GetFileNameWithoutExtension(file);
+            if (!int.TryParse(fileVersion, System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out var expectedVersion)
+                || expectedVersion is < 1 or > MaximumVersions)
+                throw new InvalidDataException("Saved template history contains an invalid version filename.");
+            var expectedId = Directory.GetParent(directory)?.Name
+                ?? throw new InvalidDataException("The saved template history path is invalid.");
+            var definition = await ReadDefinitionAsync(file, cancellationToken, expectedId, expectedVersion);
             if (definition is not null)
                 versions.Add(new TemplateVersionItem(definition.Version, definition.UpdatedUtc));
         }
@@ -145,7 +165,8 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
     {
         if (version is < 1 or > MaximumVersions)
             throw new ArgumentException("The requested template version is invalid.", nameof(version));
-        return ReadDefinitionAsync(GetVersionPath(ValidateId(id), version), cancellationToken);
+        var templateId = ValidateId(id);
+        return ReadDefinitionAsync(GetVersionPath(templateId, version), cancellationToken, templateId, version);
     }
 
     private async Task EnsureStorageLimitAsync(
@@ -176,7 +197,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         return await Task.Run(() => MeasureStorageBytes(directory, cancellationToken), cancellationToken);
     }
 
-    private static long MeasureStorageBytes(string directory, CancellationToken cancellationToken)
+    private long MeasureStorageBytes(string directory, CancellationToken cancellationToken)
     {
         long totalBytes = 0;
         var fileCount = 0;
@@ -186,6 +207,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
             fileCount++;
             if (fileCount > MaximumStorageFiles)
                 throw new InvalidOperationException("Saved template storage contains too many files. Remove unexpected files before saving.");
+            TemplateStorageSafety.EnsureNoReparsePoints(dataDirectory, path);
             var fileLength = new FileInfo(path).Length;
             if (fileLength > long.MaxValue - totalBytes)
                 return long.MaxValue;
@@ -204,73 +226,71 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
     private string GetTemplatesDirectory()
     {
         var path = Path.Combine(dataDirectory, "Templates");
-        EnsureNoReparsePoints(dataDirectory, path);
+        TemplateStorageSafety.EnsureNoReparsePoints(dataDirectory, path);
         return path;
     }
 
     private string GetDefinitionPath(string id)
     {
         var path = Path.Combine(GetTemplatesDirectory(), id + ".json");
-        EnsureNoReparsePoints(dataDirectory, path);
+        TemplateStorageSafety.EnsureNoReparsePoints(dataDirectory, path);
         return path;
     }
 
     private string GetVersionsDirectory(string id)
     {
         var path = Path.Combine(GetTemplatesDirectory(), id, "Versions");
-        EnsureNoReparsePoints(dataDirectory, path);
+        TemplateStorageSafety.EnsureNoReparsePoints(dataDirectory, path);
         return path;
     }
 
     private string GetVersionPath(string id, int version)
     {
         var path = Path.Combine(GetVersionsDirectory(id), version.ToString("D4", System.Globalization.CultureInfo.InvariantCulture) + ".json");
-        EnsureNoReparsePoints(dataDirectory, path);
+        TemplateStorageSafety.EnsureNoReparsePoints(dataDirectory, path);
         return path;
     }
 
-    private static void EnsureNoReparsePoints(string trustedRoot, string targetPath)
-    {
-        var root = Path.GetFullPath(trustedRoot);
-        var target = Path.GetFullPath(targetPath);
-        var comparison = OperatingSystem.IsWindows()
-            ? StringComparison.OrdinalIgnoreCase
-            : StringComparison.Ordinal;
-        var prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
-        if (!target.StartsWith(prefix, comparison))
-            throw new InvalidDataException("Template storage resolved outside its configured data directory.");
-
-        var relativePath = Path.GetRelativePath(root, target);
-        var current = root;
-        foreach (var segment in relativePath.Split(
-            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
-            StringSplitOptions.RemoveEmptyEntries))
-        {
-            current = Path.Combine(current, segment);
-            if (!File.Exists(current) && !Directory.Exists(current))
-                continue;
-
-            var attributes = File.GetAttributes(current);
-            if ((attributes & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidDataException("Template storage cannot contain symbolic links or reparse points.");
-        }
-    }
-
-    private async Task<int> CountTemplatesAsync(CancellationToken cancellationToken)
+private async Task<int> CountTemplatesAsync(CancellationToken cancellationToken)
     {
         var directory = GetTemplatesDirectory();
         if (!Directory.Exists(directory))
             return 0;
-        return await Task.Run(() => Directory.EnumerateFiles(directory, "*.json", SearchOption.TopDirectoryOnly).Count(), cancellationToken);
+        return await Task.Run(() =>
+        {
+            var count = Directory.EnumerateFiles(directory, "*.json", SearchOption.TopDirectoryOnly)
+                .Take(MaximumTemplates + 1)
+                .Count();
+            if (count > MaximumTemplates)
+                throw new InvalidOperationException("Saved template storage already contains more than 500 definitions.");
+            return count;
+        }, cancellationToken);
     }
 
-    private static async Task<TemplateDefinition?> ReadDefinitionAsync(string path, CancellationToken cancellationToken)
+    private async Task<TemplateDefinition?> ReadDefinitionAsync(
+        string path,
+        CancellationToken cancellationToken,
+        string expectedId,
+        int? expectedVersion = null)
     {
+        TemplateStorageSafety.EnsureNoReparsePoints(dataDirectory, path);
         if (!File.Exists(path))
             return null;
+
         var bytes = await ReadDefinitionBytesAsync(path, cancellationToken);
-        return JsonSerializer.Deserialize<TemplateDefinition>(bytes, JsonOptions)
-            ?? throw new InvalidDataException("The saved template file is invalid.");
+        TemplateDefinition definition;
+        try
+        {
+            definition = JsonSerializer.Deserialize<TemplateDefinition>(bytes, JsonOptions)
+                ?? throw new InvalidDataException("The saved template file is invalid.");
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException("The saved template file is not valid JSON.", exception);
+        }
+
+        TemplateStorageSafety.ValidateDefinition(definition, expectedId, expectedVersion);
+        return definition;
     }
 
     private static async Task<byte[]> ReadDefinitionBytesAsync(string path, CancellationToken cancellationToken)
@@ -291,14 +311,14 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         return destination.ToArray();
     }
 
-    private static async Task WriteAtomicallyAsync(
+    private async Task WriteAtomicallyAsync(
         string path,
         TemplateDefinition definition,
         CancellationToken cancellationToken)
     {
         var directory = Path.GetDirectoryName(path)!;
         Directory.CreateDirectory(directory);
-        EnsureNoReparsePoints(dataDirectory, directory);
+        TemplateStorageSafety.EnsureNoReparsePoints(dataDirectory, directory);
         RestrictUnixPermissions(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         var parentDirectory = Directory.GetParent(directory)?.FullName;
         if (parentDirectory is not null
@@ -308,10 +328,10 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         var temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            EnsureNoReparsePoints(dataDirectory, temporaryPath);
+            TemplateStorageSafety.EnsureNoReparsePoints(dataDirectory, temporaryPath);
             var json = JsonSerializer.SerializeToUtf8Bytes(definition, JsonOptions);
             await PrivateFileWriter.WriteNewAsync(temporaryPath, json, cancellationToken);
-            EnsureNoReparsePoints(dataDirectory, path);
+            TemplateStorageSafety.EnsureNoReparsePoints(dataDirectory, path);
             File.Move(temporaryPath, path, true);
         }
         finally
@@ -327,7 +347,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
             File.SetUnixFileMode(path, permissions);
     }
 
-    private static void ValidateRequest(TemplateSaveRequest request)
+    internal static void ValidateRequest(TemplateSaveRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > 100)
