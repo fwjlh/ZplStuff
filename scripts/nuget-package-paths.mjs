@@ -120,7 +120,7 @@ function assertExistingDirectoriesAreNotLinks(directories) {
 }
 
 function visitDirectory(rootDirectory, files) {
-    const pendingDirectories = [{ path: rootDirectory, depth: 0 }];
+    const pendingDirectories = [{ path: rootDirectory, relativePath: "", depth: 0 }];
     let visitedEntries = 0;
     let totalLicenceBytes = 0n;
 
@@ -141,6 +141,7 @@ function visitDirectory(rootDirectory, files) {
                 }
 
                 const fullPath = path.join(current.path, entry.name);
+                const relativePath = path.join(current.relativePath, entry.name);
                 const entryMetadata = fs.lstatSync(fullPath, { bigint: true });
                 if (entryMetadata.isSymbolicLink()) {
                     throw new Error("Package licence traversal refuses symbolic links: " + entry.name);
@@ -149,13 +150,13 @@ function visitDirectory(rootDirectory, files) {
                     if (current.depth >= maximumDirectoryDepth) {
                         throw new Error("Package licence traversal exceeds the 64-directory depth limit.");
                     }
-                    pendingDirectories.push({ path: fullPath, depth: current.depth + 1 });
+                    pendingDirectories.push({ path: fullPath, relativePath, depth: current.depth + 1 });
                     continue;
                 }
                 if (!entryMetadata.isFile()) {
                     throw new Error("Package licence traversal refuses special filesystem entries: " + entry.name);
                 }
-                if (!isLicenceNoticeFile(entry.name) && !isLicenceDirectoryPath(fullPath)) continue;
+                if (!isLicenceNoticeFile(entry.name) && !isLicenceDirectoryPath(relativePath)) continue;
                 if (entryMetadata.size > maximumLicenceFileBytes) {
                     throw new Error("A package licence/notice file exceeds the 5 MB per-file limit: " + entry.name);
                 }
@@ -174,6 +175,6 @@ function isLicenceNoticeFile(name) {
     return /^(license|notice|copying|copyright|third.party)/i.test(name);
 }
 
-function isLicenceDirectoryPath(filePath) {
-    return /(^|[\\/])(licenses?|notices?)([\\/]|$)/i.test(filePath);
+function isLicenceDirectoryPath(relativePath) {
+    return /(^|[\\/])(licenses?|notices?)([\\/]|$)/i.test(relativePath);
 }

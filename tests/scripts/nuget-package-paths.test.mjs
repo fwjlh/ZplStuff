@@ -249,3 +249,15 @@ test("Node licence auditor does not follow linked repository directories", t => 
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /no packages.lock.json files/);
 });
+
+test("licence directory matching is scoped to the package, not its parent directories", () => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-parent-licence-path-"));
+    const packageDirectory = path.join(parent, "licenses", "safe.package", "1.2.3");
+    fs.mkdirSync(packageDirectory, { recursive: true });
+    const unrelatedPackageFile = path.join(packageDirectory, "payload.dll");
+    const licenceFile = path.join(packageDirectory, "LICENSE.txt");
+    fs.writeFileSync(unrelatedPackageFile, "package binary");
+    fs.writeFileSync(licenceFile, "MIT");
+
+    assert.deepEqual(findRedistributableLicenceFiles(packageDirectory), [licenceFile]);
+});
