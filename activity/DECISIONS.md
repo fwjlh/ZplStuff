@@ -42,3 +42,5 @@
 - Require an exact same-origin Origin header on state-changing HTTP methods; safe GET/HEAD/OPTIONS requests may omit Origin for local navigation and read-only clients.
 
 - Treat Zebra SGD responses as hostile network input: enforce a 512-byte line cap, printable ASCII, CR only immediately before LF, and strict quoted field grammar. Accept host-identification records only with five bounded fields and known printhead resolutions (6/8/12/24 dots/mm); expose system-status strings only when their seven-field quoted structure validates. Malformed values are inconclusive, never interpreted as device identity or status.
+
+- Treat Labelary as an untrusted external HTTP peer: accept only HTTP 200 and disable automatic redirects; validate the page-count header before reading the response body and cap it at the supported 100-label navigation range. Bound PNG chunk count to 4,096. Empty IDAT chunks still begin the PNG image-data ordering region, so palette/transparency ordering and contiguous-IDAT checks cannot be bypassed with zero-length chunks.

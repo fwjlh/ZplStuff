@@ -63,6 +63,16 @@
 - [ ] Add printer-originated command/font/graphic compatibility fixtures with model, firmware and capture provenance.
 
 ## Labelary PNG structural validation
+- [x] Require HTTP 200 from Labelary rather than accepting every 2xx status.
+- [x] Disable automatic HTTP redirects for the Labelary client so an external redirect cannot silently change the request destination.
+- [x] Reject null HttpClient and render-request arguments with explicit argument exceptions.
+- [x] Validate the remote label-count header before consuming the response body.
+- [x] Cap the reported job label count at 100, matching the supported zero-based page-index range.
+- [x] Cap PNG chunk count at 4,096 to bound CPU spent on tiny ancillary chunks.
+- [x] Treat every IDAT chunk, including zero-length chunks, as the start of the image-data ordering region.
+- [x] Reject PLTE and tRNS chunks appearing after any IDAT chunk, including an empty one.
+- [x] Reject indexed-colour images whose palette is missing before the first IDAT chunk, including an empty IDAT.
+- [x] Reject non-contiguous IDAT sequences when an ancillary chunk follows an empty IDAT chunk.
 - [x] Reject non-letter PNG chunk type bytes.
 - [x] Reject chunk names with the reserved third-letter bit set.
 - [x] Reject unknown critical PNG chunks while allowing valid ancillary chunks.
