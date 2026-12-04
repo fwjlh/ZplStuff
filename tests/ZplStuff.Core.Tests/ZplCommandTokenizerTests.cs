@@ -214,6 +214,26 @@ public sealed class ZplCommandTokenizerTests
     }
 
     [Fact]
+    public void Tokenize_SourceAboveOneMegabyte_ReturnsBoundedDiagnostic()
+    {
+        var result = ZplCommandTokenizer.Tokenize(new string('X', 1_000_001));
+
+        Assert.Empty(result.Commands);
+        var diagnostic = Assert.Single(result.Diagnostics);
+        Assert.Equal("ZPL000", diagnostic.Code);
+        Assert.Equal(ZplDiagnosticSeverity.Error, diagnostic.Severity);
+    }
+
+    [Fact]
+    public void Tokenize_MoreThanFiftyThousandCommands_StopsAtTheLimit()
+    {
+        var result = ZplCommandTokenizer.Tokenize(string.Concat(Enumerable.Repeat("^FO", 50_001)));
+
+        Assert.Equal(50_000, result.Commands.Count);
+        Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Code == "ZPL007");
+    }
+
+    [Fact]
     public void Tokenize_EmptySource_ReturnsNoCommandsOrDiagnostics()
     {
         var result = ZplCommandTokenizer.Tokenize(null);
