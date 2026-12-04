@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { findRedistributableLicenceFiles, resolveNuGetPackageDirectory } from "./nuget-package-paths.mjs";
+import { findRedistributableLicenceFiles, readRegularFile, resolveNuGetPackageDirectory } from "./nuget-package-paths.mjs";
 
 const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const packagesRoot = process.env.NUGET_PACKAGES ?? path.join(os.homedir(), ".nuget", "packages");

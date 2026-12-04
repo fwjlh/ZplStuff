@@ -2073,3 +2073,9 @@
 - Added bounded descriptor-based regular-file reads with path/descriptor identity checks, post-read size/timestamp checks and bounded allocation. Applied 20 MB lock-file and 2 MB nuspec limits, and reused 5 MB notice-file bounds during copying. The Node licence auditor uses the same safe nuspec reader.
 - Licence collection now builds a complete staging bundle, preserving the previous complete bundle on validation/copy failures. Generated Markdown table cells escape package-controlled content; project URLs must be credential-free HTTP(S).
 - Added five regression tests for symlink reads, oversized reads, exact file contents, previous-bundle preservation and Markdown table injection. Regression suite count: 16. Node execution and syntax checks remain pending until the exact updated files are available to the local harness.
+
+
+## Readback correction — bounded NuGet collector integration
+
+- Post-commit source review caught three integration issues before declaring the change verified: the Node auditor needed the new safe-reader import; the collector's Markdown sanitization regexes had over-escaped character classes; and the staging directory needed cleanup when package validation returns failures without throwing. Corrected these and fixed the manifest integration fixture's directory setup/newline assertion.
+- This correction is committed separately. Tests are still pending execution in the isolated harness; no pass is claimed until run.

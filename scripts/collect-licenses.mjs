@@ -22,9 +22,8 @@ function main() {
     const stagingDirectory = fs.mkdtempSync(path.join(projectDirectory, ".third-party-licenses-"));
     try {
         collectIntoStagingDirectory(stagingDirectory);
-    } catch (error) {
+    } finally {
         fs.rmSync(stagingDirectory, { recursive: true, force: true });
-        throw error;
     }
 }
 
@@ -145,7 +144,7 @@ function isExistingDirectory(directory) {
 
 function readPackageMetadata(nuspec) {
     const getTag = name => nuspec.match(new RegExp("<" + name + "[^>]*>([\\s\\S]*?)</" + name + ">", "i"))?.[1]?.trim().replace(/&amp;/g, "&") ?? "";
-    const licence = nuspec.match(/<license\\s+[^>]*type=["']expression["'][^>]*>([\\s\\S]*?)<\\/license>/i)?.[1]?.trim() ?? "";
+    const licence = nuspec.match(/<license\s+[^>]*type=["']expression["'][^>]*>([\s\S]*?)<\/license>/i)?.[1]?.trim() ?? "";
     const project = safeProjectReference(getTag("projectUrl") || getTag("repositoryUrl")) || getTag("authors");
     return { licence, project };
 }
@@ -164,7 +163,7 @@ function escapeMarkdownCell(value) {
     return String(value)
         .replaceAll("\\", "\\\\")
         .replaceAll("|", "\\|")
-        .replace(/[\\r\\n\\t]/g, " ")
+        .replace(/[\r\n\t]/g, " ")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll("`", "&#96;");

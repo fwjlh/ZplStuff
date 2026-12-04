@@ -1090,3 +1090,6 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Added bounded regular-file reads with descriptor/path identity checks and post-read metadata verification to prevent package-cache symlink swaps and unbounded lock/nuspec allocation. Lock files are capped at 20 MB, nuspecs at 2 MB, and notice reads retain the 5 MB limit.
 - Licence bundle generation now stages output and preserves the previous complete notice bundle if any package validation or copy fails. Untrusted metadata is escaped in the Markdown manifest; project URLs are limited to credential-free HTTP(S).
 - Five new regression cases extend the Node suite from 11 to 16. Exact execution is pending local harness setup; no pass is claimed yet.
+
+
+- Follow-up readback correction: fixed the Node auditor's safe-reader import, collector Markdown escaping regexes and staging cleanup on validation failures; repaired the manifest regression fixture. These were corrected before counting the NuGet file-read/bundle-integrity item complete.

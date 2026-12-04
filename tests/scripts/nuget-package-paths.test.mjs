@@ -199,7 +199,7 @@ test("licence manifest metadata cannot inject additional Markdown table rows", (
     const packagesRoot = path.join(root, "packages");
     const packageDirectory = path.join(packagesRoot, "safe.package", "1.2.3");
     fs.mkdirSync(packageDirectory, { recursive: true });
-    fs.writeFileSync(path.join(webDirectory, "placeholder"), "");
+    fs.mkdirSync(webDirectory, { recursive: true });
     fs.writeFileSync(path.join(packageDirectory, "safe.package.nuspec"),
         '<package><metadata><license type="expression">MIT | injected</license><projectUrl>https://example.test/|Injected</projectUrl></metadata></package>');
     fs.writeFileSync(path.join(packageDirectory, "LICENSE"), "MIT");
@@ -214,5 +214,5 @@ test("licence manifest metadata cannot inject additional Markdown table rows", (
     assert.equal(result.status, 0, result.stderr);
     const manifest = fs.readFileSync(path.join(webDirectory, "third-party-licenses", "README.md"), "utf8");
     assert.equal(manifest.split("\\n").filter(line => line.startsWith("| Safe.Package ")).length, 1);
-    assert.match(manifest, /\\\\\\| injected/);
+    assert.ok(manifest.includes("MIT \\| injected"));
 });
