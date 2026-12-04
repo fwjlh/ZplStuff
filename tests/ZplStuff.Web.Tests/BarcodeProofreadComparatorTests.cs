@@ -7,6 +7,17 @@ namespace ZplStuff.Web.Tests;
 public sealed class BarcodeProofreadComparatorTests
 {
     [Fact]
+    public void Compare_WhitespaceOnlyBarcodeValue_IsPreservedAsValidData()
+    {
+        var report = BarcodeProofreadComparator.Compare(
+            [new ZplBarcodeExpectation("BC", "   ", null)],
+            [new DetectedBarcode("CODE_128", "   ")]);
+
+        Assert.Equal("passed", report.Verdict);
+        Assert.Equal(1, report.MatchedCount);
+    }
+
+    [Fact]
     public void Compare_AllExpectedValuesDecoded_ReturnsPassed()
     {
         var expected = new[]

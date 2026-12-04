@@ -18,6 +18,7 @@ public static class BarcodeProofreader
     private const int MaximumEncodedLength = 10_000_000;
     private const int MaximumImageBytes = 7_500_000;
     private const long MaximumPixelCount = 12_000_000;
+    private const int MaximumImageDimension = 12_000;
     private const int MaximumDetectedBarcodes = 2_000;
     private const int MaximumBarcodeValueCharacters = 4_096;
 
@@ -43,6 +44,8 @@ public static class BarcodeProofreader
         ArgumentException.ThrowIfNullOrWhiteSpace(imageBase64);
         if (imageBase64.Length > MaximumEncodedLength)
             throw new ArgumentException("The image exceeds the proof-read size limit.");
+        if (imageBase64.Any(char.IsWhiteSpace))
+            throw new ArgumentException("The image Base64 must not contain whitespace.");
 
         var imageBytes = DecodeImageBytes(imageBase64);
         using var stream = new MemoryStream(imageBytes, writable: false);
@@ -54,14 +57,19 @@ public static class BarcodeProofreader
             throw new ArgumentException("Animated images are not supported for barcode proof-reading.");
 
         var imageInfo = codec.Info;
-        if (imageInfo.Width <= 0 || imageInfo.Height <= 0)
-            throw new ArgumentException("The supplied image has invalid dimensions.");
+        if (codec.EncodedFormat is not (SKEncodedImageFormat.Png or SKEncodedImageFormat.Jpeg))
+            throw new ArgumentException("Only PNG and JPEG images are supported for barcode proof-reading.");
+        if (imageInfo.Width <= 0 || imageInfo.Height <= 0
+            || imageInfo.Width > MaximumImageDimension || imageInfo.Height > MaximumImageDimension)
+            throw new ArgumentException("The supplied image dimensions exceed the proof-read limit.");
         if ((long)imageInfo.Width * imageInfo.Height > MaximumPixelCount)
             throw new ArgumentException("The image dimensions exceed the proof-read limit.");
 
         using var bitmap = SKBitmap.Decode(codec);
         if (bitmap is null)
             throw new ArgumentException("The supplied image could not be decoded.");
+        if (bitmap.Width != imageInfo.Width || bitmap.Height != imageInfo.Height)
+            throw new ArgumentException("The decoded image dimensions do not match its image header.");
 
         var reader = CreateReader();
         var results = reader.DecodeMultiple(bitmap) ?? [];
@@ -69,7 +77,7 @@ public static class BarcodeProofreader
             throw new ArgumentException("The image contains more than 2,000 detected barcodes.");
 
         var barcodes = results
-            .Where(result => !string.IsNullOrWhiteSpace(result.Text))
+            .Where(result => !string.IsNullOrEmpty(result.Text))
             .Select(result => CreateDetectedBarcode(result, bitmap.Width, bitmap.Height))
             .OrderBy(result => result.Location?.Y ?? double.MaxValue)
             .ThenBy(result => result.Location?.X ?? double.MaxValue)
@@ -93,15 +101,30 @@ public static class BarcodeProofreader
     private static BarcodeImageLocation? GetLocation(ResultPoint[]? points, int imageWidth, int imageHeight)
     {
         if (points is not { Length: > 0 }) return null;
-        var finitePoints = points.Where(point => float.IsFinite(point.X) && float.IsFinite(point.Y)).ToArray();
-        if (finitePoints.Length == 0) return null;
+        var minimumX = double.PositiveInfinity;
+        var minimumY = double.PositiveInfinity;
+        var maximumX = double.NegativeInfinity;
+        var maximumY = double.NegativeInfinity;
+        foreach (var point in points)
+        {
+            if (!float.IsFinite(point.X) || !float.IsFinite(point.Y))
+                continue;
 
-        var xs = finitePoints.Select(point => Math.Clamp((double)point.X, 0, imageWidth)).ToArray();
-        var ys = finitePoints.Select(point => Math.Clamp((double)point.Y, 0, imageHeight)).ToArray();
-        var left = Math.Clamp(xs.Min(), 0, imageWidth - 1);
-        var top = Math.Clamp(ys.Min(), 0, imageHeight - 1);
-        var rawWidth = xs.Max() - xs.Min();
-        var rawHeight = ys.Max() - ys.Min();
+            var x = Math.Clamp((double)point.X, 0, imageWidth);
+            var y = Math.Clamp((double)point.Y, 0, imageHeight);
+            minimumX = Math.Min(minimumX, x);
+            minimumY = Math.Min(minimumY, y);
+            maximumX = Math.Max(maximumX, x);
+            maximumY = Math.Max(maximumY, y);
+        }
+
+        if (!double.IsFinite(minimumX) || !double.IsFinite(minimumY))
+            return null;
+
+        var left = Math.Clamp(minimumX, 0, imageWidth - 1);
+        var top = Math.Clamp(minimumY, 0, imageHeight - 1);
+        var rawWidth = maximumX - minimumX;
+        var rawHeight = maximumY - minimumY;
         if (rawWidth <= 0 && rawHeight <= 0)
             return null;
 

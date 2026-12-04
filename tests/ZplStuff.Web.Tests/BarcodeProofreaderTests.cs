@@ -8,6 +8,41 @@ namespace ZplStuff.Web.Tests;
 public sealed class BarcodeProofreaderTests
 {
     [Fact]
+    public void Scan_Base64ContainingWhitespace_RejectsRequest()
+    {
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreader.Scan("YWJj\n"));
+
+        Assert.Contains("must not contain whitespace", exception.Message);
+    }
+
+    [Fact]
+    public void Scan_BmpImage_RejectsUnsupportedFormat()
+    {
+        using var bitmap = new SKBitmap(10, 10);
+        using var encoded = bitmap.Encode(SKEncodedImageFormat.Bmp, 100);
+        var imageBase64 = Convert.ToBase64String(encoded.ToArray());
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreader.Scan(imageBase64));
+
+        Assert.Contains("PNG and JPEG", exception.Message);
+    }
+
+    [Fact]
+    public void Scan_ImageWithExcessiveSingleDimension_RejectsBeforeBitmapDecode()
+    {
+        using var bitmap = new SKBitmap(12_001, 1);
+        using var encoded = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        var imageBase64 = Convert.ToBase64String(encoded.ToArray());
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreader.Scan(imageBase64));
+
+        Assert.Contains("dimensions", exception.Message);
+    }
+
+    [Fact]
     public void Scan_EmptyImageData_RejectsRequest()
     {
         var exception = Assert.Throws<ArgumentException>(

@@ -70,6 +70,12 @@
 - [x] Validate transparency chunk uniqueness, colour-type-specific lengths, palette dependency and ordering.
 
 ## Barcode proof-reading resource and input boundaries
+- [x] Reject non-canonical Base64 whitespace before allocating decoded image bytes.
+- [x] Restrict barcode proof-reading inputs to the PNG/JPEG formats emitted by supported preview/export paths.
+- [x] Bound each image dimension independently as well as total pixel area before bitmap allocation.
+- [x] Preserve whitespace-only barcode payloads as valid data instead of silently dropping them.
+- [x] Verify decoded bitmap dimensions against codec header metadata before barcode scanning.
+- [x] Calculate barcode overlay bounds in one pass without temporary LINQ coordinate arrays.
 - [x] Reject animated images instead of silently proof-reading only the first frame.
 - [x] Bound decoded barcode detections to 2,000 per image.
 - [x] Reject individual decoded barcode values above 4,096 characters.
