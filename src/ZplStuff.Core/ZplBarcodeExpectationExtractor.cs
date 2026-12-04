@@ -344,7 +344,7 @@ public static class ZplBarcodeExpectationExtractor
             var overrides = ZplBarcodeCharacterTables.ZebraNationalSetOverrides[characterSet];
             foreach (var value in payload)
             {
-                var replacementIndex = Array.IndexOf(ZplBarcodeCharacterTables.ZebraNationalSetBytePositions, (int)value);
+                var replacementIndex = ZplBarcodeCharacterTables.ZebraNationalSetBytePositions.IndexOf((int)value);
                 if (replacementIndex >= 0)
                     destination.Append(overrides[replacementIndex]);
                 else
