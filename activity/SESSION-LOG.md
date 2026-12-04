@@ -1725,3 +1725,9 @@
 - Readback and tree verification are required after the activity/status updates. No workflows were added. The app remains localhost-only.
 
 - Git tree preservation check caught an activity-log tree construction that omitted the base tree; immediately restored the complete prior tree with a follow-up commit before continuing. No source or documentation paths were lost from the branch tip. Follow-up commit: `4f58e80e6e59f099ad43b0f103ab8577831060f2`.
+
+
+- Follow-up regression tests also prove the two template-analysis routes consume one shared 20-request budget and that the barcode proof-reading budget is independent from rendering's resource-intensive budget. Test commit: `17dfa2717c9fb03b07056ca9606d724f5465b787`.
+- GitHub readback verification fetched the production limiter, rate-limit tests, roadmap, security guidance, decisions, session log and status from `main`. Assertions confirmed the dedicated proof-read budget, both template route classifications, all four threshold/sharing/isolation test cases and documentation/activity markers. Readback sizes: limiter 4,615 characters; rate-limit tests 8,729; roadmap 19,658; security guide 7,940; decisions 7,529. All remain below the 25 KB hard limit; source remains below the preferred 20 KB target.
+- Recursive tree readback: 138 tracked files, zero `.github/workflows/` entries, and no source/test file above 25 KB. Tree is not truncated.
+- Final environment check remains: .NET SDK unavailable (`dotnet --info` exit 127); Node.js v22.16.0 present. C# restore/build/xUnit were not run. No test pass is claimed.
