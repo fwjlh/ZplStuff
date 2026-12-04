@@ -102,6 +102,23 @@ public sealed class BarcodeProofreadEndpointTests
         Assert.Contains("1 MB", payload.RootElement.GetProperty("error").GetString());
     }
 
+    [Fact]
+    public async Task BarcodeProofreadEndpoint_RejectsTooManyZplBarcodeFieldsBeforeImageDecode()
+    {
+        await using var host = await ProofreadHost.CreateAsync();
+        var zpl = "^XA"
+            + string.Concat(Enumerable.Repeat("^BCN,100,Y,N,N^FDVALUE^FS", 2_001))
+            + "^XZ";
+
+        using var response = await host.Client.PostAsJsonAsync(
+            "/api/preview/proofread",
+            new { imageBase64 = "not-base64", zpl, labelIndex = 0 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Contains("2,000", payload.RootElement.GetProperty("error").GetString());
+    }
+
     private sealed class ProofreadHost : IAsyncDisposable
     {
         private readonly WebApplication app;
