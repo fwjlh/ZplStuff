@@ -43,6 +43,7 @@ Environment-provided connection strings are outside the encrypted vault. Supply 
 - The encrypted database profile file is excluded from Git. Keep the entire data directory out of source control and include it in backups only according to your data-retention policy.
 - Saved template definitions and sample data are JSON files and are **not encrypted**. Do not put passwords, connection strings, or confidential customer records in template sample data.
 - Activity logs should record engineering actions and outcomes, never ZPL contents, connection strings, passwords, query parameters or customer data.
+- Sensitive JSON stores write through exclusively created temporary files with owner-only Unix permissions set at creation, no sharing, write-through and disk flush before atomic replacement. Template directories and files are owner-only on Unix. This prevents an attacker from pre-planting a temporary-file symlink to receive overwritten secret data; concurrent replacement of parent directories by a privileged local attacker remains outside this application-level guarantee.
 
 ## Request and resource limits
 

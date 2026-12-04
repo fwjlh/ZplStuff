@@ -211,3 +211,16 @@
 - [x] Cross-platform self-contained publish instructions.
 - [x] Add PowerShell/Bash self-contained publish scripts and browser-opening local launchers.
 - [ ] Validate published output on Windows, Linux and macOS; native renderer and desktop shortcut polish.
+
+
+## Private atomic persistence
+- [x] Create temporary persistence files with exclusive `CreateNew` semantics so an existing path or planted symbolic link is never opened for overwrite.
+- [x] Apply owner-read/write Unix permissions as part of temporary-file creation rather than after sensitive bytes have been written.
+- [x] Deny concurrent readers/writers of the temporary file while it is being populated.
+- [x] Use asynchronous writes with a fixed buffer instead of convenience APIs that create or overwrite an existing path.
+- [x] Request write-through semantics for security-sensitive profile and template persistence.
+- [x] Flush asynchronous writes before the temporary file is eligible for replacement.
+- [x] Flush file contents to storage before replacing the live profile/template file.
+- [x] Replace the destination only after the complete temporary payload has been written and flushed.
+- [x] Clean up temporary files after successful replacement, cancellation or write failure.
+- [x] Restrict template directories and definition/version files to owner-only Unix permissions, and re-check template destination paths immediately before replacement.
