@@ -13,6 +13,7 @@ public static class ApiRequestRateLimiting
     private const int ExpensiveLimit = 20;
     private const int SensitiveOperationLimit = 3;
     private const int PrinterProbeLimit = 10;
+    private const int BarcodeProofreadLimit = 10;
     private const int ProfileMutationLimit = 20;
     private const int DatabaseTestLimit = 5;
     private const int TemplateWriteLimit = 30;
@@ -76,6 +77,9 @@ public static class ApiRequestRateLimiting
         if (IsPrinterProbe(path))
             return ("printer-probe", PrinterProbeLimit);
 
+        if (path.StartsWithSegments("/api/preview/proofread"))
+            return ("barcode-proofread", BarcodeProofreadLimit);
+
         if (path.StartsWithSegments("/api/data/profiles/test"))
             return ("database-test", DatabaseTestLimit);
 
@@ -105,6 +109,8 @@ public static class ApiRequestRateLimiting
 
     private static bool IsExpensiveOperation(PathString path) =>
         path.StartsWithSegments("/api/preview/render")
+        || path.StartsWithSegments("/api/templates/variables")
+        || path.StartsWithSegments("/api/templates/validate")
         || path.StartsWithSegments("/api/templates/preview")
         || path.StartsWithSegments("/api/templates/batch")
         || path.StartsWithSegments("/api/templates/from-database")

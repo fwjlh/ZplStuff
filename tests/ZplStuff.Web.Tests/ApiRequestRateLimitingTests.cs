@@ -28,6 +28,34 @@ public sealed class ApiRequestRateLimitingTests
         Assert.Equal("60", rejected.Headers.GetValues("Retry-After").Single());
     }
 
+
+    [Fact]
+    public async Task BarcodeProofreading_IsLimitedToTenRequestsPerMinute()
+    {
+        using var host = await CreateHostAsync();
+        var client = host.GetTestClient();
+
+        for (var index = 0; index < 10; index++)
+            Assert.Equal(StatusCodes.Status200OK, (int)(await client.GetAsync("/api/preview/proofread")).StatusCode);
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests,
+            (int)(await client.GetAsync("/api/preview/proofread")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/api/templates/variables")]
+    [InlineData("/api/templates/validate")]
+    public async Task TemplateAnalysis_IsLimitedToTwentyRequestsPerMinute(string path)
+    {
+        using var host = await CreateHostAsync();
+        var client = host.GetTestClient();
+
+        for (var index = 0; index < 20; index++)
+            Assert.Equal(StatusCodes.Status200OK, (int)(await client.GetAsync(path)).StatusCode);
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests, (int)(await client.GetAsync(path)).StatusCode);
+    }
+
     [Fact]
     public async Task GeneralApiOperations_AreLimitedToOneHundredTwentyRequestsPerMinute()
     {
