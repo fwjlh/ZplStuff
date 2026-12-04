@@ -208,7 +208,7 @@ public sealed partial class PrinterService(
                 return (null, true, false, false);
             if (!lineTerminated)
                 return (null, false, true, false);
-            if (response.Take(length).Any(value => value != (byte)'\r' && (value < 0x20 || value > 0x7e)))
+            if (!IsValidSgdLine(response.AsSpan(0, length)))
                 return (null, false, false, true);
 
             var value = Encoding.ASCII.GetString(response, 0, length).Trim();
