@@ -16,6 +16,7 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 node "$root/scripts/verify-browser.mjs"
+node "$root/scripts/verify-launchers.mjs"
 dotnet restore "$root/ZplStuff.sln"
 node "$root/scripts/verify-licenses.mjs" "$root"
 node "$root/scripts/collect-licenses.mjs" "$root"
