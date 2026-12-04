@@ -68,7 +68,7 @@ public sealed class ReadOnlySqlValidatorTests
     [Fact]
     public void Validate_MoreThanTwentyThousandTokens_RejectsQuery()
     {
-        var query = "SELECT " + string.Join(",", Enumerable.Repeat("Value", 20_000));
+        var query = "SELECT " + string.Join(",", Enumerable.Repeat("x", 20_000));
 
         var exception = Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate(query));
 
