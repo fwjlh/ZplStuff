@@ -1806,3 +1806,18 @@
 - Roadmap and decision record: 8b813c3b211e5e5cc9b9815a42eead39f01a21f5.
 - .NET 10 SDK is not installed in this execution environment. Restore, build and xUnit tests were not run; no pass is claimed. Source/test readback is being performed from main.
 - Next: complete readback and status pointers; continue with independent production hardening. Keep the external release gates open until the .NET 10 development host, printer hardware, authoritative mapping sources and deployment targets are available. No workflows were added.
+
+
+## 2026-12-04 — SQLite materialisation and bounded template-format diagnostics
+
+- Continued after the persisted-template batch and audited the SQLite result path plus template validation resource bounds.
+- Corrected SQLite query reads to use SqliteDataReader.GetValue rather than GetChars/GetBytes, which are unsupported by the SQLite provider. SQLite text and binary values now receive explicit remaining-result-budget checks; binary values are checked against Base64 expansion before encoding. SQL Server retains its bounded streaming GetChars/GetBytes path and all providers retain the scalar-type allowlist.
+- Added a SQLite integration regression for text and binary result values. Existing result-limit regressions cover oversized SQLite text and binary values.
+- Capped template-format diagnostics at 2,000. The final slot is reserved for a source-positioned TPL999 suppression marker; processing stops immediately after that marker.
+- Removed the unbounded HashSet of every valid placeholder match. Formatting candidates are checked locally, avoiding retention of a potentially very large set of match positions. Source positions remain forward-only.
+- Updated the 5,000-malformed-format regression to assert the 2,000-result cap and exact suppression line/column.
+- Completed 20 production safeguards across provider-specific value access, result-size accounting, retained SQL Server streaming, diagnostic capping, suppression and allocation bounds.
+- Implementation and regression commit: 3fa2b3e87232ad713903a3fcff228f3f57323c7b.
+- Roadmap/decision commit: 02febb3102d109e52eccf6982d3c4c7c386ebf07.
+- Attempted dotnet test ZplStuff.sln --no-restore; execution failed with exit 127 because dotnet is not installed. No build or test pass is claimed.
+- Next: update status pointers and perform final readback. Continue to keep physical-printer, authoritative mapping, .NET 10 host and deployment-only release gates open until the required external resources are available. No workflows were added.
