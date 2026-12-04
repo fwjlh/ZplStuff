@@ -156,6 +156,70 @@ public sealed class TemplateDefinitionStoreTests
     }
 
     [Fact]
+    public async Task SaveAsync_RejectsSampleDataAboveAggregateLimit()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var data = new Dictionary<string, string?>
+            {
+                ["First"] = new string('a', 600_000),
+                ["Second"] = new string('b', 400_000)
+            };
+            var request = new TemplateSaveRequest(null, "Shipping", "^XA^XZ", 4, 6, 203, data);
+
+            await Assert.ThrowsAsync<ArgumentException>(() =>
+                new TemplateDefinitionStore(directory).SaveAsync(request, CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task GetAsync_RejectsSavedDefinitionAboveThreeMegabytes()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var id = Guid.NewGuid().ToString("N");
+            var templateDirectory = Path.Combine(directory, "Templates");
+            Directory.CreateDirectory(templateDirectory);
+            await File.WriteAllBytesAsync(Path.Combine(templateDirectory, id + ".json"), new byte[3_000_001]);
+
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                new TemplateDefinitionStore(directory).GetAsync(id, CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveAsync_RejectsStorageAboveFiveHundredMegabytes()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var templateDirectory = Path.Combine(directory, "Templates");
+            Directory.CreateDirectory(templateDirectory);
+            await using (var oversized = new FileStream(
+                Path.Combine(templateDirectory, "unexpected.bin"), FileMode.CreateNew, FileAccess.Write))
+                oversized.SetLength(500_000_001);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                new TemplateDefinitionStore(directory).SaveAsync(
+                    CreateRequest(null, "Shipping", "Version one"), CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task SaveAsync_RejectsUnsupportedDpi()
     {
         var directory = CreateTemporaryDirectory();
