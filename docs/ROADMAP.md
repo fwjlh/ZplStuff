@@ -74,7 +74,7 @@
 - [x] Bound decoded barcode detections to 2,000 per image.
 - [x] Reject individual decoded barcode values above 4,096 characters.
 - [x] Order detections by image position before stable format/value tie-breakers.
-- [x] Omit zero-area or non-finite decoder geometry instead of creating misleading overlays.
+- [x] Omit point-only/non-finite decoder geometry while preserving one-pixel-thin linear barcode overlays.
 - [x] Bound expected and detected comparison inputs to 2,000 entries.
 - [x] Reject null expected/detected records and malformed detected format/value pairs.
 - [x] Treat expectations without a usable static command/value as inconclusive.
