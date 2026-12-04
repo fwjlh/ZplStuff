@@ -14,6 +14,26 @@ repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 project="$repository_root/src/ZplStuff.Web/ZplStuff.Web.csproj"
 output="$repository_root/artifacts/publish/$runtime"
 
+if ! command -v dotnet >/dev/null 2>&1; then
+    echo ".NET 10 SDK is required to publish ZplStuff." >&2
+    exit 1
+fi
+if ! command -v node >/dev/null 2>&1; then
+    echo "Node.js is required by the publish-time third-party licence collector." >&2
+    exit 1
+fi
+if [[ ! -f "$project" ]]; then
+    echo "ZplStuff Web project was not found: $project" >&2
+    exit 1
+fi
+
+sdk_version="$(dotnet --version)"
+sdk_major="${sdk_version%%.*}"
+if [[ ! "$sdk_major" =~ ^[0-9]+$ ]] || (( sdk_major < 10 )); then
+    echo "ZplStuff requires the .NET 10 SDK. Found $sdk_version." >&2
+    exit 1
+fi
+
 dotnet publish "$project" \
     --configuration Release \
     --runtime "$runtime" \
