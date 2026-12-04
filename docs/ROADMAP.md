@@ -69,6 +69,18 @@
 - [x] Reject palettes for grayscale and grayscale-alpha colour types.
 - [x] Validate transparency chunk uniqueness, colour-type-specific lengths, palette dependency and ordering.
 
+## Barcode proof-reading resource and input boundaries
+- [x] Reject animated images instead of silently proof-reading only the first frame.
+- [x] Bound decoded barcode detections to 2,000 per image.
+- [x] Reject individual decoded barcode values above 4,096 characters.
+- [x] Order detections by image position before stable format/value tie-breakers.
+- [x] Omit zero-area or non-finite decoder geometry instead of creating misleading overlays.
+- [x] Bound expected and detected comparison inputs to 2,000 entries.
+- [x] Reject null expected/detected records and malformed detected format/value pairs.
+- [x] Treat expectations without a usable static command/value as inconclusive.
+- [x] Index detections by format/value and consume duplicate occurrences with queues for linear-time matching.
+- [x] Reject negative label indexes and oversized ZPL before decoding image bytes.
+
 ## Template persistence, validation and import boundaries
 - [x] Read saved template JSON through one bounded stream, enforcing the 3 MB limit while bytes are consumed.
 - [x] Make template storage accounting overflow-safe and reject unexpectedly large file counts before summing the data directory.
