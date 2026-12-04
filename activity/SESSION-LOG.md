@@ -2226,3 +2226,11 @@
 - Verification: the first focused harness exposed that uppercase hexadecimal digits were not accepted by the initial numeric-entity matcher. The matcher was corrected and read back from main. Node.js 22.16.0 node --check passed for the reconstructed helper; five focused package-reference assertions passed, covering encoded IDs, ordinary IDs, unresolved properties and invalid/unknown entities. This harness was reconstructed from the committed source; the complete repository Node suite was not run from a checkout.
 - Environment limits: no .NET SDK or PowerShell; .NET restore/build/xUnit/coverage, PowerShell verification, cross-platform publish and printer checks remain unexecuted. GitHub API access cannot establish a separate local working-tree state. No workflow files were added.
 - Remaining: full .NET 10 verification; ImageSharp-free renderer replacement and compatibility suite; remote-mode authentication/authorization/HTTPS; authoritative Zebra Asian mapping and printer fixtures; Windows USB/spooler adapters; cross-platform publish and physical-print validation. Application remains localhost-only.
+
+
+## Read-back and adversarial-test correction — encoded MSBuild expressions
+
+- A second adversarial review found that an MSBuild property introducer itself could be XML-entity encoded (for example, &#x24;(RendererPackage)). The first implementation checked for property/item expressions before XML entity decoding only, so that spelling could remain an unresolved-looking package ID instead of disabling the transitive exception.
+- Added a second property/item/metadata-expression check after XML decoding and a regression case for an encoded dollar sign. The final helper was re-fetched from main and the corrected line confirmed.
+- Correction commits: b2cda91e83fa7af28ee9fdba21b19867862671fb (production), dc4d93e295fbf94ef66036171e5aa5c8e894ebde (regression test).
+- Reconstructed Node.js 22.16.0 harness: syntax check passed and seven focused assertions passed, including encoded package IDs, ordinary IDs, literal and entity-encoded MSBuild properties, unknown entities and invalid XML code points. Full repository Node tests remain unrun.
