@@ -260,7 +260,7 @@ public sealed partial class PrinterService(
 
         var section = configuration.GetSection("PrinterProfiles").GetSection(name);
         var host = section["Host"];
-        if (string.IsNullOrWhiteSpace(host) || host.Length > 253 || Uri.CheckHostName(host) == UriHostNameType.Unknown)
+        if (host is null || !PrinterHostValidator.IsValid(host))
             return null;
         if (!int.TryParse(section["Port"], out var port) || port is < 1 or > 65535)
             return null;
