@@ -117,9 +117,10 @@ public sealed class ZplTemplateValidatorTests
 
         var result = ZplTemplateValidator.Validate(template, new Dictionary<string, string?>());
 
-        Assert.Equal(5_000, result.FormatDiagnostics.Count);
+        Assert.Equal(2_000, result.FormatDiagnostics.Count);
         var last = result.FormatDiagnostics[^1];
-        Assert.Equal(5_000, last.Line);
+        Assert.Equal("TPL999", last.Code);
+        Assert.Equal(2_000, last.Line);
         Assert.Equal(1, last.Column);
     }
 

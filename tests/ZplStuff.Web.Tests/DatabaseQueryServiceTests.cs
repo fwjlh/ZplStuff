@@ -118,6 +118,32 @@ public sealed class DatabaseQueryServiceTests
     }
 
     [Fact]
+    public async Task QueryAsync_UsesSqliteMaterializedValuesForTextAndBinaryColumns()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+
+            var result = await service.QueryAsync(
+                new DatabaseQueryRequest(
+                    "Test",
+                    "SELECT Name, X'4142' AS Payload FROM Labels WHERE Id = 2",
+                    new Dictionary<string, string?>()),
+                CancellationToken.None);
+
+            var row = Assert.Single(result.Rows);
+            Assert.Equal("Second", row["Name"]);
+            Assert.Equal("QUI=", row["Payload"]);
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
+    [Fact]
     public async Task QueryAsync_RejectsWriteQueryBeforeOpeningDatabase()
     {
         var service = CreateService(Path.Combine(Path.GetTempPath(), "not-created-" + Guid.NewGuid() + ".db"));

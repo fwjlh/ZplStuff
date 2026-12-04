@@ -195,6 +195,8 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
     {
         if (reader.IsDBNull(index))
             return null;
+        if (reader is SqliteDataReader)
+            return ReadSqliteColumnValue(reader, index, remainingCharacters);
         if (reader.GetFieldType(index) == typeof(string))
         {
             var length = reader.GetChars(index, 0, null, 0, 0);
@@ -221,6 +223,32 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
             throw new InvalidOperationException("The query returned a data type that cannot be safely converted for label data.");
 
         return FormatValue(reader.GetValue(index));
+    }
+
+    private static string? ReadSqliteColumnValue(
+        DbDataReader reader,
+        int index,
+        int remainingCharacters)
+    {
+        var value = reader.GetValue(index);
+        if (value is string text)
+        {
+            if (text.Length > remainingCharacters)
+                throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
+            return text;
+        }
+
+        if (value is byte[] bytes)
+        {
+            var maximumBytes = (long)(remainingCharacters / 4) * 3;
+            if (bytes.LongLength > maximumBytes)
+                throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
+            return Convert.ToBase64String(bytes);
+        }
+
+        if (!IsSupportedScalarType(value.GetType()))
+            throw new InvalidOperationException("The query returned a data type that cannot be safely converted for label data.");
+        return FormatValue(value);
     }
 
     private static bool IsSupportedScalarType(Type type) =>

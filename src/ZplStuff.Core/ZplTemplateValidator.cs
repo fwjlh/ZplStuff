@@ -17,6 +17,7 @@ public sealed record TemplateValidationResult(
 
 public static class ZplTemplateValidator
 {
+    private const int MaximumFormatDiagnostics = 2_000;
     public static TemplateValidationResult Validate(
         string template,
         IReadOnlyDictionary<string, string?> values)
@@ -28,19 +29,28 @@ public static class ZplTemplateValidator
         ValidateSampleData(values);
         var sampleValues = values.ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.OrdinalIgnoreCase);
         var inspection = ZplInspector.Inspect(template);
-        var validMatches = TemplatePlaceholderPattern.GetRegex().Matches(template)
-            .Select(match => (match.Index, match.Length))
-            .ToHashSet();
         var formatDiagnostics = new List<TemplateValidationIssue>();
         var positionOffset = 0;
         var currentLine = 1;
         var currentColumn = 1;
         foreach (System.Text.RegularExpressions.Match match in TemplatePlaceholderPattern.GetFormattingCandidateRegex().Matches(template))
         {
-            if (validMatches.Contains((match.Index, match.Length)))
+            if (TemplatePlaceholderPattern.GetRegex().IsMatch(match.Value))
                 continue;
+
             var (line, column) = GetPosition(
                 template, match.Index, ref positionOffset, ref currentLine, ref currentColumn);
+            if (formatDiagnostics.Count == MaximumFormatDiagnostics - 1)
+            {
+                formatDiagnostics.Add(new TemplateValidationIssue(
+                    "TPL999",
+                    "Further formatting diagnostics were suppressed after the 2,000-item limit.",
+                    match.Index,
+                    line,
+                    column));
+                break;
+            }
+
             var name = match.Groups[1].Value;
             var rule = match.Groups[2].Value;
             formatDiagnostics.Add(new TemplateValidationIssue(
