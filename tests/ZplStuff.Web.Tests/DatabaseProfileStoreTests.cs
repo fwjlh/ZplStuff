@@ -443,6 +443,7 @@ public sealed class DatabaseProfileStoreTests
             Assert.Equal(
                 UnixFileMode.UserRead | UnixFileMode.UserWrite,
                 File.GetUnixFileMode(file));
+            Assert.Empty(Directory.EnumerateFiles(connections, "*.tmp", SearchOption.TopDirectoryOnly));
         }
         finally
         {

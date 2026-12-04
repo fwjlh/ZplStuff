@@ -342,6 +342,7 @@ public sealed class PrinterProfileStoreTests
             Assert.Equal(
                 UnixFileMode.UserRead | UnixFileMode.UserWrite,
                 File.GetUnixFileMode(file));
+            Assert.Empty(Directory.EnumerateFiles(printers, "*.tmp", SearchOption.TopDirectoryOnly));
         }
         finally
         {
