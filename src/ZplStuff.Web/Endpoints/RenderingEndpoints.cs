@@ -10,14 +10,16 @@ public static class RenderingEndpoints
 {
     public static void MapRenderingEndpoints(this WebApplication app)
     {
-        app.MapPost("/api/preview/render", (RenderRequest request) =>
+        app.MapPost("/api/preview/render", (RenderRequest request, CancellationToken cancellationToken) =>
         {
             if (request is null)
                 return Results.BadRequest(new { error = "A request body is required." });
+            cancellationToken.ThrowIfCancellationRequested();
             var inspection = ZplInspector.Inspect(request.Zpl ?? string.Empty);
             try
             {
-                var rendering = LocalZplRenderer.Render(request);
+                cancellationToken.ThrowIfCancellationRequested();
+                var rendering = LocalZplRenderer.Render(request, cancellationToken);
                 return Results.Ok(new
                 {
                     rendering.ImagesBase64,
@@ -25,6 +27,10 @@ public static class RenderingEndpoints
                     rendering.UnsupportedCommands,
                     Diagnostics = inspection.Diagnostics
                 });
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
             }
             catch (ArgumentException exception)
             {
@@ -68,15 +74,15 @@ public static class RenderingEndpoints
             }
         });
 
-        app.MapPost("/api/templates/preview", (TemplatePreviewRequest request) =>
+        app.MapPost("/api/templates/preview", (TemplatePreviewRequest request, CancellationToken cancellationToken) =>
         {
             if (request is null)
                 return Results.BadRequest(new { error = "A request body is required." });
             try
             {
-                var substitution = ZplTemplateRenderer.Render(request.Template, request.Values);
+                var substitution = ZplTemplateRenderer.Render(request.Template, request.Values, cancellationToken);
                 var rendering = LocalZplRenderer.Render(new RenderRequest(
-                    substitution.Zpl, request.WidthInches, request.HeightInches, request.Dpi));
+                    substitution.Zpl, request.WidthInches, request.HeightInches, request.Dpi), cancellationToken);
                 return Results.Ok(new
                 {
                     rendering.ImagesBase64,
@@ -86,6 +92,10 @@ public static class RenderingEndpoints
                     substitution.MissingVariables,
                     substitution.UnusedVariables
                 });
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
             }
             catch (ArgumentException exception)
             {
@@ -98,13 +108,13 @@ public static class RenderingEndpoints
             }
         });
 
-        app.MapPost("/api/templates/batch", (TemplateBatchRequest request) =>
+        app.MapPost("/api/templates/batch", (TemplateBatchRequest request, CancellationToken cancellationToken) =>
         {
             if (request is null)
                 return Results.BadRequest(new { error = "A request body is required." });
             try
             {
-                return Results.Ok(ZplTemplateBatchRenderer.Render(request.Template, request.Rows));
+                return Results.Ok(ZplTemplateBatchRenderer.Render(request.Template, request.Rows, cancellationToken));
             }
             catch (ArgumentException exception)
             {

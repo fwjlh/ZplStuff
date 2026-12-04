@@ -133,4 +133,13 @@ public sealed class LocalZplRendererTests
         var image = Convert.FromBase64String(Assert.Single(result.ImagesBase64));
         Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, image[..8]);
     }
+    [Fact]
+    public void Render_PreCancelledRequest_StopsBeforeRendererWork()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() =>
+            LocalZplRenderer.Render(new RenderRequest("^XA^XZ", 4, 2, 203), cancellation.Token));
+    }
+
 }

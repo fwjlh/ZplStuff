@@ -80,4 +80,16 @@ public sealed class ZplTemplateBatchRendererTests
 
         Assert.Throws<ArgumentException>(() => ZplTemplateBatchRenderer.Render(template, rows));
     }
+    [Fact]
+    public void Render_PreCancelledRequest_StopsBeforeBatchValidation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() =>
+            ZplTemplateBatchRenderer.Render(
+                "^XA^XZ",
+                new IReadOnlyDictionary<string, string?>[] { new Dictionary<string, string?>() },
+                cancellation.Token));
+    }
+
 }

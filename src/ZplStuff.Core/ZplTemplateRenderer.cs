@@ -21,13 +21,17 @@ public static partial class ZplTemplateRenderer
 
     public static TemplateRenderResult Render(
         string template,
-        IReadOnlyDictionary<string, string?> values)
+        IReadOnlyDictionary<string, string?> values,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(values);
         ValidateTemplate(template);
-        var availableValues = CreateAvailableValues(values);
-        return Substitute(template, availableValues);
+        cancellationToken.ThrowIfCancellationRequested();
+        var availableValues = CreateAvailableValues(values, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Substitute(template, availableValues, cancellationToken);
     }
 
     private static void ValidateTemplate(string template)
@@ -37,7 +41,8 @@ public static partial class ZplTemplateRenderer
     }
 
     private static Dictionary<string, string> CreateAvailableValues(
-        IReadOnlyDictionary<string, string?> values)
+        IReadOnlyDictionary<string, string?> values,
+        CancellationToken cancellationToken)
     {
         if (values.Count > MaximumVariableCount)
             throw new ArgumentException("A maximum of 500 variables is supported.", nameof(values));
@@ -47,6 +52,7 @@ public static partial class ZplTemplateRenderer
         var totalCharacters = 0;
         foreach (var entry in values)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (!VariableNamePattern().IsMatch(entry.Key))
                 throw new ArgumentException("Variable names must use valid placeholder identifiers.", nameof(values));
             if (!seenNames.Add(entry.Key))
@@ -70,7 +76,8 @@ public static partial class ZplTemplateRenderer
 
     private static TemplateRenderResult Substitute(
         string template,
-        IReadOnlyDictionary<string, string> availableValues)
+        IReadOnlyDictionary<string, string> availableValues,
+        CancellationToken cancellationToken)
     {
         var output = new StringBuilder();
         var usedVariables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -79,6 +86,7 @@ public static partial class ZplTemplateRenderer
 
         foreach (Match match in TemplatePlaceholderPattern.GetRegex().Matches(template))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             AppendBounded(output, template.AsSpan(cursor, match.Index - cursor));
             var variableName = match.Groups[1].Value;
             if (availableValues.TryGetValue(variableName, out var value))
@@ -96,7 +104,9 @@ public static partial class ZplTemplateRenderer
             cursor = match.Index + match.Length;
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         AppendBounded(output, template.AsSpan(cursor));
+        cancellationToken.ThrowIfCancellationRequested();
         var unusedVariables = availableValues.Keys
             .Where(name => !usedVariables.Contains(name))
             .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)

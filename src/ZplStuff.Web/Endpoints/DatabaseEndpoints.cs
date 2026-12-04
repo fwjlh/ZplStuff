@@ -152,7 +152,7 @@ public static class DatabaseEndpoints
                 var data = await databases.QueryAsync(
                     new DatabaseQueryRequest(request.ConnectionName, request.Query, request.Parameters),
                     cancellationToken);
-                var batch = ZplTemplateBatchRenderer.Render(request.Template, data.Rows);
+                var batch = ZplTemplateBatchRenderer.Render(request.Template, data.Rows, cancellationToken);
                 return Results.Ok(batch);
             }
             catch (ArgumentException exception)

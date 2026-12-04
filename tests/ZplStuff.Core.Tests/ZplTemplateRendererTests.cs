@@ -211,4 +211,13 @@ public sealed class ZplTemplateRendererTests
 
         Assert.Throws<ArgumentException>(() => ZplTemplateRenderer.Render("ZPL", values));
     }
+    [Fact]
+    public void Render_PreCancelledRequest_StopsBeforeTemplateValidation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() =>
+            ZplTemplateRenderer.Render("^XA^XZ", new Dictionary<string, string?>(), cancellation.Token));
+    }
+
 }

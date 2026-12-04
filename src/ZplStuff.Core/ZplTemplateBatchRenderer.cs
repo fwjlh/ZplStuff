@@ -19,8 +19,10 @@ public static class ZplTemplateBatchRenderer
 
     public static TemplateBatchResult Render(
         string template,
-        IReadOnlyList<IReadOnlyDictionary<string, string?>> rows)
+        IReadOnlyList<IReadOnlyDictionary<string, string?>> rows,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(rows);
 
@@ -34,14 +36,17 @@ public static class ZplTemplateBatchRenderer
 
         for (var index = 0; index < rows.Count; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var row = rows[index]
                 ?? throw new ArgumentException($"Batch row {index + 1} is null.", nameof(rows));
-            var result = ZplTemplateRenderer.Render(template, row);
+            var result = ZplTemplateRenderer.Render(template, row, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             var separatorLength = output.Length == 0 ? 0 : Environment.NewLine.Length;
             var remainingCharacters = MaximumOutputCharacters - output.Length - separatorLength;
             if (result.Zpl.Length > remainingCharacters)
                 throw new ArgumentException("The generated batch exceeds the 5 MB output limit.", nameof(rows));
 
+            cancellationToken.ThrowIfCancellationRequested();
             if (separatorLength > 0)
                 output.AppendLine();
             output.Append(result.Zpl);
@@ -53,6 +58,7 @@ public static class ZplTemplateBatchRenderer
             }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         return new TemplateBatchResult(output.ToString(), rows.Count, diagnostics);
     }
 }

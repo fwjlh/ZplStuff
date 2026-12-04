@@ -13,10 +13,12 @@ public static class LocalZplRenderer
     private const int MaximumTotalPngBytes = 15_000_000;
     private const int MaximumTotalEncodedImageCharacters = 18_000_000;
 
-    public static RenderResponse Render(RenderRequest request)
+    public static RenderResponse Render(RenderRequest request, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(request);
         ValidateRequest(request);
+        cancellationToken.ThrowIfCancellationRequested();
         if (CountLabelStarts(request.Zpl) > MaximumLabelsPerPreview)
             throw new ArgumentException("A maximum of 20 labels can be previewed at once.");
 
@@ -27,8 +29,10 @@ public static class LocalZplRenderer
         if (pixelArea > MaximumPixelArea)
             throw new ArgumentException("The selected label size and DPI would create an excessively large image.");
 
+        cancellationToken.ThrowIfCancellationRequested();
         var printerStorage = new PrinterStorage();
         var analysis = new ZplAnalyzer(printerStorage).Analyze(request.Zpl);
+        cancellationToken.ThrowIfCancellationRequested();
         if (analysis.LabelInfos is null || analysis.LabelInfos.Length == 0)
         {
             var warnings = analysis.Errors?.ToList() ?? ["No complete label was found. Check for ^XA and ^XZ."];
@@ -46,8 +50,10 @@ public static class LocalZplRenderer
         var totalEncodedCharacters = 0;
         foreach (var label in analysis.LabelInfos)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var image = drawer.Draw(
                 label.ZplElements, widthMillimetres, heightMillimetres, (int)Math.Round(dotsPerMillimetre));
+            cancellationToken.ThrowIfCancellationRequested();
             totalImageBytes += image.Length;
             if (totalImageBytes > MaximumTotalPngBytes)
                 throw new ArgumentException("The rendered PNG output exceeds the 15 MB image limit.");
@@ -58,6 +64,7 @@ public static class LocalZplRenderer
             images.Add(Convert.ToBase64String(image));
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         return new RenderResponse(images, analysis.Errors ?? [], analysis.UnknownCommands ?? []);
     }
 
