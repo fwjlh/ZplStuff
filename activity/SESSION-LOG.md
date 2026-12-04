@@ -1835,7 +1835,7 @@
 - Added regression tests for pre-cancelled imports and cancellation triggered while ZIP data is being inspected. Existing importer callers remain source-compatible because the token is optional.
 - Completed 20 bounded cancellation safeguards across the importer and HTTP boundary. Exact checkpoints and the synchronous ExcelDataReader limitation are documented in docs/EXCEL.md.
 - Production/test commit: b4fe28493baa5a9ed77251ae2de3a53e8aa44c46.
-- Documentation/roadmap/decision commit: pending at log creation.
+- Documentation/roadmap/decision/session-log commit: 9be110c961a1190e8e8a770eb66952f9c5598883.
 - dotnet --info was attempted in the current environment and failed with exit 127 (dotnet: command not found). Restore, build and xUnit tests remain unrun; no pass is claimed. The two new regression tests are committed but unexecuted.
 - Next: finish documentation/status pointers, read back the committed source and tests, and continue with the next independent production hardening batch. Do not close the external .NET, printer fixture, Asian mapping, authentication, USB/spooler or cross-platform publishing gates without the required host/data/hardware evidence. No workflows were added.
 
@@ -1866,6 +1866,19 @@
 - Added pre-cancelled regression tests for template substitution, batch rendering and local rendering. Existing tests cover the normal rendering and batch flows.
 - Completed 20 cancellation safeguards across nested render services and HTTP routes. The synchronous tokenizer, analyzer and individual draw calls cannot be interrupted mid-call; this limitation and the before/after checkpoints are documented in docs/RENDERING.md.
 - Implementation/test commit: 68052676461e92499474accdc56d84cfa9b185d2.
-- Documentation/roadmap/decision/session-log commit: pending at log creation.
+- Documentation/roadmap/decision/session-log commit: cbb65872a2121983c81913cc9297da168c1a4695.
 - dotnet test could not start because the .NET SDK is not installed (exit 127). No build or xUnit test was run; the new regressions are committed but unexecuted.
 - Next: update status pointers, read back the committed files and continue the next actionable security/resource-boundary audit. No workflows were added.
+
+
+## 2026-12-04 — Final readback for three production-hardening batches
+
+- Re-fetched all changed source, regression-test, documentation, roadmap, decision, session-log and status files from main.
+- Verified Excel cancellation: optional request token in ExcelWorkbookReader, checkpoints during bounded ZIP decompression and worksheet traversal, endpoint token propagation and cancellation rethrow, plus pre-cancel and mid-archive regression cases.
+- Verified printer test-print safety: the service calls PrinterTestPrintSafety before connecting; the helper rejects all control-prefix commands and 22 blocked command codes; 22 command cases plus a field-payload preservation regression are present.
+- Verified render cancellation: template substitution and batch rendering accept optional tokens; local rendering checks before/after analysis and each label draw; local preview, template preview, batch and database-to-template endpoints propagate request cancellation; pre-cancel regressions are present.
+- Verified docs/EXCEL.md, docs/PRINTERS.md, docs/RENDERING.md, docs/ROADMAP.md and activity/DECISIONS.md reflect the implemented behaviour. All three batch summaries are recorded in this session log and activity/STATUS.md.
+- Current main before this readback record: b400177a55cd2a6377a4321987d0a3e648612821. Production commits: b4fe28493baa5a9ed77251ae2de3a53e8aa44c46 (Excel cancellation), 7febd18ec304a400744ea8181295dcb1bba933e7 (printer command safety), 68052676461e92499474accdc56d84cfa9b185d2 (template/render cancellation). Documentation commits: 9be110c961a1190e8e8a770eb66952f9c5598883, cbb65872a2121983c81913cc9297da168c1a4695, ccbc46778826b0b58a17ee1df9565191cb381298. Status commit before final readback: b400177a55cd2a6377a4321987d0a3e648612821.
+- Recursive main tree readback: 165 entries, complete/not truncated, no .github/workflows paths and no src/tests file above 25 KB.
+- dotnet --info and dotnet test ZplStuff.sln --no-restore were attempted. Both failed to start with exit 127 because dotnet is not installed. No restore, build or xUnit execution was possible; no test pass is claimed.
+- No workflows were added. External gates for full .NET verification, printer-originated fixtures, Asian mapping data, hosted authentication/authorization, USB/spooler and cross-platform published-output validation remain open.
