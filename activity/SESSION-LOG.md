@@ -1513,3 +1513,20 @@
 - Roadmap updated to record the aggregate cap and early-stop behaviour. Changed source/test files were read back from main and remain well below 25 KB.
 - No .NET SDK execution host is exposed in this GitHub-only environment. Build and tests were not run; no passing result is claimed.
 - Next six release gates: (1) full .NET 10 restore/build/test/coverage; (2) physical printer-originated compatibility captures; (3) authoritative Asian conversion tables; (4) Windows USB/spooler adapter and device validation; (5) hosted authentication/authorization/HTTPS; (6) Windows/Linux/macOS published-output and native-renderer validation. Commercial dependency/licence and product-terms review also remains a release prerequisite.
+
+
+## 2026-12-04 — Per-client API resource budgets
+
+- Re-read `_lookatMe.md`, `activity/STATUS.md`, the current session log, decisions and roadmap before starting. Repository scope remained `fwjlh/ZplStuff` on `main` only.
+- The roadmap still has six external release gates: full .NET 10 verification, printer-originated compatibility captures, authoritative Asian conversion tables, Windows USB/spooler, hosted authentication/HTTPS and cross-platform publish validation. These cannot be truthfully closed without the development SDK, real printer evidence, authoritative tables, Windows hardware/deployment configuration and target operating systems.
+- Added production request throttling rather than fabricating completion of those external gates:
+  - 120 requests/minute per direct client address for ordinary API operations.
+  - 20 requests/minute for local rendering, template preview/batch, Labelary verification, database query and Excel import.
+  - 3 requests/minute for printer test-print and encrypted database-vault unlock.
+  - No queue, to avoid holding excess attacker-controlled work in memory.
+  - HTTP 429 with a 60-second Retry-After response.
+  - Non-API static assets bypass API quotas; direct connection addresses are used and forwarded headers are not trusted.
+- Added six TestServer integration tests for each budget class, independent budgets and static asset exclusion.
+- Implementation commit: `3f733888cb593437b588842c4ce55782a00bb3c3`. Test commit: `ed95ba9493f4cd9937de7847ecbd9c17af624618`. Program wiring: `ae7a32e3fce1b1b0630941eaa85e24ab082afe83`. Namespace fixes: `c0b43a932bb40c51367bee8f09fa9f91965a1a4f`, `3ef7a7542fb95d502462ffaeffbf3c48699faaf9`. Roadmap commit: `a56b1080275fe4d5c166951e108d90a10bc2a735`. Status commit: `22df3bc10337fcb991c4a7b9f0ea0c9b4aa79c75`.
+- No .NET SDK is available; restore/build/xUnit tests were not run. No passing result is claimed.
+- Next: continue evidence-independent production hardening, but keep all six external release gates visible and do not enable network hosting before real authentication/authorization is implemented.
