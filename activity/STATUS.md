@@ -5,7 +5,7 @@ Updated: 2026-12-04
 Latest implementation commit: `af7f28406f56e929d4975f64e4e21e2a515e8d06`
 Latest regression-test commit: `7781e4693aff5adbdbd6e73bd079cb6699e734a7`
 Latest roadmap commit: `4a172237a6729c20a94c1a6be7949782dc9e56e2`
-Latest session-log commit: `01ba1ae282d8f46a05a38bc4d630e94818733c2e`
+Latest session-log commit: `53f31cc20b8d2606bdea3eac669db946400c4085`
 
 ## Active repository
 
@@ -745,3 +745,13 @@ These remain release gates; no unsupported hardware, SDK, mapping-data or deploy
 10. Complete hosted authentication/authorization and HTTPS, then validate Windows/Linux/macOS published outputs before permitting network hosting.
 
 These ten remain open; this batch completed independent local-storage hardening rather than pretending unavailable SDK, printer, mapping-data or deployment gates had been satisfied. Commercial dependency/licence review, barcode stress/compatibility and physical print-quality validation also remain release gates.
+
+
+## Final readback — private atomic persistence
+
+- Read back the shared writer, database/printer/template stores, all three store regression suites, roadmap, security guide, decisions, session log and status from `main`.
+- Verified exclusive temporary-file creation, Unix private mode at creation, no sharing, asynchronous write, write-through, async flush and disk flush before replacement; verified all three stores use the helper and retain destination-path checks.
+- Verified regression assertions for template definition/version permissions and temporary-file cleanup after database, printer and template writes.
+- Ten persistence safeguards are marked complete in `docs/ROADMAP.md`. Source/test sizes remain below the 25 KB hard limit; changed source files remain below 20 KB.
+- Recursive tree: 139 tracked files, no workflow paths, no source/test files above 25 KB, and no truncation. `PrivateFileWriter.cs` is tracked.
+- .NET SDK remains unavailable (`dotnet --info` exit 127); restore/build/xUnit remain unrun. No passing test claim.
