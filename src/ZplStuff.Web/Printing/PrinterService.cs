@@ -148,7 +148,7 @@ public sealed partial class PrinterService(
         var status = await ReadSgdValueAsync(profile, "zpl.system_status", timeout.Token);
         var identityFields = ParseHostIdentification(identity.Value);
 
-        var outcome = identity.TooLarge || status.TooLarge
+        var outcome = identity.TooLarge
             ? "unexpected-response"
             : identityFields is not null
                 ? "identified"
@@ -165,19 +165,11 @@ public sealed partial class PrinterService(
             identityFields?.ElementAtOrDefault(3),
             identityFields?.ElementAtOrDefault(4),
             status.Value,
-            identity.TooLarge
-                ? "The device.host_identification response exceeded the 512-byte limit and was discarded."
-                : status.TooLarge
-                    ? "The zpl.system_status response exceeded the 512-byte limit and was discarded."
-                    : UnquoteSgdValue(status.Value) == "?"
-                        ? "The printer does not expose zpl.system_status through this SGD interface."
-                        : status.Value is null
-                            ? "No system-status response was received. Some printer states or firmware may suppress or omit status replies."
-                            : "System status is returned as raw firmware-defined flags; it is not interpreted as proof that a print job will succeed.",
+            DescribeSgdInspection(identity, status),
             DateTimeOffset.UtcNow);
     }
 
-    private static async Task<(string? Value, bool TooLarge)> ReadSgdValueAsync(
+    private static async Task<(string? Value, bool TooLarge, bool Incomplete, bool InvalidEncoding)> ReadSgdValueAsync(
         PrinterProfile profile,
         string setting,
         CancellationToken cancellationToken)
@@ -195,24 +187,58 @@ public sealed partial class PrinterService(
 
             var response = new byte[512];
             var length = 0;
+            var lineTerminated = false;
             while (length < response.Length)
             {
                 var read = await stream.ReadAsync(response.AsMemory(length, 1), responseTimeout.Token);
-                if (read == 0 || response[length] == (byte)'\n')
+                if (read == 0)
                     break;
+                if (response[length] == (byte)'\\n')
+                {
+                    lineTerminated = true;
+                    break;
+                }
                 length += read;
             }
 
             if (length == response.Length)
-                return (null, true);
+                return (null, true, false, false);
+            if (!lineTerminated)
+                return (null, false, true, false);
+            if (response.Take(length).Any(value => value != (byte)'\\r' && (value < 0x20 || value > 0x7e)))
+                return (null, false, false, true);
 
             var value = Encoding.ASCII.GetString(response, 0, length).Trim();
-            return (value.Length == 0 ? null : value, false);
+            return (value.Length == 0 ? null : value, false, false, false);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return (null, false);
+            return (null, false, false, false);
         }
+    }
+
+    private static string DescribeSgdInspection(
+        (string? Value, bool TooLarge, bool Incomplete, bool InvalidEncoding) identity,
+        (string? Value, bool TooLarge, bool Incomplete, bool InvalidEncoding) status)
+    {
+        if (identity.TooLarge)
+            return "The device.host_identification response exceeded the 512-byte limit and was discarded.";
+        if (identity.Incomplete)
+            return "The device.host_identification response ended before its line terminator.";
+        if (identity.InvalidEncoding)
+            return "The device.host_identification response contained non-ASCII control or binary data.";
+        if (status.TooLarge)
+            return "The zpl.system_status response exceeded the 512-byte limit and was discarded.";
+        if (status.Incomplete)
+            return "The zpl.system_status response ended before its line terminator.";
+        if (status.InvalidEncoding)
+            return "The zpl.system_status response contained non-ASCII control or binary data.";
+        if (UnquoteSgdValue(status.Value) == "?")
+            return "The printer does not expose zpl.system_status through this SGD interface.";
+        if (status.Value is null)
+            return "No system-status response was received. Some printer states or firmware may suppress or omit status replies.";
+
+        return "System status is returned as raw firmware-defined flags; it is not interpreted as proof that a print job will succeed.";
     }
 
     private static string? UnquoteSgdValue(string? value)
