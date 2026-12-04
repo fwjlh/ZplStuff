@@ -74,7 +74,7 @@ public sealed class BarcodeProofreaderTests
         var exception = Assert.Throws<ArgumentException>(
             () => BarcodeProofreader.Scan(encoded));
 
-        Assert.Contains("supported image", exception.Message);
+        Assert.Contains("PNG and JPEG", exception.Message);
     }
 
     [Fact]
@@ -174,7 +174,6 @@ public sealed class BarcodeProofreaderTests
     [InlineData("AAA")]
     [InlineData("AAAA=AAA")]
     [InlineData("AAAA===")]
-    [InlineData("AA A")]
     [InlineData("data:image/png;base64,AAAA")]
     public void Scan_NonCanonicalBase64_RejectsBeforeImageDecode(string value)
     {

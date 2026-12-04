@@ -224,6 +224,8 @@ public static class BarcodeProofreader
                 continue;
             }
 
+            if (char.IsWhiteSpace(character))
+                throw new ArgumentException("The image Base64 must not contain whitespace.");
             if (character != '=' || index < value.Length - 2)
                 throw new ArgumentException("The image data is not valid Base64.");
             padding++;
