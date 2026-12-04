@@ -118,6 +118,7 @@ public sealed class BarcodeProofreaderTests
             barcode.Format == "CODE_128" && barcode.Value == value);
         Assert.NotNull(detected.Location);
         Assert.True(detected.Location.Width > 0);
+        Assert.True(detected.Location.Height > 0);
         Assert.True(detected.Location.ImageWidth > 0);
         Assert.True(detected.Location.ImageHeight > 0);
         Assert.InRange(detected.Location.X, 0, detected.Location.ImageWidth);
