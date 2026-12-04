@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `7febd18ec304a400744ea8181295dcb1bba933e7`
-Latest regression-test commit: `7febd18ec304a400744ea8181295dcb1bba933e7`
-Latest roadmap commit: `cbb65872a2121983c81913cc9297da168c1a4695`
-Latest session-log commit: `cbb65872a2121983c81913cc9297da168c1a4695`
+Latest implementation commit: `68052676461e92499474accdc56d84cfa9b185d2`
+Latest regression-test commit: `68052676461e92499474accdc56d84cfa9b185d2`
+Latest roadmap commit: `ccbc46778826b0b58a17ee1df9565191cb381298`
+Latest session-log commit: `ccbc46778826b0b58a17ee1df9565191cb381298`
 
 ## Active repository
 
@@ -818,3 +818,14 @@ These ten remain open; this batch completed independent local-storage hardening 
 - Safe test printing: parsed control-prefix commands and 22 printer-control/persistent-storage command codes are rejected before a printer TCP connection is opened. Custom command-prefix labels remain supported; command-looking text inside ^FD data remains payload. Added 22 command regression cases and a field-payload regression. Implementation/test commit: 7febd18ec304a400744ea8181295dcb1bba933e7; documentation/roadmap/decision/session-log commit: cbb65872a2121983c81913cc9297da168c1a4695.
 - These are production safeguards, not printer certification. Hardware-originated fixtures, physical print quality, USB/spooler adapters, authentication/authorization, cross-platform publishing and the full .NET 10 big-bang verification remain outstanding.
 - Current execution environment has no .NET SDK (dotnet --info exit 127). Builds and xUnit tests were not run; no pass is claimed.
+
+
+## Latest hardening — cancellation through template, batch and local render paths
+
+- Template substitution, batch generation and local rendering accept optional CancellationToken parameters, preserving existing callers.
+- Cancellation is checked during value enumeration and placeholder substitution, between batch rows, and before/after local analysis and each label image draw.
+- Request-aborted tokens now flow through /api/preview/render, /api/templates/preview, /api/templates/batch and /api/templates/from-database. Request cancellation is not converted into a generic 422 response.
+- Added pre-cancelled regression tests for template substitution, batch generation and local rendering.
+- Implementation/regression commit: 68052676461e92499474accdc56d84cfa9b185d2. Documentation/roadmap/decision/session-log commit: ccbc46778826b0b58a17ee1df9565191cb381298.
+- Synchronous tokenizer, analyzer and individual image-draw calls cannot be interrupted mid-call; cancellation is checked immediately before and after those operations. See docs/RENDERING.md.
+- .NET SDK remains unavailable (dotnet test exit 127). Build and xUnit tests were not run; no pass is claimed.
