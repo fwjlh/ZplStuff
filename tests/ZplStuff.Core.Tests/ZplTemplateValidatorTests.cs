@@ -81,6 +81,49 @@ public sealed class ZplTemplateValidatorTests
     }
 
     [Fact]
+    public void Validate_RejectsSampleDataAboveAggregateLimitBeforeAnalysis()
+    {
+        var values = new Dictionary<string, string?>
+        {
+            ["First"] = new string('a', 600_000),
+            ["Second"] = new string('b', 400_001)
+        };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateValidator.Validate("{{First}}", values));
+
+        Assert.Contains("1 MB", exception.Message);
+    }
+
+    [Fact]
+    public void Validate_RejectsSampleNamesThatDifferOnlyByCase()
+    {
+        var values = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["Name"] = "First",
+            ["name"] = "Second"
+        };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateValidator.Validate("{{Name}}", values));
+
+        Assert.Contains("unique", exception.Message);
+    }
+
+    [Fact]
+    public void Validate_ReportsManyMalformedFormatsWithLinearSourcePositions()
+    {
+        var template = string.Join("\n", Enumerable.Repeat("{{Name|currency}}", 5_000));
+
+        var result = ZplTemplateValidator.Validate(template, new Dictionary<string, string?>());
+
+        Assert.Equal(5_000, result.FormatDiagnostics.Count);
+        var last = result.FormatDiagnostics[^1];
+        Assert.Equal(5_000, last.Line);
+        Assert.Equal(1, last.Column);
+    }
+
+    [Fact]
     public void Validate_AcceptsValidFormattingRules()
     {
         var result = ZplTemplateValidator.Validate(
