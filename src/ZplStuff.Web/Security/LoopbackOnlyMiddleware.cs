@@ -27,7 +27,7 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
     private static bool IsAllowedBrowserOrigin(IHeaderDictionary headers, HttpRequest request)
     {
         if (!headers.TryGetValue("Origin", out var origins))
-            return true;
+            return IsSafeMethod(request.Method);
         if (origins.Count != 1 || string.IsNullOrWhiteSpace(origins[0]))
             return false;
 
@@ -47,6 +47,9 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
             && string.Equals(parsed.Host, request.Host.Host, StringComparison.OrdinalIgnoreCase)
             && parsed.Port == requestPort;
     }
+
+    private static bool IsSafeMethod(string method) =>
+        HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method);
 
     private static bool IsAllowedFetchSite(IHeaderDictionary headers)
     {
