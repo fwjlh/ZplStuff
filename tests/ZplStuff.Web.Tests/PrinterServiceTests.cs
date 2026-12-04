@@ -506,7 +506,7 @@ public sealed class PrinterServiceTests
             using var client = await listener.AcceptTcpClientAsync();
             await using var stream = client.GetStream();
             var buffer = new byte[1];
-            while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\\n') { }
+            while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\n') { }
             await stream.WriteAsync(Encoding.ASCII.GetBytes("\"ZT411\""));
         });
 
@@ -531,7 +531,7 @@ public sealed class PrinterServiceTests
             using var client = await listener.AcceptTcpClientAsync();
             await using var stream = client.GetStream();
             var buffer = new byte[1];
-            while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\\n') { }
+            while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\n') { }
             await stream.WriteAsync(new byte[] { (byte)'"', (byte)'Z', 0xff, (byte)'"', 13, 10 });
         });
 
