@@ -2,7 +2,7 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `eb58ccaa2966b89fb120ade6774c25ef1d38f776`
+Latest implementation commit: `1613bba7bf5c59ab9f0ecdb99a258aa99109e1b7`
 Latest session-log commit: `2a686673e17f12f0b677289ff52b39d7d5ec589c`
 
 ## Active repository
@@ -81,6 +81,17 @@ Latest session-log commit: `2a686673e17f12f0b677289ff52b39d7d5ec589c`
 - .NET 10 SDK is not installed in the current execution environment.
 - No restore, build, xUnit test run, browser test or coverage report has been executed for this feature.
 - Do not state that tests passed until they have actually been run in a .NET 10 environment.
+
+## Next six unfinished items
+
+1. Run the full .NET 10 restore, build, xUnit suite, browser verifier and line/branch coverage on the development machine; this execution environment has no .NET SDK.
+2. Capture genuine printer-originated ZPL fixtures with printer model, firmware, resolution, media and capture provenance; requires access to physical devices.
+3. Implement custom `^CI` source/destination remapping only from authoritative Zebra mapping tables and verified fixtures; do not guess missing mappings.
+4. Add Asian conversion-table decoding only when authoritative mapping data and representative fixtures are available.
+5. Implement USB and Windows spooler adapters with device discovery, driver errors and cancellation on a Windows/device test host.
+6. Select and implement a real authentication/authorization boundary with HTTPS and deployment validation before permitting network-hosted use.
+
+Cross-platform published-output validation (Windows/Linux/macOS), DPI/rotation/quiet-zone/JPEG barcode compatibility and physical print-quality checks remain subsequent release gates. The six items above are not marked complete merely because their blockers are documented.
 
 ## Next work
 
