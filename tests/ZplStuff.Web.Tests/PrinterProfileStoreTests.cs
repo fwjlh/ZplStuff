@@ -260,6 +260,66 @@ public sealed class PrinterProfileStoreTests
         }
     }
 
+    [Fact]
+    public async Task ListAsync_RejectsPrintersDirectorySymbolicLink()
+    {
+        var directory = CreateTemporaryDirectory();
+        var outside = CreateTemporaryDirectory();
+        try
+        {
+            try
+            {
+                Directory.CreateSymbolicLink(Path.Combine(directory, "Printers"), outside);
+            }
+            catch (Exception exception) when (exception is UnauthorizedAccessException
+                or PlatformNotSupportedException or IOException)
+            {
+                return;
+            }
+
+            using var store = new PrinterProfileStore(directory);
+            await Assert.ThrowsAsync<InvalidDataException>(() => store.ListAsync(CancellationToken.None));
+            Assert.Empty(Directory.EnumerateFileSystemEntries(outside));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+            Directory.Delete(outside, true);
+        }
+    }
+
+    [Fact]
+    public async Task ListAsync_RejectsProfileFileSymbolicLink()
+    {
+        var directory = CreateTemporaryDirectory();
+        var outside = CreateTemporaryDirectory();
+        try
+        {
+            var profileDirectory = Path.Combine(directory, "Printers");
+            Directory.CreateDirectory(profileDirectory);
+            var externalFile = Path.Combine(outside, "profiles.json");
+            await File.WriteAllTextAsync(externalFile, "[]");
+            try
+            {
+                File.CreateSymbolicLink(Path.Combine(profileDirectory, "profiles.json"), externalFile);
+            }
+            catch (Exception exception) when (exception is UnauthorizedAccessException
+                or PlatformNotSupportedException or IOException)
+            {
+                return;
+            }
+
+            using var store = new PrinterProfileStore(directory);
+            await Assert.ThrowsAsync<InvalidDataException>(() => store.ListAsync(CancellationToken.None));
+            Assert.Equal("[]", await File.ReadAllTextAsync(externalFile));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+            Directory.Delete(outside, true);
+        }
+    }
+
     private static string CreateTemporaryDirectory()
     {
         var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
