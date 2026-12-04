@@ -229,7 +229,7 @@ public sealed class PrinterServiceBoundaryTests
     }
 
     [Fact]
-    public async Task InspectZebraAsync_RejectsUnquotedIdentityAndUnsupportedResolution()
+    public async Task InspectZebraAsync_RejectsUnquotedIdentity()
     {
         var (service, peerTask) = StartInspectionPeer(
             "ZT411,V75.20.19Z,12,8192KB,Cutter\r\n",
@@ -241,6 +241,35 @@ public sealed class PrinterServiceBoundaryTests
 
         Assert.Equal("inconclusive", result.Outcome);
         Assert.Null(result.Model);
+    }
+
+    [Fact]
+    public async Task InspectZebraAsync_RejectsUnsupportedPrintheadResolution()
+    {
+        var (service, peerTask) = StartInspectionPeer(
+            "\"ZT411,V75.20.19Z,7,8192KB,Cutter\"\r\n",
+            "\"1\",\"1\",\"00000000\",\"00000004\",\"0\",\"00000000\",\"00000000\"\r\n");
+
+        var result = await service.InspectZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("inconclusive", result.Outcome);
+        Assert.Null(result.Model);
+        Assert.Null(result.PrintheadDotsPerMm);
+    }
+
+    [Fact]
+    public async Task IdentifyZebraAsync_RejectsEmbeddedQuotesInProductName()
+    {
+        var (service, peerTask) = StartIdentityPeer("\"ZT\"411\"\r\n");
+
+        var result = await service.IdentifyZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("unexpected-response", result.Outcome);
+        Assert.Null(result.ProductName);
     }
 
     [Fact]
