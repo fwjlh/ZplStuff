@@ -6,6 +6,7 @@ using ZplStuff.Web.Endpoints;
 using ZplStuff.Web.Excel;
 using ZplStuff.Web.Printing;
 using ZplStuff.Web.Proofreading;
+using ZplStuff.Web.Security;
 using ZplStuff.Web.Templates;
 
 var builder = WebApplication.CreateBuilder(args);
