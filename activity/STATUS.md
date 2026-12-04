@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `70032eb307bbb81de461ca663e2ba4ad6944dd21`
-Latest regression-test commit: `cfbb99dab037afc9d29f18bd0bf1acf7911fb4c3`
-Latest roadmap commit: `f217d5ccd5f67ce8d3ec026ecc9252545ea4ce81`
-Latest session-log commit: `c28eba472fd8ed03c9be9c2dac7f6c7240ee93e8`
+Latest implementation commit: `f32de2e28c7ecb944b82c80653cf54fe09850bbf`
+Latest regression-test commit: `dc60283b0fa7f75e95829cf8db727d467ce21d3a`
+Latest roadmap commit: `75926638768002332ceaf420876724e58f9094c4`
+Latest session-log commit: `dc60283b0fa7f75e95829cf8db727d467ce21d3a`
 
 ## Active repository
 
@@ -1058,3 +1058,13 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 
 
 - Regression test child-process paths use `fileURLToPath` so the collector integration cases work with Windows drive-letter paths as well as POSIX paths. Exact Node suite: 8/8 passed.
+
+
+## Final readback — NuGet licence path hardening
+
+- Re-fetched all 12 changed production, test, documentation and activity files from `main`. Confirmed the collector rejects symlinked/non-regular lock files, package ID/version path traversal, cache path symlinks and linked/special package entries. The Node auditor skips symlinked repository entries and rejects linked package trees before nuspec reads. The PowerShell audit validates package IDs/versions, reparse-point cache paths and regular nuspec files.
+- Confirmed both verification entry points run the new Node regression suite. Test paths use `fileURLToPath` for Windows/Linux/macOS compatibility.
+- Exact Node regression suite: 8 passed, 0 failed. `node --check` passed for the helper, collector, auditor and test suite in the local harness.
+- Readback sizes: helper 3,164 chars; tests 4,926; collector 4,543; Node auditor 4,037; PowerShell auditor 5,635; verify.ps1 1,887; verify.sh 1,022. All source/test files are below the 25 KB hard limit.
+- Main tree: 171 entries, complete/not truncated; no `.github/workflows/` paths. Main was read back at `dc60283b0fa7f75e95829cf8db727d467ce21d3a` before this activity-only update.
+- Unexecuted: PowerShell parsing/execution (`pwsh` unavailable); .NET 10 restore/build/xUnit/coverage (`dotnet` unavailable); Windows/Linux/macOS published-output checks. No passing results are claimed for these gates.

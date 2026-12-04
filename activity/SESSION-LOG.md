@@ -2043,3 +2043,10 @@
 
 - Replaced URL `.pathname` with Node's `fileURLToPath` when launching the publish collector from regression tests. This avoids Windows drive-letter path corruption while retaining Linux/macOS support.
 - Re-ran the exact test suite under Node.js 22.16.0: 8 passed, 0 failed. The .NET SDK and PowerShell remain unavailable here.
+
+
+## Final readback — NuGet licence path hardening
+
+- Re-fetched all changed production scripts, the new regression suite, security/roadmap documentation, decisions, status and session log from `main`. Verified Node and PowerShell path checks, cross-platform test invocation, and activity records. All changed source/test files remain below 25 KB.
+- Confirmed complete recursive tree (171 entries), no workflow paths, and latest main head `dc60283b0fa7f75e95829cf8db727d467ce21d3a` before this readback record.
+- Exact Node tests: 8 passed, 0 failed; Node syntax checks passed for the new helper, collector, auditor and tests. `pwsh` and `dotnet` are not installed, so PowerShell and .NET verification remain unexecuted.
