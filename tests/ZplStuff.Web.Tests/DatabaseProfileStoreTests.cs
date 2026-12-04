@@ -420,6 +420,36 @@ public sealed class DatabaseProfileStoreTests
         }
     }
 
+    [Fact]
+    public async Task SaveProfileAsync_RestrictsVaultFilesToOwnerOnUnix()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new DatabaseProfileStore(directory);
+            await store.UnlockAsync("correct horse battery staple", CancellationToken.None);
+            await store.SaveProfileAsync(
+                new DatabaseProfileSaveRequest("Warehouse", "Sqlite", "Data Source=warehouse.db"),
+                CancellationToken.None);
+
+            if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS() && !OperatingSystem.IsFreeBSD())
+                return;
+
+            var connections = Path.Combine(directory, "Connections");
+            var file = Path.Combine(connections, "profiles.json");
+            Assert.Equal(
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
+                File.GetUnixFileMode(connections));
+            Assert.Equal(
+                UnixFileMode.UserRead | UnixFileMode.UserWrite,
+                File.GetUnixFileMode(file));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
     private static string CreateTemporaryDirectory()
     {
         var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
