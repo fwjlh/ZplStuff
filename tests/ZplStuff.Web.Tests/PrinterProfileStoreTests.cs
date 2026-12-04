@@ -331,10 +331,11 @@ public sealed class PrinterProfileStoreTests
                 new PrinterProfileSaveRequest("Warehouse", "printer.example.com", 9100),
                 CancellationToken.None);
 
+            var printers = Path.Combine(directory, "Printers");
+            Assert.Empty(Directory.EnumerateFiles(printers, "*.tmp", SearchOption.TopDirectoryOnly));
             if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS() && !OperatingSystem.IsFreeBSD())
                 return;
 
-            var printers = Path.Combine(directory, "Printers");
             var file = Path.Combine(printers, "profiles.json");
             Assert.Equal(
                 UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
@@ -342,7 +343,6 @@ public sealed class PrinterProfileStoreTests
             Assert.Equal(
                 UnixFileMode.UserRead | UnixFileMode.UserWrite,
                 File.GetUnixFileMode(file));
-            Assert.Empty(Directory.EnumerateFiles(printers, "*.tmp", SearchOption.TopDirectoryOnly));
         }
         finally
         {

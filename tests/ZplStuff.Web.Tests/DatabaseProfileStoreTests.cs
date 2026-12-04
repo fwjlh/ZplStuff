@@ -432,10 +432,11 @@ public sealed class DatabaseProfileStoreTests
                 new DatabaseProfileSaveRequest("Warehouse", "Sqlite", "Data Source=warehouse.db"),
                 CancellationToken.None);
 
+            var connections = Path.Combine(directory, "Connections");
+            Assert.Empty(Directory.EnumerateFiles(connections, "*.tmp", SearchOption.TopDirectoryOnly));
             if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS() && !OperatingSystem.IsFreeBSD())
                 return;
 
-            var connections = Path.Combine(directory, "Connections");
             var file = Path.Combine(connections, "profiles.json");
             Assert.Equal(
                 UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
@@ -443,7 +444,6 @@ public sealed class DatabaseProfileStoreTests
             Assert.Equal(
                 UnixFileMode.UserRead | UnixFileMode.UserWrite,
                 File.GetUnixFileMode(file));
-            Assert.Empty(Directory.EnumerateFiles(connections, "*.tmp", SearchOption.TopDirectoryOnly));
         }
         finally
         {
