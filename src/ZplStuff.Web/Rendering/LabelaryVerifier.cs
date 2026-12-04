@@ -51,12 +51,20 @@ public static class LabelaryVerifier
         if (!IsStructurallyValidPng(image))
             throw new HttpRequestException("Labelary's response did not contain a complete PNG image.");
 
-        var count = response.Headers.TryGetValues("X-Total-Count", out var values)
-            && int.TryParse(values.FirstOrDefault(), out var parsedCount)
-            && parsedCount > 0
-                ? parsedCount
-                : 1;
+        var count = ReadLabelCount(response);
         return new LabelaryVerification(Convert.ToBase64String(image), count);
+    }
+
+    private static int ReadLabelCount(HttpResponseMessage response)
+    {
+        if (!response.Headers.TryGetValues("X-Total-Count", out var values))
+            return 1;
+        var headers = values.ToArray();
+        if (headers.Length != 1
+            || !int.TryParse(headers[0], NumberStyles.None, CultureInfo.InvariantCulture, out var count)
+            || count < 1)
+            throw new HttpRequestException("Labelary returned an invalid label-count header.");
+        return count;
     }
 
     private static bool IsStructurallyValidPng(ReadOnlySpan<byte> image)

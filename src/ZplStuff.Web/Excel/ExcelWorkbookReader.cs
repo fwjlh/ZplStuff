@@ -190,9 +190,13 @@ public sealed class ExcelWorkbookReader
             using var archive = new ZipArchive(workbook, ZipArchiveMode.Read, leaveOpen: true);
             if (archive.Entries.Count > MaximumZipEntries)
                 throw new ArgumentException("The workbook contains too many internal files.");
-            var expandedBytes = archive.Entries.Sum(entry => entry.Length);
-            if (expandedBytes > MaximumExpandedWorkbookBytes)
-                throw new ArgumentException("The expanded workbook exceeds the 50 MB safety limit.");
+            long expandedBytes = 0;
+            foreach (var entry in archive.Entries)
+            {
+                if (entry.Length > MaximumExpandedWorkbookBytes - expandedBytes)
+                    throw new ArgumentException("The expanded workbook exceeds the 50 MB safety limit.");
+                expandedBytes += entry.Length;
+            }
         }
         catch (InvalidDataException exception)
         {

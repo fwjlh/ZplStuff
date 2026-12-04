@@ -295,6 +295,40 @@ public sealed class LabelaryVerifierTests
             LabelaryVerifier.VerifyAsync(client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
     }
 
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("not-a-number")]
+    [InlineData("2,3")]
+    public async Task Verify_InvalidLabelCountHeader_RejectsResponse(string labelCount)
+    {
+        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(png) };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            response.Headers.Add("X-Total-Count", labelCount);
+            return Task.FromResult(response);
+        }));
+        await Assert.ThrowsAsync<HttpRequestException>(() => LabelaryVerifier.VerifyAsync(
+            client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Verify_DuplicateLabelCountHeaders_RejectsResponse()
+    {
+        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
+        using var client = new HttpClient(new StubHttpMessageHandler((_, _) =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(png) };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            response.Headers.Add("X-Total-Count", new[] { "2", "3" });
+            return Task.FromResult(response);
+        }));
+        await Assert.ThrowsAsync<HttpRequestException>(() => LabelaryVerifier.VerifyAsync(
+            client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
+    }
+
     [Fact]
     public async Task Verify_MissingLabelCountHeader_DefaultsToOne()
     {

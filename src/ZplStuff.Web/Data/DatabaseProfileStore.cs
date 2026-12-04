@@ -15,6 +15,7 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
     private const int MaximumConnectionStringCharacters = 4_096;
     private const int MaximumStoreBytes = 1_000_000;
     private static readonly byte[] AssociatedData = Encoding.UTF8.GetBytes("ZplStuff.DatabaseProfiles.v1");
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true
@@ -196,10 +197,7 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
     {
         if (!File.Exists(filePath))
             return null;
-        var fileInfo = new FileInfo(filePath);
-        if (fileInfo.Length > MaximumStoreBytes)
-            throw new InvalidDataException("The encrypted database profile store exceeds the 1 MB limit.");
-        var json = await File.ReadAllTextAsync(filePath, cancellationToken);
+        var json = await ReadBoundedStoreAsync(cancellationToken);
         try
         {
             var stored = JsonSerializer.Deserialize<EncryptedProfileFile>(json, JsonOptions);
@@ -215,10 +213,44 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
         }
     }
 
+    private async Task<string> ReadBoundedStoreAsync(CancellationToken cancellationToken)
+    {
+        await using var stream = new FileStream(
+            filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 8192,
+            FileOptions.Asynchronous | FileOptions.SequentialScan);
+        if (stream.Length > MaximumStoreBytes)
+            throw new InvalidDataException("The encrypted database profile store exceeds the 1 MB limit.");
+
+        using var content = new MemoryStream();
+        var buffer = new byte[8192];
+        while (true)
+        {
+            var read = await stream.ReadAsync(buffer, cancellationToken);
+            if (read == 0)
+                break;
+            if (content.Length + read > MaximumStoreBytes)
+                throw new InvalidDataException("The encrypted database profile store exceeds the 1 MB limit.");
+            content.Write(buffer, 0, read);
+        }
+
+        try
+        {
+            return StrictUtf8.GetString(content.ToArray());
+        }
+        catch (DecoderFallbackException exception)
+        {
+            throw new InvalidDataException("The encrypted database profile store is not valid UTF-8.", exception);
+        }
+    }
+
     private static List<DatabaseConnectionProfile> DecryptProfiles(
         EncryptedProfileFile stored,
         byte[] key)
     {
+        if (stored.Salt.Length != 24 || stored.Nonce.Length != 16 || stored.Tag.Length != 24
+            || stored.Ciphertext.Length > ((MaximumStoreBytes + 2) / 3) * 4)
+            throw new InvalidDataException("The encrypted database profile store has invalid fields.");
+
         byte[] nonce;
         byte[] tag;
         byte[] ciphertext;

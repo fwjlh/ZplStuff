@@ -13,6 +13,7 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
     private const int MaximumRows = 500;
     private const int MaximumColumns = 100;
     private const int MaximumResultCharacters = 5_000_000;
+    private const int MaximumParameterCharacters = 100_000;
     private const int CommandTimeoutSeconds = 30;
 
     public IReadOnlyList<DatabaseProfile> GetProfiles()
@@ -153,8 +154,8 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
 
     private static bool IsValidParameterName(string name) =>
         name.Length is > 0 and <= 128
-        && (char.IsLetter(name[0]) || name[0] == '_')
-        && name.Skip(1).All(character => char.IsLetterOrDigit(character) || character == '_');
+        && (char.IsAsciiLetter(name[0]) || name[0] == '_')
+        && name.Skip(1).All(character => char.IsAsciiLetterOrDigit(character) || character == '_');
 
     private static IReadOnlyDictionary<string, string?> ReadRow(
         DbDataReader reader,
@@ -184,8 +185,6 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
     {
         if (reader.IsDBNull(index))
             return null;
-        if (reader is SqliteDataReader)
-            return FormatValue(reader.GetValue(index));
         if (reader.GetFieldType(index) == typeof(string))
         {
             var length = reader.GetChars(index, 0, null, 0, 0);
@@ -241,5 +240,15 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         ArgumentNullException.ThrowIfNull(request.Parameters);
         if (request.Parameters.Count > 100)
             throw new ArgumentException("A maximum of 100 SQL parameters is supported.");
+
+        var parameterCharacters = 0;
+        foreach (var parameter in request.Parameters)
+        {
+            if (parameter.Value is null)
+                continue;
+            if (parameter.Value.Length > MaximumParameterCharacters - parameterCharacters)
+                throw new ArgumentException("SQL parameter values exceed the 100,000 character total limit.");
+            parameterCharacters += parameter.Value.Length;
+        }
     }
 }

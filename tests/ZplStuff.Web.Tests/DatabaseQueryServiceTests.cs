@@ -190,6 +190,28 @@ public sealed class DatabaseQueryServiceTests
     }
 
     [Fact]
+    public async Task QueryAsync_RejectsParameterValuesAboveAggregateLimit()
+    {
+        var service = CreateService(Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".db"));
+        var parameters = new Dictionary<string, string?>
+        {
+            ["First"] = new string('a', 60_000),
+            ["Second"] = new string('b', 40_001)
+        };
+        await Assert.ThrowsAsync<ArgumentException>(() => service.QueryAsync(
+            new DatabaseQueryRequest("Test", "SELECT 1", parameters), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task QueryAsync_RejectsNonAsciiParameterNames()
+    {
+        var service = CreateService(Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid() + ".db"));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.QueryAsync(
+            new DatabaseQueryRequest("Test", "SELECT 1", new Dictionary<string, string?> { ["ÅValue"] = "1" }),
+            CancellationToken.None));
+    }
+
+    [Fact]
     public async Task QueryAsync_RejectsDuplicateColumnNames()
     {
         var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");

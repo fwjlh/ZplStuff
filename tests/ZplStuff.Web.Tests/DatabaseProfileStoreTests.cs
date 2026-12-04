@@ -273,6 +273,23 @@ public sealed class DatabaseProfileStoreTests
     }
 
     [Fact]
+    public async Task UnlockAsync_RejectsInvalidUtf8Store()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var connectionDirectory = Path.Combine(directory, "Connections");
+            Directory.CreateDirectory(connectionDirectory);
+            await File.WriteAllBytesAsync(Path.Combine(connectionDirectory, "profiles.json"), [0x7b, 0xff, 0x7d]);
+            using var store = new DatabaseProfileStore(directory);
+            var exception = await Assert.ThrowsAsync<InvalidDataException>(
+                () => store.UnlockAsync("correct horse battery staple", CancellationToken.None));
+            Assert.Contains("UTF-8", exception.Message);
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
     public async Task UnlockAsync_RejectsShortMasterPassword()
     {
         var directory = CreateTemporaryDirectory();
