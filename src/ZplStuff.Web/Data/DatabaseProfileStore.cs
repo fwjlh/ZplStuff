@@ -63,6 +63,12 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
         await operationGate.WaitAsync(cancellationToken);
         try
         {
+            lock (stateLock)
+            {
+                if (profiles is not null)
+                    return;
+            }
+
             var stored = await ReadEncryptedStoreAsync(cancellationToken);
             byte[] currentSalt;
             try
