@@ -1532,3 +1532,16 @@
 - Next: continue evidence-independent production hardening, but keep all six external release gates visible and do not enable network hosting before real authentication/authorization is implemented.
 
 - Environment verification command: `dotnet --info` returned `bash: dotnet: command not found` (exit 127). Restore, build and xUnit execution were therefore not possible.
+
+
+## 2026-12-04 — Bounded API limiter state and endpoint-specific abuse budgets
+
+- Re-read `_lookatMe.md` in full, `activity/STATUS.md`, the latest session log, `activity/DECISIONS.md` and `docs/ROADMAP.md` before changes. Repository scope: `fwjlh/ZplStuff` only, branch `main`.
+- Identified an unbounded-state weakness in the previous per-client limiter: attacker-controlled source-address rotation could create an unbounded number of fixed-window limiter partitions.
+- Replaced direct address strings with deterministic hashes into 256 client buckets per category. IPv4-mapped IPv6 normalizes before hashing. This bounds limiter state even when clients rotate addresses; the trade-off is that unrelated clients can share a bucket and receive a stricter combined quota.
+- Added dedicated operation budgets: printer TCP/SGD probes 10/minute; database connection tests 5/minute; profile mutations 20/minute; template operations 30/minute. Existing test-print and vault unlock remain 3/minute; rendering/database query/Excel and expensive template operations remain 20/minute; ordinary API remains 120/minute.
+- Ordered route classification so expensive template routes retain their stricter budget instead of being caught by the broader template-write category.
+- Added regressions for the four new route budgets and the bucket-range/IPv4-mapped identity properties; corrected the general API test to exercise a general route rather than the newly throttled template route.
+- Implementation: `541d954fa0f2e8c79325dbe449bbbaa1dd2ff985`, `3bb0ff2dd9d55ef0edf9accfdd3d1ebf05a95e09`. Test updates: `8c3c319d97946f76561d0db894a1541bdf61a9e8`, `d1d553b7f28bb63b8e770beb51df70e600f86693`, `2b57f8b796f9a2ab8b97d54a9982ab3c031da310`. Roadmap: `fa5e063f34a13d91eb19699ece9bc451e5a595d7`. Status: `8a8b80b6411f9b1d97d958849d128ce3c179ea61`.
+- GitHub readback and source inspection completed after the commits. .NET SDK unavailable; `dotnet --info` is not executable here, so no restore/build/tests ran. No test pass is claimed.
+- Next six external gates remain open: full .NET 10 verification, genuine printer captures, authoritative Asian conversion tables, Windows USB/spooler, hosted authentication/HTTPS, and cross-platform published-output validation.
