@@ -169,4 +169,90 @@ public sealed class BarcodeProofreaderTests
         Assert.Throws<OperationCanceledException>(() => BarcodeProofreader.Scan("not-base64", cancellation.Token));
     }
 
+
+    [Theory]
+    [InlineData("AAA")]
+    [InlineData("AAAA=AAA")]
+    [InlineData("AAAA===")]
+    [InlineData("AA A")]
+    [InlineData("data:image/png;base64,AAAA")]
+    public void Scan_NonCanonicalBase64_RejectsBeforeImageDecode(string value)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => BarcodeProofreader.Scan(value));
+
+        Assert.Contains("Base64", exception.Message);
+    }
+
+    [Fact]
+    public void Scan_UnknownImageSignature_RejectsBeforeCodecDecode()
+    {
+        var bytes = new byte[] { 0, 1, 2, 3, 4, 5, 6, 7 };
+        var encoded = Convert.ToBase64String(bytes);
+
+        var exception = Assert.Throws<ArgumentException>(() => BarcodeProofreader.Scan(encoded));
+
+        Assert.Contains("PNG and JPEG", exception.Message);
+    }
+
+    [Fact]
+    public void Scan_PngSignatureWithJpegPayload_RejectsFormatMismatch()
+    {
+        const string zpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDSIGNATURE123^FS^XZ";
+        var rendered = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203));
+        var png = Convert.FromBase64String(Assert.Single(rendered.ImagesBase64));
+        using var bitmap = SKBitmap.Decode(png);
+        Assert.NotNull(bitmap);
+        using var jpeg = bitmap.Encode(SKEncodedImageFormat.Jpeg, 92);
+        var jpegBytes = jpeg.ToArray();
+        var forged = new byte[png.Length];
+        png.CopyTo(forged, 0);
+        new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }.CopyTo(forged, 0);
+        var exception = Assert.Throws<ArgumentException>(() =>
+            BarcodeProofreader.Scan(Convert.ToBase64String(forged)));
+
+        Assert.Contains("signature", exception.Message);
+        Assert.NotEmpty(jpegBytes);
+    }
+
+    [Theory]
+    [InlineData(203)]
+    [InlineData(300)]
+    [InlineData(600)]
+    public void Scan_RenderedCode128AtSupportedDpi_DetectsExpectedBarcode(int dpi)
+    {
+        const string value = "DPI123456";
+        const string zpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDDPI123456^FS^XZ";
+        var rendered = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, dpi));
+
+        var result = BarcodeProofreader.Scan(Assert.Single(rendered.ImagesBase64));
+
+        Assert.Contains(result.Barcodes, barcode =>
+            barcode.Format == "CODE_128" && barcode.Value == value);
+    }
+
+    [Fact]
+    public void Scan_RotatedCode128Label_DetectsExpectedBarcode()
+    {
+        const string value = "ROTATED123";
+        const string zpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDROTATED123^FS^XZ";
+        var rendered = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203));
+        var png = Convert.FromBase64String(Assert.Single(rendered.ImagesBase64));
+        using var source = SKBitmap.Decode(png);
+        Assert.NotNull(source);
+        using var rotated = new SKBitmap(source.Height, source.Width);
+        using (var canvas = new SKCanvas(rotated))
+        {
+            canvas.Translate(source.Height, 0);
+            canvas.RotateDegrees(90);
+            canvas.DrawBitmap(source, 0, 0);
+            canvas.Flush();
+        }
+        using var encoded = rotated.Encode(SKEncodedImageFormat.Png, 100);
+
+        var result = BarcodeProofreader.Scan(Convert.ToBase64String(encoded.ToArray()));
+
+        Assert.Contains(result.Barcodes, barcode =>
+            barcode.Format == "CODE_128" && barcode.Value == value);
+    }
+
 }

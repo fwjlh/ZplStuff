@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using SkiaSharp;
 using ZXing;
 using ZXing.Common;
@@ -48,19 +49,33 @@ public static class BarcodeProofreader
         if (imageBase64.Any(char.IsWhiteSpace))
             throw new ArgumentException("The image Base64 must not contain whitespace.");
 
-        var imageBytes = DecodeImageBytes(imageBase64);
+        var imageBytes = DecodeImageBytes(imageBase64, cancellationToken);
+        try
+        {
+            return ScanImageBytes(imageBytes, cancellationToken);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(imageBytes);
+        }
+    }
+
+    private static BarcodeProofreadResponse ScanImageBytes(
+        byte[] imageBytes,
+        CancellationToken cancellationToken)
+    {
         cancellationToken.ThrowIfCancellationRequested();
+        var signature = IdentifyImageSignature(imageBytes);
         using var stream = new MemoryStream(imageBytes, writable: false);
         using var codec = SKCodec.Create(stream);
         if (codec is null)
             throw new ArgumentException("The supplied data is not a supported image.");
-
+        if (codec.EncodedFormat != signature)
+            throw new ArgumentException("The image signature does not match its encoded format.");
         if (codec.FrameCount > 1)
             throw new ArgumentException("Animated images are not supported for barcode proof-reading.");
 
         var imageInfo = codec.Info;
-        if (codec.EncodedFormat is not (SKEncodedImageFormat.Png or SKEncodedImageFormat.Jpeg))
-            throw new ArgumentException("Only PNG and JPEG images are supported for barcode proof-reading.");
         if (imageInfo.Width <= 0 || imageInfo.Height <= 0
             || imageInfo.Width > MaximumImageDimension || imageInfo.Height > MaximumImageDimension)
             throw new ArgumentException("The supplied image dimensions exceed the proof-read limit.");
@@ -75,8 +90,7 @@ public static class BarcodeProofreader
             throw new ArgumentException("The decoded image dimensions do not match its image header.");
 
         cancellationToken.ThrowIfCancellationRequested();
-        var reader = CreateReader();
-        var results = reader.DecodeMultiple(bitmap) ?? [];
+        var results = CreateReader().DecodeMultiple(bitmap) ?? [];
         cancellationToken.ThrowIfCancellationRequested();
         if (results.Length > MaximumDetectedBarcodes)
             throw new ArgumentException("The image contains more than 2,000 detected barcodes.");
@@ -85,6 +99,8 @@ public static class BarcodeProofreader
         foreach (var result in results)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (result is null)
+                throw new ArgumentException("The image decoder returned an invalid barcode result.");
             if (!string.IsNullOrEmpty(result.Text))
                 barcodes.Add(CreateDetectedBarcode(result, bitmap.Width, bitmap.Height));
         }
@@ -99,6 +115,16 @@ public static class BarcodeProofreader
 
         cancellationToken.ThrowIfCancellationRequested();
         return new BarcodeProofreadResponse(orderedBarcodes.Length > 0, orderedBarcodes);
+    }
+
+    private static SKEncodedImageFormat IdentifyImageSignature(ReadOnlySpan<byte> bytes)
+    {
+        ReadOnlySpan<byte> pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+        if (bytes.StartsWith(pngSignature))
+            return SKEncodedImageFormat.Png;
+        if (bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF)
+            return SKEncodedImageFormat.Jpeg;
+        throw new ArgumentException("Only PNG and JPEG images are supported for barcode proof-reading.");
     }
 
     private static DetectedBarcode CreateDetectedBarcode(Result result, int imageWidth, int imageHeight)
@@ -146,22 +172,65 @@ public static class BarcodeProofreader
         return new BarcodeImageLocation(left, top, width, height, imageWidth, imageHeight);
     }
 
-    private static byte[] DecodeImageBytes(string imageBase64)
+    private static byte[] DecodeImageBytes(string imageBase64, CancellationToken cancellationToken)
     {
-        byte[] imageBytes;
-        try
+        if (imageBase64.Length % 4 != 0)
+            throw new ArgumentException("The image data is not valid Base64.");
+
+        var padding = CountAndValidateBase64Characters(imageBase64, cancellationToken);
+        var decodedLength = imageBase64.Length / 4 * 3 - padding;
+        if (decodedLength is <= 0 or > MaximumImageBytes)
+            throw new ArgumentException("The image exceeds the proof-read size limit.");
+
+        var imageBytes = new byte[decodedLength];
+        if (!Convert.TryFromBase64String(imageBase64, imageBytes, out var bytesWritten)
+            || bytesWritten != decodedLength)
         {
-            imageBytes = Convert.FromBase64String(imageBase64);
-        }
-        catch (FormatException)
-        {
+            CryptographicOperations.ZeroMemory(imageBytes);
             throw new ArgumentException("The image data is not valid Base64.");
         }
 
-        if (imageBytes.Length == 0 || imageBytes.Length > MaximumImageBytes)
-            throw new ArgumentException("The image exceeds the proof-read size limit.");
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return imageBytes;
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(imageBytes);
+            throw;
+        }
+    }
 
-        return imageBytes;
+    private static int CountAndValidateBase64Characters(
+        string value,
+        CancellationToken cancellationToken)
+    {
+        var padding = 0;
+        for (var index = 0; index < value.Length; index++)
+        {
+            if ((index & 4095) == 0)
+                cancellationToken.ThrowIfCancellationRequested();
+
+            var character = value[index];
+            if (character is >= 'A' and <= 'Z'
+                or >= 'a' and <= 'z'
+                or >= '0' and <= '9'
+                or '+' or '/')
+            {
+                if (padding > 0)
+                    throw new ArgumentException("The image data is not valid Base64.");
+                continue;
+            }
+
+            if (character != '=' || index < value.Length - 2)
+                throw new ArgumentException("The image data is not valid Base64.");
+            padding++;
+            if (padding > 2)
+                throw new ArgumentException("The image data is not valid Base64.");
+        }
+
+        return padding;
     }
 
     private static BarcodeReader CreateReader()
