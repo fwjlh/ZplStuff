@@ -1759,3 +1759,17 @@
 - Readback sizes: PrivateFileWriter 1,054; DatabaseProfileStore 17,603; PrinterProfileStore 10,167; TemplateDefinitionStore 17,393; TemplateDefinitionStoreTests 16,427; PrinterProfileStoreTests 12,356; DatabaseProfileStoreTests 16,817; ROADMAP 20,819; SECURITY 8,418; DECISIONS 7,971 characters. All source/test files remain below 25 KB; changed source files remain below 20 KB.
 - Recursive `main` tree readback: 139 tracked files, zero workflow paths, zero source/test files above 25 KB, and no truncation. The new `PrivateFileWriter.cs` is present.
 - Final build check: `dotnet --info` unavailable (exit 127). No restore, build or xUnit test was run; regression tests are committed but unexecuted. No pass is claimed.
+
+
+## 2026-12-04 — Concurrent database-vault unlock hardening
+
+- Re-read `_lookatMe.md`, the complete current status, session log and roadmap before starting this batch. Scope remained `fwjlh/ZplStuff` on `main` only.
+- Reviewed the ten release gates. Full .NET 10 restore/build/xUnit/coverage, golden-image validation, physical-printer fixtures, authoritative Asian mapping tables, Windows USB/spooler validation, hosted authentication/HTTPS and cross-platform publish validation still require external development-host, device, data or deployment access.
+- Found that simultaneous first-time calls to `DatabaseProfileStore.UnlockAsync` could all pass the initial locked-state check before serializing on the operation semaphore. Each waiter would then repeat the 600,000-iteration PBKDF2 derivation and encrypted-store read even though the first caller had already unlocked the vault.
+- Added a second locked-state check after acquiring the operation gate. Only the first waiter performs key derivation and disk work; later waiters observe the unlocked state and return.
+- Added a concurrent-unlock regression test that launches eight unlock requests against the same store and verifies the store remains unlocked with a valid empty profile list.
+- Implementation commit: `30c5f41646b7d63e8b7e018248619213a05691be`.
+- Regression-test commit: `e5cc542f5843caf0ef3f226764eb58dc4e7867c1`.
+- Roadmap commit: `d99062d5cfdf32a954ab9e1348c7a9179b56f515`.
+- .NET SDK availability was not improved by this environment; restore/build/xUnit execution remains unavailable. The new test is committed but unexecuted. No passing test result is claimed.
+- Next: continue with independent production hardening where source review and regression coverage can be completed safely; keep the ten external release gates open until validated on their required hosts/devices.
