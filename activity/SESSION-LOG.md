@@ -1951,3 +1951,17 @@
 - .NET 10 SDK check: dotnet --info failed with exit 127 (dotnet: command not found). Restore/build/xUnit tests could not run; the new regressions are committed but unexecuted. No test pass is claimed.
 - The decoder still uses synchronous Skia/ZXing calls; request cancellation is checked before/after those calls, not inside them. This work does not establish quiet-zone tolerance or physical print quality; those need dedicated generated-image and physical-printer verification.
 - Next: update status pointers, re-read committed files and continue with the next independently actionable production work. Printer-originated fixtures, Asian source mappings, remote authentication, Windows USB/spooler and cross-platform publish gates remain open.
+
+
+## Final readback — barcode image input validation and memory handling
+
+- Re-fetched the production scanner, scanner regression suite, rendering guide, hardening checklist, decisions, session log and status from main.
+- Verified strict Base64 length/alphabet/whitespace/padding/pad-bit validation, exact-size allocation, TryFromBase64String byte-count validation and zeroization on failure and after scanning.
+- Verified cancellation checkpoints during encoded-input scanning and after decoding; PNG/JPEG signature preflight and codec-format agreement; null decoder-result rejection; existing animation, image-dimension, pixel-area and bitmap-dimension limits.
+- Verified regressions for malformed Base64, unsupported signatures, canonical pad bits, JPEG export, 90-degree rotated Code 128 and 203/300/600-DPI Code 128 scans. The existing automatic-rotation setting remains enabled.
+- Source/test readback sizes: BarcodeProofreader.cs 10,997 characters; BarcodeProofreaderTests.cs 8,916. Both below the preferred 20 KB source target and 25 KB hard limit. Documentation files are below 25 KB; the cumulative activity files are intentionally exempt from source-file size limits.
+- Recursive main tree: 166 entries, complete/not truncated, no .github/workflows paths and no src/tests file above 25 KB.
+- Implementation commits: dbb2569a56d088d7fa67af7777b2b36091d84d3d and 8bff10e1b9a4a1bfa4e2975a3339d709850180a6. Regression/diagnostic commits: 1f8e8678d798edcef12128ca4708618ac0988177 and ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73. Documentation/decision/status commit: 85263bc88136ef430a2e52bf9128e958402a456c.
+- .NET SDK check: dotnet --info failed with exit 127 (dotnet: command not found). Restore, build and xUnit tests were not run; new tests remain unexecuted and no passing result is claimed.
+- Limitation: Skia and ZXing decoding remain synchronous. Cancellation is observed before and after those calls, not during them. Rotation/DPI regressions are authored but require execution on the .NET 10 development host. Physical print-quality and quiet-zone certification remain open.
+- Next: proceed with the authentication/authorization release work while preserving localhost-only access; printer-originated fixtures, Windows USB/spooler and cross-platform publish validation still require their actual hardware/host environments.
