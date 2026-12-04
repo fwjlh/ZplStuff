@@ -2147,3 +2147,14 @@
 - Implementation/test commit: `6728bc890c9bdb4b9dbbade0c3173d352bdfc653`.
 - Verification: committed changes were subsequently read back from GitHub. Node.js 22.16.0 syntax check and an isolated execution of the exact updated path-component validation logic passed: symlinked ancestor rejected and ordinary missing suffix accepted. The complete repository Node suite was not run because no local checkout is available and outbound DNS for github.com fails. .NET 10 and PowerShell remain unavailable.
 - No workflow or unrelated repository content changed. The ImageSharp renderer dependency remains unresolved.
+
+
+## 2026-12-04 — NuGet package-version path-segment bound
+
+- Security review found that normalized package versions from the lock file were regex-validated but had no maximum length. A hostile or corrupted lock file could supply a very large version string, forcing unnecessary regex and path-processing work before package resolution failed.
+- Added a 240-character maximum before semantic-version regex validation and filesystem path construction. This stays below common filesystem single-component limits while preserving ordinary release, prerelease and build-metadata versions.
+- Added a regression test proving a 241-character version is rejected with the path-segment diagnostic.
+- Production/test files: `scripts/nuget-package-paths.mjs`, `tests/scripts/nuget-package-paths.test.mjs`.
+- Implementation/test commit: `2434dbccb49aa83f3ca9d651ec9cee6837272a3c`.
+- Verification: Node.js 22.16.0 isolated harness passed for ordinary and prerelease/build versions, oversized versions and non-string input. The committed production and test files were read back from GitHub. The complete repository Node test suite was not run because this environment has no local checkout and GitHub DNS resolution fails; .NET 10 and PowerShell are also unavailable. No full-suite or .NET pass is claimed.
+- No workflows or unrelated repository files changed. The ImageSharp-free renderer migration remains the primary commercial-release blocker.

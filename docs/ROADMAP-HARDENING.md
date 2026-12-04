@@ -117,6 +117,8 @@
 
 ## NuGet licence collection path hardening
 
+- [x] Reject normalized package versions longer than 240 characters before regex validation or filesystem path construction.
+
 - Validate package IDs and normalized versions from lock files before using them as filesystem path segments.
 - Resolve package directories beneath the configured NuGet cache and reject symbolic links or non-directory path components.
 - Refuse symbolic links and special filesystem entries anywhere in package licence traversal so a planted `LICENSE` link cannot copy an unrelated local file into publish output.
