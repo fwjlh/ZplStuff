@@ -32,6 +32,18 @@
 - [x] Generate a Cobertura line/branch coverage summary after the full test run and list uncovered lines/partial branches without excluding application code.
 - [ ] Run restore, build and all tests on .NET 10; measure line/branch coverage, close remaining uncovered paths and verify golden images, including the new barcode decoder.
 
+## Core parser and batch resource boundaries
+- [x] Reject ZPL tokenizer input above 1 MB before scanning or allocating command tokens.
+- [x] Cap tokenized ZPL commands at 50,000 and emit a source diagnostic when exceeded.
+- [x] Bound direct read-only SQL validation to 100,000 characters.
+- [x] Cap SQL lexical tokens at 20,000.
+- [x] Cap nested SQL block-comment depth at 256.
+- [x] Use remaining-capacity arithmetic for template variable-data limits.
+- [x] Use remaining-capacity arithmetic for substituted-template output limits.
+- [x] Reject empty template batches instead of returning a successful empty export.
+- [x] Reject null batch rows with the offending row number.
+- [x] Use remaining-capacity arithmetic for aggregate batch output limits.
+
 ## ZPL correctness
 - [x] Multi-label rendering and Previous/Next navigation.
 - [x] Switch the main preview between the local renderer and Labelary online rendering, including remote multi-label navigation, timeout, bounded response and PNG integrity checks.
