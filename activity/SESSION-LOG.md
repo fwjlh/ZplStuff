@@ -1702,3 +1702,10 @@
 - Readback is pending; source/test limits checked before commit: RenderingEndpoints 5,922 chars; DatabaseEndpoints 7,523; PrinterEndpoints 6,937; TemplateEndpoints 4,730; ExcelWorkbookReader 14,322; EndpointIntegrationTests 22,125; ExcelWorkbookReaderTests 8,885. All changed source files remain below the 20 KB preferred threshold and all files below the 25 KB hard limit.
 - dotnet --info was attempted in the execution shell and returned exit 127 (dotnet: command not found). Restore, build and xUnit tests could not run. No test pass is claimed.
 - Next: fetch all changed source/tests/docs/activity files from main, verify route guards and test markers, refresh status pointers, and preserve the ten external release gates. No workflows were added; the application remains localhost-only.
+
+
+- Final readback completed from main after implementation and documentation commits. Re-fetched all 12 changed files: four endpoint groups, Excel reader, both regression suites, SECURITY.md, ROADMAP.md, DECISIONS.md, SESSION-LOG.md and STATUS.md.
+- Readback assertions all passed: 17 route guards (6 rendering, 5 database, 5 printer, 1 saved-template); null-body integration coverage; Excel filename and upload bounds; filename regressions; roadmap/security/decision/session/status markers; file-size limits; and no workflow paths.
+- Readback sizes: RenderingEndpoints 5,922; DatabaseEndpoints 7,523; PrinterEndpoints 6,937; TemplateEndpoints 4,730; ExcelWorkbookReader 14,322; EndpointIntegrationTests 22,125; ExcelWorkbookReaderTests 8,885 characters. Changed source remains below 20 KB and every changed code/test file below 25 KB.
+- Recursive tree: 138 tracked files; zero .github/workflows entries. Main before this verification-log update: f2a3ba561940e75c8aab23ff8c8bba4d6a7a9158.
+- Build availability reconfirmed with dotnet --info: command not found, exit 127. Restore/build/xUnit remain unrun; no pass claimed.
