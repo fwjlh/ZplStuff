@@ -1419,4 +1419,4 @@
 - Next: continue with implementable production hardening. The full .NET 10 verification, physical-printer fixtures, authoritative ^CI remapping/Asian tables, Windows USB/spooler, hosted authentication/HTTPS, and cross-platform published-output/physical print validation remain release blockers.
 
 - Follow-up geometry review found that linear barcode decoders commonly return a horizontal line (zero-height point span). Preserved that valid information as a one-pixel-thin overlay, while still omitting point-only geometry. Added an explicit height assertion to the existing rendered Code 128 regression. This avoids hiding ordinary linear barcode locations.
-- Geometry follow-up implementation commit: f872e8ccb0dc531a9fa39f5faf2e857069e3764b; regression commit: 2c81cee4fc0a4c3a6aea530acaf09b1228b8cc86; roadmap clarification: 05a062d0288fee153eb2509ac680327322b87a05.
+- Geometry follow-up implementation commit: f872e8ccb0dc531a9fa39f5faf2e857069e3764b; regression commit: 2c81cee4fc0a4c3a6aea530acaf09b1228b8cc86; roadmap clarification: 05a062d0288fee153eb2509ac680327322b87a05. Status pointer update: c1dffd9d63881ea032568115d5550456a4f621d0.
