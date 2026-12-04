@@ -4,6 +4,15 @@ internal static class ZplDiagnosticCollector
 {
     public const int MaximumDiagnostics = 2_000;
 
+    public static IReadOnlyList<ZplDiagnostic> Limit(IEnumerable<ZplDiagnostic> source)
+    {
+        var diagnostics = new List<ZplDiagnostic>();
+        foreach (var diagnostic in source)
+            if (!TryAdd(diagnostics, diagnostic))
+                break;
+        return diagnostics;
+    }
+
     public static bool TryAdd(List<ZplDiagnostic> diagnostics, ZplDiagnostic diagnostic)
     {
         if (diagnostics.Count >= MaximumDiagnostics)

@@ -17,10 +17,10 @@ public static class ZplInspector
         var tokenization = ZplCommandTokenizer.Tokenize(zpl);
         var hasStart = tokenization.Commands.Any(IsFormatStart);
         var hasEnd = tokenization.Commands.Any(IsFormatEnd);
-        var diagnostics = tokenization.Diagnostics
-            .Concat(ZplStructureAnalyzer.Analyze(tokenization.Commands))
-            .Concat(ZplParameterAnalyzer.Analyze(zpl!, tokenization.Commands))
-            .ToList();
+        var diagnostics = ZplDiagnosticCollector.Limit(
+            tokenization.Diagnostics
+                .Concat(ZplStructureAnalyzer.Analyze(tokenization.Commands))
+                .Concat(ZplParameterAnalyzer.Analyze(zpl!, tokenization.Commands)));
         var warnings = diagnostics.Select(diagnostic => diagnostic.Message).Distinct().ToList();
 
         if (!hasStart)

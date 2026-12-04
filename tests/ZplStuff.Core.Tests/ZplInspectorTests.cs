@@ -116,6 +116,18 @@ public sealed class ZplInspectorTests
     }
 
     [Fact]
+    public void Inspect_AggregateDiagnostics_AreCappedAcrossAllAnalyzers()
+    {
+        var source = string.Concat(Enumerable.Repeat("^XA", 2_500))
+            + string.Concat(Enumerable.Repeat("^FO-1,-1", 2_500));
+
+        var result = ZplInspector.Inspect(source);
+
+        Assert.Equal(2_000, result.Diagnostics.Count);
+        Assert.Equal("ZPL008", result.Diagnostics[^1].Code);
+    }
+
+    [Fact]
     public void Inspect_InvalidIntroducer_IncludesPositionDiagnostic()
     {
         var result = ZplInspector.Inspect("^XA^?^XZ");
