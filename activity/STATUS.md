@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `af7f28406f56e929d4975f64e4e21e2a515e8d06`
-Latest regression-test commit: `7781e4693aff5adbdbd6e73bd079cb6699e734a7`
-Latest roadmap commit: `4a172237a6729c20a94c1a6be7949782dc9e56e2`
-Latest session-log commit: `53f31cc20b8d2606bdea3eac669db946400c4085`
+Latest implementation commit: `25dd560bfdf4cb80974643929f7cb51e5104f6f5`
+Latest regression-test commit: `25dd560bfdf4cb80974643929f7cb51e5104f6f5`
+Latest roadmap commit: `8b813c3b211e5e5cc9b9815a42eead39f01a21f5`
+Latest session-log commit: `87d9f569c7c134655c23273d542283bad31db35a`
 
 ## Active repository
 
@@ -764,3 +764,14 @@ These ten remain open; this batch completed independent local-storage hardening 
 - Implementation: `30c5f41646b7d63e8b7e018248619213a05691be`; regression: `e5cc542f5843caf0ef3f226764eb58dc4e7867c1`; roadmap: `d99062d5cfdf32a954ab9e1348c7a9179b56f515`.
 - Test execution remains blocked because the .NET SDK is not installed in this environment. The regression is committed but unexecuted.
 - The ten external release gates remain open; this concurrency improvement does not clear any release gate.
+
+
+## Latest hardening — persisted template integrity and hostile storage
+
+- Completed 20 production safeguards for saved-template integrity, bounded enumeration, canonical filename/metadata agreement, reparse-point protection and safe recursive deletion.
+- Persisted template definitions are now checked against the same validation contract as incoming writes. Malformed JSON and invalid stored data fail closed.
+- Definition and version reads validate the exact storage path; storage accounting rejects linked entries; recursive deletion preflights all entries and refuses links, nested directories or more than 100 entries.
+- Added TemplateStorageSafety.cs and TemplateStorageHardeningTests.cs. The new suite contains 12 focused facts and 14 invalid persisted-definition cases (26 regression cases).
+- Implementation and regression commit: 25dd560bfdf4cb80974643929f7cb51e5104f6f5. Roadmap/decision commit: 8b813c3b211e5e5cc9b9815a42eead39f01a21f5. Session-log commit: 87d9f569c7c134655c23273d542283bad31db35a.
+- Readback verification is being completed from main. The .NET 10 SDK is unavailable in this environment; restore, build and xUnit tests remain unrun. No pass is claimed.
+- The external release gates remain open: full .NET 10 restore/build/test/coverage and golden-image verification; genuine printer-originated fixtures; authoritative Asian conversion tables; Windows USB/spooler adapters; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. Commercial dependency/licence, barcode stress/compatibility and physical print-quality checks also remain open.
