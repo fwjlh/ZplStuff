@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `3fa2b3e87232ad713903a3fcff228f3f57323c7b`
-Latest regression-test commit: `3fa2b3e87232ad713903a3fcff228f3f57323c7b`
-Latest roadmap commit: `02febb3102d109e52eccf6982d3c4c7c386ebf07`
-Latest session-log commit: `8c03ee9ad8ad9b2f3cea6aa40d572bac56febf42`
+Latest implementation commit: `b4fe28493baa5a9ed77251ae2de3a53e8aa44c46`
+Latest regression-test commit: `b4fe28493baa5a9ed77251ae2de3a53e8aa44c46`
+Latest roadmap commit: `9be110c961a1190e8e8a770eb66952f9c5598883`
+Latest session-log commit: `9be110c961a1190e8e8a770eb66952f9c5598883`
 
 ## Active repository
 
@@ -798,3 +798,15 @@ These ten remain open; this batch completed independent local-storage hardening 
 - Current main: 5624edac06c3a7fed60043458eed865818962003. Implementation/regression commits: 25dd560bfdf4cb80974643929f7cb51e5104f6f5 and 3fa2b3e87232ad713903a3fcff228f3f57323c7b. Roadmap/decision commits: 8b813c3b211e5e5cc9b9815a42eead39f01a21f5, 3efc28f5b22b0614019bcdb82f7bb6c27b6c8d1d and 02febb3102d109e52eccf6982d3c4c7c386ebf07. Session-log commits: 87d9f569c7c134655c23273d542283bad31db35a and 8c03ee9ad8ad9b2f3cea6aa40d572bac56febf42.
 - Environment verification: dotnet --info and dotnet test ZplStuff.sln --no-restore both could not start (exit 127, dotnet not found). Restore, build and xUnit execution were not performed; no passing test claim. Node.js 22.16.0 and Git 2.47.3 are present; no Node verifier was run in this batch.
 - No workflows were added. The external release gates remain open.
+
+
+## Latest hardening — cancellable XLS/XLSX import
+
+- ExcelWorkbookReader.Read now accepts an optional CancellationToken and observes cancellation across file preflight, signature validation, ZIP metadata enumeration, bounded decompression, ExcelDataReader setup and worksheet traversal.
+- ZIP expansion checks cancellation between 64 KB reads. Worksheet processing checks before/after synchronous row reads and between cell operations.
+- The /api/data/excel endpoint passes the request-aborted token and rethrows request cancellation instead of returning a malformed-workbook 400 response.
+- Added regression tests for pre-cancelled imports and cancellation during ZIP validation. Existing call sites remain compatible.
+- Completed 20 cancellation safeguards recorded in docs/EXCEL.md and docs/ROADMAP.md.
+- Implementation/regression commit: b4fe28493baa5a9ed77251ae2de3a53e8aa44c46. Documentation, roadmap, decisions and session-log commit: 9be110c961a1190e8e8a770eb66952f9c5598883.
+- Verification: GitHub source/test readback completed. dotnet --info failed with exit 127 because dotnet is not installed; restore, build and xUnit tests were not run. No pass is claimed.
+- Limitation: ExcelDataReader performs synchronous reads that cannot be interrupted mid-call; cancellation is checked immediately before and after each call. The XLSX archive validation loop itself checks between bounded decompression reads.
