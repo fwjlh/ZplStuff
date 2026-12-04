@@ -13,7 +13,7 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
     };
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
     private readonly SemaphoreSlim operationGate = new(1, 1);
-    private readonly string filePath = Path.Combine(dataDirectory, "Printers", "profiles.json");
+    private readonly string filePath = Path.GetFullPath(Path.Combine(dataDirectory, "Printers", "profiles.json"));
 
     public async Task<IReadOnlyList<PrinterProfile>> ListAsync(CancellationToken cancellationToken)
     {
@@ -82,6 +82,7 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
 
     private async Task<IReadOnlyList<PrinterProfile>> ReadProfilesAsync(CancellationToken cancellationToken)
     {
+        EnsureSafeStoragePath(filePath);
         if (!File.Exists(filePath))
             return Array.Empty<PrinterProfile>();
 
@@ -103,6 +104,7 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
 
     private async Task<string> ReadBoundedJsonAsync(CancellationToken cancellationToken)
     {
+        EnsureSafeStoragePath(filePath);
         await using var stream = new FileStream(
             filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 8192,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
@@ -140,17 +142,40 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
             throw new InvalidOperationException("The saved printer profile file exceeds the 1 MB limit.");
 
         var directory = Path.GetDirectoryName(filePath)!;
+        EnsureSafeStoragePath(filePath);
         Directory.CreateDirectory(directory);
         var temporaryPath = filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        EnsureSafeStoragePath(temporaryPath);
         try
         {
             await File.WriteAllTextAsync(temporaryPath, json, cancellationToken);
+            EnsureSafeStoragePath(filePath);
             File.Move(temporaryPath, filePath, true);
         }
         finally
         {
             if (File.Exists(temporaryPath))
                 File.Delete(temporaryPath);
+        }
+    }
+
+    private static void EnsureSafeStoragePath(string targetPath)
+    {
+        var fullPath = Path.GetFullPath(targetPath);
+        var root = Path.GetPathRoot(fullPath)
+            ?? throw new InvalidDataException("The saved printer profile path has no filesystem root.");
+        var current = root;
+        var relativePath = Path.GetRelativePath(root, fullPath);
+        foreach (var segment in relativePath.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, segment);
+            if (!File.Exists(current) && !Directory.Exists(current))
+                continue;
+
+            if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("Saved printer profiles cannot use symbolic links or filesystem reparse points.");
         }
     }
 
