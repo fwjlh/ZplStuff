@@ -1976,3 +1976,15 @@
 - .NET SDK remains unavailable (`dotnet --info` exit 127); build and xUnit execution are not possible here. Regression tests are committed but unexecuted; no pass is claimed.
 - This hardens the local-only deployment boundary; it does not implement authentication or authorise remote hosting. Keep the application localhost-only until the full authentication, authorization and HTTPS work is completed and validated.
 - Next: continue the authentication/authorization release work. Physical printer captures and Windows USB/spooler/cross-platform host validation remain dependent on real hardware and target hosts.
+
+
+## Final readback — localhost-only listener startup boundary
+
+- Re-fetched Program.cs, LoopbackBindingValidator.cs, LoopbackBindingValidatorTests.cs, SECURITY.md, ROADMAP-HARDENING.md, decisions, session log and status from main.
+- Verified the validator runs immediately after WebApplication.CreateBuilder and checks configured URL lists, HTTP_PORTS/HTTPS_PORTS, and every named Kestrel endpoint.
+- Verified the accepted cases cover localhost, IPv4 loopback and IPv6 loopback; rejection cases cover wildcard/external addresses, wildcard tokens, localhost lookalikes/trailing dot, unsupported schemes, user info, paths, query/fragment, empty URL entries, missing Kestrel endpoint URLs and port-only binding settings.
+- Source/test readback sizes: Program.cs 1,895; LoopbackBindingValidator.cs 2,562; LoopbackBindingValidatorTests.cs 3,219 characters. All are below the 25 KB hard limit; all docs are below 25 KB.
+- Recursive main tree: 168 entries, complete/not truncated, no workflow paths, and no src/tests file above 25 KB.
+- Implementation/test commits: 415e1affbd336d434e1bb47c2d0d4196fcc2fe7a and 2947f566eb3cafdd717e25d75a89ff5a2dd96943. Documentation/activity commit: f9ca6098e5043a0b13f3b7ad01944643876678e1.
+- .NET SDK remains unavailable (`dotnet --info` exit 127); build and xUnit execution could not run. No passing result is claimed.
+- This is a listener-level localhost safeguard only. It does not provide user authentication, authorization or remote-hosting support. Continue to deny remote access until those features are completed and tested.
