@@ -2234,3 +2234,11 @@
 - Added a second property/item/metadata-expression check after XML decoding and a regression case for an encoded dollar sign. The final helper was re-fetched from main and the corrected line confirmed.
 - Correction commits: b2cda91e83fa7af28ee9fdba21b19867862671fb (production), dc4d93e295fbf94ef66036171e5aa5c8e894ebde (regression test).
 - Reconstructed Node.js 22.16.0 harness: syntax check passed and seven focused assertions passed, including encoded package IDs, ordinary IDs, literal and entity-encoded MSBuild properties, unknown entities and invalid XML code points. Full repository Node tests remain unrun.
+
+
+## Follow-up correction — quoted MSBuild condition operators
+
+- Further adversarial review found the PackageReference start-tag matcher stopped at the first greater-than character even when it occurred inside a quoted Condition attribute. MSBuild conditions commonly use comparison operators; when Condition preceded Include, a direct dependency could be missed.
+- Replaced the start-tag capture with a quote-aware matcher that permits greater-than characters inside either single- or double-quoted attributes while still ending the tag at an unquoted delimiter. Added a regression case with a quoted MSBuild version comparison before Include.
+- Production commit: 55409764bd94f209c013aecf2d966c41f4cc25d3. Regression commit: d1e60c44b4ce6ad6d005750e8e161066cccd21a8.
+- Reconstructed Node.js 22.16.0 harness: syntax check passed and nine focused assertions passed, including quoted comparison operators. Full repository Node tests remain unrun.
