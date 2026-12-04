@@ -1,2 +1,0 @@
-^XA^FO10,10^FDFirst^FS^XZ
-^XA^FO10,10^FDSecond^FS^XZ

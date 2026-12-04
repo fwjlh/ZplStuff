@@ -1,1 +1,0 @@
-^XA^GFA,3,3,1,ABCDEF^FS^XZ

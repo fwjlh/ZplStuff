@@ -1709,3 +1709,17 @@
 - Readback sizes: RenderingEndpoints 5,922; DatabaseEndpoints 7,523; PrinterEndpoints 6,937; TemplateEndpoints 4,730; ExcelWorkbookReader 14,322; EndpointIntegrationTests 22,125; ExcelWorkbookReaderTests 8,885 characters. Changed source remains below 20 KB and every changed code/test file below 25 KB.
 - Recursive tree: 138 tracked files; zero .github/workflows entries. Main before this verification-log update: f2a3ba561940e75c8aab23ff8c8bba4d6a7a9158.
 - Build availability reconfirmed with dotnet --info: command not found, exit 127. Restore/build/xUnit remain unrun; no pass claimed.
+
+
+## 2026-12-04 — Proof-reading and template-analysis abuse budgets
+
+- Re-read the repository instructions, status, roadmap, decisions and latest activity history before work. Scope remained `fwjlh/ZplStuff`, branch `main` only.
+- Audited the API rate-limit route classifier against CPU-heavy endpoint groups. Found that image-based barcode proof-reading was falling through to the general 120-request-per-minute budget, despite decoding attacker-controlled image bytes and invoking multi-format ZXing scanning. Template-variable inspection and template validation were also receiving the 30-request template-write budget rather than the stricter resource-intensive budget.
+- Added a dedicated 10-request-per-minute bounded client-bucket for `/api/preview/proofread`.
+- Classified `/api/templates/variables` and `/api/templates/validate` under the existing 20-request-per-minute resource-intensive budget.
+- Added regression coverage for the proof-reading threshold and both template-analysis routes. The tests assert HTTP 429 on the first request beyond each allowance.
+- Production and regression implementation commit: `5aaa53b035b16274d655f1af08bd97681abb0e3b`.
+- Security, decision and roadmap documentation commit: `5a159c424b532cc6112022d3ed90155a2cac0f1c`.
+- Updated the security description to explain why image decoding receives a tighter budget and why analysis routes are not treated as ordinary template writes. Existing 256-bucket state bound, IPv4-mapped address normalization, zero-length queues and Retry-After response remain unchanged.
+- Environment checks: `dotnet --info` returned `dotnet: command not found` (exit 127), so restore/build/xUnit tests could not run. Node.js reported `v22.16.0`. A Git clone attempt failed because this execution environment could not resolve `github.com`; GitHub API operations remained available. No test pass is claimed.
+- Readback and tree verification are required after the activity/status updates. No workflows were added. The app remains localhost-only.

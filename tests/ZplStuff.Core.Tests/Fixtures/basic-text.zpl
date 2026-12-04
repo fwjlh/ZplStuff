@@ -1,1 +1,0 @@
-^XA^FO20,20^A0N,30,30^FDHello world^FS^XZ
