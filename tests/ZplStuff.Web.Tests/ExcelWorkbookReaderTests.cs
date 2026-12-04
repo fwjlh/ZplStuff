@@ -104,4 +104,82 @@ public sealed class ExcelWorkbookReaderTests
         using var stream = new MemoryStream(new byte[10_000_001]);
         Assert.Throws<ArgumentException>(() => new ExcelWorkbookReader().Read(stream, "large.xls"));
     }
+
+    [Fact]
+    public void Read_RejectsInternalPathLongerThanFiveHundredTwelveCharacters()
+    {
+        AssertRejectedEntry("xl/" + new string('a', 510));
+    }
+
+    [Fact]
+    public void Read_RejectsRootedInternalPath()
+    {
+        AssertRejectedEntry("/xl/evil.xml");
+    }
+
+    [Fact]
+    public void Read_RejectsBackslashInternalPath()
+    {
+        AssertRejectedEntry("xl\\\\evil.xml");
+    }
+
+    [Fact]
+    public void Read_RejectsEmptyInternalPathSegment()
+    {
+        AssertRejectedEntry("xl//evil.xml");
+    }
+
+    [Theory]
+    [InlineData("xl/../evil.xml")]
+    [InlineData("xl/./evil.xml")]
+    public void Read_RejectsDotAndTraversalPathSegments(string path)
+    {
+        AssertRejectedEntry(path);
+    }
+
+    [Theory]
+    [InlineData("xl/C:evil.xml")]
+    [InlineData("xl/\u0001evil.xml")]
+    public void Read_RejectsColonAndControlCharactersInPaths(string path)
+    {
+        AssertRejectedEntry(path);
+    }
+
+    [Fact]
+    public void Read_RejectsCaseInsensitiveDuplicateInternalPaths()
+    {
+        AssertRejectedEntry("XL/WORKBOOK.XML");
+    }
+
+    [Fact]
+    public void Read_RejectsSingleExpandedEntryAboveTwentyMegabytes()
+    {
+        AssertRejectedEntry("xl/large.bin", new string('x', 20_000_001));
+    }
+
+    [Fact]
+    public void Read_RejectsDirectoryEntryContainingFileData()
+    {
+        AssertRejectedEntry("xl/unexpected/", "not a directory");
+    }
+
+    [Fact]
+    public void Read_RejectsUnixSymbolicLinkEntries()
+    {
+        AssertRejectedEntry("xl/link.xml", "target", unchecked((int)0xA1FF0000));
+    }
+
+    private static void AssertRejectedEntry(
+        string path,
+        string content = "",
+        int externalAttributes = 0)
+    {
+        using var stream = OpenXmlTestWorkbook.CreateWithEntries(
+            new[] { new[] { "Id" } },
+            (path, content, externalAttributes));
+
+        Assert.Throws<ArgumentException>(() =>
+            new ExcelWorkbookReader().Read(stream, "unsafe.xlsx"));
+    }
+
 }

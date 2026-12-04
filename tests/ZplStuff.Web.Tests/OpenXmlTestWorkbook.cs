@@ -5,7 +5,11 @@ namespace ZplStuff.Web.Tests;
 
 internal static class OpenXmlTestWorkbook
 {
-    public static MemoryStream Create(params string[][] rows)
+    public static MemoryStream Create(params string[][] rows) => CreateWithEntries(rows);
+
+    public static MemoryStream CreateWithEntries(
+        string[][] rows,
+        params (string Path, string Content, int ExternalAttributes)[] additionalEntries)
     {
         var stream = new MemoryStream();
         using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
@@ -49,6 +53,13 @@ internal static class OpenXmlTestWorkbook
             }
             sheet.Append("</sheetData></worksheet>");
             Add(archive, "xl/worksheets/sheet1.xml", sheet.ToString());
+            foreach (var additionalEntry in additionalEntries)
+            {
+                var entry = archive.CreateEntry(additionalEntry.Path, CompressionLevel.Optimal);
+                entry.ExternalAttributes = additionalEntry.ExternalAttributes;
+                using var writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));
+                writer.Write(additionalEntry.Content);
+            }
         }
         stream.Position = 0;
         return stream;

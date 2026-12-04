@@ -15,6 +15,8 @@ public sealed class ExcelWorkbookReader
 {
     private const long MaximumWorkbookBytes = 10_000_000;
     private const long MaximumExpandedWorkbookBytes = 50_000_000;
+    private const long MaximumSingleEntryExpandedBytes = 20_000_000;
+    private const int MaximumEntryNameCharacters = 512;
     private const int MaximumZipEntries = 1_000;
     private const int MaximumRows = 500;
     private const int MaximumPhysicalRows = 5_000;
@@ -170,6 +172,40 @@ public sealed class ExcelWorkbookReader
         return Convert.ToString(value, CultureInfo.InvariantCulture);
     }
 
+    private static void ValidateArchiveEntries(ZipArchive archive)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in archive.Entries)
+        {
+            var name = entry.FullName;
+            if (string.IsNullOrEmpty(name) || name.Length > MaximumEntryNameCharacters)
+                throw new ArgumentException("The workbook contains an internal file name longer than 512 characters or an empty name.");
+            if (name.StartsWith("/", StringComparison.Ordinal) || name.Contains('\\'))
+                throw new ArgumentException("The workbook contains a rooted path or unsupported path separator.");
+            if (name.Contains(':') || name.Any(char.IsControl))
+                throw new ArgumentException("The workbook contains an internal path with a control character or colon.");
+
+            var isDirectory = name.EndsWith("/", StringComparison.Ordinal);
+            var normalizedName = isDirectory ? name[..^1] : name;
+            var segments = normalizedName.Split('/');
+            if (segments.Any(segment => segment.Length == 0))
+                throw new ArgumentException("The workbook contains an internal path with an empty segment.");
+            if (segments.Any(segment => segment is "." or ".."))
+                throw new ArgumentException("The workbook contains an internal path with a dot or traversal segment.");
+            if (!names.Add(normalizedName))
+                throw new ArgumentException("The workbook contains duplicate internal paths.");
+
+            if (entry.Length > MaximumSingleEntryExpandedBytes)
+                throw new ArgumentException("A workbook entry exceeds the 20 MB expanded-size limit.");
+            if (isDirectory && entry.Length != 0)
+                throw new ArgumentException("The workbook contains a directory entry with file content.");
+
+            var unixFileType = (entry.ExternalAttributes >> 16) & 0xF000;
+            if (unixFileType != 0 && unixFileType != 0x8000 && unixFileType != 0x4000)
+                throw new ArgumentException("The workbook contains a symbolic link or unsupported special file entry.");
+        }
+    }
+
     private static void ValidateFileSignature(Stream workbook, string extension)
     {
         var signature = new byte[8];
@@ -203,6 +239,7 @@ public sealed class ExcelWorkbookReader
             using var archive = new ZipArchive(workbook, ZipArchiveMode.Read, leaveOpen: true);
             if (archive.Entries.Count > MaximumZipEntries)
                 throw new ArgumentException("The workbook contains too many internal files.");
+            ValidateArchiveEntries(archive);
             long expandedBytes = 0;
             foreach (var entry in archive.Entries)
             {
