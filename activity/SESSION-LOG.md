@@ -1420,3 +1420,8 @@
 
 - Follow-up geometry review found that linear barcode decoders commonly return a horizontal line (zero-height point span). Preserved that valid information as a one-pixel-thin overlay, while still omitting point-only geometry. Added an explicit height assertion to the existing rendered Code 128 regression. This avoids hiding ordinary linear barcode locations.
 - Geometry follow-up implementation commit: f872e8ccb0dc531a9fa39f5faf2e857069e3764b; regression commit: 2c81cee4fc0a4c3a6aea530acaf09b1228b8cc86; roadmap clarification: 05a062d0288fee153eb2509ac680327322b87a05. Status pointer update: c1dffd9d63881ea032568115d5550456a4f621d0.
+
+- Continued into the next implementable barcode-path issue: the ZPL extractor could previously accumulate up to the tokenizer's 50,000-command ceiling, only for the comparator to reject the result after image decoding. Added a 2,000 barcode-field extraction cap and reordered the endpoint to extract/validate ZPL expectations before decoding image bytes.
+- Added a Core regression for 2,001 barcode fields and an HTTP regression proving the endpoint rejects that ZPL before attempting to decode intentionally invalid image Base64.
+- Follow-on implementation commits: 20eb78940e9e167612ecac4bb193ab4d8517ca25, 8e101a5a994ec465e59e8780410e72d062edf38b. Regression commits: e8c4b368c91dd5602526fec3575e6de28104ab39, 5391c0f2ac6cefc086ca896003c19cd2dda29348. Roadmap commit: 28ffd4671fd3714652f8ff02baa6f0c3498556fa.
+- These additional regressions are also authored but unexecuted because the .NET SDK is unavailable.
