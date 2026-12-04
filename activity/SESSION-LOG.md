@@ -1615,3 +1615,26 @@
 - Readback sizes: `ReadOnlySqlValidator.cs` 8,536 chars; `ReadOnlySqlValidatorTests.cs` 5,196; `DatabaseQueryService.cs` 13,343; `DatabaseQueryServiceTests.cs` 17,939; `LoopbackOnlyMiddleware.cs` 3,176; `LoopbackOnlyMiddlewareTests.cs` 9,525. All changed code/test files are below the 25 KB hard limit and preferred source files are below 20 KB.
 - Recursive tree readback: 137 tracked files; no `.github/workflows/` entries. Main points to the status commit `5e2f0b0c9594580212978d0c486337aed23023dd` before this readback note.
 - Environment test: `dotnet --info` returned `bash: dotnet: command not found` (exit 127). Build/test execution remains blocked, not passed.
+
+
+## 2026-12-04 — Zebra SGD response validation hardening
+
+- Re-read the complete repository instructions, status, latest relevant session log, roadmap and decisions before starting. Worked only in `fwjlh/ZplStuff` on `main`.
+- The next release gates remain .NET 10 restore/build/test/coverage and golden-image verification; genuine printer captures; authoritative Asian conversion tables; Windows USB and spooler adapters; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. Hardware, authoritative source material, SDK and deployment hosts are not available in this execution environment.
+- Reviewed `PrinterService` and its TCP/SGD regression suite. The printer endpoint is an untrusted network peer even when the profile is locally configured. Existing bounds were retained and parsing was tightened.
+- Implemented ten grouped production safeguards:
+  1. Both Zebra response paths use one named 512-byte response limit.
+  2. Both paths validate the entire line as printable ASCII rather than applying inconsistent checks.
+  3. CR is accepted only as the final byte before LF; embedded CR is rejected.
+  4. Empty SGD response lines are rejected.
+  5. Product names are limited to 128 characters.
+  6. Product names with embedded quotes or surrounding whitespace are rejected.
+  7. Host-identification values must be enclosed in one matching quote pair.
+  8. Embedded quotes and malformed field counts are rejected in host-identification records.
+  9. Printhead resolution is accepted only for 6, 8, 12 or 24 dots/mm; other values do not produce a claimed device identity.
+  10. Raw system status is exposed only for exactly seven quoted, non-empty alphanumeric fields, each no longer than 32 characters; malformed status is discarded.
+- Added TCP fixture regressions for embedded carriage returns in identity/status, unquoted identity, unsupported resolution, embedded product-name quotes, overlong product names and malformed status field counts. Existing tests cover valid identity/status, incomplete lines, binary responses and oversized replies.
+- Implementation commits: `3d6cad27f0b0e009e36b1642d28baeecb29092ac`, `e21284c875bc1174945fdfcb856faf3e89e4cf9a`, `2b06cbc987f2c05eff52bb96d5a20efac86e74ef`, `fb88539756b907a0908160f9f5415f630ff8176a`, `1ef9ee77eb690f15b5cec3dd59b0f7bae50bf5da`, `1549e5dc9f69d2b001fbd590f7bcedc216abf7fc`. Test commits: `0eab102c7871097689f4ed06f6f33b37cfc32f3e`, `035f2212e6fc42a57a3baa001d33dc97bd28317d`. Documentation/roadmap/decision commit: `ba9343926a9def1f9d072a17e92b35cffc439145`.
+- Source file size: `PrinterService.cs` 19,289 characters; boundary tests 14,251 characters. Both are below the 25 KB hard limit and the source is below the preferred 20 KB threshold.
+- `dotnet --info` was attempted in the execution environment and returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests were not run. No pass is claimed.
+- Next action: read back all changed source, tests, documentation and activity files from `main`; refresh status pointers; continue with evidence-independent hardening. No workflows were added and the application remains localhost-only.
