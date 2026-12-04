@@ -219,7 +219,7 @@ public sealed class PrinterProfileStoreTests
     [InlineData("-printer.example.com")]
     [InlineData("printer-.example.com")]
     [InlineData("printer_name.example.com")]
-    [InlineData("printer." + new string('a', 64))]
+    [InlineData("printer.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
     public async Task SaveAsync_RejectsMalformedDnsLabels(string host)
     {
         var directory = CreateTemporaryDirectory();
