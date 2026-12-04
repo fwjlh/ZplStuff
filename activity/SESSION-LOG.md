@@ -2091,3 +2091,14 @@
 - The Node licence audit recursively enumerated repository files and materialised each directory's full contents. An adversarially deep or very large checkout could exhaust the JavaScript stack or memory before the dependency audit completed.
 - Replaced recursive traversal with iterative streaming directory enumeration, a 100,000-entry cap and a 64-directory depth cap. Symbolic links are skipped. Project files and lock files now use bounded descriptor-verified regular-file reads (2 MB and 20 MB respectively); lock metadata shapes and resolved-version types are validated.
 - Added regression tests for excessive repository depth and linked-directory escape. Existing path, package, file-read, atomic bundle and manifest tests remain in the same suite.
+
+
+## 2026-12-04 — NuGet licence pipeline hardening batch closeout
+
+- Completed two production improvements: descriptor-verified bounded file reads and atomic licence-bundle publication; iterative bounded repository traversal and metadata validation in the Node licence auditor.
+- Added five tests for safe reads, bundle preservation and Markdown injection, plus two auditor traversal tests. Together with the existing eleven path/resource regressions, the suite now contains 18 cases.
+- Local Node.js 22.16.0 isolated harness (reconstructed from committed GitHub readbacks because the container cannot resolve github.com): 18 passed, 0 failed, 0 skipped. `node --check` passed for helper, collector, auditor and test suite.
+- `dotnet` and `pwsh` are unavailable (both exit 127). No .NET or PowerShell verification is claimed. No workflow/Actions files were added.
+- Readback caught and corrected a temporary `activity/DECISIONS.md` tree-composition mistake; restored the preceding file content and appended only the intended decision. Re-fetched and checked the restored file.
+- Implementation/test commits: `7170ac991145ab8ee1878d6e64dd45b52274dcbb`, `74e0dd2c9709bb582a762f0046394adf6ab21ee3`, `97f67c9d63102614a6297cbdf9b961b27ffd3c5f`, `3c9dfdb0d274c72bdc32b50edc7551e22d959467`, `804127393db34d5439583efb2832886a5b3f52a0`, `8836bf2b61caf607d98070c70079e86ab306d1a2`.
+- Next: provision .NET 10/Windows verification, then tackle the ImageSharp-free renderer migration. Keep localhost-only mode until the full authentication/authorization and HTTPS gates are implemented.

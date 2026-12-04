@@ -2,9 +2,9 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `fee1ebc9882131ceb55940183305cdfee6945802`
-Latest regression-test commit: `fee1ebc9882131ceb55940183305cdfee6945802`
-Latest roadmap commit: `fee1ebc9882131ceb55940183305cdfee6945802`
+Latest implementation commit: `804127393db34d5439583efb2832886a5b3f52a0`
+Latest regression-test commit: `804127393db34d5439583efb2832886a5b3f52a0`
+Latest roadmap commit: `804127393db34d5439583efb2832886a5b3f52a0`
 Latest session-log commit: `5f7b5cdae7c4f9e9a65882c017a3238bfe0790e0`
 
 ## Active repository
@@ -1102,3 +1102,57 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 
 - The Node pre-build licence auditor now traverses repository directories iteratively with a 100,000-entry cap and 64-level depth cap, skips symbolic links, and bounds project/lock metadata reads to 2 MB/20 MB through descriptor-verified reads.
 - Lock-file target and package metadata are shape-checked; resolved versions must be strings. Added two integration regressions for excessive depth and symlink traversal.
+
+
+## Autonomous batch report — NuGet licence pipeline (2026-12-04)
+
+### Completed production item 1 — race-resistant bounded reads and atomic notice publication
+
+- Added `readRegularFile`: rejects links/non-regular files, validates descriptor identity against the path, bounds allocation, detects growth/truncation and compares file identity/size/timestamps after reading.
+- Applied 20 MB lock-file, 2 MB nuspec and 5 MB notice-file limits. Both the publish collector and Node licence auditor use the safe nuspec reader.
+- Licence output is assembled in a temporary sibling directory. Existing published notices are replaced only after all packages validate and copy successfully; failure leaves the previous complete bundle intact.
+- Escaped package-controlled manifest fields and restricted project links to credential-free HTTP(S).
+- Regression cases cover linked/oversized/exact reads, previous-bundle preservation and Markdown row injection.
+- Production files: `scripts/nuget-package-paths.mjs`, `scripts/collect-licenses.mjs`, `scripts/verify-licenses.mjs`. Test file: `tests/scripts/nuget-package-paths.test.mjs`.
+- Implementation commit: `7170ac991145ab8ee1878d6e64dd45b52274dcbb`; integration correction: `74e0dd2c9709bb582a762f0046394adf6ab21ee3`; manifest/portability corrections: `97f67c9d63102614a6297cbdf9b961b27ffd3c5f`, `3c9dfdb0d274c72bdc32b50edc7551e22d959467`.
+- Status: production change and regression cases implemented; see verification below.
+
+### Completed production item 2 — bounded repository-wide licence audit
+
+- Replaced recursive `readdirSync` traversal with iterative streaming enumeration, capped at 100,000 entries and 64 directory levels. Symbolic links are skipped.
+- Project files and lock files are read through descriptor-verified bounded reads (2 MB and 20 MB). Lock target/package metadata shapes are validated, and resolved versions must be strings.
+- Added regressions for excessive repository depth and linked-directory escape.
+- Production file: `scripts/verify-licenses.mjs`; tests share `tests/scripts/nuget-package-paths.test.mjs`.
+- Implementation/test/documentation commit: `804127393db34d5439583efb2832886a5b3f52a0`; decision-log restoration/readback commit: `8836bf2b61caf607d98070c70079e86ab306d1a2`.
+
+### Verification and limitations
+
+- Node.js 22.16.0 isolated harness reconstructed from the committed source/test content: **18 tests passed, 0 failed, 0 skipped**. `node --check` passed for the helper, collector, auditor and regression suite.
+- The repository itself could not be cloned into the isolated container because outbound DNS/network access is unavailable. The test harness was reconstructed from GitHub readbacks; it was not run from a local Git checkout.
+- `dotnet --info`: exit 127 (`dotnet: command not found`). .NET restore/build/xUnit/coverage remain unexecuted.
+- `pwsh`: exit 127 (`pwsh: command not found`). PowerShell audit/verification scripts remain readback-only and require Windows execution.
+- Cross-platform Windows/macOS publishing, real NuGet cache restore, and published bundle inspection remain outstanding. No C# or PowerShell pass is claimed.
+- Readback caught a tree-composition mistake that briefly placed status content into `activity/DECISIONS.md`; the original decision log was restored from the preceding main commit, then the intended decision was appended. The restored file was re-fetched and verified. No other path was intentionally changed by that correction.
+
+## Next 20 highest-priority unfinished items
+
+1. Run .NET 10 restore/build/xUnit/coverage on a provisioned development host; first resolve any existing compile/test failures.
+2. Replace the BinaryKits renderer/ImageSharp dependency chain with a commercially suitable renderer while preserving local rendering.
+3. Reproduce existing renderer command coverage and unsupported-command diagnostics.
+4. Preserve font mapping/rendering and establish redistribution rights for every bundled font.
+5. Compare barcode rendering against ZXing at 203, 300 and 600 DPI.
+6. Preserve bounded binary and compressed `^GF` graphics handling in the replacement renderer.
+7. Add deterministic golden-image renderer regressions.
+8. Restore and commit NuGet lock files after dependency migration.
+9. Re-audit all transitive licences, advisories, native assets and actual published output.
+10. Define explicit fail-closed local/remote hosting modes; localhost remains the only supported mode.
+11. Implement remote password verification with a vetted framework hasher and operator-supplied password hash.
+12. Implement body-only login/logout and short-lived HttpOnly/Secure/SameSite=Strict cookies.
+13. Enforce authentication/authorization fallback across data, template, printer, rendering and proof-reading APIs.
+14. Add CSRF protection for cookie-authenticated mutations and bounded login throttling/lockout.
+15. Enforce explicit non-wildcard allowed hosts and HTTPS before remote mode can start.
+16. Implement multi-user authorization boundaries and per-user data isolation.
+17. Add remaining Asian Zebra character maps only from authoritative mapping data with fixtures.
+18. Capture printer-originated command/font/graphic fixtures with model, firmware, DPI and provenance.
+19. Implement Windows USB discovery and spooler submission/status/cancellation behind testable adapters.
+20. Verify Windows/Linux/macOS publish output, renderer smoke tests, barcode quality and physical print quality.
