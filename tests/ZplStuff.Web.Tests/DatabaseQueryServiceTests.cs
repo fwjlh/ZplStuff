@@ -330,6 +330,25 @@ public sealed class DatabaseQueryServiceTests
     }
 
     [Fact]
+    public async Task QueryAsync_RejectsBinaryValueWhoseBase64WouldExceedResultLimit()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.QueryAsync(
+                new DatabaseQueryRequest("Test", "SELECT zeroblob(3750000) AS Payload", new Dictionary<string, string?>()),
+                CancellationToken.None));
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
+    [Fact]
     public async Task QueryAsync_RejectsInvalidParameterName()
     {
         var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
