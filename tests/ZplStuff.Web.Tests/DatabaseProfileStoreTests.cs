@@ -331,6 +331,95 @@ public sealed class DatabaseProfileStoreTests
         }
     }
 
+    [Fact]
+    public async Task UnlockAsync_RejectsConnectionsDirectorySymbolicLink()
+    {
+        var directory = CreateTemporaryDirectory();
+        var outside = CreateTemporaryDirectory();
+        try
+        {
+            try
+            {
+                Directory.CreateSymbolicLink(Path.Combine(directory, "Connections"), outside);
+            }
+            catch (Exception exception) when (exception is UnauthorizedAccessException
+                or PlatformNotSupportedException or IOException)
+            {
+                return;
+            }
+
+            using var store = new DatabaseProfileStore(directory);
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                store.UnlockAsync("correct horse battery staple", CancellationToken.None));
+            Assert.Empty(Directory.EnumerateFileSystemEntries(outside));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+            Directory.Delete(outside, true);
+        }
+    }
+
+    [Fact]
+    public async Task UnlockAsync_RejectsEncryptedStoreFileSymbolicLink()
+    {
+        var directory = CreateTemporaryDirectory();
+        var outside = CreateTemporaryDirectory();
+        try
+        {
+            var connectionDirectory = Path.Combine(directory, "Connections");
+            Directory.CreateDirectory(connectionDirectory);
+            var externalFile = Path.Combine(outside, "profiles.json");
+            await File.WriteAllTextAsync(externalFile, "{}");
+            try
+            {
+                File.CreateSymbolicLink(Path.Combine(connectionDirectory, "profiles.json"), externalFile);
+            }
+            catch (Exception exception) when (exception is UnauthorizedAccessException
+                or PlatformNotSupportedException or IOException)
+            {
+                return;
+            }
+
+            using var store = new DatabaseProfileStore(directory);
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                store.UnlockAsync("correct horse battery staple", CancellationToken.None));
+            Assert.Equal("{}", await File.ReadAllTextAsync(externalFile));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+            Directory.Delete(outside, true);
+        }
+    }
+
+    [Fact]
+    public void GetStatus_RejectsConnectionsDirectorySymbolicLink()
+    {
+        var directory = CreateTemporaryDirectory();
+        var outside = CreateTemporaryDirectory();
+        try
+        {
+            try
+            {
+                Directory.CreateSymbolicLink(Path.Combine(directory, "Connections"), outside);
+            }
+            catch (Exception exception) when (exception is UnauthorizedAccessException
+                or PlatformNotSupportedException or IOException)
+            {
+                return;
+            }
+
+            using var store = new DatabaseProfileStore(directory);
+            Assert.Throws<InvalidDataException>(() => store.GetStatus());
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+            Directory.Delete(outside, true);
+        }
+    }
+
     private static string CreateTemporaryDirectory()
     {
         var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
