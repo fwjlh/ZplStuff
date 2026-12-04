@@ -10,3 +10,9 @@ export function findDirectPackageReferences(projectSource) {
     }
     return packageIds;
 }
+
+const msBuildProjectFilePattern = /\\.(?:csproj|fsproj|vbproj|proj|props|targets)$/i;
+
+export function isMSBuildPackageReferenceFile(filePath) {
+    return msBuildProjectFilePattern.test(filePath);
+}

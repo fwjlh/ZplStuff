@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { isApprovedSpdxExpression } from "../../scripts/spdx-license-expression.mjs";
-import { findDirectPackageReferences } from "../../scripts/package-references.mjs";
+import { findDirectPackageReferences, isMSBuildPackageReferenceFile } from "../../scripts/package-references.mjs";
 import { fileURLToPath } from "node:url";
 import {
     findRedistributableLicenceFiles,
@@ -342,4 +342,21 @@ test("direct NuGet reference detection ignores package references without Includ
         [...findDirectPackageReferences('<PackageReference Update="SixLabors.ImageSharp" />')],
         []
     );
+});
+
+
+test("licence audit scans imported MSBuild props and targets as well as project files", () => {
+    for (const filePath of [
+        "ZplStuff.csproj",
+        "Directory.Build.props",
+        "Directory.Build.targets",
+        "Shared.Packages.props",
+        "Shared.Packages.targets",
+        "Legacy.fsproj",
+        "Legacy.vbproj",
+        "Build.proj"
+    ]) {
+        assert.equal(isMSBuildPackageReferenceFile(filePath), true, filePath);
+    }
+    assert.equal(isMSBuildPackageReferenceFile("notes.xml"), false);
 });
