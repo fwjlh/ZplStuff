@@ -1500,3 +1500,16 @@
 - Read back implementation, comparator, tests and roadmap from main. Changed source/test files remain below 10 KB and therefore below the 25 KB hard limit.
 - No .NET build or test command was run: this GitHub-only execution environment does not expose a .NET 10 execution host. Tests are authored but unexecuted; no pass is claimed.
 - Next: work on evidence-independent production hardening while keeping full .NET verification, printer-originated fixtures, hosted authentication, USB/spooler adapters and cross-platform publish validation as explicit release gates.
+
+
+## 2026-12-04 — Bounded ZPL diagnostics across the inspection pipeline
+
+- Re-read the canonical repository instructions, current status, session log, engineering decisions and roadmap before beginning this follow-on batch. Stayed within fwjlh/ZplStuff on main.
+- Reviewed the tokenizer, structure analyzer, parameter analyzer, inspector and their regression suites.
+- Added ZplDiagnosticCollector with a shared 2,000-diagnostic limit and one terminal ZPL008 suppression diagnostic carrying the source position where the budget was exceeded.
+- Tokenizer now bounds invalid-introducer and malformed-input diagnostics; structure and parameter analyzers stop at the same bound; ZplInspector caps the combined result so the three independent sources cannot multiply the response size.
+- Added regressions for 3,000 malformed introducers, 3,000 nested format starts, 3,000 invalid field origins and a combined inspection that produces errors from multiple analyzers.
+- Implementation commit: b95257aedd277c0a4629fab0cbb1fbd77b670d8a. Combined inspector and regression commit: 5b38143448bbb86dc353d45ab6a69db6a52bfcca.
+- Roadmap updated to record the aggregate cap and early-stop behaviour. Changed source/test files were read back from main and remain well below 25 KB.
+- No .NET SDK execution host is exposed in this GitHub-only environment. Build and tests were not run; no passing result is claimed.
+- Next six release gates: (1) full .NET 10 restore/build/test/coverage; (2) physical printer-originated compatibility captures; (3) authoritative Asian conversion tables; (4) Windows USB/spooler adapter and device validation; (5) hosted authentication/authorization/HTTPS; (6) Windows/Linux/macOS published-output and native-renderer validation. Commercial dependency/licence and product-terms review also remains a release prerequisite.

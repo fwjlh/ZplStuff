@@ -2,9 +2,9 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `a0321899401399001ba1592ae1da86db45cb0136`
-Latest regression-test commit: `e0a90966eeaeef4bdf51afb8cee5caa8f838e497`
-Latest roadmap commit: `a0321899401399001ba1592ae1da86db45cb0136`
+Latest implementation commit: `b95257aedd277c0a4629fab0cbb1fbd77b670d8a`
+Latest regression-test commit: `5b38143448bbb86dc353d45ab6a69db6a52bfcca`
+Latest roadmap commit: `5b38143448bbb86dc353d45ab6a69db6a52bfcca`
 Latest session-log commit: `c9d168fa0cf67141a37d583358fc73bd2ec2ff36`
 
 ## Active repository
@@ -31,7 +31,7 @@ Latest session-log commit: `c9d168fa0cf67141a37d583358fc73bd2ec2ff36`
 - Static comparison supports Code 128, Code 39, Code 93, PDF417, EAN-8, EAN-13, ITF, Codabar, Aztec, QR Code, UPC-A, UPC-E and Data Matrix command mappings.
 - QR mode prefixes and generated EAN-8/EAN-13/UPC-A check digits are normalized.
 - Valid `^B9` UPC-E fields use Zebra's ten-digit full manufacturer/product payload; the four documented zero-suppression cases and UPC-A-derived check digit are normalized to the eight-digit UPC-E value returned by ZXing.
-- Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators. Supported byte mappings include CP850 (`^CI13`), Windows-1252 (`^CI27`), strict UTF-8 (`^CI28`), strict UTF-16 BE/LE (`^CI29`/`^CI30`), documented Windows code pages 1250/1251/1253/1254/1255 (`^CI31`, `^CI33`-`^CI36`) and documented national replacement sets (`^CI0`-`^CI12`). Custom source/destination remapping and unsupported code pages remain inconclusive until backed by authoritative tables and fixtures. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
+- Invalid UPC-E lengths, non-digits and values outside the documented zero-suppression bands remain inconclusive. ASCII `^FH` escapes are decoded with default/custom indicators. Supported byte mappings include CP850 (`^CI13`), Windows-1252 (`^CI27`), strict UTF-8 (`^CI28`), strict UTF-16 BE/LE (`^CI29`/`^CI30`), documented Windows code pages 1250/1251/1253/1254/1255 (`^CI31`, `^CI33`-`^CI36`) and documented national replacement sets (`^CI0`-`^CI12`). Documented custom source/destination remapping is applied for ^CI0-^CI13; unsupported code pages and Asian conversion tables remain inconclusive until backed by authoritative tables and fixtures. Code 128 mode N subset selectors/switches, FNC1 and supported literal invocation characters are normalized; other function codes and modes A/U/D remain inconclusive. Dynamic `^FV` and unimplemented barcode commands also remain inconclusive rather than false failures.
 - Image decoding checks encoded byte length and image dimensions before bitmap allocation. Malformed or incomplete `^FH` hexadecimal escapes are explicitly inconclusive rather than being interpreted as literal data.
 - Expected-barcode findings identify their ordinal ZPL field number, making missing and inconclusive findings easier to locate on labels with multiple barcodes.
 - Decoded findings retain approximate ZXing image-pixel bounds and source image dimensions. The local preview now overlays matched, unexpected and inconclusive decoded locations, scaled to the scanned image and filtered to the selected page in multi-label jobs. Findings without decoder geometry remain visible in the report without invented coordinates.
@@ -467,3 +467,16 @@ Follow-up comparator and stable BMP fixture correction: e0a90966eeaeef4bdf51afb8
 Source/test sizes: BarcodeProofreader.cs 6,791 chars; BarcodeProofreadComparator.cs 7,146; BarcodeProofreaderTests.cs 6,048; BarcodeProofreadComparatorTests.cs 9,719. All are below 25 KB.
 
 No build or tests were run in this GitHub-only execution environment; no .NET 10 execution host is exposed here. The regression tests are committed but unexecuted. The Windows development-box big-bang verification remains the correct next test gate.
+
+
+## 2026-12-04 — Bounded ZPL diagnostics across the inspection pipeline
+
+- Added a shared diagnostic collector with a hard 2,000-entry ceiling. When the budget is exhausted it preserves the first 1,999 diagnostics and adds one source-positioned ZPL008 suppression diagnostic.
+- Applied the budget to malformed tokenizer introducers, structural nesting/end errors and invalid ^FO parameter analysis. Each analyzer stops when its diagnostic budget is exhausted.
+- Applied the same ceiling to the combined ZplInspector result so independently bounded analyzer results cannot accumulate into a larger response.
+- This closes a response-memory amplification path: a 1 MB ZPL source containing repeated malformed introducers or invalid commands could previously generate a very large diagnostic list.
+- Added regression tests for repeated malformed introducers, nested ^XA commands, invalid ^FO commands and combined inspector output. Tests assert the exact 2,000-result ceiling and the final ZPL008 marker.
+- Implementation commit: b95257aedd277c0a4629fab0cbb1fbd77b670d8a.
+- Combined-report implementation/regression commit: 5b38143448bbb86dc353d45ab6a69db6a52bfcca.
+- Read back all changed source and test files from main. Largest changed file is below 11 KB; all remain under the 25 KB hard limit.
+- No .NET 10 build or tests were run in this GitHub-only execution environment; no passing test claim is made.
