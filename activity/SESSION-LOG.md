@@ -2136,3 +2136,14 @@
 - Commit: `5c8181144cf9d6ff6e558a84c18470f0f9bf8384` (`fix(licensing): scope notice directories to package paths`).
 - Verification: GitHub read-back confirmed both committed files and the exact diff. Node.js 22.16.0 `node --check` passed on the reconstructed changed helper; the focused regression test passed (1 passed, 0 failed, 0 skipped) in a local isolated harness reconstructed from the committed source logic. The exact repository-wide Node suite was not run from a Git checkout; the container cannot resolve github.com. .NET build/xUnit, PowerShell and cross-platform publish checks remain unexecuted.
 - No unrelated files or workflows changed. No claim is made that this resolves the ImageSharp renderer licensing blocker.
+
+
+## 2026-12-04 — NuGet cache ancestor symlink rejection
+
+- Security review of the NuGet package-path resolver found that it checked the configured cache root and package subdirectories with `lstat`, but did not inspect every ancestor component leading to the configured cache root. A cache path beneath a symlinked parent could therefore bypass the documented all-components path policy.
+- Extended the path validator to walk each existing path component from the filesystem root, reject symlinks and non-directory components, and stop safely at the first missing suffix. A set avoids repeating metadata checks for shared ancestors.
+- Added a regression test creating a real parent and a symlinked alias, then resolving a package beneath the alias. The alias must be rejected; ordinary missing package-cache suffixes remain accepted.
+- Production/test files: `scripts/nuget-package-paths.mjs`, `tests/scripts/nuget-package-paths.test.mjs`.
+- Implementation/test commit: `6728bc890c9bdb4b9dbbade0c3173d352bdfc653`.
+- Verification: committed changes were subsequently read back from GitHub. Node.js 22.16.0 syntax check and an isolated execution of the exact updated path-component validation logic passed: symlinked ancestor rejected and ordinary missing suffix accepted. The complete repository Node suite was not run because no local checkout is available and outbound DNS for github.com fails. .NET 10 and PowerShell remain unavailable.
+- No workflow or unrelated repository content changed. The ImageSharp renderer dependency remains unresolved.
