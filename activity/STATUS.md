@@ -5,7 +5,7 @@ Updated: 2026-12-04
 Latest implementation commit: `9849fbbae784f6ade8c0f053b57277209ddcf546`
 Latest regression-test commit: `3eec08fc977ef8fe3643efbaa488b2bfa1b78c2f`
 Latest roadmap commit: `121ed9984c82bcf519e605ce3f490d490d4b7bd7`
-Latest session-log commit: `818cfeee22cd3d0f3ba89a85fb02b08126b1cf63`
+Latest session-log commit: `254b298d315ae17a362c977522ea390f929292a9`
 
 ## Active repository
 
@@ -657,4 +657,4 @@ Regression tests are in `LabelaryPngOrderingTests.cs`; production implementation
 9. Implement Windows spooler submission, job/error reporting and cancellation on a Windows host.
 10. Complete hosted authentication/authorization and HTTPS; validate Windows/Linux/macOS published outputs before permitting network hosting.
 
-These ten are release gates, not claims of work completed. The SDK, physical printers, authoritative tables and target hosts are not available in this execution environment. Commercial dependency/licence review, legal/product terms, barcode stress/compatibility and physical print-quality validation also remain open.
+Readback verification completed from `main`: all changed source, tests, security documentation, roadmap, decisions and activity files were fetched again; all expected implementation/test markers were present. Changed source/test sizes are below 25 KB, preferred source files below 20 KB, and the recursive tree contains 138 tracked files with no `.github/workflows/` paths. These ten are release gates, not claims of work completed. The SDK, physical printers, authoritative tables and target hosts are not available in this execution environment. Commercial dependency/licence review, legal/product terms, barcode stress/compatibility and physical print-quality validation also remain open.
