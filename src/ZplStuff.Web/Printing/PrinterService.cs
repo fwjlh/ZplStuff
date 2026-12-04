@@ -251,7 +251,7 @@ public sealed partial class PrinterService(
         for (var index = 0; index < response.Length; index++)
         {
             var value = response[index];
-            if (value == (byte)'\\r' && index == response.Length - 1)
+            if (value == 13 && index == response.Length - 1)
                 continue;
             if (value < 0x20 || value > 0x7e)
                 return false;
