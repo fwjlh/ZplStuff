@@ -26,7 +26,7 @@ public sealed class ZplBarcodeCharacterRemappingTests
     {
         var result = Extract("^CI0,66,65,90,88", "^FDAXYZ");
 
-        Assert.Equal("BBYZZ", Assert.Single(result).Value);
+        Assert.Equal("BZYZ", Assert.Single(result).Value);
     }
 
     [Fact]
