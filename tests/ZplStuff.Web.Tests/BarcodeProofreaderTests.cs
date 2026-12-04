@@ -120,5 +120,9 @@ public sealed class BarcodeProofreaderTests
         Assert.True(detected.Location.Width > 0);
         Assert.True(detected.Location.ImageWidth > 0);
         Assert.True(detected.Location.ImageHeight > 0);
+        Assert.InRange(detected.Location.X, 0, detected.Location.ImageWidth);
+        Assert.InRange(detected.Location.Y, 0, detected.Location.ImageHeight);
+        Assert.True(detected.Location.X + detected.Location.Width <= detected.Location.ImageWidth);
+        Assert.True(detected.Location.Y + detected.Location.Height <= detected.Location.ImageHeight);
     }
 }

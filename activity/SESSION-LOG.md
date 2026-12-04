@@ -1283,3 +1283,15 @@
 - Implementation commit: `31fd335b098f50d5978b8bf0c94b0e68522fd218`.
 - No .NET 10 SDK is available here. Restore, build and xUnit tests were not run; no pass is claimed.
 - Next: continue with source-backed barcode and printer improvements. Genuine printer captures, scanner fixtures and authoritative national/Asian conversion tables remain external blockers.
+
+
+## 2026-12-04 — barcode and render response hardening
+
+- Added a 1 MB source ceiling to barcode expectation extraction, matching the rendering boundary and preventing oversized direct API input from reaching the tokenizer.
+- Disposed the in-memory image stream deterministically during barcode scanning.
+- Sanitized ZXing overlay points: non-finite coordinates are excluded and remaining coordinates are clamped to image bounds.
+- Added an aggregate 18 MB Base64-character response budget to local multi-label rendering, checked before allocating each encoded string; retained the existing raw PNG byte budget.
+- Added regression tests for overlong barcode-analysis source and bounded decoded overlay coordinates; the existing oversize-image test exercises the scanner input guard.
+- Implementation commit: `d5e45a285104740fe9c2a80d0ea52461818b5da2`.
+- No .NET 10 SDK is installed in this environment; build and tests remain unrun.
+- Next: resolve outstanding hardware and platform dependencies where available, and complete the .NET 10 big-bang verification on the development machine.

@@ -2,7 +2,7 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `31fd335b098f50d5978b8bf0c94b0e68522fd218`
+Latest implementation commit: `d5e45a285104740fe9c2a80d0ea52461818b5da2`
 Latest session-log commit: `35154ef73dd75034e65f9f9740779b1b7e8af593`
 
 ## Active repository
@@ -267,3 +267,16 @@ Regression tests were added for invalid UTF-8, aggregate SQL parameter size, non
 
 No build, restore or tests were run because the connected environment has no .NET 10 SDK. This batch is not build-verified. Hardware-dependent Zebra captures, custom/Asian conversion tables and physical print validation remain outstanding.
 
+
+## Barcode and render response hardening — 2026-12-04
+
+Six further production safeguards were implemented:
+
+1. Barcode expectation extraction rejects ZPL source above the same 1 MB ceiling used by rendering, before tokenization.
+2. The scanner's encoded image stream is now disposed deterministically alongside the Skia codec.
+3. Non-finite ZXing result points are excluded from overlay geometry.
+4. X coordinates are clamped to the decoded image bounds before overlay geometry is returned.
+5. Y coordinates are clamped to the decoded image bounds before overlay geometry is returned.
+6. Local multi-label rendering enforces an 18 MB aggregate Base64 response-character budget before allocating each encoded image string, in addition to the existing 15 MB raw PNG budget.
+
+Added regressions for oversized barcode-analysis input, oversized encoded scanner input and in-bounds decoded barcode overlay geometry. Existing rendering regressions cover valid image output. No build or tests were run because .NET 10 is unavailable in this environment.
