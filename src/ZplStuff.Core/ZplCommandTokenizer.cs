@@ -28,10 +28,20 @@ public sealed record ZplTokenization(
 
 public static class ZplCommandTokenizer
 {
+    private const int MaximumSourceCharacters = 1_000_000;
+    private const int MaximumCommands = 50_000;
+
     public static ZplTokenization Tokenize(string? source)
     {
         if (string.IsNullOrEmpty(source))
             return new ZplTokenization([], []);
+        if (source.Length > MaximumSourceCharacters)
+            return new ZplTokenization([], [
+                new ZplDiagnostic(
+                    "ZPL000",
+                    "The ZPL source exceeds the 1 MB character limit.",
+                    0, 1, 1, ZplDiagnosticSeverity.Error)
+            ]);
 
         var commands = new List<ZplCommandToken>();
         var diagnostics = new List<ZplDiagnostic>();
@@ -65,6 +75,18 @@ public static class ZplCommandTokenizer
                 Advance(source[index], ref line, ref column);
                 index++;
                 continue;
+            }
+
+            if (commands.Count == MaximumCommands)
+            {
+                diagnostics.Add(new ZplDiagnostic(
+                    "ZPL007",
+                    "The ZPL source exceeds the 50,000 command limit.",
+                    index,
+                    line,
+                    column,
+                    ZplDiagnosticSeverity.Error));
+                break;
             }
 
             commands.Add(new ZplCommandToken(
