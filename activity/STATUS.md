@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `dbb2569a56d088d7fa67af7777b2b36091d84d3d`
+Latest implementation commit: `8bff10e1b9a4a1bfa4e2975a3339d709850180a6`
 Latest regression-test commit: `ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73`
-Latest roadmap commit: pending barcode hardening documentation commit
-Latest session-log commit: pending barcode hardening documentation commit
+Latest roadmap commit: `85263bc88136ef430a2e52bf9128e958402a456c`
+Latest session-log commit: `0cd8b6d4e08b433e27243aa645d3e41d2862a63e`
 
 ## Active repository
 
@@ -903,3 +903,13 @@ Items 1–14 require careful security design and regression coverage; items 15�
 - Implementation/test commits: dbb2569a56d088d7fa67af7777b2b36091d84d3d, 1f8e8678d798edcef12128ca4708618ac0988177, 8bff10e1b9a4a1bfa4e2975a3339d709850180a6, ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73.
 - .NET SDK remains unavailable (dotnet --info exit 127); restore/build/xUnit remain unexecuted. No pass is claimed.
 - Readback and tree verification remain to be completed before closing this batch.
+
+
+## Final verification — barcode image input validation and memory handling
+
+- Verified committed scanner and tests from main, including canonical Base64 validation, cancellation checkpoints, exact-size decode, zeroization, PNG/JPEG signature validation, codec-format agreement and null decoder-result rejection.
+- Verified regression additions for malformed Base64, unsupported signatures, non-canonical pad bits, JPEG, rotated Code 128 and 203/300/600-DPI Code 128 images.
+- Changed production/test files are 10,997 and 8,916 characters respectively. Recursive tree is complete with 166 entries; no workflows and no src/tests file above 25 KB.
+- Implementation commits: `dbb2569a56d088d7fa67af7777b2b36091d84d3d`, `8bff10e1b9a4a1bfa4e2975a3339d709850180a6`; regression commits: `1f8e8678d798edcef12128ca4708618ac0988177`, `ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73`; docs: `85263bc88136ef430a2e52bf9128e958402a456c`; session log: `0cd8b6d4e08b433e27243aa645d3e41d2862a63e`.
+- `dotnet --info` was attempted and failed with exit 127 (`dotnet: command not found`). Restore, build and xUnit tests remain unexecuted. No passing result is claimed.
+- Keep hosted authentication/authorization, printer-originated fixtures, Windows USB/spooler, cross-platform publish, physical print-quality and quiet-zone verification open. App remains localhost-only.
