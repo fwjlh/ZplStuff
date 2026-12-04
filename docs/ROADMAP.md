@@ -123,6 +123,7 @@
 - [x] Require Unix directory/file mode metadata to agree with the ZIP entry path.
 - [x] Reject DOS directory attributes on entries that are not directory paths.
 - [x] Reject non-empty ZIP entries whose compressed-size metadata is zero.
+- [x] Stream-decompress every XLSX package entry with a fixed 64 KB buffer before workbook parsing; enforce actual per-entry and aggregate expanded-byte limits and reject data that disagrees with declared ZIP lengths.
 
 ## Templates and data
 - [x] `{{Variable}}` substitution with missing/unused diagnostics.
