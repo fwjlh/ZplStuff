@@ -193,7 +193,7 @@ public sealed partial class PrinterService(
                 var read = await stream.ReadAsync(response.AsMemory(length, 1), responseTimeout.Token);
                 if (read == 0)
                     break;
-                if (response[length] == (byte)'\\n')
+                if (response[length] == (byte)'\n')
                 {
                     lineTerminated = true;
                     break;
@@ -205,7 +205,7 @@ public sealed partial class PrinterService(
                 return (null, true, false, false);
             if (!lineTerminated)
                 return (null, false, true, false);
-            if (response.Take(length).Any(value => value != (byte)'\\r' && (value < 0x20 || value > 0x7e)))
+            if (response.Take(length).Any(value => value != (byte)'\r' && (value < 0x20 || value > 0x7e)))
                 return (null, false, false, true);
 
             var value = Encoding.ASCII.GetString(response, 0, length).Trim();
