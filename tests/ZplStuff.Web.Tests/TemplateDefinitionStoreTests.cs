@@ -325,6 +325,72 @@ public sealed class TemplateDefinitionStoreTests
         }
     }
 
+    [Fact]
+    public async Task SaveAsync_RejectsTemplateIdDirectorySymbolicLink()
+    {
+        var directory = CreateTemporaryDirectory();
+        var outside = CreateTemporaryDirectory();
+        try
+        {
+            var id = Guid.NewGuid().ToString("N");
+            Directory.CreateDirectory(Path.Combine(directory, "Templates"));
+            try
+            {
+                Directory.CreateSymbolicLink(Path.Combine(directory, "Templates", id), outside);
+            }
+            catch (Exception exception) when (exception is UnauthorizedAccessException
+                or PlatformNotSupportedException or IOException)
+            {
+                return;
+            }
+
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                new TemplateDefinitionStore(directory).SaveAsync(
+                    CreateRequest(id, "Shipping", "Version one"), CancellationToken.None));
+            Assert.Empty(Directory.EnumerateFileSystemEntries(outside));
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+            if (Directory.Exists(outside))
+                Directory.Delete(outside, true);
+        }
+    }
+
+    [Fact]
+    public async Task GetAsync_RejectsDefinitionFileSymbolicLink()
+    {
+        var directory = CreateTemporaryDirectory();
+        var outside = CreateTemporaryDirectory();
+        try
+        {
+            var id = Guid.NewGuid().ToString("N");
+            Directory.CreateDirectory(Path.Combine(directory, "Templates"));
+            var target = Path.Combine(outside, "definition.json");
+            await File.WriteAllTextAsync(target, "{}");
+            try
+            {
+                File.CreateSymbolicLink(Path.Combine(directory, "Templates", id + ".json"), target);
+            }
+            catch (Exception exception) when (exception is UnauthorizedAccessException
+                or PlatformNotSupportedException or IOException)
+            {
+                return;
+            }
+
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                new TemplateDefinitionStore(directory).GetAsync(id, CancellationToken.None));
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+            if (Directory.Exists(outside))
+                Directory.Delete(outside, true);
+        }
+    }
+
     private static TemplateSaveRequest CreateRequest(string? id, string name, string zpl) =>
         new(id, name, zpl, 4, 6, 203, new Dictionary<string, string?> { ["OrderId"] = "A-100" });
 
