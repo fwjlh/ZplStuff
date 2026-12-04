@@ -81,3 +81,6 @@
 
 
 - Template substitution must account for ZPL's mutable command and control prefixes. Reject active prefix characters in every formatted value at the placeholder's actual position; do not assume `^` and `~` remain active after `^CC`/`^CT`. Reject placeholders that attempt to supply the prefix parameter itself. Keep the printer test-print command denylist as independent defence in depth.
+
+
+- Treat package IDs, resolved versions and package-cache entries from NuGet lock/cache state as untrusted during licence auditing and publish-time notice collection. Validate path segments, reject links/reparse points and fail closed on special filesystem entries; a malicious lock file or package-cache symlink must not redirect file reads into unrelated local data.

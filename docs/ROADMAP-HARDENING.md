@@ -113,3 +113,11 @@
 - [x] Validate the formatted output value after number/date/text formatting, not only the raw input.
 - [x] Preserve existing rejection of the default `^` and `~` introducers.
 - [x] Add regression cases for custom command-prefix injection, custom control-prefix injection, prefix reset compatibility and dynamic prefix-definition rejection.
+
+
+## NuGet licence collection path hardening
+
+- Validate package IDs and normalized versions from lock files before using them as filesystem path segments.
+- Resolve package directories beneath the configured NuGet cache and reject symbolic links or non-directory path components.
+- Refuse symbolic links and special filesystem entries anywhere in package licence traversal so a planted `LICENSE` link cannot copy an unrelated local file into publish output.
+- Keep the same package-cache boundary checks in both Node.js and PowerShell licence auditors.

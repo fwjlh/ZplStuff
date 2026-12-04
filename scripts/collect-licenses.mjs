@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { findRedistributableLicenceFiles, resolveNuGetPackageDirectory } from "./nuget-package-paths.mjs";
 
 const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const projectDirectory = path.join(root, "src", "ZplStuff.Web");
@@ -23,16 +24,6 @@ for (const target of Object.values(lock.dependencies ?? {})) {
   }
 }
 
-function walk(directory) {
-  const matches = [];
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    const full = path.join(directory, entry.name);
-    if (entry.isDirectory()) matches.push(...walk(full));
-    else if (/^(license|notice|copying|copyright|third.party)/i.test(entry.name) || /(^|[\\/])(licenses?|notices?)([\\/]|$)/i.test(full)) matches.push(full);
-  }
-  return matches;
-}
-
 fs.rmSync(outputDirectory, { recursive: true, force: true });
 fs.mkdirSync(outputDirectory, { recursive: true });
 const manifest = [
@@ -45,7 +36,15 @@ const manifest = [
 ];
 
 for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeCompare(b.id))) {
-  const packageDirectory = path.join(packagesRoot, id.toLowerCase(), version);
+  let packageDirectory;
+  let files;
+  try {
+    packageDirectory = resolveNuGetPackageDirectory(packagesRoot, id, version);
+    if (fs.existsSync(packageDirectory)) files = findRedistributableLicenceFiles(packageDirectory);
+  } catch (error) {
+    failures.push(`${id} ${version}: ${error.message}`);
+    continue;
+  }
   if (!fs.existsSync(packageDirectory)) {
     failures.push(`${id} ${version}: missing from NuGet cache.`);
     continue;
@@ -61,7 +60,6 @@ for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeC
   if (id === "SixLabors.ImageSharp" && version === "3.2.1") licence = "Six Labors Split License (Apache-2.0 grant for transitive use)";
   const projectUrl = getTag("projectUrl") || getTag("repositoryUrl");
   const authors = getTag("authors");
-  const files = walk(packageDirectory);
   if (files.length === 0) {
     failures.push(`${id} ${version}: no upstream LICENSE/NOTICE/COPYING file to redistribute.`);
     continue;

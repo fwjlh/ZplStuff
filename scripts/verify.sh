@@ -17,6 +17,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 node "$root/scripts/verify-browser.mjs"
 node "$root/scripts/verify-launchers.mjs"
+node --test "$root/tests/scripts/nuget-package-paths.test.mjs"
 dotnet restore "$root/ZplStuff.sln"
 node "$root/scripts/verify-licenses.mjs" "$root"
 node "$root/scripts/collect-licenses.mjs" "$root"

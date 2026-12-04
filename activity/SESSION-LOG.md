@@ -2013,3 +2013,13 @@
 - Commercial dependency finding: `BinaryKits.Zpl.Viewer` 1.3.1 remains a direct dependency and pulls `SixLabors.ImageSharp` transitively through `BinaryKits.Zpl.Label`. The central 3.2.1 pin and documented transitive licensing exception remain. This does not meet the product objective of removing ImageSharp; replacement of the renderer dependency is still open and must not be claimed complete.
 - Repository verification: main tree has 168 entries, complete/not truncated; no `.github/workflows/` entries; no `src/` or `tests/` file above 25 KB. The GitHub API exposes the committed branch state but not a local working tree, so no claim about local uncommitted changes is made.
 - Next: resolve the renderer/ImageSharp dependency without losing local rendering, then proceed with the complete authentication/authorization design while keeping the app localhost-only. Hardware fixtures, Windows adapters and cross-platform runtime checks remain host/device dependent.
+
+
+## 2026-12-04 — NuGet licence collector path traversal hardening
+
+- Security review found that package IDs and resolved versions from `packages.lock.json` were joined directly into NuGet cache and publish-output paths. The recursive licence collector also followed a symbolic link named `LICENSE` when copying notice files. A crafted lock file or planted package-cache link could therefore redirect local reads into unrelated files and copy their contents into publish output.
+- Added strict NuGet package ID and normalized-version validation, path containment checks, real-directory checks for cache path components, and refusal of symlink/special-file entries during recursive licence traversal.
+- Applied the same package path/reparse-point checks to the Node.js and PowerShell licence auditors. Added six Node built-in regression tests for valid paths, malicious package IDs, malformed versions, cache symlinks, licence-file symlinks and regular nested licence files. Wired the tests into both repository verification scripts.
+- Node.js 22.16.0 regression execution: 6 tests passed, 0 failed. .NET verification remains unavailable because the .NET 10 SDK is not installed; no C# build or xUnit result is claimed.
+- Changed files: `scripts/nuget-package-paths.mjs`, `scripts/collect-licenses.mjs`, `scripts/verify-licenses.mjs`, `scripts/verify-licenses.ps1`, `scripts/verify.ps1`, `scripts/verify.sh`, `tests/scripts/nuget-package-paths.test.mjs`, `docs/SECURITY.md`, `docs/ROADMAP-HARDENING.md`, `activity/DECISIONS.md`, `activity/SESSION-LOG.md`, `activity/STATUS.md`.
+- Status: implemented and Node-regression-tested; committed readback and integration checks pending.

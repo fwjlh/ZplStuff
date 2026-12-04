@@ -1009,3 +1009,36 @@ The physical printer and platform items cannot be counted complete without their
 - Printer-originated fixtures and physical print quality require actual printers; USB/spooler work requires a Windows host and devices. These are blocked and do not count as completed items.
 - The GitHub API exposes committed branch state only; it cannot establish the state of a separate local working tree. No local working-tree-clean claim is made.
 - No GitHub Actions/workflows were introduced. The application remains localhost-only.
+
+
+## Latest production security hardening — NuGet licence collector path traversal (2026-12-04)
+
+- Completed one production build/publish security item: lock-file package IDs and versions are now validated before becoming filesystem path segments; package paths are constrained to the NuGet cache and checked for symlinks/reparse points; recursive notice collection rejects linked and special entries instead of copying their targets.
+- The same path checks now protect both Node.js and PowerShell licence auditors. Six Node built-in regression tests cover valid package paths, traversal/invalid IDs, malformed versions, cache symlinks, linked LICENSE files and regular nested notices. Verification scripts execute this regression suite.
+- Node.js 22.16.0: 6/6 regression tests passed. .NET SDK remains absent; C# restore/build/xUnit remain unexecuted. No .NET test pass is claimed.
+- Implementation/test commit and documentation/activity commit are recorded in the latest session log. This does not resolve the outstanding ImageSharp renderer dependency or clear commercial release.
+
+## Next 20 highest-priority unfinished items
+
+1. Obtain a .NET 10 SDK and run restore/build/xUnit; resolve actual compile/test failures and coverage gaps.
+2. Replace BinaryKits.Zpl.Viewer and its ImageSharp transitive dependency with a commercially suitable local renderer.
+3. Preserve current ZPL command coverage and unsupported-command diagnostics in the replacement renderer.
+4. Preserve text shaping/font output and establish redistribution rights for every bundled font.
+5. Preserve barcode output and compare local render/proof-read at 203, 300 and 600 DPI.
+6. Preserve bounded binary/compressed `^GF` graphics and add malformed-payload regressions.
+7. Add golden-image renderer tests for commands, rotations, scaling and image formats.
+8. Restore and commit lock files after the renderer dependency migration.
+9. Re-audit transitive package licences, advisories and actual Windows/Linux/macOS publish contents.
+10. Define fail-closed local/remote hosting modes with localhost-only as the default.
+11. Require an operator-supplied password hash and vetted password verification before remote mode starts.
+12. Add credential-body-only login/logout and short-lived secure authentication cookies.
+13. Enforce fallback authorization and consistent API 401/403 responses on every sensitive endpoint.
+14. Add cookie-authenticated CSRF protection and bounded login throttling/lockout.
+15. Require explicit non-wildcard allowed hosts and HTTPS before remote mode starts.
+16. Define user/role boundaries and per-user persisted-data isolation before multi-user hosting.
+17. Add authoritative Asian Zebra character maps with provenance-backed fixtures.
+18. Capture real printer-originated command/font/graphic fixtures with model, firmware, DPI and capture provenance.
+19. Implement Windows USB discovery and spooler submit/status/cancel adapters, verified on actual hardware.
+20. Validate Windows/Linux/macOS publish output, renderer smoke tests, physical print quality and barcode quiet zones.
+
+Hardware, target-host and physical-print work must remain blocked until the corresponding devices/hosts are available. The app remains localhost-only; commercial release remains blocked.

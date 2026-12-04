@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveNuGetPackageDirectory } from "./nuget-package-paths.mjs";
 
 const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const packagesRoot = process.env.NUGET_PACKAGES ?? path.join(os.homedir(), ".nuget", "packages");
@@ -41,7 +42,13 @@ for (const lockFile of lockFiles) {
 }
 
 for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeCompare(b.id))) {
-  const packageDirectory = path.join(packagesRoot, id.toLowerCase(), version);
+  let packageDirectory;
+  try {
+    packageDirectory = resolveNuGetPackageDirectory(packagesRoot, id, version);
+  } catch (error) {
+    failures.push(`${id} ${version}: ${error.message}`);
+    continue;
+  }
   if (!fs.existsSync(packageDirectory)) {
     failures.push(`${id} ${version}: missing from NuGet cache; restore again.`);
     continue;

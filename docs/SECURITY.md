@@ -66,3 +66,8 @@ The application validates its listener configuration before building the web hos
 ## Template substitution and custom ZPL prefixes
 
 Template values are untrusted, including database and workbook results. The renderer rejects the active ZPL command and control prefix characters at each placeholder location, not only the default `^` and `~` characters. It follows `^CC` and `^CT` changes in source order, honours later prefix resets, and rejects placeholders used to define the prefix itself. This prevents a value from injecting an early field terminator followed by printer-control commands when a template changes the prefix. The test-print command denylist remains a separate defence; it does not replace safe template substitution.
+
+
+## Build-time dependency metadata is untrusted
+
+NuGet lock-file package IDs and resolved versions are treated as untrusted path input by the licence audit and publish-time notice collector. The scripts validate package ID/version syntax, keep resolved package paths inside the configured cache, reject reparse points/symbolic links in package path components, and refuse linked or special entries during licence-file traversal. This prevents crafted lock metadata or a planted package-cache link from redirecting licence collection to unrelated local files. A failed check blocks licence collection and publish rather than following the link.
