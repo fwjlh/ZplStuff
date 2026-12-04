@@ -261,3 +261,23 @@ test("licence directory matching is scoped to the package, not its parent direct
 
     assert.deepEqual(findRedistributableLicenceFiles(packageDirectory), [licenceFile]);
 });
+
+test("package cache ancestors are checked for symbolic links", t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-nuget-ancestor-link-"));
+    const realParent = path.join(root, "real-parent");
+    const linkedParent = path.join(root, "linked-parent");
+    fs.mkdirSync(realParent);
+    try {
+        fs.symlinkSync(realParent, linkedParent, "dir");
+    } catch (error) {
+        if (["EPERM", "EACCES", "ENOTSUP"].includes(error.code)) {
+            t.skip("The current host does not permit creating directory symlinks.");
+            return;
+        }
+        throw error;
+    }
+    assert.throws(
+        () => resolveNuGetPackageDirectory(path.join(linkedParent, "packages"), "Safe.Package", "1.2.3"),
+        /real directories/
+    );
+});

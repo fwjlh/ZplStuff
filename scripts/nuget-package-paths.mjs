@@ -105,16 +105,25 @@ export function findRedistributableLicenceFiles(packageDirectory) {
 }
 
 function assertExistingDirectoriesAreNotLinks(directories) {
+    const checkedDirectories = new Set();
     for (const directory of directories) {
-        let metadata;
-        try {
-            metadata = fs.lstatSync(directory);
-        } catch (error) {
-            if (error.code === "ENOENT") return;
-            throw error;
-        }
-        if (metadata.isSymbolicLink() || !metadata.isDirectory()) {
-            throw new Error("NuGet package cache paths must be real directories, not links or special files.");
+        const resolvedDirectory = path.resolve(directory);
+        const root = path.parse(resolvedDirectory).root;
+        let currentDirectory = root;
+        for (const segment of resolvedDirectory.slice(root.length).split(path.sep).filter(Boolean)) {
+            currentDirectory = path.join(currentDirectory, segment);
+            if (checkedDirectories.has(currentDirectory)) continue;
+            let metadata;
+            try {
+                metadata = fs.lstatSync(currentDirectory);
+            } catch (error) {
+                if (error.code === "ENOENT") break;
+                throw error;
+            }
+            if (metadata.isSymbolicLink() || !metadata.isDirectory()) {
+                throw new Error("NuGet package cache paths must be real directories, not links or special files.");
+            }
+            checkedDirectories.add(currentDirectory);
         }
     }
 }
