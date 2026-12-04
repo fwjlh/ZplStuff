@@ -1666,3 +1666,9 @@
 - Source size: `LabelaryVerifier.cs` 11,128 characters; new test file 6,749 characters; `Program.cs` 1,837 characters. All remain below the preferred 20 KB source threshold and 25 KB hard limit.
 - Attempted `dotnet --info` using the execution shell; result was `dotnet: command not found`, exit 127. Restore, build and xUnit tests could not run; no pass is claimed.
 - Next: refresh status pointers, read back every changed file from `main`, verify file sizes and ensure no workflows were added. Preserve the six external release gates: .NET 10 full verification; genuine printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/authorization/HTTPS; and cross-platform published-output validation. Application remains localhost-only.
+
+
+- Final readback completed from `main`: `LabelaryVerifier.cs`, `Program.cs`, `LabelaryPngOrderingTests.cs`, `SECURITY.md`, `ROADMAP.md`, `DECISIONS.md`, `SESSION-LOG.md` and `STATUS.md` were fetched after commits. All 18 source/test/docs/status assertions passed.
+- Readback sizes: Labelary verifier 11,128 characters; Program 1,837; new PNG ordering test file 6,749; security documentation 7,270; roadmap 18,227; decisions 6,665. Changed source/test files remain below 25 KB and the source files remain below 20 KB.
+- Recursive tree: 138 tracked files and zero `.github/workflows/` entries. Current main before this verification note: `5e871738902cbb97465eeafd0c07a74631730d6c`.
+- .NET environment was checked directly with `dotnet --info`; shell returned exit 127 (`dotnet: command not found`). No restore, build or xUnit tests were run. This is recorded as blocked, not passed.
