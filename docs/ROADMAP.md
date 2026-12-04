@@ -61,6 +61,18 @@
 - [x] Password-encrypted local database profile storage and lock/unlock.
 - [ ] Authentication and authorization before network-hosted use.
 
+## Browser and response security
+- [x] Enforce a same-origin Content Security Policy with scripts/connections restricted to self, objects disabled, and base/form/frame boundaries constrained.
+- [x] Disable MIME sniffing and deny framing with both X-Content-Type-Options and X-Frame-Options.
+- [x] Apply a no-referrer policy to prevent leaking local workspace URLs.
+- [x] Restrict browser camera, microphone, geolocation, payment and USB capabilities.
+- [x] Isolate browsing contexts with same-origin opener and resource policies.
+- [x] Disable legacy cross-domain policy files.
+- [x] Emit HSTS only for HTTPS requests, without changing local HTTP launch behaviour.
+- [x] Mark API responses no-store to prevent sensitive query, profile and label data being cached.
+- [x] Send legacy Pragma no-cache and Expires headers for API compatibility.
+- [x] Keep static asset caching separate from private API response caching.
+
 ## Printing and packaging
 - [x] Saved/configured network printer profiles and explicitly confirmed single-label test print, validated against parsed ZPL commands and structure (including custom command prefixes and command-like field data).
 - [x] Add an explicit, read-only Zebra SGD `device.product_name` probe with bounded response parsing, conservative unsupported/no-response outcomes and UI/API regression coverage.
