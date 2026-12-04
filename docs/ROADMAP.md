@@ -140,6 +140,8 @@
 - [x] Render the first database result in the main label preview before batch generation.
 - [x] XLS and XLSX first-worksheet import.
 - [x] Password-encrypted local database profile storage and lock/unlock.
+- [x] Canonicalize encrypted-vault storage paths and reject symbolic links, dangling links and filesystem reparse points before status, read or atomic write operations.
+- [x] Restrict Unix encrypted-vault directories to owner-only access and encrypted profile/temp files to owner read/write permissions.
 - [ ] Authentication and authorization before network-hosted use.
 
 ## Publish and launcher reliability
@@ -169,6 +171,8 @@
 - [x] Add opt-in read-only Zebra model/firmware/resolution/memory/options discovery and raw system error/warning status query, with bounded responses and conservative unsupported outcomes.
 - [x] Validate persisted and environment-configured printer hosts with one strict DNS/IDN/IP validator, including DNS label and encoded-name bounds.
 - [x] Bound environment-configured printer profiles and parse configured ports as unsigned invariant decimal values.
+- [x] Canonicalize saved-printer-profile storage paths and reject symbolic links, dangling links and filesystem reparse points before reads or atomic writes.
+- [x] Restrict Unix saved-printer-profile directories to owner-only access and profile/temp files to owner read/write permissions.
 - [x] Require complete, bounded LF-terminated ASCII Zebra SGD responses; reject truncated and binary/control-byte responses without inventing identity or status.
 - [ ] USB and Windows spooler adapters, including device discovery, driver/spooler error reporting and cancellation.
 - [x] Cross-platform self-contained publish instructions.
