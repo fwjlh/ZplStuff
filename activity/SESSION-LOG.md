@@ -1352,3 +1352,20 @@
 - Implementation commits: b7d7ed68051ec18a7bb2bba8dc6e54d44df69c2c, aaf670e38b0b57d33660e78d63ea89766a84a047, ba5d29bf128d4aad145af19d2f5d50b57740bfa2, 5810c7fe42568980fde5a03ef3d92a6a0707d891. Static verifier: 528887fd2574caac9d004ac9434c628b94640369. Verification wiring: 4afef727c90adc7649116292d1986c09e734731b, cbbf70c38f06313f8c291cbd930e33f9456f122d. Docs: fbe751af636eef7dc8cf895163fdfb94d2058f8f, 4dd4d7a3a0c8113f1b7665aa89c0bdd477600c94.
 - Test command dotnet --info was attempted and returned bash: dotnet: command not found (exit 127). The Node static verifier, PowerShell syntax and shell scripts were not executed; no pass is claimed.
 - Next six outstanding roadmap items remain: .NET 10 full restore/build/test/coverage; genuine printer-originated fixtures; custom ^CI source/destination mapping; authoritative Asian conversion tables; USB/Windows spooler support; authentication/authorization and HTTPS for hosted use. These are not marked complete. The app remains localhost-only.
+
+## 2026-12-04 — Core parser and batch resource boundaries
+
+- Read the repository working instructions, current status, latest session history and roadmap before selecting the next work.
+- Continued only in fwjlh/ZplStuff on main.
+- Added a 1 MB input ceiling to the public ZPL tokenizer so callers such as source inspection cannot tokenize a request before the renderer's own input validation runs.
+- Added a 50,000-command tokenizer ceiling with a source-positioned ZPL007 error diagnostic.
+- Added direct SQL validator limits independent of the Web service: 100,000 query characters, 20,000 lexical tokens and 256 nested block-comment levels.
+- Changed template variable and substituted-output size accounting to compare against remaining capacity before addition.
+- Changed batch generation to reject zero rows and null row entries, identifying the invalid one-based row.
+- Changed aggregate batch output accounting to use remaining capacity before addition.
+- Added regression coverage for each new parser/batch boundary. Corrected the SQL token-limit fixture so it stays below the separate query-character limit and reaches the token guard.
+- Implementation commits: d0c945d105c1c3dbffc7c149aae60e590f188a67, 2290d9abc9190417c61fd6712d5c093bf5f993ae, d23650217d7f039b5b3d606e8276ba05cd8335ab, c629a6e97d2f39752002a31f3503f8d8f5b64d14, 2850830cb7ba75ead9f5c158900e4c5580b658da.
+- Regression-test commits: d452790b9ab813ca7ee34ac114d664f577d1397e, e48bdba22d3c86c4bba8ee6969df1a1cbc3aca49, b636a543d14d05baa6f05c526217ed26ed36ddba, afb136a03fa122273f7b4d25eb9c3450aa4aeeec.
+- Verification: source/test files were committed to main, but no .NET SDK is installed in this environment. Restore, build and xUnit tests were not run; no test pass is claimed.
+- Next: continue with remaining roadmap work where authoritative source data and available execution hosts permit. Full .NET verification, genuine printer captures, Zebra custom/Asian conversion mappings, USB/spooler support and hosted authentication/HTTPS remain open.
+
