@@ -1338,3 +1338,17 @@
 - Commits: middleware 4e5592d99c3ee27a367e93afd6c6e1c2b4975f79; Program wiring 1066258a5c5866832d4c73b4618e89cc9c4ae281; initial test suite b1983fa078afeeb5ce6334524b68aa0eeb3cee56; test header access correction fbc010083e6fe71cf2d48e9d8a91e22e5a3eae9d; security guide c088e8c76cfbe3b41e95c2d8e01ca314b1bab288; roadmap 2a942e21e4458c417085b5b9680c2725d42961af; status 7bc55a6baa1c86312f9822dd53a87b5229dfcdf8.
 - Test command attempted: dotnet --info. Result: bash: dotnet: command not found (exit 127). No restore, build or xUnit run was possible; tests are not claimed to pass.
 - Next: verify this middleware against the actual browser workflow when the .NET 10 dev environment is available; then address genuine printer fixture provenance, authoritative ^CI mappings, USB/spooler, authentication and cross-platform published output. Security headers do not change the localhost-only/no-auth deployment restriction.
+
+
+## 2026-12-04 — publish and launcher reliability
+
+- Continued with release-tooling improvements after identifying that the next six roadmap gates still require a .NET 10 host, physical printer captures, authoritative Zebra mappings, Windows printer hardware or a deliberate authentication/deployment design.
+- Windows publish now checks the .NET CLI, .NET SDK major version, Node.js (required by the publish-time licence collector) and Web project path before invoking publish.
+- Linux/macOS publish now performs the same prerequisite checks and emits actionable failures rather than relying on MSBuild to fail later.
+- Windows launcher probes port 5080 before starting, refusing to silently attach to an existing local service; its readiness check now requires the ZplStuff application identity and healthy status.
+- Linux/macOS launcher checks curl before starting, refuses a currently responding ZplStuff instance, and validates both application identity and health status before opening a browser.
+- Added scripts/verify-launchers.mjs with 11 static assertions for the new prerequisites, duplicate-instance guards and identity-aware health checks; wired it into both Windows and Unix full verification scripts.
+- Updated docs/DEPLOYMENT.md and docs/ROADMAP.md with the implemented preflight and launcher guarantees.
+- Implementation commits: b7d7ed68051ec18a7bb2bba8dc6e54d44df69c2c, aaf670e38b0b57d33660e78d63ea89766a84a047, ba5d29bf128d4aad145af19d2f5d50b57740bfa2, 5810c7fe42568980fde5a03ef3d92a6a0707d891. Static verifier: 528887fd2574caac9d004ac9434c628b94640369. Verification wiring: 4afef727c90adc7649116292d1986c09e734731b, cbbf70c38f06313f8c291cbd930e33f9456f122d. Docs: fbe751af636eef7dc8cf895163fdfb94d2058f8f, 4dd4d7a3a0c8113f1b7665aa89c0bdd477600c94.
+- Test command dotnet --info was attempted and returned bash: dotnet: command not found (exit 127). The Node static verifier, PowerShell syntax and shell scripts were not executed; no pass is claimed.
+- Next six outstanding roadmap items remain: .NET 10 full restore/build/test/coverage; genuine printer-originated fixtures; custom ^CI source/destination mapping; authoritative Asian conversion tables; USB/Windows spooler support; authentication/authorization and HTTPS for hosted use. These are not marked complete. The app remains localhost-only.
