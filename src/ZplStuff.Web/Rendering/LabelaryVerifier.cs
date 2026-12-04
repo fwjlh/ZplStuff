@@ -131,7 +131,7 @@ public static class LabelaryVerifier
 
             if (isPalette)
             {
-                if (hasPalette || hasImageData || colorType is 0 or 4
+                if (hasPalette || hasTransparency || hasImageData || colorType is 0 or 4
                     || length is < 3 or > 768 || length % 3 != 0)
                     return false;
                 if (colorType == 3 && length / 3 > (1 << bitDepth))
