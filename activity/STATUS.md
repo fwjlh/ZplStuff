@@ -494,3 +494,17 @@ No build or tests were run in this GitHub-only execution environment; no .NET 10
 - Commits: implementation `3f733888cb593437b588842c4ce55782a00bb3c3`; tests `ed95ba9493f4cd9937de7847ecbd9c17af624618`; middleware wiring `ae7a32e3fce1b1b0630941eaa85e24ab082afe83`; namespace fixes `c0b43a932bb40c51367bee8f09fa9f91965a1a4f` and `3ef7a7542fb95d502462ffaeffbf3c48699faaf9`; roadmap `a56b1080275fe4d5c166951e108d90a10bc2a735`.
 - .NET 10 SDK is unavailable in this environment. No restore, build or xUnit test was run; the new integration tests are committed but unexecuted. No test pass is claimed.
 - The six release gates remain open: full .NET 10 verification; genuine printer-originated fixtures; authoritative Asian character mappings; Windows USB/spooler implementation and device validation; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS published-output validation.
+
+
+## 2026-12-04 — Bounded API limiter state and endpoint-specific abuse budgets
+
+- Reviewed the previous per-IP limiter against the hostile-client requirement. A partition keyed directly by arbitrary client IPs allowed an attacker to create unbounded limiter state by rotating source addresses.
+- Replaced raw IP partition keys with a deterministic FNV-1a bucket over normalized address bytes. The limiter now has at most 256 client buckets per operation category, bounding partition cardinality independently of the number of source addresses. IPv4-mapped IPv6 addresses normalize to the same bucket as their IPv4 address; missing remote addresses remain in a conservative shared bucket.
+- Added a dedicated 10/minute budget for printer TCP connection checks and Zebra identify/inspect probes, which otherwise allowed repeated outbound socket work under the ordinary API budget.
+- Added a 5/minute budget for database connection tests to constrain repeated provider/network/credential work.
+- Added a 20/minute budget for printer/database profile mutation endpoints.
+- Added a 30/minute budget for template operations, while preserving the stricter 20/minute category for resource-intensive template preview, batch and database-template routes by evaluating expensive routes first.
+- Added regression coverage for the printer probe, database test, profile mutation and template budgets, bounded bucket range and IPv4-mapped identity normalization. Existing expensive-route and general API tests remain.
+- Implementation commits: `541d954fa0f2e8c79325dbe449bbbaa1dd2ff985`, `3bb0ff2dd9d55ef0edf9accfdd3d1ebf05a95e09`. Test commits: `8c3c319d97946f76561d0db894a1541bdf61a9e8`, `d1d553b7f28bb63b8e770beb51df70e600f86693`, `2b57f8b796f9a2ab8b97d54a9982ab3c031da310`. Roadmap commit: `fa5e063f34a13d91eb19699ece9bc451e5a595d7`.
+- No .NET SDK is installed in this environment; the six added/updated regression cases were not executed. No build or test pass is claimed.
+- Existing release gates remain open: .NET 10 full verification; physical printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/HTTPS; Windows/Linux/macOS published-output validation.
