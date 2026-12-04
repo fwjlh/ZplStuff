@@ -185,7 +185,7 @@ public static class BarcodeProofreader
         var imageBytes = new byte[decodedLength];
         if (!Convert.TryFromBase64String(imageBase64, imageBytes, out var bytesWritten)
             || bytesWritten != decodedLength
-            || !Convert.ToBase64String(imageBytes).Equals(imageBase64, StringComparison.Ordinal))
+            || !HasCanonicalPaddingBits(imageBase64, padding))
         {
             CryptographicOperations.ZeroMemory(imageBytes);
             throw new ArgumentException("The image data is not valid canonical Base64.");
@@ -233,6 +233,28 @@ public static class BarcodeProofreader
 
         return padding;
     }
+
+    private static bool HasCanonicalPaddingBits(string value, int padding)
+    {
+        if (padding == 0)
+            return true;
+        var finalDataCharacter = value[value.Length - padding - 1];
+        var finalDataValue = GetBase64Value(finalDataCharacter);
+        return padding == 1
+            ? (finalDataValue & 0b11) == 0
+            : (finalDataValue & 0b1111) == 0;
+    }
+
+    private static int GetBase64Value(char character) =>
+        character switch
+        {
+            >= 'A' and <= 'Z' => character - 'A',
+            >= 'a' and <= 'z' => character - 'a' + 26,
+            >= '0' and <= '9' => character - '0' + 52,
+            '+' => 62,
+            '/' => 63,
+            _ => -1
+        };
 
     private static BarcodeReader CreateReader()
     {
