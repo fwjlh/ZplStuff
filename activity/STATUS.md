@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `a53383dbe992ba5501092f626f6e6fce65797b18`
-Latest regression-test commit: `5391c0f2ac6cefc086ca896003c19cd2dda29348`
-Latest roadmap commit: `28ffd4671fd3714652f8ff02baa6f0c3498556fa`
-Latest session-log commit: `09ac253748e339fa9ad19f598aea2dc267c1e663`
+Latest implementation commit: `0dd44043e9bb2ab8d231e858000fa0acbdea5cfe`
+Latest regression-test commit: `0dd44043e9bb2ab8d231e858000fa0acbdea5cfe`
+Latest roadmap commit: `b57bba880e5cb563e6d3f1a11a8eccae21c1dab3`
+Latest session-log commit: `b57bba880e5cb563e6d3f1a11a8eccae21c1dab3`
 
 ## Active repository
 
@@ -37,6 +37,27 @@ Latest session-log commit: `09ac253748e339fa9ad19f598aea2dc267c1e663`
 - Decoded findings retain approximate ZXing image-pixel bounds and source image dimensions. The local preview now overlays matched, unexpected and inconclusive decoded locations, scaled to the scanned image and filtered to the selected page in multi-label jobs. Findings without decoder geometry remain visible in the report without invented coordinates.
 
 ## Latest hardening
+
+## Latest hardening — XLSX package entry safety
+
+Ten production checks now run against XLSX ZIP metadata before ExcelDataReader receives the package:
+
+1. Reject empty internal entry names and names longer than 512 characters.
+2. Reject rooted internal paths.
+3. Reject backslash separators.
+4. Reject empty interior path segments.
+5. Reject dot and parent-directory path segments.
+6. Reject colon and control characters in package paths.
+7. Reject duplicate part names using case-insensitive comparison.
+8. Limit each expanded entry to 20 MB, in addition to the 50 MB aggregate expansion limit.
+9. Reject directory entries containing file payload.
+10. Reject Unix symbolic links and unsupported special-file entries.
+
+Ten focused regression cases/theories cover these boundaries, including a compressed entry whose expanded content exceeds the per-entry cap. The ZIP test helper can now add adversarial entries and external attributes.
+
+Implementation and test commit: `0dd44043e9bb2ab8d231e858000fa0acbdea5cfe`. Roadmap and session-log commit: `b57bba880e5cb563e6d3f1a11a8eccae21c1dab3`.
+
+Readback verification: importer 12,159 characters; ZIP test helper 4,647; Excel tests 5,997. All are below 25 KB. Node.js 22.16.0 is available. `dotnet --info` returns exit 127 because the .NET SDK is absent, so restore/build/xUnit tests remain unrun and no pass is claimed.
 
 ## Latest hardening — barcode proof-reading resource and input boundaries
 
