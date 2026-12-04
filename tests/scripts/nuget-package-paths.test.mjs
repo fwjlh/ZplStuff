@@ -401,3 +401,24 @@ test("direct package references are detected when earlier quoted conditions cont
     assert.deepEqual([...result.packageIds], ["sixlabors.imagesharp"]);
     assert.equal(result.hasUnresolvedReferences, false);
 });
+
+test("MSBuild percent-escaped package IDs and expressions are decoded before classification", () => {
+    const encodedPackageId = inspectDirectPackageReferences(
+        '<PackageReference Include="SixLabors%2EImageSharp" />'
+    );
+    assert.deepEqual([...encodedPackageId.packageIds], ["sixlabors.imagesharp"]);
+    assert.equal(encodedPackageId.hasUnresolvedReferences, false);
+
+    for (const include of [
+        "%24%28RendererPackage%29",
+        "%40%28RendererPackages%29",
+        "%25%28RendererPackage.Identity%29",
+        "&#x25;24%28RendererPackage%29"
+    ]) {
+        const result = inspectDirectPackageReferences(
+            '<PackageReference Include="' + include + '" />'
+        );
+        assert.deepEqual([...result.packageIds], [], include);
+        assert.equal(result.hasUnresolvedReferences, true, include);
+    }
+});

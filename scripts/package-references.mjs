@@ -14,8 +14,15 @@ function decodeXmlPackageValue(value) {
         return String.fromCodePoint(codePoint);
     });
 
-    if (/[$@%]\(/.test(decoded) || decoded.includes("\u0000") || /&[^;\s]*;/.test(decoded)) return null;
-    return decoded;
+    if (decoded.includes("\u0000") || /&[^;\s]*;/.test(decoded)) return null;
+    const unescaped = decodeMsBuildEscapes(decoded);
+    if (/[$@%]\(/.test(unescaped)) return null;
+    return unescaped;
+}
+
+function decodeMsBuildEscapes(value) {
+    return value.replace(/%([0-9a-fA-F]{2})/g, (_, hexadecimal) =>
+        String.fromCharCode(Number.parseInt(hexadecimal, 16)));
 }
 
 function isXmlCharacter(codePoint) {
