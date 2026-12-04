@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `f19707abf15bb4f0c7b51d2b7d55f45897ad5871`
+Latest implementation commit: `98e5750c63b3e6d92eae6447b7ea8d0792bcdcdb`
 Latest regression-test commit: `f19707abf15bb4f0c7b51d2b7d55f45897ad5871`
 Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
-Latest session-log commit: `d2399a9090d3fa54871ad8b5869790edfcef0ef5`
+Latest session-log commit: `3186f71eea395bb57e4b9b2c04a33ebf620a7c5a`
 
 ## Active repository
 
@@ -1244,3 +1244,11 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - The shared MSBuild file classifier and auditor integration are covered by regression tests. Commit: `f19707abf15bb4f0c7b51d2b7d55f45897ad5871`.
 - Node.js 22.16.0 focused tests: 3 passed, 0 failed. Auditor integration: 2 imported-props direct-reference cases correctly failed closed against a GPL-3.0-only package licence. Syntax checks passed on the reconstructed helper/auditor harness. Full repository Node suite remains unrun.
 - Session record: `activity/SESSION-LOG.md`, commit `d2399a9090d3fa54871ad8b5869790edfcef0ef5`.
+
+
+## Read-back correction — imported MSBuild file matching
+
+- Corrected the over-escaped extension regex in `scripts/package-references.mjs`; the committed pattern now matches the literal dot before `.csproj`, `.props`, `.targets` and related MSBuild extensions.
+- Correction commit: `98e5750c63b3e6d92eae6447b7ea8d0792bcdcdb`. Re-fetched source confirms exactly one backslash in the regex.
+- Re-ran post-correction focused tests: 3/3 passed; imported-props auditor integration: 2/2 expected rejections passed. Syntax checks passed on the reconstructed helper/auditor harness.
+- Detailed correction record: `activity/SESSION-LOG.md`, commit `3186f71eea395bb57e4b9b2c04a33ebf620a7c5a`.
