@@ -1723,3 +1723,5 @@
 - Updated the security description to explain why image decoding receives a tighter budget and why analysis routes are not treated as ordinary template writes. Existing 256-bucket state bound, IPv4-mapped address normalization, zero-length queues and Retry-After response remain unchanged.
 - Environment checks: `dotnet --info` returned `dotnet: command not found` (exit 127), so restore/build/xUnit tests could not run. Node.js reported `v22.16.0`. A Git clone attempt failed because this execution environment could not resolve `github.com`; GitHub API operations remained available. No test pass is claimed.
 - Readback and tree verification are required after the activity/status updates. No workflows were added. The app remains localhost-only.
+
+- Git tree preservation check caught an activity-log tree construction that omitted the base tree; immediately restored the complete prior tree with a follow-up commit before continuing. No source or documentation paths were lost from the branch tip. Follow-up commit: `4f58e80e6e59f099ad43b0f103ab8577831060f2`.
