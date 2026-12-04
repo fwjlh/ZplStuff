@@ -20,6 +20,7 @@ public sealed class ExcelWorkbookReader
     private const int MaximumPhysicalRows = 5_000;
     private const int MaximumColumns = 100;
     private const int MaximumCellCharacters = 32_000;
+    private const int MaximumHeaderCharacters = 128;
     private const int MaximumResultCharacters = 5_000_000;
 
     public ExcelImportResult Read(Stream workbook, string fileName)
@@ -79,9 +80,14 @@ public sealed class ExcelWorkbookReader
 
     private static IReadOnlyList<string> ReadHeaders(IExcelDataReader reader)
     {
-        var rawHeaders = Enumerable.Range(0, reader.FieldCount)
-            .Select(index => FormatCellValue(reader.GetValue(index))?.Trim())
-            .ToArray();
+        var rawHeaders = new string?[reader.FieldCount];
+        for (var index = 0; index < reader.FieldCount; index++)
+        {
+            var rawHeader = FormatCellValue(reader.GetValue(index));
+            if (rawHeader?.Length > MaximumHeaderCharacters)
+                throw new ArgumentException("Column headers cannot exceed 128 characters.");
+            rawHeaders[index] = rawHeader?.Trim();
+        }
         var lastHeaderIndex = Array.FindLastIndex(rawHeaders, header => !string.IsNullOrWhiteSpace(header));
         if (lastHeaderIndex < 0)
             throw new ArgumentException("The first worksheet must start with a header row.");
@@ -127,9 +133,12 @@ public sealed class ExcelWorkbookReader
             if (value?.Length > MaximumCellCharacters)
                 throw new ArgumentException("A workbook cell exceeds the 32,000 character limit.");
             hasValue |= !string.IsNullOrWhiteSpace(value);
-            resultCharacters += columns[index].Length + (value?.Length ?? 0);
-            if (resultCharacters > MaximumResultCharacters)
+            var remainingCharacters = MaximumResultCharacters - resultCharacters;
+            var valueLength = value?.Length ?? 0;
+            if (columns[index].Length > remainingCharacters
+                || valueLength > remainingCharacters - columns[index].Length)
                 throw new ArgumentException("The imported workbook data exceeds the 5 MB limit.");
+            resultCharacters += columns[index].Length + valueLength;
             row.Add(columns[index], value);
         }
 
@@ -153,7 +162,11 @@ public sealed class ExcelWorkbookReader
         if (value is TimeSpan timeSpan)
             return timeSpan.ToString("c", CultureInfo.InvariantCulture);
         if (value is byte[] bytes)
+        {
+            if (bytes.Length > (MaximumCellCharacters / 4) * 3)
+                throw new ArgumentException("A workbook cell exceeds the 32,000 character limit.");
             return Convert.ToBase64String(bytes);
+        }
         return Convert.ToString(value, CultureInfo.InvariantCulture);
     }
 
