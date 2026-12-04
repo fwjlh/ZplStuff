@@ -373,6 +373,10 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
             StringSplitOptions.RemoveEmptyEntries))
         {
             current = Path.Combine(current, segment);
+            var fileInfo = new FileInfo(current);
+            var directoryInfo = new DirectoryInfo(current);
+            if (fileInfo.LinkTarget is not null || directoryInfo.LinkTarget is not null)
+                throw new InvalidDataException("The encrypted profile store cannot use symbolic links or filesystem reparse points.");
             if (!File.Exists(current) && !Directory.Exists(current))
                 continue;
 
