@@ -38,7 +38,8 @@ public static class ZplTemplateBatchRenderer
                 ?? throw new ArgumentException($"Batch row {index + 1} is null.", nameof(rows));
             var result = ZplTemplateRenderer.Render(template, row);
             var separatorLength = output.Length == 0 ? 0 : Environment.NewLine.Length;
-            if (output.Length + separatorLength + result.Zpl.Length > MaximumOutputCharacters)
+            var remainingCharacters = MaximumOutputCharacters - output.Length - separatorLength;
+            if (result.Zpl.Length > remainingCharacters)
                 throw new ArgumentException("The generated batch exceeds the 5 MB output limit.", nameof(rows));
 
             if (separatorLength > 0)
