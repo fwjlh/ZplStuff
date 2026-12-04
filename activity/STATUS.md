@@ -4,7 +4,7 @@ Updated: 2026-12-04
 
 Latest implementation commit: `3fa2b3e87232ad713903a3fcff228f3f57323c7b`
 Latest regression-test commit: `3fa2b3e87232ad713903a3fcff228f3f57323c7b`
-Latest roadmap commit: `8b813c3b211e5e5cc9b9815a42eead39f01a21f5`
+Latest roadmap commit: `02febb3102d109e52eccf6982d3c4c7c386ebf07`
 Latest session-log commit: `8c03ee9ad8ad9b2f3cea6aa40d572bac56febf42`
 
 ## Active repository
@@ -13,7 +13,7 @@ Latest session-log commit: `8c03ee9ad8ad9b2f3cea6aa40d572bac56febf42`
 - Branch: `main`
 - Keep `fwjlh/DocumentBarcodeScanner` separate. A documentation-only provenance acknowledgement was added there; no scanner application source, dependencies or configuration were changed.
 - Latest implementation work is committed directly to `main`.
-- Latest recursive tree review: 139 tracked files; no GitHub Actions workflows; no source/test file exceeds the 25 KB hard limit. ZplBarcodeExpectationExtractor.cs is about 23.4 KB; its Zebra character tables were split into ZplBarcodeCharacterTables.cs. The cumulative activity log is intentionally larger.
+- Latest recursive tree review: 163 tracked files; no GitHub Actions workflows; no source/test file exceeds the 25 KB hard limit. ZplBarcodeExpectationExtractor.cs is about 23.4 KB; its Zebra character tables were split into ZplBarcodeCharacterTables.cs. The cumulative activity log is intentionally larger.
 
 ## Current feature: label image export and automatic barcode proof-reading
 
@@ -785,3 +785,16 @@ These ten remain open; this batch completed independent local-storage hardening 
 - Implementation/regression commit: 3fa2b3e87232ad713903a3fcff228f3f57323c7b. Roadmap/decision commit: 02febb3102d109e52eccf6982d3c4c7c386ebf07. Session-log commit: 8c03ee9ad8ad9b2f3cea6aa40d572bac56febf42.
 - Build/test attempt: dotnet test ZplStuff.sln --no-restore could not start because dotnet is not installed (exit 127). No test pass is claimed.
 - .NET 10 restore/build/xUnit/coverage/golden-image verification, printer-originated captures, authoritative Asian mappings, Windows USB/spooler, hosted authentication/authorization/HTTPS, cross-platform publishing, commercial dependency/licence review and physical print-quality checks remain open release gates.
+
+
+## Final readback — two 20-safeguard hardening batches
+
+- Re-fetched all changed implementation, helper, regression-test, roadmap, decision, session-log and status files from main after the commits.
+- Verified all 20 persisted-template safeguards and all 20 SQLite/template-diagnostic safeguards are checked in the roadmap.
+- Verified template storage read validation, bounded enumeration, reparse-point checks, persisted-definition validation and safe recursive deletion are present in committed files.
+- Verified SQLite uses provider-supported GetValue materialisation with result-size checks; SQL Server retains bounded GetChars/GetBytes streaming. Verified the template-format diagnostic cap, TPL999 suppression marker and removal of the unbounded valid-match set.
+- Verified regression files contain 12 focused template-storage facts plus 14 invalid persisted-definition cases, the SQLite text/binary integration regression, and the bounded-format diagnostic regression.
+- Recursive tree readback: 163 tracked entries, no .github/workflows paths, no truncated tree, and no src/tests file above 25 KB. Changed source sizes: TemplateDefinitionStore 18,584 characters; TemplateStorageSafety 3,206; DatabaseQueryService 14,428; ZplTemplateValidator 5,110. Changed regression files: 12,743; 18,807; and 4,881 characters.
+- Current main: 5624edac06c3a7fed60043458eed865818962003. Implementation/regression commits: 25dd560bfdf4cb80974643929f7cb51e5104f6f5 and 3fa2b3e87232ad713903a3fcff228f3f57323c7b. Roadmap/decision commits: 8b813c3b211e5e5cc9b9815a42eead39f01a21f5, 3efc28f5b22b0614019bcdb82f7bb6c27b6c8d1d and 02febb3102d109e52eccf6982d3c4c7c386ebf07. Session-log commits: 87d9f569c7c134655c23273d542283bad31db35a and 8c03ee9ad8ad9b2f3cea6aa40d572bac56febf42.
+- Environment verification: dotnet --info and dotnet test ZplStuff.sln --no-restore both could not start (exit 127, dotnet not found). Restore, build and xUnit execution were not performed; no passing test claim. Node.js 22.16.0 and Git 2.47.3 are present; no Node verifier was run in this batch.
+- No workflows were added. The external release gates remain open.
