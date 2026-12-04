@@ -12,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 12_000_000);
 builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 12_000_000);
 builder.Services.AddHttpClient("Labelary", client => client.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddZplStuffRateLimiting();
 
 var dataDirectory = builder.Configuration["ZplStuff:DataDirectory"]
     ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data");
@@ -25,6 +26,7 @@ builder.Services.AddSingleton<PrinterService>();
 var app = builder.Build();
 app.UseMiddleware<ZplStuff.Web.Security.ResponseSecurityHeadersMiddleware>();
 app.UseMiddleware<ZplStuff.Web.Security.LoopbackOnlyMiddleware>();
+app.UseRateLimiter();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
