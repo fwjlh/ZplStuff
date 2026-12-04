@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `579c67c53b2e1748aa09d90bea3d586a08777179`
-Latest regression-test commit: `cdca48569f36b85a5fc5e0ca830e333991991d67`
+Latest implementation commit: `f19707abf15bb4f0c7b51d2b7d55f45897ad5871`
+Latest regression-test commit: `f19707abf15bb4f0c7b51d2b7d55f45897ad5871`
 Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
-Latest session-log commit: `9564a2704992b929eb77c8f8e1a701db3a5cb634`
+Latest session-log commit: `d2399a9090d3fa54871ad8b5869790edfcef0ef5`
 
 ## Active repository
 
@@ -1236,3 +1236,11 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - .NET 10 restore/build/xUnit/coverage and PowerShell verification remain unexecuted because the SDK/shell are unavailable. No local Git checkout is present, so local working-tree status cannot be established.
 - The primary ImageSharp-free renderer migration, hosted authentication/authorization/HTTPS, authoritative printer fixtures, USB/spooler support and cross-platform publish/device validation remain outstanding. Application remains localhost-only.
 - Detailed audit and patch-correction record: `activity/SESSION-LOG.md`, commit `9564a2704992b929eb77c8f8e1a701db3a5cb634`.
+
+
+## Follow-on production hardening — imported MSBuild dependency declarations
+
+- **Completed qualifying production item 2:** extended the NuGet direct-reference scan beyond `.csproj` files to imported `.props` and `.targets`, plus `.fsproj`, `.vbproj` and `.proj` files. This prevents direct package declarations in common MSBuild import files from being missed before the ImageSharp transitive-only exception is considered.
+- The shared MSBuild file classifier and auditor integration are covered by regression tests. Commit: `f19707abf15bb4f0c7b51d2b7d55f45897ad5871`.
+- Node.js 22.16.0 focused tests: 3 passed, 0 failed. Auditor integration: 2 imported-props direct-reference cases correctly failed closed against a GPL-3.0-only package licence. Syntax checks passed on the reconstructed helper/auditor harness. Full repository Node suite remains unrun.
+- Session record: `activity/SESSION-LOG.md`, commit `d2399a9090d3fa54871ad8b5869790edfcef0ef5`.
