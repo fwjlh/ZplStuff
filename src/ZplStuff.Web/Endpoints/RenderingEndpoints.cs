@@ -15,7 +15,7 @@ public static class RenderingEndpoints
             if (request is null)
                 return Results.BadRequest(new { error = "A request body is required." });
             cancellationToken.ThrowIfCancellationRequested();
-            var inspection = ZplInspector.Inspect(request.Zpl ?? string.Empty);
+            var inspection = ZplInspector.Inspect(request.Zpl ?? string.Empty, cancellationToken);
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -46,13 +46,14 @@ public static class RenderingEndpoints
             }
         });
 
-        app.MapPost("/api/templates/variables", (TemplateVariableInspectionRequest request) =>
+        app.MapPost("/api/templates/variables", (TemplateVariableInspectionRequest request, CancellationToken cancellationToken) =>
         {
             if (request is null)
                 return Results.BadRequest(new { error = "A request body is required." });
             try
             {
-                return Results.Ok(ZplTemplateVariableInspector.Inspect(request.Zpl));
+                cancellationToken.ThrowIfCancellationRequested();
+                return Results.Ok(ZplTemplateVariableInspector.Inspect(request.Zpl, cancellationToken));
             }
             catch (ArgumentException exception)
             {
@@ -60,13 +61,14 @@ public static class RenderingEndpoints
             }
         });
 
-        app.MapPost("/api/templates/validate", (TemplateValidationRequest request) =>
+        app.MapPost("/api/templates/validate", (TemplateValidationRequest request, CancellationToken cancellationToken) =>
         {
             if (request is null)
                 return Results.BadRequest(new { error = "A request body is required." });
             try
             {
-                return Results.Ok(ZplTemplateValidator.Validate(request.Template, request.Values));
+                cancellationToken.ThrowIfCancellationRequested();
+                return Results.Ok(ZplTemplateValidator.Validate(request.Template, request.Values, cancellationToken));
             }
             catch (ArgumentException exception)
             {

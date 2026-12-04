@@ -24,13 +24,15 @@ public static class BarcodeProofreadComparator
 
     public static BarcodeProofreadReport Compare(
         IReadOnlyList<ZplBarcodeExpectation> expected,
-        IReadOnlyList<DetectedBarcode> detected)
+        IReadOnlyList<DetectedBarcode> detected,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(expected);
         ArgumentNullException.ThrowIfNull(detected);
         ValidateInput(expected, detected);
 
-        var detectionsByValue = IndexDetections(detected);
+        var detectionsByValue = IndexDetections(detected, cancellationToken);
         var matchedDetections = new bool[detected.Count];
         var findings = new List<BarcodeProofreadFinding>(expected.Count + detected.Count);
         var matchedCount = 0;
@@ -39,6 +41,7 @@ public static class BarcodeProofreadComparator
 
         for (var index = 0; index < expected.Count; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var item = expected[index];
             var fieldNumber = index + 1;
             if (item.Limitation is not null || string.IsNullOrEmpty(item.Value)
@@ -74,10 +77,11 @@ public static class BarcodeProofreadComparator
 
         var hasUnresolvedExpectations = inconclusiveCount > 0;
         var unexpectedCount = AddUnmatchedFindings(
-            detected, matchedDetections, findings, hasUnresolvedExpectations);
+            detected, matchedDetections, findings, hasUnresolvedExpectations, cancellationToken);
         if (hasUnresolvedExpectations)
             inconclusiveCount += unexpectedCount;
 
+        cancellationToken.ThrowIfCancellationRequested();
         var finalUnexpectedCount = hasUnresolvedExpectations ? 0 : unexpectedCount;
         var verdict = GetVerdict(expected.Count, matchedCount, missingCount, finalUnexpectedCount, inconclusiveCount);
         return new BarcodeProofreadReport(
@@ -100,11 +104,13 @@ public static class BarcodeProofreadComparator
     }
 
     private static Dictionary<BarcodeKey, Queue<int>> IndexDetections(
-        IReadOnlyList<DetectedBarcode> detected)
+        IReadOnlyList<DetectedBarcode> detected,
+        CancellationToken cancellationToken)
     {
         var index = new Dictionary<BarcodeKey, Queue<int>>();
         for (var itemIndex = 0; itemIndex < detected.Count; itemIndex++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var item = detected[itemIndex];
             if (string.IsNullOrWhiteSpace(item.Format) || string.IsNullOrEmpty(item.Value))
                 continue;
@@ -126,11 +132,13 @@ public static class BarcodeProofreadComparator
         IReadOnlyList<DetectedBarcode> detected,
         IReadOnlyList<bool> matched,
         ICollection<BarcodeProofreadFinding> findings,
-        bool hasUnresolvedExpectations)
+        bool hasUnresolvedExpectations,
+        CancellationToken cancellationToken)
     {
         var unmatchedCount = 0;
         for (var index = 0; index < detected.Count; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (matched[index])
                 continue;
 

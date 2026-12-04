@@ -39,8 +39,9 @@ public static class BarcodeProofreader
         BarcodeFormat.AZTEC
     ];
 
-    public static BarcodeProofreadResponse Scan(string imageBase64)
+    public static BarcodeProofreadResponse Scan(string imageBase64, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentException.ThrowIfNullOrWhiteSpace(imageBase64);
         if (imageBase64.Length > MaximumEncodedLength)
             throw new ArgumentException("The image exceeds the proof-read size limit.");
@@ -48,6 +49,7 @@ public static class BarcodeProofreader
             throw new ArgumentException("The image Base64 must not contain whitespace.");
 
         var imageBytes = DecodeImageBytes(imageBase64);
+        cancellationToken.ThrowIfCancellationRequested();
         using var stream = new MemoryStream(imageBytes, writable: false);
         using var codec = SKCodec.Create(stream);
         if (codec is null)
@@ -65,27 +67,38 @@ public static class BarcodeProofreader
         if ((long)imageInfo.Width * imageInfo.Height > MaximumPixelCount)
             throw new ArgumentException("The image dimensions exceed the proof-read limit.");
 
+        cancellationToken.ThrowIfCancellationRequested();
         using var bitmap = SKBitmap.Decode(codec);
         if (bitmap is null)
             throw new ArgumentException("The supplied image could not be decoded.");
         if (bitmap.Width != imageInfo.Width || bitmap.Height != imageInfo.Height)
             throw new ArgumentException("The decoded image dimensions do not match its image header.");
 
+        cancellationToken.ThrowIfCancellationRequested();
         var reader = CreateReader();
         var results = reader.DecodeMultiple(bitmap) ?? [];
+        cancellationToken.ThrowIfCancellationRequested();
         if (results.Length > MaximumDetectedBarcodes)
             throw new ArgumentException("The image contains more than 2,000 detected barcodes.");
 
-        var barcodes = results
-            .Where(result => !string.IsNullOrEmpty(result.Text))
-            .Select(result => CreateDetectedBarcode(result, bitmap.Width, bitmap.Height))
+        var barcodes = new List<DetectedBarcode>(results.Length);
+        foreach (var result in results)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!string.IsNullOrEmpty(result.Text))
+                barcodes.Add(CreateDetectedBarcode(result, bitmap.Width, bitmap.Height));
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        var orderedBarcodes = barcodes
             .OrderBy(result => result.Location?.Y ?? double.MaxValue)
             .ThenBy(result => result.Location?.X ?? double.MaxValue)
             .ThenBy(result => result.Format, StringComparer.Ordinal)
             .ThenBy(result => result.Value, StringComparer.Ordinal)
             .ToArray();
 
-        return new BarcodeProofreadResponse(barcodes.Length > 0, barcodes);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new BarcodeProofreadResponse(orderedBarcodes.Length > 0, orderedBarcodes);
     }
 
     private static DetectedBarcode CreateDetectedBarcode(Result result, int imageWidth, int imageHeight)
