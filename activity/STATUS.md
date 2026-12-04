@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `6728bc890c9bdb4b9dbbade0c3173d352bdfc653`
-Latest regression-test commit: `6728bc890c9bdb4b9dbbade0c3173d352bdfc653`
-Latest roadmap commit: `804127393db34d5439583efb2832886a5b3f52a0`
-Latest session-log commit: `d957ff4d931a75a50e04a03eaf31f780d5d4364c`
+Latest implementation commit: `2434dbccb49aa83f3ca9d651ec9cee6837272a3c`
+Latest regression-test commit: `2434dbccb49aa83f3ca9d651ec9cee6837272a3c`
+Latest roadmap commit: `0fc0bfa84eee2c180eb3f596ea53435d4b22f0af`
+Latest session-log commit: `0fc0bfa84eee2c180eb3f596ea53435d4b22f0af`
 
 ## Active repository
 
@@ -1195,3 +1195,12 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Node.js 22.16.0 syntax check and isolated execution of the exact updated path-component validation logic passed. The complete repository Node test suite, .NET build/xUnit and PowerShell verification remain unexecuted because there is no local checkout, .NET SDK or PowerShell host; GitHub DNS resolution fails from the execution container.
 - Activity log commit: `d957ff4d931a75a50e04a03eaf31f780d5d4364c`.
 - Commercial-release blocker remains: BinaryKits.Zpl.Viewer still pulls ImageSharp transitively. Other release gates include full .NET verification, hosted authentication/authorization/HTTPS, authoritative printer/code-page fixtures, Windows USB/spooler support and cross-platform publish/device validation.
+
+
+## Latest hardening — NuGet package-version path-segment bound (2026-12-04)
+
+- Package versions from lock-file metadata are now limited to 240 characters before regex validation and filesystem path construction, preventing oversized single-segment input from consuming unnecessary validation/path-processing resources.
+- Added a regression test for a 241-character version. Production/test commit: `2434dbccb49aa83f3ca9d651ec9cee6837272a3c`.
+- Isolated Node.js 22.16.0 harness passed for ordinary and prerelease/build versions, oversized versions and non-string input. The committed source/test files were read back. The full repository Node suite, .NET 10 restore/build/xUnit/coverage and PowerShell verification remain unexecuted in this host; no pass is claimed for those checks.
+- Activity/roadmap commit: `0fc0bfa84eee2c180eb3f596ea53435d4b22f0af`.
+- Primary release blocker remains the BinaryKits.Zpl.Viewer to SixLabors.ImageSharp dependency chain; renderer migration requires a separate architecture and compatibility implementation.
