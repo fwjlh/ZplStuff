@@ -1311,3 +1311,16 @@
 - Regression-test commits: `f10d5f1ca2c7a7f98d5777b33b593a7936cf5704`, `e22b7f1dc3201b7574b909302f0a9624351d1c2e`, `9b56053c1a0541730f36fc845e0d7a3b66497aaf`, `255b1caa2f077538a572103bed8fec3106ffd7cf`, `c789a76592c801b4e878adc59d2a35218c263133`, `4972df77e4d95cc751b953125f49c0c543b7f730`, `bc7d9a483b71a88171493ac4f6d04591c5ddad00`.
 - No .NET 10 SDK is available here. Restore, build and xUnit tests were not run; no pass is claimed.
 - Next: complete remaining protocol hardening for Zebra inspection response framing, then tackle source-backed ZPL compatibility and printer fixture work. Real printer captures and physical print validation still require hardware; hosted use still requires authentication/authorization, HTTPS and deployment hardening.
+
+
+## 2026-12-04 — Zebra inspection response framing
+
+- Continued directly into the next printer-protocol hardening batch after recording the printer-profile changes.
+- Extended the bounded SGD line reader used by Zebra inspection to require an LF terminator, distinguish incomplete responses from timeouts/no-response, and reject non-ASCII control or binary bytes.
+- Kept model identification separate from the optional system-status query: a malformed status response is reported in the detail without incorrectly erasing a valid model identity; malformed identity data remains inconclusive.
+- Added regression cases for unterminated model identity, unterminated system status and binary system-status bytes. Existing oversized-response and timeout recovery tests remain applicable.
+- Implementation commit: `1613bba7bf5c59ab9f0ecdb99a258aa99109e1b7`; regression commits: `9e7fe5d1f59b0bac505c63e78e81f31b2d30fc6e`, `93c210ed9bc1e5bd61bf859e7962afdf06c85bfa`.
+- Updated `docs/ROADMAP.md` to mark the three now-implemented printer profile/protocol safeguards complete (commit `99c2d2289c2efccff555298afbc162d2599135f1`).
+- Updated `activity/STATUS.md` with the next six outstanding roadmap priorities (commit `c5242d1fc1ec3dd6b9282f8cb46b58ebd20bce88`).
+- Verification remains source-read only: `dotnet --info` returned `dotnet: command not found`; no restore, build, xUnit tests, browser verifier or coverage run was possible. No test pass is claimed.
+- Next six: full .NET 10 verification on the dev machine; genuine printer captures; authoritative custom `^CI` remapping; authoritative Asian conversion mappings; USB/Windows spooler; authentication/authorization plus HTTPS for hosted use. Cross-platform publish and physical print validation remain subsequent gates.
