@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `98e5750c63b3e6d92eae6447b7ea8d0792bcdcdb`
-Latest regression-test commit: `f19707abf15bb4f0c7b51d2b7d55f45897ad5871`
+Latest implementation commit: `86eed0362962dc08caec539eb345b9f3ded0218d`
+Latest regression-test commit: `181c486b3b80df998fbe4484a7831f9f66337d74`
 Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
-Latest session-log commit: `3186f71eea395bb57e4b9b2c04a33ebf620a7c5a`
+Latest session-log commit: `c991db66e97b70e2fb98e14563b25be6aabded3c`
 
 ## Active repository
 
@@ -1252,3 +1252,14 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Correction commit: `98e5750c63b3e6d92eae6447b7ea8d0792bcdcdb`. Re-fetched source confirms exactly one backslash in the regex.
 - Re-ran post-correction focused tests: 3/3 passed; imported-props auditor integration: 2/2 expected rejections passed. Syntax checks passed on the reconstructed helper/auditor harness.
 - Detailed correction record: `activity/SESSION-LOG.md`, commit `3186f71eea395bb57e4b9b2c04a33ebf620a7c5a`.
+
+
+## Latest licence-audit hardening — unresolved and XML-encoded package references
+
+- One qualifying production item completed: direct PackageReference IDs are now XML-entity-decoded before normalization, so an encoded ImageSharp ID cannot evade direct-reference detection. Invalid/unknown XML entities and unevaluated MSBuild property, item or metadata expressions are marked unresolved.
+- The ImageSharp transitive-only exception is disabled whenever unresolved direct package references exist anywhere in the scanned MSBuild files. This deliberately fails closed rather than assuming the unresolved expression cannot resolve to ImageSharp.
+- Regression tests cover hexadecimal XML entity decoding, unresolved property expressions, unknown entities and out-of-range XML code points. Existing attribute-order, case-normalization, semicolon-list and imported-file tests remain in place.
+- Production commits: 099988bcf6b8ce7f48f76ddfbe14560bdbb21336, 983f9d13a884bb4f04d51c51a02672d807948e9a, 7afcbaa5417abb7313d68ed6fe63a070c0070ddb, 86eed0362962dc08caec539eb345b9f3ded0218d. Regression commit: 181c486b3b80df998fbe4484a7831f9f66337d74. Session log: c991db66e97b70e2fb98e14563b25be6aabded3c.
+- Verification: reconstructed Node.js 22.16.0 harness passed five focused package-reference assertions; node --check passed for the reconstructed helper. The first harness run caught uppercase hexadecimal handling and the implementation was corrected before final verification. The complete repository Node suite was not run; no .NET or PowerShell tests were run.
+- Read-back: helper, auditor, tests and session log were fetched from main after their commits. Source files remain below 25 KB. No GitHub Actions/workflows were added.
+- Remaining release work is unchanged: provision .NET 10 verification; replace BinaryKits.Zpl.Viewer and remove ImageSharp transitively; add renderer compatibility/golden-image tests; implement and verify authentication/authorization/HTTPS before hosted use; complete authoritative printer/code-page fixtures, Windows USB/spooler and cross-platform/physical-print validation. The application remains localhost-only.
