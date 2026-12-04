@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { isApprovedSpdxExpression } from "../../scripts/spdx-license-expression.mjs";
-import { findDirectPackageReferences, isMSBuildPackageReferenceFile } from "../../scripts/package-references.mjs";
+import { findDirectPackageReferences, inspectDirectPackageReferences, isMSBuildPackageReferenceFile } from "../../scripts/package-references.mjs";
 import { fileURLToPath } from "node:url";
 import {
     findRedistributableLicenceFiles,
@@ -359,4 +359,30 @@ test("licence audit scans imported MSBuild props and targets as well as project 
         assert.equal(isMSBuildPackageReferenceFile(filePath), true, filePath);
     }
     assert.equal(isMSBuildPackageReferenceFile("notes.xml"), false);
+});
+
+
+test("direct package references decode XML numeric entities before licence classification", () => {
+    const result = inspectDirectPackageReferences(
+        '<PackageReference Include="SixLabors&#x2E;ImageSharp" />'
+    );
+    assert.deepEqual([...result.packageIds], ["sixlabors.imagesharp"]);
+    assert.equal(result.hasUnresolvedReferences, false);
+});
+
+test("unresolved MSBuild package properties disable transitive-only licence exceptions", () => {
+    const result = inspectDirectPackageReferences(
+        '<PackageReference Include="$(RendererPackage)" />'
+    );
+    assert.deepEqual([...result.packageIds], []);
+    assert.equal(result.hasUnresolvedReferences, true);
+});
+
+test("unknown or invalid XML entities fail closed during package reference inspection", () => {
+    for (const include of ["SixLabors&custom;ImageSharp", "SixLabors&#x110000;ImageSharp"]) {
+        const result = inspectDirectPackageReferences(
+            '<PackageReference Include="' + include + '" />'
+        );
+        assert.equal(result.hasUnresolvedReferences, true, include);
+    }
 });
