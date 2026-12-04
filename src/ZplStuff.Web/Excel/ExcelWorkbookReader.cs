@@ -219,6 +219,32 @@ public sealed class ExcelWorkbookReader
         }
     }
 
+
+    private static void ValidateActualExpandedBytes(ZipArchive archive)
+    {
+        long totalExpandedBytes = 0;
+        var buffer = new byte[64 * 1024];
+        foreach (var entry in archive.Entries)
+        {
+            long entryExpandedBytes = 0;
+            using var source = entry.Open();
+            int bytesRead;
+            while ((bytesRead = source.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                if (bytesRead > entry.Length - entryExpandedBytes
+                    || bytesRead > MaximumSingleEntryExpandedBytes - entryExpandedBytes
+                    || bytesRead > MaximumExpandedWorkbookBytes - totalExpandedBytes)
+                    throw new ArgumentException("The workbook expands beyond its declared or permitted ZIP entry sizes.");
+
+                entryExpandedBytes += bytesRead;
+                totalExpandedBytes += bytesRead;
+            }
+
+            if (entryExpandedBytes != entry.Length)
+                throw new ArgumentException("A workbook ZIP entry's expanded data does not match its declared size.");
+        }
+    }
+
     private static void ValidateFileSignature(Stream workbook, string extension)
     {
         var signature = new byte[8];
@@ -253,13 +279,7 @@ public sealed class ExcelWorkbookReader
             if (archive.Entries.Count > MaximumZipEntries)
                 throw new ArgumentException("The workbook contains too many internal files.");
             ValidateArchiveEntries(archive);
-            long expandedBytes = 0;
-            foreach (var entry in archive.Entries)
-            {
-                if (entry.Length > MaximumExpandedWorkbookBytes - expandedBytes)
-                    throw new ArgumentException("The expanded workbook exceeds the 50 MB safety limit.");
-                expandedBytes += entry.Length;
-            }
+            ValidateActualExpandedBytes(archive);
         }
         catch (InvalidDataException exception)
         {
