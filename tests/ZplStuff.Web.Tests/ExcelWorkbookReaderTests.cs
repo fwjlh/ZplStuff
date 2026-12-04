@@ -182,4 +182,40 @@ public sealed class ExcelWorkbookReaderTests
             new ExcelWorkbookReader().Read(stream, "unsafe.xlsx"));
     }
 
+
+    [Fact]
+    public void Read_RejectsPathSegmentAboveTwoHundredFiftyFiveCharacters()
+    {
+        AssertRejectedEntry("xl/" + new string('a', 256));
+    }
+
+    [Theory]
+    [InlineData("xl/trailing.")]
+    [InlineData("xl/trailing ")]
+    public void Read_RejectsPathSegmentsEndingWithDotOrSpace(string path)
+    {
+        AssertRejectedEntry(path);
+    }
+
+    [Theory]
+    [InlineData("xl/directory", unchecked((int)0x41ED0000))]
+    [InlineData("xl/file/", unchecked((int)0x81A40000))]
+    [InlineData("xl/dos-directory", 0x10)]
+    public void Read_RejectsPathAndDirectoryMetadataMismatch(string path, int externalAttributes)
+    {
+        AssertRejectedEntry(path, string.Empty, externalAttributes);
+    }
+
+    [Fact]
+    public void Read_RejectsNonEmptyEntryWithZeroCompressedLength()
+    {
+        using var stream = OpenXmlTestWorkbook.CreateWithEntries(
+            new[] { new[] { "Id" } },
+            ("xl/bad.bin", "payload", 0));
+        OpenXmlTestWorkbook.ZeroCompressedLength(stream, "xl/bad.bin");
+
+        Assert.Throws<ArgumentException>(() =>
+            new ExcelWorkbookReader().Read(stream, "bad-compressed-size.xlsx"));
+    }
+
 }

@@ -17,6 +17,7 @@ public sealed class ExcelWorkbookReader
     private const long MaximumExpandedWorkbookBytes = 50_000_000;
     private const long MaximumSingleEntryExpandedBytes = 20_000_000;
     private const int MaximumEntryNameCharacters = 512;
+    private const int MaximumPathSegmentCharacters = 255;
     private const int MaximumZipEntries = 1_000;
     private const int MaximumRows = 500;
     private const int MaximumPhysicalRows = 5_000;
@@ -192,17 +193,29 @@ public sealed class ExcelWorkbookReader
                 throw new ArgumentException("The workbook contains an internal path with an empty segment.");
             if (segments.Any(segment => segment is "." or ".."))
                 throw new ArgumentException("The workbook contains an internal path with a dot or traversal segment.");
+            if (segments.Any(segment => segment.Length > MaximumPathSegmentCharacters))
+                throw new ArgumentException("A workbook path segment exceeds the 255-character limit.");
+            if (segments.Any(segment => segment.EndsWith(".", StringComparison.Ordinal)
+                || segment.EndsWith(" ", StringComparison.Ordinal)))
+                throw new ArgumentException("Workbook path segments cannot end with a dot or space.");
             if (!names.Add(normalizedName))
                 throw new ArgumentException("The workbook contains duplicate internal paths.");
 
             if (entry.Length > MaximumSingleEntryExpandedBytes)
                 throw new ArgumentException("A workbook entry exceeds the 20 MB expanded-size limit.");
+            if (entry.Length > 0 && entry.CompressedLength == 0)
+                throw new ArgumentException("The workbook contains inconsistent compressed-size metadata.");
             if (isDirectory && entry.Length != 0)
                 throw new ArgumentException("The workbook contains a directory entry with file content.");
 
             var unixFileType = (entry.ExternalAttributes >> 16) & 0xF000;
             if (unixFileType != 0 && unixFileType != 0x8000 && unixFileType != 0x4000)
                 throw new ArgumentException("The workbook contains a symbolic link or unsupported special file entry.");
+            var unixDirectory = unixFileType == 0x4000;
+            var unixRegularFile = unixFileType == 0x8000;
+            var dosDirectory = (entry.ExternalAttributes & 0x10) != 0;
+            if ((unixDirectory || dosDirectory) && !isDirectory || unixRegularFile && isDirectory)
+                throw new ArgumentException("The workbook path does not match its directory/file metadata.");
         }
     }
 

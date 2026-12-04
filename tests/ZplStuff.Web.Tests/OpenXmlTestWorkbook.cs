@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
 
@@ -63,6 +64,32 @@ internal static class OpenXmlTestWorkbook
         }
         stream.Position = 0;
         return stream;
+    }
+
+    public static void ZeroCompressedLength(MemoryStream stream, string path)
+    {
+        var bytes = stream.ToArray();
+        for (var offset = 0; offset <= bytes.Length - 46; offset++)
+        {
+            if (BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(offset, 4)) != 0x02014b50)
+                continue;
+            var nameLength = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(offset + 28, 2));
+            var entryNameEnd = offset + 46 + nameLength;
+            if (entryNameEnd > bytes.Length)
+                continue;
+            var entryName = Encoding.UTF8.GetString(bytes, offset + 46, nameLength);
+            if (!entryName.Equals(path, StringComparison.Ordinal))
+                continue;
+
+            bytes.AsSpan(offset + 20, 4).Clear();
+            stream.Position = 0;
+            stream.SetLength(0);
+            stream.Write(bytes);
+            stream.Position = 0;
+            return;
+        }
+
+        throw new InvalidOperationException("The requested ZIP entry was not found in the central directory.");
     }
 
     private static void Add(ZipArchive archive, string path, string content)
