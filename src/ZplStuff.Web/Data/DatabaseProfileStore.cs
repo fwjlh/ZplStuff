@@ -22,13 +22,14 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
     };
     private readonly SemaphoreSlim operationGate = new(1, 1);
     private readonly object stateLock = new();
-    private readonly string filePath = Path.Combine(dataDirectory, "Connections", "profiles.json");
+    private readonly string filePath = Path.GetFullPath(Path.Combine(dataDirectory, "Connections", "profiles.json"));
     private byte[]? masterKey;
     private byte[]? salt;
     private List<DatabaseConnectionProfile>? profiles;
 
     public DatabaseProfileStatus GetStatus()
     {
+        EnsureSafeStoragePath(filePath);
         lock (stateLock)
             return new DatabaseProfileStatus(File.Exists(filePath), profiles is not null, profiles?.Count ?? 0);
     }
@@ -215,6 +216,7 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
 
     private async Task<string> ReadBoundedStoreAsync(CancellationToken cancellationToken)
     {
+        EnsureSafeStoragePath(filePath);
         await using var stream = new FileStream(
             filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 8192,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
@@ -323,11 +325,14 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
     private async Task WriteAtomicallyAsync(string json, CancellationToken cancellationToken)
     {
         var directory = Path.GetDirectoryName(filePath)!;
+        EnsureSafeStoragePath(filePath);
         Directory.CreateDirectory(directory);
         var temporaryPath = filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        EnsureSafeStoragePath(temporaryPath);
         try
         {
             await File.WriteAllTextAsync(temporaryPath, json, cancellationToken);
+            EnsureSafeStoragePath(filePath);
             File.Move(temporaryPath, filePath, true);
         }
         finally
@@ -354,6 +359,26 @@ public sealed class DatabaseProfileStore(string dataDirectory) : IDisposable
         masterKey = null;
         salt = null;
         profiles = null;
+    }
+
+    private static void EnsureSafeStoragePath(string targetPath)
+    {
+        var fullPath = Path.GetFullPath(targetPath);
+        var root = Path.GetPathRoot(fullPath)
+            ?? throw new InvalidDataException("The encrypted profile store path has no filesystem root.");
+        var current = root;
+        var relativePath = Path.GetRelativePath(root, fullPath);
+        foreach (var segment in relativePath.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, segment);
+            if (!File.Exists(current) && !Directory.Exists(current))
+                continue;
+
+            if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("The encrypted profile store cannot use symbolic links or filesystem reparse points.");
+        }
     }
 
     private static byte[] DeriveKey(string password, byte[] currentSalt) =>
