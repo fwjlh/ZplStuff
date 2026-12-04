@@ -2065,3 +2065,11 @@
 - Confirmed limits: 50,000 package entries, 64 directory levels, 5 MB per licence/notice file and 50 MB aggregate. Exact Node suite: 11 passed, 0 failed. Node syntax checks passed for helper, collector, auditor and tests.
 - PowerShell execution, .NET restore/build/xUnit/coverage and cross-platform publish/hardware verification remain unexecuted because `pwsh`, `dotnet`, target OS hosts and printers are unavailable in this environment.
 - Main tree is complete (171 entries), with no workflow paths. No local working-tree state is inferred from GitHub API.
+
+
+## 2026-12-04 — NuGet metadata TOCTOU and notice-bundle integrity
+
+- Security review found that the package cache was checked with `lstat` during traversal but nuspec/notice files were opened later by path. A local concurrent cache mutation could replace a checked regular file with a symlink before it was read/copied. The collector also deleted the previous notice bundle before package validation completed, so a failing package could leave an incomplete output tree. Package-controlled metadata was inserted into Markdown table cells without escaping.
+- Added bounded descriptor-based regular-file reads with path/descriptor identity checks, post-read size/timestamp checks and bounded allocation. Applied 20 MB lock-file and 2 MB nuspec limits, and reused 5 MB notice-file bounds during copying. The Node licence auditor uses the same safe nuspec reader.
+- Licence collection now builds a complete staging bundle, preserving the previous complete bundle on validation/copy failures. Generated Markdown table cells escape package-controlled content; project URLs must be credential-free HTTP(S).
+- Added five regression tests for symlink reads, oversized reads, exact file contents, previous-bundle preservation and Markdown table injection. Regression suite count: 16. Node execution and syntax checks remain pending until the exact updated files are available to the local harness.

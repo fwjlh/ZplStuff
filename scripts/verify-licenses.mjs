@@ -65,7 +65,7 @@ for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeC
     failures.push(`${id} ${version}: expected one nuspec, found ${nuspecs.length}; manual review required.`);
     continue;
   }
-  const nuspec = fs.readFileSync(path.join(packageDirectory, nuspecs[0]), "utf8");
+  const nuspec = readRegularFile(path.join(packageDirectory, nuspecs[0]), 2 * 1024 * 1024, "NuGet package nuspec").toString("utf8");
   if (id === "SixLabors.ImageSharp" && version === "3.2.1" && !direct.has(id)) {
     console.log("PASS SixLabors.ImageSharp 3.2.1 [Split License: Apache-2.0 grant for transitive dependency]");
     continue;

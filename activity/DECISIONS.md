@@ -87,3 +87,6 @@
 
 
 - Bound package-cache licence collection independently of NuGet archive limits: iterative traversal, 50,000 entries, 64 directory levels, 5 MB per licence/notice file and 50 MB aggregate licence/notice bytes. Reject oversized package metadata before copying it into publish output.
+
+
+- Licence audit and publish tooling must not trust package cache path metadata between enumeration and file read. Use bounded descriptor-based reads with identity/snapshot verification. Generate licence notices into a staging directory and replace the published bundle only after every package succeeds, preserving the previous complete bundle on failure. Escape package-controlled values before writing Markdown.

@@ -1083,3 +1083,10 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Exact Node regression suite: 11 passed, 0 failed. `node --check` passed for the helper, collector, auditor and regression suite in the local harness.
 - The PowerShell mirror is read-back verified but not executed (`pwsh` unavailable). .NET restore/build/xUnit and coverage remain unexecuted (`dotnet` unavailable). No Windows/macOS/Linux publish or printer hardware checks were claimed.
 - Latest implementation/test/docs commit: `fee1ebc9882131ceb55940183305cdfee6945802`. Repository tree remains complete at 171 entries with no GitHub Actions workflows.
+
+
+## Latest production hardening — NuGet file reads and publish-bundle integrity (2026-12-04)
+
+- Added bounded regular-file reads with descriptor/path identity checks and post-read metadata verification to prevent package-cache symlink swaps and unbounded lock/nuspec allocation. Lock files are capped at 20 MB, nuspecs at 2 MB, and notice reads retain the 5 MB limit.
+- Licence bundle generation now stages output and preserves the previous complete notice bundle if any package validation or copy fails. Untrusted metadata is escaped in the Markdown manifest; project URLs are limited to credential-free HTTP(S).
+- Five new regression cases extend the Node suite from 11 to 16. Exact execution is pending local harness setup; no pass is claimed yet.

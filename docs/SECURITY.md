@@ -76,3 +76,10 @@ NuGet lock-file package IDs and resolved versions are treated as untrusted path 
 ## Bounded NuGet licence traversal
 
 The publish-time licence collector traverses package contents iteratively and fails closed after 50,000 entries or 64 directory levels. Individual licence/notice files are capped at 5 MB and aggregate copied licence/notice content at 50 MB. These limits bound directory enumeration, recursion/stack use, retained path lists and file-copy volume when dependency packages are untrusted.
+
+
+## NuGet metadata file reads and notice publication
+
+- Read lock files, nuspec metadata and notice files through bounded regular-file reads. Opened file identity and metadata are checked against the path, and the file is rechecked after reading so a swapped link or concurrent size/content change fails closed.
+- Licence collection writes a complete temporary notice bundle and only replaces the published bundle after every package has passed validation. A failed package audit preserves the last complete bundle.
+- Untrusted package metadata and notice paths are escaped before insertion into the generated Markdown manifest; only HTTP(S) project links without embedded credentials are retained.

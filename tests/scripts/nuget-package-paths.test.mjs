@@ -7,6 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
     findRedistributableLicenceFiles,
+    readRegularFile,
     resolveNuGetPackageDirectory
 } from "../../scripts/nuget-package-paths.mjs";
 
@@ -139,4 +140,79 @@ test("licence traversal rejects aggregate notice data above its bound", () => {
     const extra = path.join(root, "LICENSE-extra");
     fs.writeFileSync(extra, "x");
     assert.throws(() => findRedistributableLicenceFiles(root), /50 MB aggregate limit/);
+});
+
+
+test("bounded file reads reject symbolic links", t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-regular-file-link-"));
+    const target = path.join(root, "target.txt");
+    const link = path.join(root, "LICENSE");
+    fs.writeFileSync(target, "outside");
+    try {
+        fs.symlinkSync(target, link);
+    } catch (error) {
+        if (["EPERM", "EACCES", "ENOTSUP"].includes(error.code)) {
+            t.skip("The current host does not permit creating file symlinks.");
+            return;
+        }
+        throw error;
+    }
+    assert.throws(() => readRegularFile(link, 100, "notice"), /regular file/);
+});
+
+test("bounded file reads reject oversized metadata before allocation", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-regular-file-size-"));
+    const file = path.join(root, "packages.lock.json");
+    fs.writeFileSync(file, "x");
+    fs.truncateSync(file, 1024 * 1024 + 1);
+    assert.throws(() => readRegularFile(file, 1024 * 1024, "lock file"), /size limit/);
+});
+
+test("bounded file reads return the exact regular-file contents", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-regular-file-read-"));
+    const file = path.join(root, "LICENSE");
+    fs.writeFileSync(file, "Apache-2.0");
+    assert.equal(readRegularFile(file, 100, "notice").toString("utf8"), "Apache-2.0");
+});
+
+test("failed licence collection preserves the previous published notice bundle", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-licence-preserve-"));
+    const webDirectory = path.join(root, "src", "ZplStuff.Web");
+    const outputDirectory = path.join(webDirectory, "third-party-licenses");
+    fs.mkdirSync(outputDirectory, { recursive: true });
+    fs.writeFileSync(path.join(outputDirectory, "previous.txt"), "previous-complete-bundle");
+    fs.writeFileSync(path.join(webDirectory, "packages.lock.json"), JSON.stringify({
+        dependencies: { "net10.0": { "../../outside": { type: "Transitive", resolved: "1.2.3" } } }
+    }));
+    const script = fileURLToPath(new URL("../../scripts/collect-licenses.mjs", import.meta.url));
+    const result = spawnSync(process.execPath, [script, root], {
+        encoding: "utf8",
+        env: { ...process.env, NUGET_PACKAGES: path.join(root, "packages") }
+    });
+    assert.notEqual(result.status, 0);
+    assert.equal(fs.readFileSync(path.join(outputDirectory, "previous.txt"), "utf8"), "previous-complete-bundle");
+});
+
+test("licence manifest metadata cannot inject additional Markdown table rows", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-licence-manifest-"));
+    const webDirectory = path.join(root, "src", "ZplStuff.Web");
+    const packagesRoot = path.join(root, "packages");
+    const packageDirectory = path.join(packagesRoot, "safe.package", "1.2.3");
+    fs.mkdirSync(packageDirectory, { recursive: true });
+    fs.writeFileSync(path.join(webDirectory, "placeholder"), "");
+    fs.writeFileSync(path.join(packageDirectory, "safe.package.nuspec"),
+        '<package><metadata><license type="expression">MIT | injected</license><projectUrl>https://example.test/|Injected</projectUrl></metadata></package>');
+    fs.writeFileSync(path.join(packageDirectory, "LICENSE"), "MIT");
+    fs.writeFileSync(path.join(webDirectory, "packages.lock.json"), JSON.stringify({
+        dependencies: { "net10.0": { "Safe.Package": { type: "Direct", resolved: "1.2.3" } } }
+    }));
+    const script = fileURLToPath(new URL("../../scripts/collect-licenses.mjs", import.meta.url));
+    const result = spawnSync(process.execPath, [script, root], {
+        encoding: "utf8",
+        env: { ...process.env, NUGET_PACKAGES: packagesRoot }
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const manifest = fs.readFileSync(path.join(webDirectory, "third-party-licenses", "README.md"), "utf8");
+    assert.equal(manifest.split("\\n").filter(line => line.startsWith("| Safe.Package ")).length, 1);
+    assert.match(manifest, /\\\\\\| injected/);
 });

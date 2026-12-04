@@ -128,3 +128,11 @@
 - Traverse package directories iteratively, with a 50,000-entry cap and a 64-directory depth cap.
 - Limit each licence/notice file to 5 MB and aggregate licence/notice content to 50 MB before any file copy occurs.
 - Use streaming directory enumeration rather than materialising every directory's entries in one array.
+
+
+## NuGet metadata and publish-bundle integrity
+
+- Bound lock-file reads to 20 MB and nuspec reads to 2 MB before allocation.
+- Read metadata and notice content from opened regular-file handles; compare file identity before/after opening and verify size/timestamps after bounded reads.
+- Generate the complete licence bundle in a temporary sibling directory; preserve the previous complete bundle if validation or copying fails.
+- Escape all untrusted package metadata and notice paths in Markdown table cells; retain only credential-free HTTP(S) project URLs.

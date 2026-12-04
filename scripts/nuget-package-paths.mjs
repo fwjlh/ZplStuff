@@ -31,6 +31,73 @@ export function resolveNuGetPackageDirectory(packagesRoot, packageId, version) {
     return packageDirectory;
 }
 
+export function readRegularFile(filePath, maximumBytes, description) {
+    if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 0) {
+        throw new Error("File size limit must be a non-negative safe integer.");
+    }
+
+    const maximum = BigInt(maximumBytes);
+    const initial = fs.lstatSync(filePath, { bigint: true });
+    assertRegularFile(initial, maximum, description);
+
+    const flags = fs.constants.O_RDONLY |
+        (fs.constants.O_NONBLOCK ?? 0) |
+        (fs.constants.O_NOFOLLOW ?? 0);
+    const descriptor = fs.openSync(filePath, flags);
+    try {
+        const opened = fs.fstatSync(descriptor, { bigint: true });
+        const currentPath = fs.lstatSync(filePath, { bigint: true });
+        if (currentPath.isSymbolicLink() || !sameFileIdentity(opened, currentPath)) {
+            throw new Error(description + " changed identity while it was opened.");
+        }
+        assertRegularFile(opened, maximum, description);
+
+        const contents = Buffer.alloc(Number(opened.size));
+        readExactFileContents(descriptor, contents, description);
+        const afterRead = fs.fstatSync(descriptor, { bigint: true });
+        if (!sameFileSnapshot(opened, afterRead)) {
+            throw new Error(description + " changed while it was being read.");
+        }
+        return contents;
+    } finally {
+        fs.closeSync(descriptor);
+    }
+}
+
+function assertRegularFile(metadata, maximumBytes, description) {
+    if (!metadata.isFile() || metadata.isSymbolicLink()) {
+        throw new Error(description + " must be a regular file.");
+    }
+    if (metadata.size > maximumBytes) {
+        throw new Error(description + " exceeds its configured size limit.");
+    }
+}
+
+function readExactFileContents(descriptor, contents, description) {
+    let offset = 0;
+    while (offset < contents.length) {
+        const bytesRead = fs.readSync(descriptor, contents, offset, contents.length - offset, offset);
+        if (bytesRead === 0) throw new Error(description + " was truncated while being read.");
+        offset += bytesRead;
+    }
+
+    const extraByte = Buffer.alloc(1);
+    if (fs.readSync(descriptor, extraByte, 0, 1, contents.length) !== 0) {
+        throw new Error(description + " grew while it was being read.");
+    }
+}
+
+function sameFileIdentity(left, right) {
+    return left.isFile() && right.isFile() && left.dev === right.dev && left.ino === right.ino;
+}
+
+function sameFileSnapshot(left, right) {
+    return sameFileIdentity(left, right) &&
+        left.size === right.size &&
+        left.mtimeNs === right.mtimeNs &&
+        left.ctimeNs === right.ctimeNs;
+}
+
 export function findRedistributableLicenceFiles(packageDirectory) {
     const files = [];
     visitDirectory(packageDirectory, files);
