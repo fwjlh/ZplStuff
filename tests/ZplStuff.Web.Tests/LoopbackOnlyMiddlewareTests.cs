@@ -156,6 +156,63 @@ public sealed class LoopbackOnlyMiddlewareTests
         Assert.False(nextCalled);
         Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
     }
+    [Theory]
+    [InlineData("http://localhost/path")]
+    [InlineData("http://localhost/?query=1")]
+    [InlineData("http://localhost/#fragment")]
+    [InlineData("http://user@localhost")]
+    public async Task InvokeAsync_NonOriginUriComponents_RejectRequest(string origin)
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ => { nextCalled = true; return Task.CompletedTask; });
+        var context = CreateContext("localhost", IPAddress.Loopback);
+        context.Request.Headers["Origin"] = origin;
+        await middleware.InvokeAsync(context);
+        Assert.False(nextCalled);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task InvokeAsync_MultipleOriginValues_RejectRequest()
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ => { nextCalled = true; return Task.CompletedTask; });
+        var context = CreateContext("localhost", IPAddress.Loopback);
+        context.Request.Headers.Append("Origin", "http://localhost");
+        context.Request.Headers.Append("Origin", "http://localhost");
+        await middleware.InvokeAsync(context);
+        Assert.False(nextCalled);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task InvokeAsync_MultipleFetchSiteValues_RejectRequest()
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ => { nextCalled = true; return Task.CompletedTask; });
+        var context = CreateContext("localhost", IPAddress.Loopback);
+        context.Request.Headers.Append("Sec-Fetch-Site", "same-origin");
+        context.Request.Headers.Append("Sec-Fetch-Site", "cross-site");
+        await middleware.InvokeAsync(context);
+        Assert.False(nextCalled);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("unknown")]
+    [InlineData("same-site")]
+    [InlineData("cross-site")]
+    public async Task InvokeAsync_UnrecognisedFetchSite_RejectRequest(string fetchSite)
+    {
+        var nextCalled = false;
+        var middleware = new LoopbackOnlyMiddleware(_ => { nextCalled = true; return Task.CompletedTask; });
+        var context = CreateContext("localhost", IPAddress.Loopback);
+        context.Request.Headers["Sec-Fetch-Site"] = fetchSite;
+        await middleware.InvokeAsync(context);
+        Assert.False(nextCalled);
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+    }
+
     [Fact]
     public async Task InvokeAsync_CrossSiteFetch_RejectsRequest()
     {

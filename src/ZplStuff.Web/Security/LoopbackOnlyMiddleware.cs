@@ -14,8 +14,8 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
     {
         if (!IsLoopbackHost(context.Request.Host.Host)
             || !IsLoopbackClient(context.Connection.RemoteIpAddress)
-            || !IsAllowedBrowserOrigin(context.Request.Headers["Origin"].ToString(), context.Request)
-            || IsCrossSiteFetch(context.Request.Headers))
+            || !IsAllowedBrowserOrigin(context.Request.Headers, context.Request)
+            || !IsAllowedFetchSite(context.Request.Headers))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
@@ -24,13 +24,20 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
         await next(context);
     }
 
-    private static bool IsAllowedBrowserOrigin(string origin, HttpRequest request)
+    private static bool IsAllowedBrowserOrigin(IHeaderDictionary headers, HttpRequest request)
     {
-        if (string.IsNullOrWhiteSpace(origin))
+        if (!headers.TryGetValue("Origin", out var origins))
             return true;
+        if (origins.Count != 1 || string.IsNullOrWhiteSpace(origins[0]))
+            return false;
 
+        var origin = origins[0]!;
         if (!Uri.TryCreate(origin, UriKind.Absolute, out var parsed)
             || (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps)
+            || parsed.UserInfo.Length > 0
+            || parsed.Query.Length > 0
+            || parsed.Fragment.Length > 0
+            || !origin.Equals(parsed.GetLeftPart(UriPartial.Authority), StringComparison.OrdinalIgnoreCase)
             || !IsLoopbackHost(parsed.Host))
             return false;
 
@@ -41,11 +48,16 @@ public sealed class LoopbackOnlyMiddleware(RequestDelegate next)
             && parsed.Port == requestPort;
     }
 
-    private static bool IsCrossSiteFetch(IHeaderDictionary headers) =>
-        headers.TryGetValue("Sec-Fetch-Site", out var fetchSite)
-        && fetchSite.Count > 0
-        && !string.Equals(fetchSite[0], "same-origin", StringComparison.OrdinalIgnoreCase)
-        && !string.Equals(fetchSite[0], "none", StringComparison.OrdinalIgnoreCase);
+    private static bool IsAllowedFetchSite(IHeaderDictionary headers)
+    {
+        if (!headers.TryGetValue("Sec-Fetch-Site", out var fetchSites))
+            return true;
+        if (fetchSites.Count != 1)
+            return false;
+
+        return string.Equals(fetchSites[0], "same-origin", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(fetchSites[0], "none", StringComparison.OrdinalIgnoreCase);
+    }
 
     private static bool IsLoopbackHost(string host)
     {

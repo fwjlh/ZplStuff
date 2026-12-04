@@ -11,6 +11,7 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
     {
         WriteIndented = true
     };
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
     private readonly SemaphoreSlim operationGate = new(1, 1);
     private readonly string filePath = Path.Combine(dataDirectory, "Printers", "profiles.json");
 
@@ -84,10 +85,7 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
         if (!File.Exists(filePath))
             return Array.Empty<PrinterProfile>();
 
-        if (new FileInfo(filePath).Length > MaximumFileBytes)
-            throw new InvalidDataException("The saved printer profile file exceeds the 1 MB limit.");
-
-        var json = await File.ReadAllTextAsync(filePath, cancellationToken);
+        var json = await ReadBoundedJsonAsync(cancellationToken);
         List<PrinterProfile> profiles;
         try
         {
@@ -101,6 +99,36 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
 
         ValidateProfiles(profiles);
         return profiles.Select(profile => profile with { IsSaved = true }).ToArray();
+    }
+
+    private async Task<string> ReadBoundedJsonAsync(CancellationToken cancellationToken)
+    {
+        await using var stream = new FileStream(
+            filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 8192,
+            FileOptions.Asynchronous | FileOptions.SequentialScan);
+        if (stream.Length > MaximumFileBytes)
+            throw new InvalidDataException("The saved printer profile file exceeds the 1 MB limit.");
+
+        using var content = new MemoryStream();
+        var buffer = new byte[8192];
+        while (true)
+        {
+            var read = await stream.ReadAsync(buffer, cancellationToken);
+            if (read == 0)
+                break;
+            if (content.Length + read > MaximumFileBytes)
+                throw new InvalidDataException("The saved printer profile file exceeds the 1 MB limit.");
+            content.Write(buffer, 0, read);
+        }
+
+        try
+        {
+            return StrictUtf8.GetString(content.ToArray());
+        }
+        catch (DecoderFallbackException exception)
+        {
+            throw new InvalidDataException("The saved printer profile file is not valid UTF-8.", exception);
+        }
     }
 
     private async Task WriteAtomicallyAsync(
@@ -155,13 +183,18 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
         ArgumentNullException.ThrowIfNull(request);
         if (!IsValidProfileName(request.Name))
             throw new ArgumentException("Printer profile names must start with a letter or underscore and contain only letters, digits, hyphens or underscores.");
-        if (string.IsNullOrWhiteSpace(request.Host)
-            || request.Host.Length > 253
-            || Uri.CheckHostName(request.Host) == UriHostNameType.Unknown)
+        if (!IsValidPrinterHost(request.Host))
             throw new ArgumentException("Enter a valid printer host name or IP address.");
         if (request.Port is < 1 or > 65535)
             throw new ArgumentException("Printer port must be between 1 and 65,535.");
     }
+
+    private static bool IsValidPrinterHost(string host) =>
+        !string.IsNullOrWhiteSpace(host)
+        && host.Length <= 253
+        && !host.Any(char.IsWhiteSpace)
+        && !host.Any(character => character is '/' or '\\' or '@' or '#' or '?')
+        && Uri.CheckHostName(host) != UriHostNameType.Unknown;
 
     private static bool IsValidProfileName(string name) =>
         !string.IsNullOrWhiteSpace(name)

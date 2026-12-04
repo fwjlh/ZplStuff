@@ -1,6 +1,6 @@
 # Current status
 
-Updated: 2026-11-28
+Updated: 2026-12-04
 
 Latest implementation commit: `ae034f809f654e241c99bf47b544d008f3f900a5`
 Latest session-log commit: `7b5ec5151ce7c5d9b6247e1c17cbbd2b5ad06fe5`
@@ -235,3 +235,15 @@ Latest session-log commit: `7b5ec5151ce7c5d9b6247e1c17cbbd2b5ad06fe5`
 
 
 - Added the official ImageSharp 3.2.1 release-notes link to the dependency register so the same-major security-backport decision has a direct upstream reference. Commit: `ae034f809f654e241c99bf47b544d008f3f900a5`.
+
+## Loopback boundary and printer-profile input hardening — 2026-12-04
+
+- Tightened local browser request validation: Origin must be a single, syntactically valid origin authority with no user-info, path, query or fragment. Duplicate Origin values fail closed.
+- Fetch Metadata accepts only one explicit `same-origin` or `none` value when present. Multiple values and unknown/same-site/cross-site values fail closed.
+- Printer profile JSON is read through a bounded stream, enforcing the 1 MB cap while bytes are consumed as well as checking the opened stream length. This closes the file-size check/read time-of-check-to-time-of-use gap.
+- Printer profile JSON uses strict UTF-8 decoding; malformed byte sequences are rejected rather than silently replaced.
+- Printer profile hosts must be hostnames or IP addresses, not URLs, user-info, paths, embedded ports or whitespace-containing values. Port remains a separate validated field.
+- Added regression tests for each new rejection path.
+- No build or tests were run: the connected environment has no .NET 10 SDK. Source changes and tests are not build-verified.
+- Genuine printer captures, hardware print quality and authoritative custom/Asian Zebra conversion tables remain external dependencies; no synthetic fixtures are represented as hardware evidence.
+

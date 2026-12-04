@@ -154,6 +154,42 @@ public sealed class PrinterProfileStoreTests
         }
     }
 
+    [Theory]
+    [InlineData("http://printer.example.com")]
+    [InlineData("printer.example.com:9100")]
+    [InlineData("user@printer.example.com")]
+    [InlineData("printer.example.com/path")]
+    [InlineData("printer.example.com\\share")]
+    [InlineData("printer.example.com\n")]
+    public async Task SaveAsync_RejectsUriAndWhitespaceHostValues(string host)
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(
+                new PrinterProfileSaveRequest("Warehouse", host, 9100), CancellationToken.None));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
+    public async Task ListAsync_RejectsInvalidUtf8ProfileFile()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var profileDirectory = Path.Combine(directory, "Printers");
+            Directory.CreateDirectory(profileDirectory);
+            await File.WriteAllBytesAsync(Path.Combine(profileDirectory, "profiles.json"), [0x7b, 0xff, 0x7d]);
+            using var store = new PrinterProfileStore(directory);
+            var exception = await Assert.ThrowsAsync<InvalidDataException>(
+                () => store.ListAsync(CancellationToken.None));
+            Assert.Contains("UTF-8", exception.Message);
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
     [Fact]
     public async Task SaveAsync_RejectsMoreThanFiftyProfiles()
     {

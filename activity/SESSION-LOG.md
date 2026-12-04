@@ -1261,3 +1261,14 @@
 
 
 - Added the official ImageSharp 3.2.1 release-notes link to the dependency register so the same-major security-backport decision has a direct upstream reference. Commit: `ae034f809f654e241c99bf47b544d008f3f900a5`.
+
+
+## 2026-12-04 — browser boundary and printer profile hardening
+
+- Read `_lookatMe.md` in full, then `activity/STATUS.md`, the latest `activity/SESSION-LOG.md` entries and `activity/DECISIONS.md` before editing.
+- Rechecked current `main` at `2304bfe4fa3b6ef08de6b4638396198b932a13f5`; all changes are scoped to `fwjlh/ZplStuff`.
+- Hardened `LoopbackOnlyMiddleware` against malformed/repeated Origin and Fetch Metadata headers and non-origin URI components.
+- Hardened `PrinterProfileStore` with bounded streaming reads, strict UTF-8 decoding and host-only validation.
+- Added regression coverage for the new security and data-validation paths.
+- No build/test execution was possible: no .NET 10 SDK is available. No pass is claimed.
+- Next: continue implementable production hardening; hardware-dependent fixture and conversion-table work remains blocked pending real devices and authoritative data.
