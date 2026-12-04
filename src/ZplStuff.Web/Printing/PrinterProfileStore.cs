@@ -189,12 +189,7 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
             throw new ArgumentException("Printer port must be between 1 and 65,535.");
     }
 
-    private static bool IsValidPrinterHost(string host) =>
-        !string.IsNullOrWhiteSpace(host)
-        && host.Length <= 253
-        && !host.Any(char.IsWhiteSpace)
-        && !host.Any(character => character is '/' or '\\' or '@' or '#' or '?')
-        && Uri.CheckHostName(host) != UriHostNameType.Unknown;
+    private static bool IsValidPrinterHost(string host) => PrinterHostValidator.IsValid(host);
 
     private static bool IsValidProfileName(string name) =>
         !string.IsNullOrWhiteSpace(name)
