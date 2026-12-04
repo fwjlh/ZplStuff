@@ -1272,3 +1272,14 @@
 - Added regression coverage for the new security and data-validation paths.
 - No build/test execution was possible: no .NET 10 SDK is available. No pass is claimed.
 - Next: continue implementable production hardening; hardware-dependent fixture and conversion-table work remains blocked pending real devices and authoritative data.
+
+
+## 2026-12-04 — database, workbook and Labelary boundary hardening
+
+- Read `_lookatMe.md` in full, followed by the current status, latest session history and engineering decisions. The requested mixed-case `_LookAtMe.MD` does not exist; the repository's canonical file is `_lookatMe.md`.
+- Reviewed the database profile vault, database query service, Excel workbook reader and Labelary response parser.
+- Implemented ten production hardening changes: bounded/strict encrypted profile input, early envelope size checks, ASCII SQL parameter identifiers, aggregate SQL parameter cap, bounded SQLite text/blob reads, overflow-safe XLSX expanded-size accounting, and strict Labelary label-count parsing.
+- Added regression tests for malformed encrypted-store UTF-8, oversized aggregate SQL parameters, non-ASCII parameter names, and malformed/repeated Labelary count headers.
+- Implementation commit: `31fd335b098f50d5978b8bf0c94b0e68522fd218`.
+- No .NET 10 SDK is available here. Restore, build and xUnit tests were not run; no pass is claimed.
+- Next: continue with source-backed barcode and printer improvements. Genuine printer captures, scanner fixtures and authoritative national/Asian conversion tables remain external blockers.

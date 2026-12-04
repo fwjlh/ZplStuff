@@ -2,7 +2,7 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `35154ef73dd75034e65f9f9740779b1b7e8af593`
+Latest implementation commit: `31fd335b098f50d5978b8bf0c94b0e68522fd218`
 Latest session-log commit: `35154ef73dd75034e65f9f9740779b1b7e8af593`
 
 ## Active repository
@@ -246,4 +246,24 @@ Latest session-log commit: `35154ef73dd75034e65f9f9740779b1b7e8af593`
 - Added regression tests for each new rejection path.
 - No build or tests were run: the connected environment has no .NET 10 SDK. Source changes and tests are not build-verified.
 - Genuine printer captures, hardware print quality and authoritative custom/Asian Zebra conversion tables remain external dependencies; no synthetic fixtures are represented as hardware evidence.
+
+
+## Database, workbook and Labelary boundary hardening — 2026-12-04
+
+Ten production hardening changes were implemented with regression coverage:
+
+1. Encrypted database profile files are read from a single opened stream with a strict 1 MB cap enforced during consumption, closing the size-check/read race.
+2. Encrypted profile JSON is decoded with strict UTF-8; invalid byte sequences fail closed.
+3. Salt, nonce and authentication-tag Base64 lengths are validated before decoding.
+4. Ciphertext Base64 input is length-bounded before allocation, in addition to the decoded ciphertext limit.
+5. SQL parameter names now use an explicit ASCII identifier grammar for consistent provider behaviour.
+6. SQL parameter values have a 100,000-character aggregate cap, preventing unbounded parameter payloads from bypassing query/result limits.
+7. SQLite text columns use the bounded character-reader path rather than materialising an unbounded string before checking result size.
+8. SQLite binary columns use the bounded byte-reader path rather than materialising an unbounded byte array before checking Base64 result size.
+9. XLSX expanded-size accumulation uses a remaining-capacity check instead of an unchecked LINQ sum, avoiding integer overflow around malicious archive metadata.
+10. Labelary's X-Total-Count is validated as exactly one positive invariant integer when present; malformed, non-positive and repeated values no longer silently become a one-label job.
+
+Regression tests were added for invalid UTF-8, aggregate SQL parameter size, non-ASCII parameter names, and invalid/repeated Labelary label-count headers. Existing SQLite large-result tests exercise the bounded column path.
+
+No build, restore or tests were run because the connected environment has no .NET 10 SDK. This batch is not build-verified. Hardware-dependent Zebra captures, custom/Asian conversion tables and physical print validation remain outstanding.
 
