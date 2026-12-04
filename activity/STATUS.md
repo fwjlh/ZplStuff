@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `1549e5dc9f69d2b001fbd590f7bcedc216abf7fc`
-Latest regression-test commit: `035f2212e6fc42a57a3baa001d33dc97bd28317d`
-Latest roadmap commit: `ba9343926a9def1f9d072a17e92b35cffc439145`
-Latest session-log commit: `346e366151c0f15fbd19b181db68e43ae16eb9bf`
+Latest implementation commit: `9849fbbae784f6ade8c0f053b57277209ddcf546`
+Latest regression-test commit: `3eec08fc977ef8fe3643efbaa488b2bfa1b78c2f`
+Latest roadmap commit: `121ed9984c82bcf519e605ce3f490d490d4b7bd7`
+Latest session-log commit: `818cfeee22cd3d0f3ba89a85fb02b08126b1cf63`
 
 ## Active repository
 
@@ -623,3 +623,38 @@ Regression cases cover embedded CR, unquoted identity, unsupported resolution, e
 10. Complete hosted authentication/authorization and HTTPS, then validate published outputs on Windows/Linux/macOS before permitting network hosting.
 
 Commercial release still additionally requires dependency licence review against actual publish output, legal/product terms, barcode stress/compatibility testing and physical print-quality validation. These gates are not marked complete.
+
+
+## Latest hardening — Labelary response and PNG parser
+
+Ten production safeguards are now recorded and implemented:
+
+1. Require HTTP 200 only; reject other 2xx and redirect responses.
+2. Disable automatic redirects on the named Labelary client.
+3. Reject null HttpClient arguments explicitly.
+4. Reject null render-request arguments explicitly.
+5. Validate the X-Total-Count header before reading the response body.
+6. Cap reported page count at 100, matching supported label indices 0–99.
+7. Cap PNG chunk count at 4,096.
+8. Treat empty IDAT chunks as part of the image-data ordering region.
+9. Reject PLTE/tRNS after any IDAT chunk, including zero-length chunks.
+10. Require indexed-colour palettes before any IDAT and reject non-contiguous IDAT sequences after empty chunks.
+
+Regression tests are in `LabelaryPngOrderingTests.cs`; production implementation commits: `8d2c1db84f935938292fc35df088a10c24380546`, `9849fbbae784f6ade8c0f053b57277209ddcf546`; test commit: `3eec08fc977ef8fe3643efbaa488b2bfa1b78c2f`; security/roadmap/decision commit: `121ed9984c82bcf519e605ce3f490d490d4b7bd7`; session log: `818cfeee22cd3d0f3ba89a85fb02b08126b1cf63`.
+
+`dotnet --info` was attempted in the shell and returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests remain unrun; no passing result is claimed. Application remains localhost-only and no workflows were added.
+
+## Next ten unfinished release work items
+
+1. Run .NET 10 restore on the development host and inspect the full dependency/audit graph.
+2. Build the complete solution and resolve compiler, native-binding and package issues.
+3. Run all Core and Web xUnit suites, including platform-specific cases.
+4. Generate line/branch coverage and remediate genuine uncovered production paths.
+5. Verify local renderer and barcode golden images across supported DPI and output formats.
+6. Capture genuine printer-originated command/font/graphic fixtures with printer model, firmware, resolution and capture provenance.
+7. Add remaining Asian Zebra conversion tables from authoritative mapping sources with source-backed fixtures.
+8. Implement Windows USB discovery, adapter lifecycle, driver errors and cancellation on a Windows/device host.
+9. Implement Windows spooler submission, job/error reporting and cancellation on a Windows host.
+10. Complete hosted authentication/authorization and HTTPS; validate Windows/Linux/macOS published outputs before permitting network hosting.
+
+These ten are release gates, not claims of work completed. The SDK, physical printers, authoritative tables and target hosts are not available in this execution environment. Commercial dependency/licence review, legal/product terms, barcode stress/compatibility and physical print-quality validation also remain open.
