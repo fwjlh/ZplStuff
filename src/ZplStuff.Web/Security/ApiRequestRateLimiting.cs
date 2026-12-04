@@ -52,7 +52,7 @@ public static class ApiRequestRateLimiting
             });
     }
 
-    private static string GetClientKey(IPAddress? address)
+    internal static string GetClientKey(IPAddress? address)
     {
         if (address is null)
             return "unknown";
@@ -79,14 +79,14 @@ public static class ApiRequestRateLimiting
         if (path.StartsWithSegments("/api/data/profiles/test"))
             return ("database-test", DatabaseTestLimit);
 
+        if (IsExpensiveOperation(path))
+            return ("resource-intensive", ExpensiveLimit);
+
         if (IsProfileMutation(path))
             return ("profile-mutation", ProfileMutationLimit);
 
         if (IsTemplateWrite(path))
             return ("template-write", TemplateWriteLimit);
-
-        if (IsExpensiveOperation(path))
-            return ("resource-intensive", ExpensiveLimit);
 
         return ("general", GeneralLimit);
     }
