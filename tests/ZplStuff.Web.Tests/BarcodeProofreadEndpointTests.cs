@@ -74,6 +74,34 @@ public sealed class BarcodeProofreadEndpointTests
         Assert.Equal("SECOND12345", report.GetProperty("findings")[0].GetProperty("value").GetString());
     }
 
+    [Fact]
+    public async Task BarcodeProofreadEndpoint_RejectsNegativeLabelIndexBeforeImageDecode()
+    {
+        await using var host = await ProofreadHost.CreateAsync();
+
+        using var response = await host.Client.PostAsJsonAsync(
+            "/api/preview/proofread",
+            new { imageBase64 = "not-base64", zpl = "^XA^XZ", labelIndex = -1 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Contains("negative", payload.RootElement.GetProperty("error").GetString());
+    }
+
+    [Fact]
+    public async Task BarcodeProofreadEndpoint_RejectsOversizeZplBeforeImageDecode()
+    {
+        await using var host = await ProofreadHost.CreateAsync();
+
+        using var response = await host.Client.PostAsJsonAsync(
+            "/api/preview/proofread",
+            new { imageBase64 = "not-base64", zpl = new string('A', 1_000_001), labelIndex = 0 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Contains("1 MB", payload.RootElement.GetProperty("error").GetString());
+    }
+
     private sealed class ProofreadHost : IAsyncDisposable
     {
         private readonly WebApplication app;
