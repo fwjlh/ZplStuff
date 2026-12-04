@@ -181,6 +181,40 @@ public sealed class PrinterServiceBoundaryTests
         Assert.Contains("non-ASCII", result.Detail);
     }
 
+    [Fact]
+    public async Task InspectZebraAsync_RejectsUnterminatedSystemStatusResponse()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var peerTask = Task.Run(async () =>
+        {
+            var responses = new[]
+            {
+                Encoding.ASCII.GetBytes("\"ZT411,V75.20.19Z,12,8192KB,Cutter\"\r\n"),
+                Encoding.ASCII.GetBytes("\"1,1,00000000,00000004,0,00000000,00000000\"")
+            };
+            foreach (var response in responses)
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                await using var stream = client.GetStream();
+                var buffer = new byte[1];
+                while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\n') { }
+                await stream.WriteAsync(response);
+            }
+        });
+
+        var result = await service.InspectZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("identified", result.Outcome);
+        Assert.Equal("ZT411", result.Model);
+        Assert.Contains("line terminator", result.Detail);
+        Assert.Null(result.SystemStatusRaw);
+    }
+
     private static PrinterService CreateService(int port)
     {
         var settings = new Dictionary<string, string?>
