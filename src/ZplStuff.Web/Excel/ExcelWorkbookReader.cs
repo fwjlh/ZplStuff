@@ -26,14 +26,17 @@ public sealed class ExcelWorkbookReader
     private const int MaximumHeaderCharacters = 128;
     private const int MaximumResultCharacters = 5_000_000;
 
-    public ExcelImportResult Read(Stream workbook, string fileName)
+    public ExcelImportResult Read(Stream workbook, string fileName, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(workbook);
         if (!workbook.CanRead || !workbook.CanSeek)
             throw new ArgumentException("The workbook stream must be readable and seekable.", nameof(workbook));
+        cancellationToken.ThrowIfCancellationRequested();
         if (workbook.Length > MaximumWorkbookBytes)
             throw new ArgumentException("The workbook exceeds the 10 MB upload limit.", nameof(workbook));
 
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
         if (fileName.Length > 255 || fileName.Any(char.IsControl)
             || fileName.Contains('/') || fileName.Contains('\\'))
@@ -45,13 +48,18 @@ public sealed class ExcelWorkbookReader
             throw new ArgumentException("Choose an Excel .xls or .xlsx workbook.", nameof(fileName));
 
         workbook.Position = 0;
-        ValidateFileSignature(workbook, extension);
+        cancellationToken.ThrowIfCancellationRequested();
+        ValidateFileSignature(workbook, extension, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         workbook.Position = 0;
         if (extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
-            ValidateExpandedWorkbook(workbook);
+            ValidateExpandedWorkbook(workbook, cancellationToken);
 
         workbook.Position = 0;
+        cancellationToken.ThrowIfCancellationRequested();
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        cancellationToken.ThrowIfCancellationRequested();
+        cancellationToken.ThrowIfCancellationRequested();
         using var reader = ExcelReaderFactory.CreateReader(workbook, new ExcelReaderConfiguration
         {
             LeaveOpen = true,
@@ -59,23 +67,28 @@ public sealed class ExcelWorkbookReader
             SinglePassMode = true
         });
 
+        cancellationToken.ThrowIfCancellationRequested();
         if (!reader.Read())
             throw new ArgumentException("The first worksheet is empty and has no header row.");
 
         if (reader.FieldCount > MaximumColumns)
             throw new ArgumentException("The first worksheet contains more than 100 columns.");
 
-        var columns = ReadHeaders(reader);
+        var columns = ReadHeaders(reader, cancellationToken);
         var physicalRows = 0;
         var rows = new List<IReadOnlyDictionary<string, string?>>();
         var resultCharacters = 0;
 
-        while (reader.Read())
+        while (true)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!reader.Read())
+                break;
+            cancellationToken.ThrowIfCancellationRequested();
             physicalRows++;
             if (physicalRows > MaximumPhysicalRows)
                 throw new ArgumentException("The first worksheet contains more than 5,000 physical rows.");
-            var row = ReadRow(reader, columns, ref resultCharacters);
+            var row = ReadRow(reader, columns, ref resultCharacters, cancellationToken);
             if (row.Count == 0)
                 continue;
             rows.Add(row);
@@ -83,14 +96,17 @@ public sealed class ExcelWorkbookReader
                 throw new ArgumentException("The workbook contains more than 500 data rows. Filter it before importing.");
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         return new ExcelImportResult(reader.Name, columns, rows, rows.Count);
     }
 
-    private static IReadOnlyList<string> ReadHeaders(IExcelDataReader reader)
+    private static IReadOnlyList<string> ReadHeaders(IExcelDataReader reader, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var rawHeaders = new string?[reader.FieldCount];
         for (var index = 0; index < reader.FieldCount; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var rawHeader = FormatCellValue(reader.GetValue(index))?.Trim();
             if (rawHeader?.Length > MaximumHeaderCharacters)
                 throw new ArgumentException("Column headers cannot exceed 128 characters.");
@@ -122,8 +138,10 @@ public sealed class ExcelWorkbookReader
     private static IReadOnlyDictionary<string, string?> ReadRow(
         IExcelDataReader reader,
         IReadOnlyList<string> columns,
-        ref int resultCharacters)
+        ref int resultCharacters,
+        CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (reader.FieldCount > MaximumColumns)
             throw new ArgumentException("The first worksheet contains more than 100 columns.");
 
@@ -131,12 +149,14 @@ public sealed class ExcelWorkbookReader
         var hasValue = false;
         for (var index = columns.Count; index < reader.FieldCount; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (!string.IsNullOrWhiteSpace(FormatCellValue(reader.GetValue(index))))
                 throw new ArgumentException("The worksheet contains data outside the named header columns.");
         }
 
         for (var index = 0; index < columns.Count; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var value = FormatCellValue(reader.GetValue(index));
             if (value?.Length > MaximumCellCharacters)
                 throw new ArgumentException("A workbook cell exceeds the 32,000 character limit.");
@@ -178,11 +198,12 @@ public sealed class ExcelWorkbookReader
         return Convert.ToString(value, CultureInfo.InvariantCulture);
     }
 
-    private static void ValidateArchiveEntries(ZipArchive archive)
+    private static void ValidateArchiveEntries(ZipArchive archive, CancellationToken cancellationToken)
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in archive.Entries)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var name = entry.FullName;
             if (string.IsNullOrEmpty(name) || name.Length > MaximumEntryNameCharacters)
                 throw new ArgumentException("The workbook contains an internal file name longer than 512 characters or an empty name.");
@@ -225,17 +246,23 @@ public sealed class ExcelWorkbookReader
     }
 
 
-    private static void ValidateActualExpandedBytes(ZipArchive archive)
+    private static void ValidateActualExpandedBytes(ZipArchive archive, CancellationToken cancellationToken)
     {
         long totalExpandedBytes = 0;
         var buffer = new byte[64 * 1024];
         foreach (var entry in archive.Entries)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             long entryExpandedBytes = 0;
             using var source = entry.Open();
             int bytesRead;
-            while ((bytesRead = source.Read(buffer, 0, buffer.Length)) > 0)
+            while (true)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+                bytesRead = source.Read(buffer, 0, buffer.Length);
+                if (bytesRead == 0)
+                    break;
+                cancellationToken.ThrowIfCancellationRequested();
                 if (bytesRead > entry.Length - entryExpandedBytes
                     || bytesRead > MaximumSingleEntryExpandedBytes - entryExpandedBytes
                     || bytesRead > MaximumExpandedWorkbookBytes - totalExpandedBytes)
@@ -250,12 +277,14 @@ public sealed class ExcelWorkbookReader
         }
     }
 
-    private static void ValidateFileSignature(Stream workbook, string extension)
+    private static void ValidateFileSignature(Stream workbook, string extension, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var signature = new byte[8];
         try
         {
             workbook.ReadExactly(signature);
+            cancellationToken.ThrowIfCancellationRequested();
         }
         catch (EndOfStreamException exception)
         {
@@ -276,15 +305,18 @@ public sealed class ExcelWorkbookReader
             throw new ArgumentException("The file signature does not match its Excel extension.");
     }
 
-    private static void ValidateExpandedWorkbook(Stream workbook)
+    private static void ValidateExpandedWorkbook(Stream workbook, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         try
         {
             using var archive = new ZipArchive(workbook, ZipArchiveMode.Read, leaveOpen: true);
+            cancellationToken.ThrowIfCancellationRequested();
             if (archive.Entries.Count > MaximumZipEntries)
                 throw new ArgumentException("The workbook contains too many internal files.");
-            ValidateArchiveEntries(archive);
-            ValidateActualExpandedBytes(archive);
+            ValidateArchiveEntries(archive, cancellationToken);
+            ValidateActualExpandedBytes(archive, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
         }
         catch (InvalidDataException exception)
         {

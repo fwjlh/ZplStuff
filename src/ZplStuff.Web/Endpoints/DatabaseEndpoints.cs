@@ -169,14 +169,19 @@ public static class DatabaseEndpoints
             }
         });
 
-        app.MapPost("/api/data/excel", (IFormFile file, ExcelWorkbookReader reader) =>
+        app.MapPost("/api/data/excel", (IFormFile file, ExcelWorkbookReader reader, CancellationToken cancellationToken) =>
         {
             if (file is null || file.Length is <= 0 or > 10_000_000)
                 return Results.BadRequest(new { error = "Choose a non-empty Excel workbook no larger than 10 MB." });
             try
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 using var stream = file.OpenReadStream();
-                return Results.Ok(reader.Read(stream, file.FileName));
+                return Results.Ok(reader.Read(stream, file.FileName, cancellationToken));
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
             }
             catch (ArgumentException exception)
             {

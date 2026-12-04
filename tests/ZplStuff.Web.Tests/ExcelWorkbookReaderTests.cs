@@ -216,6 +216,63 @@ public sealed class ExcelWorkbookReaderTests
         Assert.Contains("does not match its declared size", exception.Message);
     }
 
+    [Fact]
+    public void Read_PreCancelledRequest_StopsBeforeInspectingWorkbook()
+    {
+        using var stream = OpenXmlTestWorkbook.Create(new[] { "Id" });
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() =>
+            new ExcelWorkbookReader().Read(stream, "cancelled.xlsx", cancellation.Token));
+    }
+
+    [Fact]
+    public void Read_CancellationDuringArchiveValidation_StopsDecompression()
+    {
+        using var workbook = OpenXmlTestWorkbook.Create(new[] { "Id" }, new[] { "1" }, new[] { "2" });
+        using var cancellation = new CancellationTokenSource();
+        using var stream = new CancellingReadStream(workbook, cancellation, 8);
+        Assert.Throws<OperationCanceledException>(() =>
+            new ExcelWorkbookReader().Read(stream, "cancel-during-zip.xlsx", cancellation.Token));
+    }
+
+    private sealed class CancellingReadStream(Stream inner, CancellationTokenSource cancellation, int threshold) : Stream
+    {
+        private int reads;
+        public override bool CanRead => inner.CanRead;
+        public override bool CanSeek => inner.CanSeek;
+        public override bool CanWrite => false;
+        public override long Length => inner.Length;
+        public override long Position { get => inner.Position; set => inner.Position = value; }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            var read = inner.Read(buffer, offset, count);
+            CancelAfterRead();
+            return read;
+        }
+        public override int Read(Span<byte> buffer)
+        {
+            var read = inner.Read(buffer);
+            CancelAfterRead();
+            return read;
+        }
+        public override long Seek(long offset, SeekOrigin origin) => inner.Seek(offset, origin);
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                inner.Dispose();
+            base.Dispose(disposing);
+        }
+        private void CancelAfterRead()
+        {
+            if (++reads >= threshold)
+                cancellation.Cancel();
+        }
+    }
+
     private static void AssertRejectedEntry(
         string path,
         string content = "",
