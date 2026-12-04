@@ -173,7 +173,8 @@ public static class LabelaryVerifier
         if (type.Length != 4)
             return false;
         foreach (var value in type)
-            if (value is not (>= (byte)'A' and <= (byte)'Z') and not (>= (byte)'a' and <= (byte)'z'))
+            if (!((value >= (byte)'A' && value <= (byte)'Z')
+                || (value >= (byte)'a' && value <= (byte)'z')))
                 return false;
         return (type[2] & 0x20) == 0;
     }
