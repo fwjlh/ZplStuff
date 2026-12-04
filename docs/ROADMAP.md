@@ -108,6 +108,14 @@
 - [x] Reject directory entries that contain file payload.
 - [x] Reject Unix symbolic-link and unsupported special-file entries.
 
+## Excel package metadata consistency
+- [x] Limit each XLSX internal path segment to 255 characters.
+- [x] Reject package path segments ending in a dot.
+- [x] Reject package path segments ending in a space.
+- [x] Require Unix directory/file mode metadata to agree with the ZIP entry path.
+- [x] Reject DOS directory attributes on entries that are not directory paths.
+- [x] Reject non-empty ZIP entries whose compressed-size metadata is zero.
+
 ## Templates and data
 - [x] `{{Variable}}` substitution with missing/unused diagnostics.
 - [x] JSON sample data preview and batch generation.

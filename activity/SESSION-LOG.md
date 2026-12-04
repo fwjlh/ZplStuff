@@ -1454,3 +1454,20 @@
 - Environment check: Node.js `v22.16.0` is present. `dotnet --info` fails with `dotnet: command not found` (exit 127), so restore, build and xUnit execution are unavailable. The new tests are authored but unexecuted; no passing test claim is made.
 - No physical-printer captures, authoritative Zebra custom/Asian mappings, USB/spooler adapter, hosted authentication/HTTPS, or cross-platform publish validation are claimed complete. The app remains localhost-only.
 - Next: continue with another implementable production boundary while preserving those release gates and the user's later Windows big-bang verification plan.
+
+
+## 2026-12-04 — XLSX path and metadata consistency
+
+- Continued against the six next release blockers: full .NET verification, genuine printer captures, authoritative Zebra custom/Asian mappings, Windows USB/spooler and hosted authentication/HTTPS. Those still require the development machine, physical hardware, authoritative mapping data or deployment/security design; no synthetic evidence or guessed mappings were introduced.
+- Added six more production checks to the XLSX package preflight:
+  1. Limit each internal path segment to 255 characters.
+  2. Reject segments ending in a dot.
+  3. Reject segments ending in a space, avoiding cross-platform filename ambiguity.
+  4. Require Unix directory/regular-file mode metadata to agree with whether the ZIP path is a directory.
+  5. Reject DOS directory attributes on non-directory paths.
+  6. Reject entries with non-zero expanded length but zero compressed length.
+- Added regression coverage for each condition. The ZIP fixture helper can mutate a central-directory compressed-size field to create the malformed metadata case.
+- Implementation/test commit: `3dacd87531450a86e459dce83d1c0309bce056ef`.
+- Read back all three changed files from `main`: importer 13,238 characters; ZIP helper 5,737; Excel test suite 7,152. All remain below 25 KB.
+- .NET execution remains unavailable (`dotnet --info`: command not found, exit 127). Tests are authored but not run; no build or test pass is claimed.
+- Next: continue only with evidence-backed, host-independent production work until the external release gates can be completed on the user's development machine and hardware.
