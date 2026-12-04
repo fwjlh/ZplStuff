@@ -352,6 +352,25 @@ public sealed class EndpointIntegrationTests
 
 
     [Fact]
+    public async Task ExcelEndpoint_RejectsEmptyAndOversizedUploadsBeforeOpeningThem()
+    {
+        await using var host = await TestHost.CreateAsync();
+
+        using var emptyForm = new MultipartFormDataContent();
+        emptyForm.Add(new ByteArrayContent([]), "file", "empty.xlsx");
+        using var emptyResponse = await host.Client.PostAsync("/api/data/excel", emptyForm);
+        Assert.Equal(HttpStatusCode.BadRequest, emptyResponse.StatusCode);
+
+        using var oversizedForm = new MultipartFormDataContent();
+        oversizedForm.Add(
+            new ByteArrayContent(new byte[10_000_001]),
+            "file",
+            "oversized.xlsx");
+        using var oversizedResponse = await host.Client.PostAsync("/api/data/excel", oversizedForm);
+        Assert.Equal(HttpStatusCode.BadRequest, oversizedResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task HealthEndpoint_ReturnsApplicationStatus()
     {
         await using var host = await TestHost.CreateAsync();
