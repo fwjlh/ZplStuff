@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `68052676461e92499474accdc56d84cfa9b185d2`
-Latest regression-test commit: `68052676461e92499474accdc56d84cfa9b185d2`
-Latest roadmap commit: `ccbc46778826b0b58a17ee1df9565191cb381298`
-Latest session-log commit: `f018a0266481e3a300debbfae2bcc2b2bd242dae`
+Latest implementation commit: `32fa7ffa26e31334a9f245298cf92178ea32d390`
+Latest regression-test commit: `7a1ae32bc83cd2883aea0b81f436e84d419eb532`
+Latest roadmap commit: `370962f5b56e85c304e514248bb13af870c64d09`
+Latest session-log commit: `4be392e9aea47a873db4a5a8898fbb6a21ba1a72`
 
 ## Active repository
 
@@ -842,3 +842,42 @@ These ten remain open; this batch completed independent local-storage hardening 
 - Documentation commits: 9be110c961a1190e8e8a770eb66952f9c5598883, cbb65872a2121983c81913cc9297da168c1a4695, ccbc46778826b0b58a17ee1df9565191cb381298.
 - Final session-log commits: e4d5d8b1983adbfe96780e95c6dfde376542373e and f018a0266481e3a300debbfae2bcc2b2bd242dae.
 - dotnet --info and dotnet test ZplStuff.sln --no-restore both failed to start with exit 127 (dotnet not found). No restore, build or xUnit execution was possible; no passing tests are claimed.
+
+
+## Latest hardening — cancellable parsing, template analysis and barcode proof-reading (2026-12-04)
+
+- Completed 22 production cancellation safeguards across ZPL tokenization, structure/parameter analysis, ZPL inspection, template-variable inspection, template validation, local preview label counting, barcode scanning and barcode comparison.
+- Added cancellation-aware character scans for long field payloads and binary `^GF` header/payload processing. Existing synchronous operations are checked immediately before/after where they cannot be interrupted internally.
+- Forwarded request-aborted tokens through render inspection, template-variable inspection, template validation and barcode proof-reading. Barcode cancellation is rethrown instead of being converted to a 422 response.
+- Added eight pre-cancelled regression tests; existing local-render cancellation tests continue to cover the renderer path.
+- Implementation commits: `645f2c4b699fdc7fa9815d152fccab311d2ff69c`, `b16b5645681cd066f2b084264f98c1e9d6ec7d20`, `32fa7ffa26e31334a9f245298cf92178ea32d390`. Regression commits: `f667c8388825942d7254f936d0b1385edff3bb06`, `7a1ae32bc83cd2883aea0b81f436e84d419eb532`. Roadmap/docs: `370962f5b56e85c304e514248bb13af870c64d09`. Final session log: `4be392e9aea47a873db4a5a8898fbb6a21ba1a72`.
+- Readback: eleven production files and eight regression files verified from `main`; changed source/test files are below 25 KB. Recursive tree contains 165 entries, is not truncated and has no GitHub Actions workflows.
+- Verification: `dotnet --info` failed with exit 127 (`dotnet: command not found`). Restore, build and xUnit execution were not possible; no tests are claimed as passed.
+- Limitations: BinaryKits ZPL analysis, Skia codec/bitmap calls, ZXing `DecodeMultiple`, a single regex match and barcode expectation extraction remain synchronous. Cancellation is checked immediately before/after those calls where possible. The app remains localhost-only; no network-hosting or commercial-release gate is cleared.
+
+## Next 20 unfinished work items
+
+The roadmap's five remaining release gates are broad. The next engineering breakdown is:
+
+1. Add an explicit authentication mode/configuration contract for network hosting.
+2. Fail startup when remote hosting is requested without a configured authentication secret.
+3. Add password verification using a vetted framework password hasher.
+4. Add short-lived, HttpOnly, Secure, SameSite=Strict authentication cookies.
+5. Add login and logout endpoints with no credential-in-URL path.
+6. Add a uniform unauthenticated API 401 response without browser login redirects.
+7. Protect all data, template, printer, rendering and proof-reading APIs by a fallback authorization policy in remote mode.
+8. Keep health/readiness endpoints narrowly anonymous and non-sensitive.
+9. Add bounded login-attempt rate limiting and lockout behaviour.
+10. Enforce same-origin anti-CSRF checks for every cookie-authenticated state change.
+11. Reject wildcard/unspecified remote allowed-host configuration.
+12. Add deployment HTTPS enforcement and secure-cookie startup checks.
+13. Add explicit multi-user authorization policy boundaries before exposing shared data.
+14. Add per-user data-directory isolation rather than sharing one local App_Data tree.
+15. Capture printer-originated ZPL command fixtures with device model/firmware/DPI provenance.
+16. Capture printer-originated font and character-set fixtures with source metadata.
+17. Capture printer-originated graphic/barcode fixtures and preserve binary payloads exactly.
+18. Implement Windows USB discovery behind a platform-specific adapter boundary.
+19. Implement Windows spooler submission, status and cancellation behind a platform-specific adapter boundary.
+20. Add a repeatable cross-platform publish/renderer smoke-test harness for Windows, Linux and macOS.
+
+Items 1–14 require careful security design and regression coverage; items 15–19 require hardware/Windows validation; item 20 requires target-host execution. The existing localhost-only restriction remains in force until the authentication, authorization, HTTPS and deployment gates are actually validated.
