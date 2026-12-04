@@ -15,7 +15,9 @@ public sealed partial class PrinterService(
     private const int MaximumConfiguredProfiles = 50;
     private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ConnectionTestTimeout = TimeSpan.FromSeconds(3);
-    private const int MaximumIdentityResponseBytes = 512;
+    private const int MaximumSgdResponseBytes = 512;
+    private const int MaximumProductNameCharacters = 128;
+    private static readonly int[] SupportedPrintheadDotsPerMm = [6, 8, 12, 24];
 
     [GeneratedRegex(@"\{\{[^}]+\}\}", RegexOptions.CultureInvariant)]
     private static partial Regex UnresolvedPlaceholderPattern();
@@ -76,7 +78,7 @@ public sealed partial class PrinterService(
         await stream.WriteAsync(command, timeout.Token);
         await stream.FlushAsync(timeout.Token);
 
-        var response = new byte[MaximumIdentityResponseBytes];
+        var response = new byte[MaximumSgdResponseBytes];
         var length = 0;
         var lineTerminated = false;
         try
@@ -107,7 +109,7 @@ public sealed partial class PrinterService(
         if (!lineTerminated)
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
                 "The endpoint closed or stopped responding before completing the SGD response line.", DateTimeOffset.UtcNow);
-        if (response.Take(length).Any(value => value != (byte)'\r' && (value < 0x20 || value > 0x7e)))
+        if (!IsValidSgdLine(response.AsSpan(0, length)))
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
                 "The SGD response contained non-ASCII control or binary data.", DateTimeOffset.UtcNow);
 
@@ -121,8 +123,9 @@ public sealed partial class PrinterService(
         if (text.Length >= 2 && text[0] == '"' && text[^1] == '"')
         {
             var productName = text[1..^1].Trim();
-            if (productName.Length is > 0 and <= 128
-                && productName.All(character => character is >= ' ' and <= '~' && character != '"'))
+            if (productName.Length is > 0 and <= MaximumProductNameCharacters
+                && productName.All(character => character is >= ' ' and <= '~' && character != '"')
+                && !char.IsWhiteSpace(productName[0]) && !char.IsWhiteSpace(productName[^1]))
                 return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "identified", productName,
                     "The device returned a product name to the read-only Zebra SGD query. This is not a firmware, readiness or print-quality check.", DateTimeOffset.UtcNow);
         }
@@ -164,7 +167,7 @@ public sealed partial class PrinterService(
             identityFields?.ElementAtOrDefault(2),
             identityFields?.ElementAtOrDefault(3),
             identityFields?.ElementAtOrDefault(4),
-            status.Value,
+            IsValidSystemStatus(status.Value) || UnquoteSgdValue(status.Value) == "?" ? status.Value : null,
             DescribeSgdInspection(identity, status),
             DateTimeOffset.UtcNow);
     }
@@ -233,12 +236,38 @@ public sealed partial class PrinterService(
             return "The zpl.system_status response ended before its line terminator.";
         if (status.InvalidEncoding)
             return "The zpl.system_status response contained non-ASCII control or binary data.";
+        if (status.Value is not null && UnquoteSgdValue(status.Value) != "?" && !IsValidSystemStatus(status.Value))
+            return "The zpl.system_status response did not match the expected seven-field quoted status format.";
         if (UnquoteSgdValue(status.Value) == "?")
             return "The printer does not expose zpl.system_status through this SGD interface.";
         if (status.Value is null)
             return "No system-status response was received. Some printer states or firmware may suppress or omit status replies.";
 
         return "System status is returned as raw firmware-defined flags; it is not interpreted as proof that a print job will succeed.";
+    }
+
+    private static bool IsValidSgdLine(ReadOnlySpan<byte> response)
+    {
+        for (var index = 0; index < response.Length; index++)
+        {
+            var value = response[index];
+            if (value == (byte)'\\r' && index == response.Length - 1)
+                continue;
+            if (value < 0x20 || value > 0x7e)
+                return false;
+        }
+        return response.Length > 0;
+    }
+
+    private static bool IsValidSystemStatus(string? value)
+    {
+        if (value is null || value.Length < 2 || value[0] != '"' || value[^1] != '"')
+            return false;
+
+        var fields = value[1..^1].Split("\\\",\\\"");
+        return fields.Length == 7 && fields.All(field =>
+            field.Length is > 0 and <= 32
+            && field.All(character => char.IsAsciiLetterOrDigit(character)));
     }
 
     private static string? UnquoteSgdValue(string? value)
@@ -254,6 +283,11 @@ public sealed partial class PrinterService(
         if (string.IsNullOrWhiteSpace(value) || value == "?")
             return null;
 
+        if (value.Length < 2 || value[0] != '\"' || value[^1] != '\"')
+            return null;
+        if (value[1..^1].Contains('\"'))
+            return null;
+
         var fields = value.Split(',');
         if (fields.Length != 5 || fields.Any(field => string.IsNullOrWhiteSpace(field)))
             return null;
@@ -265,7 +299,9 @@ public sealed partial class PrinterService(
         var options = fields[4].Trim();
         if (model.Length > 64 || firmware.Length > 64 || dotsPerMillimetre.Length > 8
             || memory.Length > 32 || options.Length > 128
-            || fields.Any(field => field.Any(character => character < ' ' || character > '~')))
+            || fields.Any(field => field.Any(character => character < ' ' || character > '~'))
+            || !int.TryParse(dotsPerMillimetre, NumberStyles.None, CultureInfo.InvariantCulture, out var dotsPerMm)
+            || !SupportedPrintheadDotsPerMm.Contains(dotsPerMm))
             return null;
 
         return [model, firmware, dotsPerMillimetre, memory, options];
