@@ -508,3 +508,15 @@ No build or tests were run in this GitHub-only execution environment; no .NET 10
 - Implementation commits: `541d954fa0f2e8c79325dbe449bbbaa1dd2ff985`, `3bb0ff2dd9d55ef0edf9accfdd3d1ebf05a95e09`. Test commits: `8c3c319d97946f76561d0db894a1541bdf61a9e8`, `d1d553b7f28bb63b8e770beb51df70e600f86693`, `2b57f8b796f9a2ab8b97d54a9982ab3c031da310`. Roadmap commit: `fa5e063f34a13d91eb19699ece9bc451e5a595d7`.
 - No .NET SDK is installed in this environment; the six added/updated regression cases were not executed. No build or test pass is claimed.
 - Existing release gates remain open: .NET 10 full verification; physical printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/HTTPS; Windows/Linux/macOS published-output validation.
+
+
+## 2026-12-04 — XLSX actual decompression boundary
+
+- Reviewed the ZIP preflight and found it only summed uncompressed sizes declared in the central directory. A malicious archive can under-report an entry's expanded length; trusting those declarations alone leaves the importer dependent on inconsistent metadata.
+- XLSX preflight now opens and streams every ZIP entry before ExcelDataReader sees the workbook. It uses a fixed 64 KB buffer, tracks actual bytes per entry and across the archive, rejects expansion beyond the declared entry length, rejects actual per-entry expansion above 20 MB, rejects aggregate actual expansion above 50 MB, and rejects entries whose actual length differs from their declared length.
+- The validation does not allocate a buffer based on attacker-controlled ZIP sizes. Invalid compressed streams continue through the existing invalid-workbook error handling.
+- Added test-fixture support to falsify central-directory expanded lengths and regressions for both under-reported and over-reported entry sizes.
+- Changed source/test files remain below the 25 KB hard limit: ExcelWorkbookReader.cs 14,022 characters; OpenXmlTestWorkbook.cs approximately 6 KB; ExcelWorkbookReaderTests.cs 8,165 characters.
+- Implementation commit: `2c87ce1eaafe6b864393c85b30cf9ac91e77c665`. Fixture helper: `2e0a01117c917a95f6cc5ae3c8f47557a6dedea2`. Tests: `80832dccacc00b53084f246b02987f436dc923c5`. Roadmap: `e5299c5fa2381b6c148cafd99449839c8cecb630`.
+- No .NET 10 SDK is available in this GitHub-only environment. Restore/build/tests were not run; no passing result is claimed.
+- The six external release gates remain open: full .NET 10 verification; printer-originated fixtures; authoritative Asian conversion tables; Windows USB/spooler; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS published-output validation.
