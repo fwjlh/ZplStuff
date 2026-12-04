@@ -46,7 +46,7 @@ Environment-provided connection strings are outside the encrypted vault. Supply 
 
 ## Request and resource limits
 
-The application applies limits to uploaded workbooks, ZPL source, rendered image size, database result rows/columns, template batches, printer send time and Labelary response size. JSON request handlers reject explicit null bodies before dereferencing request properties. Excel uploads reject missing, empty and over-10-MB files before opening the stream; the workbook reader independently validates a bounded filename and rejects path separators and control characters. These limits reduce accidental resource exhaustion but are not a substitute for network isolation and operating-system controls.
+The application applies limits to uploaded workbooks, ZPL source, rendered image size, database result rows/columns, template batches, printer send time and Labelary response size. API rate limiting uses bounded client buckets; image-based barcode proof-reading has a separate 10-request-per-minute budget, while template-variable inspection and template validation share the 20-request-per-minute resource-intensive budget. This reduces repeated CPU-heavy image decoding and adversarial analysis requests without relying on client-supplied forwarding headers. JSON request handlers reject explicit null bodies before dereferencing request properties. Excel uploads reject missing, empty and over-10-MB files before opening the stream; the workbook reader independently validates a bounded filename and rejects path separators and control characters. These limits reduce accidental resource exhaustion but are not a substitute for network isolation and operating-system controls.
 
 ## Browser response protections
 

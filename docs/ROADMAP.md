@@ -166,6 +166,8 @@
 - [x] Check curl and refuse duplicate ZplStuff startup in the Linux/macOS launcher; verify application identity and health before opening the browser.
 
 ## Browser and response security
+- [x] Give image-based barcode proof-reading its own bounded 10-request-per-minute client bucket rather than the general API allowance.
+- [x] Apply the 20-request-per-minute resource-intensive bucket to template-variable inspection and template validation as well as rendering and batch operations.
 - [x] Apply bounded per-client API rate-limit partitions (256 address buckets per operation category), with dedicated budgets for rendering/data operations, printer sends and probes, database connection tests, profile mutations, template operations and vault unlock; reject queued overflow with HTTP 429 and Retry-After.
 - [x] Enforce a same-origin Content Security Policy with scripts/connections restricted to self, objects disabled, and base/form/frame boundaries constrained.
 - [x] Disable MIME sniffing and deny framing with both X-Content-Type-Options and X-Frame-Options.
