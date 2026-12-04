@@ -1175,3 +1175,13 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - No production/test changes or qualifying completed items this session (**0**). No .NET, PowerShell or repository Node test result is claimed. No GitHub Actions/workflows added.
 - Next: provision a .NET 10 checkout/host; run full restore/build/xUnit/coverage; then migrate the renderer with package-license review, golden-image and barcode regressions. Maintain localhost-only hosting and defer hardware-dependent work until the required host/devices exist.
 - Session log: `activity/SESSION-LOG.md`, commit `94d72566b81fc290d020fa172a31d722c4cd0d04`.
+
+
+## NuGet licence path classification regression — 2026-12-04
+
+- Fixed a package-notice classification bug: directory-name matching now uses the path relative to the package root, preventing an ancestor directory named `licenses` or `notices` from causing unrelated package binaries/files to be copied into the published notice bundle.
+- Added a regression test containing an unrelated `payload.dll` and genuine `LICENSE.txt` under a package whose parent path includes `licenses`; only the genuine notice is returned.
+- Production/test commit: `5c8181144cf9d6ff6e558a84c18470f0f9bf8384`.
+- Focused Node.js 22.16.0 verification: syntax check passed; 1 regression test passed, 0 failed, 0 skipped in a reconstructed isolated harness. The full repository Node suite and .NET/PowerShell suites were not run from a local checkout; outbound GitHub DNS is unavailable in this host.
+- Activity log commit: `d71cd833a19339c08b3c8ff107d282ec795a359a`.
+- Remaining highest-priority work is unchanged: full .NET 10 verification; ImageSharp-free renderer migration; hosted authentication/authorization and HTTPS; authoritative Zebra Asian mapping/fixture coverage; Windows USB/spooler support; and Windows/Linux/macOS publish and physical-print validation.
