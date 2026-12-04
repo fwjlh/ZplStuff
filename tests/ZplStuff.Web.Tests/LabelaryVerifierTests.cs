@@ -488,7 +488,10 @@ public sealed class LabelaryVerifierTests
     [Fact]
     public async Task Verify_PngTransparencyChunkAfterImageData_RejectsResponse()
     {
-        var png = InsertPngChunk(CreatePng(), "tRNS", [0, 0], afterImageData: true);
+        var png = CreatePng();
+        png[25] = 0;
+        WritePngChunkCrc(png, 8, 13);
+        png = InsertPngChunk(png, "tRNS", [0, 0], afterImageData: true);
         await AssertRejectedPng(png);
     }
 
@@ -501,7 +504,7 @@ public sealed class LabelaryVerifierTests
         byte[] data,
         bool afterImageData = false)
     {
-        var insertionOffset = afterImageData ? png.Length - 16 : 33;
+        var insertionOffset = afterImageData ? png.Length - 12 : 33;
         var chunk = new byte[data.Length + 12];
         BinaryPrimitives.WriteUInt32BigEndian(chunk, (uint)data.Length);
         System.Text.Encoding.ASCII.GetBytes(chunkType).CopyTo(chunk, 4);
