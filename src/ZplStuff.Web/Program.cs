@@ -10,6 +10,7 @@ using ZplStuff.Web.Security;
 using ZplStuff.Web.Templates;
 
 var builder = WebApplication.CreateBuilder(args);
+LoopbackBindingValidator.Validate(builder.Configuration);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 12_000_000);
 builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 12_000_000);
 builder.Services.AddHttpClient("Labelary", client => client.Timeout = TimeSpan.FromSeconds(30))
