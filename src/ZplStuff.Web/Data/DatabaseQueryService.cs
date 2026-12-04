@@ -114,13 +114,18 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
 
     private static DbConnection CreateSqlServerConnection(string connectionString)
     {
-        var builder = new SqlConnectionStringBuilder(connectionString)
-        {
-            ApplicationIntent = ApplicationIntent.ReadOnly,
-            ConnectTimeout = 15
-        };
+        var builder = CreateSqlServerConnectionStringBuilder(connectionString);
         return new SqlConnection(builder.ConnectionString);
     }
+
+    internal static SqlConnectionStringBuilder CreateSqlServerConnectionStringBuilder(string connectionString) =>
+        new(connectionString)
+        {
+            ApplicationIntent = ApplicationIntent.ReadOnly,
+            ConnectTimeout = 15,
+            Pooling = false,
+            PersistSecurityInfo = false
+        };
 
     private static DbConnection CreateSqliteConnection(string connectionString)
     {

@@ -390,6 +390,18 @@ public sealed class DatabaseQueryServiceTests
         }
     }
 
+    [Fact]
+    public void SqlServerConnectionBuilder_DisablesCredentialConnectionPooling()
+    {
+        var builder = DatabaseQueryService.CreateSqlServerConnectionStringBuilder(
+            "Server=localhost;Database=Labels;User Id=label-user;Password=not-a-real-password");
+
+        Assert.False(builder.Pooling);
+        Assert.False(builder.PersistSecurityInfo);
+        Assert.Equal(ApplicationIntent.ReadOnly, builder.ApplicationIntent);
+        Assert.Equal(15, builder.ConnectTimeout);
+    }
+
     private static DatabaseQueryService CreateService(string databasePath)
     {
         var settings = new Dictionary<string, string?>
