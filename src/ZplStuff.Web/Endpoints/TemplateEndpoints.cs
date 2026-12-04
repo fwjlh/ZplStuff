@@ -50,6 +50,8 @@ public static class TemplateEndpoints
             TemplateDefinitionStore templates,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 return Results.Ok(await templates.SaveAsync(request, cancellationToken));

@@ -19,6 +19,8 @@ public static class PrinterEndpoints
             PrinterProfileStore store,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 await store.SaveAsync(request, cancellationToken);
@@ -59,6 +61,8 @@ public static class PrinterEndpoints
             PrinterService printers,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 return Results.Ok(await printers.TestConnectionAsync(request, cancellationToken));
@@ -82,6 +86,8 @@ public static class PrinterEndpoints
             PrinterService printers,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 return Results.Ok(await printers.IdentifyZebraAsync(request, cancellationToken));
@@ -109,6 +115,8 @@ public static class PrinterEndpoints
             PrinterService printers,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 return Results.Ok(await printers.InspectZebraAsync(request, cancellationToken));
@@ -136,6 +144,8 @@ public static class PrinterEndpoints
             PrinterService printers,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 return Results.Ok(await printers.SendTestLabelAsync(request, cancellationToken));

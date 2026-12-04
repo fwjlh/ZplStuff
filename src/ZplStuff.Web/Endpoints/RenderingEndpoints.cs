@@ -12,6 +12,8 @@ public static class RenderingEndpoints
     {
         app.MapPost("/api/preview/render", (RenderRequest request) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             var inspection = ZplInspector.Inspect(request.Zpl ?? string.Empty);
             try
             {
@@ -40,6 +42,8 @@ public static class RenderingEndpoints
 
         app.MapPost("/api/templates/variables", (TemplateVariableInspectionRequest request) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 return Results.Ok(ZplTemplateVariableInspector.Inspect(request.Zpl));
@@ -52,6 +56,8 @@ public static class RenderingEndpoints
 
         app.MapPost("/api/templates/validate", (TemplateValidationRequest request) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 return Results.Ok(ZplTemplateValidator.Validate(request.Template, request.Values));
@@ -64,6 +70,8 @@ public static class RenderingEndpoints
 
         app.MapPost("/api/templates/preview", (TemplatePreviewRequest request) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 var substitution = ZplTemplateRenderer.Render(request.Template, request.Values);
@@ -92,6 +100,8 @@ public static class RenderingEndpoints
 
         app.MapPost("/api/templates/batch", (TemplateBatchRequest request) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 return Results.Ok(ZplTemplateBatchRenderer.Render(request.Template, request.Rows));
@@ -108,6 +118,8 @@ public static class RenderingEndpoints
             CancellationToken cancellationToken,
             int labelIndex = 0) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 var result = await LabelaryVerifier.VerifyAsync(

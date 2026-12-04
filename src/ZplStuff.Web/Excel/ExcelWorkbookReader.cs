@@ -34,6 +34,11 @@ public sealed class ExcelWorkbookReader
         if (workbook.Length > MaximumWorkbookBytes)
             throw new ArgumentException("The workbook exceeds the 10 MB upload limit.", nameof(workbook));
 
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        if (fileName.Length > 255 || fileName.Any(char.IsControl)
+            || fileName.Contains('/') || fileName.Contains('\\'))
+            throw new ArgumentException("The uploaded workbook file name is invalid.", nameof(fileName));
+
         var extension = Path.GetExtension(fileName);
         if (!extension.Equals(".xls", StringComparison.OrdinalIgnoreCase)
             && !extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))

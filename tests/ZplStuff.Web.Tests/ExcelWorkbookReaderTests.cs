@@ -92,6 +92,26 @@ public sealed class ExcelWorkbookReaderTests
     }
 
     [Fact]
+    public void Read_NullFileName_RejectsInputWithoutNullReference()
+    {
+        using var stream = OpenXmlTestWorkbook.Create(new[] { "Id" });
+        Assert.Throws<ArgumentNullException>(() =>
+            new ExcelWorkbookReader().Read(stream, null!));
+    }
+
+    [Theory]
+    [InlineData("../orders.xlsx")]
+    [InlineData("folder\\orders.xlsx")]
+    [InlineData("bad\u0001name.xlsx")]
+    [InlineData("orders.xlsx" + new string('x', 250))]
+    public void Read_RejectsUnsafeUploadedFileNames(string fileName)
+    {
+        using var stream = OpenXmlTestWorkbook.Create(new[] { "Id" });
+        Assert.Throws<ArgumentException>(() =>
+            new ExcelWorkbookReader().Read(stream, fileName));
+    }
+
+    [Fact]
     public void Read_UnsupportedExtension_RejectsFile()
     {
         using var stream = new MemoryStream(new byte[] { 1, 2, 3 });

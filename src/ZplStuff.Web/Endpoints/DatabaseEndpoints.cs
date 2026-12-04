@@ -16,6 +16,8 @@ public static class DatabaseEndpoints
             DatabaseProfileStore store,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 await store.UnlockAsync(request.Password, cancellationToken);
@@ -44,6 +46,8 @@ public static class DatabaseEndpoints
             DatabaseProfileStore store,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 await store.SaveProfileAsync(request, cancellationToken);
@@ -88,6 +92,8 @@ public static class DatabaseEndpoints
             DatabaseQueryService service,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 await service.TestConnectionAsync(request.Name, cancellationToken);
@@ -114,6 +120,8 @@ public static class DatabaseEndpoints
             DatabaseQueryService databases,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 return Results.Ok(await databases.QueryAsync(request, cancellationToken));
@@ -137,6 +145,8 @@ public static class DatabaseEndpoints
             DatabaseQueryService databases,
             CancellationToken cancellationToken) =>
         {
+            if (request is null)
+                return Results.BadRequest(new { error = "A request body is required." });
             try
             {
                 var data = await databases.QueryAsync(
@@ -161,6 +171,8 @@ public static class DatabaseEndpoints
 
         app.MapPost("/api/data/excel", (IFormFile file, ExcelWorkbookReader reader) =>
         {
+            if (file is null || file.Length is <= 0 or > 10_000_000)
+                return Results.BadRequest(new { error = "Choose a non-empty Excel workbook no larger than 10 MB." });
             try
             {
                 using var stream = file.OpenReadStream();

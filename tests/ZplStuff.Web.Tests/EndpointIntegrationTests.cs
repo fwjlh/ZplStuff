@@ -42,6 +42,39 @@ public sealed class EndpointIntegrationTests
     }
 
     [Fact]
+    public async Task NullJsonBodies_AreRejectedAcrossRequestEndpoints()
+    {
+        await using var host = await TestHost.CreateAsync();
+        var routes = new[]
+        {
+            "/api/preview/render",
+            "/api/templates/variables",
+            "/api/templates/validate",
+            "/api/templates/preview",
+            "/api/templates/batch",
+            "/api/verification/labelary",
+            "/api/templates",
+            "/api/data/profiles/unlock",
+            "/api/data/profiles",
+            "/api/data/profiles/test",
+            "/api/data/query",
+            "/api/templates/from-database",
+            "/api/printers/profiles",
+            "/api/printers/test-connection",
+            "/api/printers/identify-zebra",
+            "/api/printers/inspect-zebra",
+            "/api/printers/test-print"
+        };
+
+        foreach (var route in routes)
+        {
+            using var content = new StringContent("null", System.Text.Encoding.UTF8, "application/json");
+            using var response = await host.Client.PostAsync(route, content);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+    }
+
+    [Fact]
     public async Task TemplateEndpoints_SaveReadVersionRestoreAndDeleteOverHttp()
     {
         await using var host = await TestHost.CreateAsync();
