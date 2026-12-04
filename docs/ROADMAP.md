@@ -14,7 +14,7 @@
 - [x] Automatically proof-read every local rendered label and every Labelary page in a multi-label job; aggregate findings by page.
 - [x] Export aggregate barcode proof-read reports as versioned JSON and spreadsheet-safe CSV, including per-label findings and summary counts.
 - [x] Overlay decoded barcode locations on the selected local preview, colour-coded by proof-read outcome and scoped to the correct page in multi-label jobs.
-- [x] Decode non-ASCII `^FH` barcode bytes using Zebra CP850 (`^CI13`), Windows-1252 (`^CI27`), strict UTF-8 (`^CI28`) and strict UTF-16 BE/LE (`^CI29`/`^CI30`) and Zebra code pages 1250/1251/1253/1254/1255 (`^CI31`, `^CI33`-`^CI36`); apply documented national replacement mappings for `^CI0`-`^CI12` and leave custom remap pairs/unsupported code pages inconclusive, and ignore control-prefixed lookalike field commands during extraction.
+- [x] Decode static barcode field bytes using Zebra CP850 (`^CI13`), Windows-1252 (`^CI27`), strict UTF-8 (`^CI28`), strict UTF-16 BE/LE (`^CI29`/`^CI30`), Zebra code pages 1250/1251/1253/1254/1255 (`^CI31`, `^CI33`-`^CI36`), national replacement mappings (`^CI0`-`^CI12`) and documented custom source/destination remapping for `^CI0`-`^CI13` (firmware x.14+); ignore control-prefixed lookalike field commands.
 - [x] Proof-read the exact generated JPEG bytes before downloading a JPEG export.
 - [x] Width, height and DPI controls.
 - [x] Open local ZPL and save .zpl.

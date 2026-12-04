@@ -131,14 +131,14 @@ public sealed class ZplBarcodeExpectationEncodingTests
     }
 
     [Fact]
-    public void Extract_HexadecimalFieldEncoding_CustomCiRemappingRemainsInconclusive()
+    public void Extract_HexadecimalFieldEncoding_CustomCiRemappingMapsDestinationByteToSourceGlyph()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
-            "^XA^CI0,21,36^BCN,100,Y,N,N^FH_^FD_5B^FS^XZ");
+            "^XA^CI0,66,65^BCN,100,Y,N,N^FH_^FD_41^FS^XZ");
 
         var expectation = Assert.Single(result);
-        Assert.Null(expectation.Value);
-        Assert.Contains("not yet compared", expectation.Limitation ?? string.Empty);
+        Assert.Equal("B", expectation.Value);
+        Assert.Null(expectation.Limitation);
     }
 
     [Theory]

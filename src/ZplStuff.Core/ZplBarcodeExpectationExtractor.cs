@@ -174,15 +174,20 @@ public static class ZplBarcodeExpectationExtractor
                 hexIndex = index;
         }
 
+        var characterSet = ZplBarcodeCharacterSetReader.Read(
+            context.Source, context.AllCommands, context.Commands[context.FieldIndex].Offset);
+        if (characterSet.Limitation is not null)
+            return new FieldValueResult(null, characterSet.Limitation);
+
         if (hexIndex < 0)
-            return new FieldValueResult(context.Value, null);
+            return characterSet.Remapping.Count == 0
+                ? new FieldValueResult(context.Value, null)
+                : DecodePlainField(context.Value, characterSet);
 
         var indicator = ReadHexIndicator(context, hexIndex);
         if (indicator.Limitation is not null)
             return indicator;
 
-        var characterSet = ReadCharacterSet(
-            context.Source, context.AllCommands, context.Commands[context.FieldIndex].Offset);
         return DecodeHexEscapes(context.Value, indicator.Value![0], characterSet);
     }
 
@@ -245,38 +250,20 @@ public static class ZplBarcodeExpectationExtractor
         return controlPrefix;
     }
 
-    private static int ReadCharacterSet(
-        string source,
-        IReadOnlyList<ZplCommandToken> commands,
-        int fieldOffset)
+    private static FieldValueResult DecodePlainField(
+        string value,
+        ZplBarcodeCharacterSet characterSet)
     {
-        var characterSet = 0;
-        for (var index = 0; index < commands.Count; index++)
-        {
-            var command = commands[index];
-            if (command.Offset >= fieldOffset)
-                break;
-            if (!command.IsCommandPrefix || command.Code != "CI")
-                continue;
+        if (value.Any(character => character > 0x7f))
+            return new FieldValueResult(null, "Custom ^CI remapping requires ASCII or ^FH byte-oriented field data.");
 
-            var end = index + 1 < commands.Count ? commands[index + 1].Offset : source.Length;
-            var parameters = source[(command.Offset + 3)..end].Split(',');
-            var parameter = parameters[0].Trim();
-            characterSet = parameters.Skip(1).Any(value => !string.IsNullOrWhiteSpace(value))
-                ? -1
-                : int.TryParse(
-                    parameter,
-                    System.Globalization.NumberStyles.Integer,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out var parsed)
-                    ? parsed
-                    : -1;
-        }
-
-        return characterSet;
+        var bytes = System.Text.Encoding.ASCII.GetBytes(value);
+        return DecodeFieldBytes(
+            bytes, characterSet.CodePage, characterSet.Remapping, new System.Text.StringBuilder(value.Length));
     }
 
-    private static FieldValueResult DecodeHexEscapes(string value, char indicator, int characterSet)
+    private static FieldValueResult DecodeHexEscapes(
+        string value, char indicator, ZplBarcodeCharacterSet characterSet)
     {
         var decoded = new System.Text.StringBuilder(value.Length);
         var bytes = new List<byte>();
@@ -297,7 +284,7 @@ public static class ZplBarcodeExpectationExtractor
 
             if (value[index] > 0x7f)
             {
-                var flushed = DecodeFieldBytes(bytes, characterSet, decoded);
+                var flushed = DecodeFieldBytes(bytes, characterSet.CodePage, characterSet.Remapping, decoded);
                 if (flushed.Limitation is not null)
                     return flushed;
                 bytes.Clear();
@@ -308,7 +295,7 @@ public static class ZplBarcodeExpectationExtractor
             bytes.Add((byte)value[index]);
         }
 
-        var result = DecodeFieldBytes(bytes, characterSet, decoded);
+        var result = DecodeFieldBytes(bytes, characterSet.CodePage, characterSet.Remapping, decoded);
         return result.Limitation is not null
             ? result
             : new FieldValueResult(decoded.ToString(), null);
@@ -317,12 +304,13 @@ public static class ZplBarcodeExpectationExtractor
     private static FieldValueResult DecodeFieldBytes(
         IReadOnlyCollection<byte> bytes,
         int characterSet,
+        IReadOnlyDictionary<byte, byte> remapping,
         System.Text.StringBuilder destination)
     {
         if (bytes.Count == 0)
             return new FieldValueResult(destination.ToString(), null);
 
-        var payload = bytes.ToArray();
+        var payload = bytes.Select(value => remapping.TryGetValue(value, out var mapped) ? mapped : value).ToArray();
         if (payload.All(value => value <= 0x7f) && characterSet is not (29 or 30) && characterSet is not (>= 0 and <= 12))
         {
             if (characterSet is not (0 or 13 or 27 or 28 or 31 or 33 or 34 or 35 or 36))
