@@ -61,6 +61,14 @@
 - [x] Password-encrypted local database profile storage and lock/unlock.
 - [ ] Authentication and authorization before network-hosted use.
 
+## Publish and launcher reliability
+- [x] Validate .NET 10 SDK availability before Windows publish.
+- [x] Validate Node.js availability before Windows publish-time licence collection.
+- [x] Validate .NET 10 SDK availability before Linux/macOS publish.
+- [x] Validate Node.js availability before Linux/macOS publish-time licence collection.
+- [x] Refuse duplicate Windows launcher startup when the fixed loopback port is occupied, and verify the application identity at readiness.
+- [x] Check curl and refuse duplicate ZplStuff startup in the Linux/macOS launcher; verify application identity and health before opening the browser.
+
 ## Browser and response security
 - [x] Enforce a same-origin Content Security Policy with scripts/connections restricted to self, objects disabled, and base/form/frame boundaries constrained.
 - [x] Disable MIME sniffing and deny framing with both X-Content-Type-Options and X-Frame-Options.
