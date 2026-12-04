@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `b2cda91e83fa7af28ee9fdba21b19867862671fb`
-Latest regression-test commit: `dc4d93e295fbf94ef66036171e5aa5c8e894ebde`
+Latest implementation commit: `55409764bd94f209c013aecf2d966c41f4cc25d3`
+Latest regression-test commit: `d1e60c44b4ce6ad6d005750e8e161066cccd21a8`
 Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
-Latest session-log commit: `460817f76a57fb61aac5ab1012f2925b9807ce3f`
+Latest session-log commit: `3b5f4120225bbe5130b13ca4816f10581f4a28b3`
 
 ## Active repository
 
@@ -1270,3 +1270,10 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Adversarial review identified that the MSBuild expression introducer could itself be XML-entity encoded. Added a post-decoding property/item/metadata expression check so &#x24;(RendererPackage) also marks package resolution as unknown and disables the ImageSharp transitive-only exception.
 - Added a regression case for the encoded dollar-sign form. Final implementation commit: b2cda91e83fa7af28ee9fdba21b19867862671fb. Regression commit: dc4d93e295fbf94ef66036171e5aa5c8e894ebde. Session correction record: 460817f76a57fb61aac5ab1012f2925b9807ce3f.
 - Reconstructed Node.js 22.16.0 focused harness passed seven assertions and syntax validation. The complete repository Node suite, .NET and PowerShell suites remain unexecuted.
+
+
+## Follow-up correction — quoted MSBuild condition operators
+
+- The PackageReference start-tag scanner now ignores greater-than characters inside quoted attributes, preventing an earlier Condition attribute from truncating the tag before a later Include attribute. Added a regression for a version comparison condition preceding Include.
+- Production commit: 55409764bd94f209c013aecf2d966c41f4cc25d3. Regression commit: d1e60c44b4ce6ad6d005750e8e161066cccd21a8. Session record: 3b5f4120225bbe5130b13ca4816f10581f4a28b3.
+- Reconstructed Node.js 22.16.0 focused harness passed nine package-reference assertions and syntax validation. Full repository Node tests and all .NET/PowerShell tests remain unexecuted.
