@@ -470,7 +470,10 @@ public sealed class LabelaryVerifierTests
     [Fact]
     public async Task Verify_PngPaletteForbiddenForGrayscale_RejectsResponse()
     {
-        var png = InsertPngChunk(CreatePng(), "PLTE", [1, 2, 3]);
+        var png = CreatePng();
+        png[25] = 0;
+        WritePngChunkCrc(png, 8, 13);
+        png = InsertPngChunk(png, "PLTE", [1, 2, 3]);
         await AssertRejectedPng(png);
     }
 
