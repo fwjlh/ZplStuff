@@ -320,6 +320,35 @@ public sealed class PrinterProfileStoreTests
         }
     }
 
+    [Fact]
+    public async Task SaveAsync_RestrictsProfileFilesToOwnerOnUnix()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            await store.SaveAsync(
+                new PrinterProfileSaveRequest("Warehouse", "printer.example.com", 9100),
+                CancellationToken.None);
+
+            if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS() && !OperatingSystem.IsFreeBSD())
+                return;
+
+            var printers = Path.Combine(directory, "Printers");
+            var file = Path.Combine(printers, "profiles.json");
+            Assert.Equal(
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
+                File.GetUnixFileMode(printers));
+            Assert.Equal(
+                UnixFileMode.UserRead | UnixFileMode.UserWrite,
+                File.GetUnixFileMode(file));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
     private static string CreateTemporaryDirectory()
     {
         var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
