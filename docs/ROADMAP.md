@@ -248,3 +248,26 @@
 - [x] Enforce the aggregate 1 MB sample-data character budget on loaded definitions.
 - [x] Convert malformed persisted JSON into a consistent invalid-data failure.
 - [x] Reject linked, dangling-link and reparse-point paths during definition/version reads, storage accounting and recursive deletion; preflight deletion rejects nested directories and more than 100 entries.
+
+
+## SQLite result handling and bounded template diagnostics
+- [x] Detect the SQLite reader and avoid unsupported streaming reader APIs.
+- [x] Materialise SQLite text values through the provider-supported GetValue path.
+- [x] Materialise SQLite binary values through the provider-supported GetValue path.
+- [x] Check SQLite text length against the remaining result budget.
+- [x] Check SQLite binary size against the remaining Base64-expanded result budget before encoding.
+- [x] Retain the scalar-type allowlist for SQLite materialised values.
+- [x] Preserve bounded GetChars streaming for SQL Server text values.
+- [x] Preserve bounded GetBytes streaming for SQL Server binary values.
+- [x] Select the value-reading strategy by concrete provider reader type.
+- [x] Add SQLite text-and-binary integration regression coverage.
+- [x] Cap template-format diagnostics at 2,000 entries.
+- [x] Reserve the final diagnostic slot for a suppression marker when more issues exist.
+- [x] Emit TPL999 with the source position where further diagnostics were suppressed.
+- [x] Stop format-diagnostic analysis immediately after the suppression marker.
+- [x] Remove the unbounded set of all valid placeholder match positions.
+- [x] Validate each formatting candidate locally instead of retaining every valid match.
+- [x] Avoid allocating diagnostic objects for candidates after the cap.
+- [x] Preserve monotonic one-pass line/column position tracking.
+- [x] Update the 5,000-malformed-format regression to assert the bounded result.
+- [x] Assert the suppression marker's exact line and column.
