@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `2434dbccb49aa83f3ca9d651ec9cee6837272a3c`
-Latest regression-test commit: `2434dbccb49aa83f3ca9d651ec9cee6837272a3c`
-Latest roadmap commit: `0fc0bfa84eee2c180eb3f596ea53435d4b22f0af`
-Latest session-log commit: `0fc0bfa84eee2c180eb3f596ea53435d4b22f0af`
+Latest implementation commit: `07135c3a87be8b677840996dab07586923160869`
+Latest regression-test commit: `07135c3a87be8b677840996dab07586923160869`
+Latest roadmap commit: `84964cdf9fd2cd660f89ce87c151517f85469c7b`
+Latest session-log commit: `84964cdf9fd2cd660f89ce87c151517f85469c7b`
 
 ## Active repository
 
@@ -1204,3 +1204,13 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Isolated Node.js 22.16.0 harness passed for ordinary and prerelease/build versions, oversized versions and non-string input. The committed source/test files were read back. The full repository Node suite, .NET 10 restore/build/xUnit/coverage and PowerShell verification remain unexecuted in this host; no pass is claimed for those checks.
 - Activity/roadmap commit: `0fc0bfa84eee2c180eb3f596ea53435d4b22f0af`.
 - Primary release blocker remains the BinaryKits.Zpl.Viewer to SixLabors.ImageSharp dependency chain; renderer migration requires a separate architecture and compatibility implementation.
+
+
+## Latest licence-audit hardening — strict SPDX expression parser (2026-12-04)
+
+- Replaced token extraction that ignored SPDX syntax with a bounded parser that validates complete expressions, parentheses and AND/OR grammar against the explicit approved identifier set.
+- Unsupported `WITH` exception expressions fail closed until their exception identifiers are individually reviewed. Expressions are capped at 512 characters and 16 parenthesis levels.
+- Added positive and negative regression cases. Production/test commit: `07135c3a87be8b677840996dab07586923160869`.
+- Node.js 22.16.0 syntax check and isolated execution passed: four valid SPDX expressions accepted and thirteen malformed, unapproved, unsupported or oversized expressions rejected. The full repository Node suite and all .NET/PowerShell checks remain unexecuted in this host; no full-suite pass is claimed.
+- Activity, decision and hardening-roadmap commit: `84964cdf9fd2cd660f89ce87c151517f85469c7b`.
+- Primary commercial-release blocker remains the BinaryKits.Zpl.Viewer dependency chain that brings in SixLabors.ImageSharp. Strict licence metadata validation does not itself establish permission to redistribute every dependency.
