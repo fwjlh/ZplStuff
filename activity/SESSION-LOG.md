@@ -1425,3 +1425,6 @@
 - Added a Core regression for 2,001 barcode fields and an HTTP regression proving the endpoint rejects that ZPL before attempting to decode intentionally invalid image Base64.
 - Follow-on implementation commits: 20eb78940e9e167612ecac4bb193ab4d8517ca25, 8e101a5a994ec465e59e8780410e72d062edf38b. Regression commits: e8c4b368c91dd5602526fec3575e6de28104ab39, 5391c0f2ac6cefc086ca896003c19cd2dda29348. Roadmap commit: 28ffd4671fd3714652f8ff02baa6f0c3498556fa. Status commit: 5e5aba3ab9c83e3bb3154ab435a73ee9bc0c8d9e.
 - These additional regressions are also authored but unexecuted because the .NET SDK is unavailable.
+
+- File-size review caught the Core barcode expectation extractor crossing the repository's 25 KB hard ceiling after adding its new guard. Moved the existing immutable character mapping tables into ZplBarcodeCharacterTables.cs; the extractor is now about 23.4 KB and the table file about 1.8 KB. Both remain below the hard limit.
+- Size refactor commits: b60a547b54479b5514529e28d0b188a9dd1bbcaa (extractor) and fd91daccc5719e15a760c53a9ab299536029ff80 (new table file). No behavior change; .NET verification remains unavailable.
