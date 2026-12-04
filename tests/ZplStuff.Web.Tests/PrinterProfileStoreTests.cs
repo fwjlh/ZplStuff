@@ -214,6 +214,52 @@ public sealed class PrinterProfileStoreTests
         }
     }
 
+    [Theory]
+    [InlineData("printer..example.com")]
+    [InlineData("-printer.example.com")]
+    [InlineData("printer-.example.com")]
+    [InlineData("printer_name.example.com")]
+    [InlineData("printer." + new string('a', 64))]
+    public async Task SaveAsync_RejectsMalformedDnsLabels(string host)
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(
+                new PrinterProfileSaveRequest("Warehouse", host, 9100), CancellationToken.None));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Theory]
+    [InlineData("printer.example.com")]
+    [InlineData("printer.example.com.")]
+    [InlineData("münchen.example")]
+    [InlineData("192.0.2.10")]
+    [InlineData("2001:db8::10")]
+    public async Task SaveAsync_AcceptsValidDnsIdnAndIpHosts(string host)
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            using var store = new PrinterProfileStore(directory);
+            await store.SaveAsync(
+                new PrinterProfileSaveRequest("Warehouse", host, 9100), CancellationToken.None);
+
+            var profile = Assert.Single(await store.ListAsync(CancellationToken.None));
+
+            Assert.Equal(host, profile.Host);
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
     private static string CreateTemporaryDirectory()
     {
         var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
