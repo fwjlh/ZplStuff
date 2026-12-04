@@ -128,4 +128,14 @@ public sealed class ZplTemplateVariableInspectorTests
         Assert.Throws<ArgumentException>(() =>
             ZplTemplateVariableInspector.Inspect(new string('x', 1_000_001)));
     }
+
+    [Fact]
+    public void Inspect_PreCancelledRequest_StopsBeforeWork()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => ZplTemplateVariableInspector.Inspect("{{Name}}", cancellation.Token));
+    }
+
 }

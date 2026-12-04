@@ -141,4 +141,14 @@ public sealed class ZplTemplateValidatorTests
         Assert.Empty(result.ZplDiagnostics);
         Assert.Empty(result.ZplWarnings);
     }
+
+    [Fact]
+    public void Validate_PreCancelledRequest_StopsBeforeWork()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => ZplTemplateValidator.Validate("^XA^XZ", new Dictionary<string, string?>(), cancellation.Token));
+    }
+
 }

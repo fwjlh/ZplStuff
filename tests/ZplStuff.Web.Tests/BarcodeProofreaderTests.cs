@@ -159,4 +159,14 @@ public sealed class BarcodeProofreaderTests
         Assert.True(detected.Location.X + detected.Location.Width <= detected.Location.ImageWidth);
         Assert.True(detected.Location.Y + detected.Location.Height <= detected.Location.ImageHeight);
     }
+
+    [Fact]
+    public void Scan_PreCancelledRequest_StopsBeforeWork()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => BarcodeProofreader.Scan("not-base64", cancellation.Token));
+    }
+
 }

@@ -280,4 +280,14 @@ public sealed class BarcodeProofreadComparatorTests
         Assert.Equal("failed", report.Verdict);
         Assert.Equal(1, report.UnexpectedCount);
     }
+
+    [Fact]
+    public void Compare_PreCancelledRequest_StopsBeforeWork()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => BarcodeProofreadComparator.Compare([], [], cancellation.Token));
+    }
+
 }
