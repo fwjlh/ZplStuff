@@ -19,10 +19,10 @@ public sealed class ResponseSecurityHeadersMiddlewareTests
         AssertHeader(context, "Cross-Origin-Opener-Policy", "same-origin");
         AssertHeader(context, "Cross-Origin-Resource-Policy", "same-origin");
         AssertHeader(context, "X-Permitted-Cross-Domain-Policies", "none");
-        Assert.Contains("default-src 'self'", context.Response.Headers.ContentSecurityPolicy.ToString());
+        Assert.Contains("default-src 'self'", context.Response.Headers["Content-Security-Policy"].ToString());
         Assert.Contains("object-src 'none'", context.Response.Headers.ContentSecurityPolicy.ToString());
         Assert.Contains("frame-ancestors 'none'", context.Response.Headers.ContentSecurityPolicy.ToString());
-        Assert.Contains("usb=()", context.Response.Headers.PermissionsPolicy.ToString());
+        Assert.Contains("usb=()", context.Response.Headers["Permissions-Policy"].ToString());
     }
 
     [Fact]
