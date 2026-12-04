@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `0dd44043e9bb2ab8d231e858000fa0acbdea5cfe`
-Latest regression-test commit: `0dd44043e9bb2ab8d231e858000fa0acbdea5cfe`
-Latest roadmap commit: `b57bba880e5cb563e6d3f1a11a8eccae21c1dab3`
-Latest session-log commit: `b57bba880e5cb563e6d3f1a11a8eccae21c1dab3`
+Latest implementation commit: `3dacd87531450a86e459dce83d1c0309bce056ef`
+Latest regression-test commit: `3dacd87531450a86e459dce83d1c0309bce056ef`
+Latest roadmap commit: `c9d168fa0cf67141a37d583358fc73bd2ec2ff36`
+Latest session-log commit: `c9d168fa0cf67141a37d583358fc73bd2ec2ff36`
 
 ## Active repository
 
@@ -37,6 +37,21 @@ Latest session-log commit: `b57bba880e5cb563e6d3f1a11a8eccae21c1dab3`
 - Decoded findings retain approximate ZXing image-pixel bounds and source image dimensions. The local preview now overlays matched, unexpected and inconclusive decoded locations, scaled to the scanned image and filtered to the selected page in multi-label jobs. Findings without decoder geometry remain visible in the report without invented coordinates.
 
 ## Latest hardening
+
+## Follow-on hardening — XLSX path and metadata consistency
+
+Six further production checks are in place:
+
+1. Internal path segments are limited to 255 characters.
+2. Segments ending in a dot are rejected.
+3. Segments ending in a space are rejected.
+4. Unix directory/regular-file metadata must agree with the entry path.
+5. DOS directory attributes cannot be attached to non-directory paths.
+6. Non-empty entries with zero compressed-size metadata are rejected.
+
+Regression tests cover the six checks, including a deliberately corrupted ZIP central-directory entry. Implementation/test commit: `3dacd87531450a86e459dce83d1c0309bce056ef`. Roadmap and activity commit: `c9d168fa0cf67141a37d583358fc73bd2ec2ff36`.
+
+Readback sizes: importer 13,238 characters; ZIP test helper 5,737; Excel test suite 7,152. All remain below 25 KB. The .NET SDK is unavailable here, so tests remain unexecuted.
 
 ## Latest hardening — XLSX package entry safety
 
