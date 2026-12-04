@@ -1431,3 +1431,26 @@
 
 - Final immutability review of the extracted mapping tables changed the mutable arrays to private backing storage with read-only span/list views; the read-only list wrapper is cached rather than allocated for each access. Existing national-set decoding continues to use the same table data.
 - Immutable-table commits: ef2930854c1a17bc6125d07ff48dad6c9dabbf09, b892155e952a858b98762c004988bbd5a772de0a, a53383dbe992ba5501092f626f6e6fce65797b18. Status pointer: 5c3eadf28119b8ec592386c9910147f8afd0183f. Existing mapping regression tests are authored but remain unexecuted.
+
+
+## 2026-12-04 — XLSX package entry safety
+
+- Re-read `_lookatMe.md`, the current status, decisions, latest session history and roadmap before choosing this work. All changes are confined to `fwjlh/ZplStuff` on `main`; no workflows or unrelated repositories were touched.
+- The roadmap's remaining hardware, authoritative Zebra mapping, hosted-authentication and full .NET verification gates cannot be honestly completed without their required evidence or hosts. Continued with a production input-boundary task that can be implemented and regression-tested in the existing Excel importer.
+- Added ten XLSX ZIP package checks before ExcelDataReader opens the package:
+  1. Internal entry names must be present and no longer than 512 characters.
+  2. Rooted package paths are rejected.
+  3. Backslash separators are rejected; Open XML part paths use forward slashes.
+  4. Empty interior path segments are rejected.
+  5. Dot and parent-directory segments are rejected.
+  6. Colon and control characters are rejected in package paths.
+  7. Duplicate part names are rejected case-insensitively to avoid ambiguous package lookup.
+  8. Each expanded entry is capped at 20 MB, in addition to the existing 50 MB aggregate expanded-size cap.
+  9. Directory entries cannot carry file content.
+  10. Unix symbolic-link and unsupported special-file entries are rejected.
+- Extended the Open XML test-workbook builder to add adversarial ZIP entries and metadata. Added ten regression test cases/theories covering every new rejection boundary, including a compressed entry whose expanded content exceeds the per-entry limit.
+- Implementation and regression-test commit: `0dd44043e9bb2ab8d231e858000fa0acbdea5cfe`.
+- Read back all three changed source/test files from `main`; verified the importer is 12,159 characters, test helper 4,647 characters and test suite 5,997 characters, all below the 25 KB hard limit.
+- Environment check: Node.js `v22.16.0` is present. `dotnet --info` fails with `dotnet: command not found` (exit 127), so restore, build and xUnit execution are unavailable. The new tests are authored but unexecuted; no passing test claim is made.
+- No physical-printer captures, authoritative Zebra custom/Asian mappings, USB/spooler adapter, hosted authentication/HTTPS, or cross-platform publish validation are claimed complete. The app remains localhost-only.
+- Next: continue with another implementable production boundary while preserving those release gates and the user's later Windows big-bang verification plan.

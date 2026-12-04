@@ -95,6 +95,19 @@
 - [x] Enforce Excel aggregate result limits with remaining-capacity arithmetic.
 - [x] Limit trimmed Excel column headers to the same 128-character identifier boundary used by template variables.
 
+
+## Excel package entry safety
+- [x] Reject XLSX ZIP entry names that are empty or longer than 512 characters.
+- [x] Reject rooted ZIP entry paths.
+- [x] Reject backslash path separators in Open XML package parts.
+- [x] Reject empty interior path segments and repeated separators.
+- [x] Reject dot and parent-directory path segments.
+- [x] Reject colon and control characters in package paths.
+- [x] Reject duplicate package part names using case-insensitive comparison.
+- [x] Limit each expanded ZIP entry to 20 MB, alongside the 50 MB aggregate cap.
+- [x] Reject directory entries that contain file payload.
+- [x] Reject Unix symbolic-link and unsupported special-file entries.
+
 ## Templates and data
 - [x] `{{Variable}}` substitution with missing/unused diagnostics.
 - [x] JSON sample data preview and batch generation.
