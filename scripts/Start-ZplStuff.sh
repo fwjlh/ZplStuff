@@ -9,6 +9,16 @@ if [[ ! -x "$application" ]]; then
     echo "ZplStuff.Web was not found or is not executable. Run scripts/publish.sh for this runtime first." >&2
     exit 1
 fi
+if ! command -v curl >/dev/null 2>&1; then
+    echo "curl is required to verify that the local ZplStuff server is ready." >&2
+    exit 1
+fi
+
+existing_health="$(curl --silent --fail --max-time 1 "$base_address/health" 2>/dev/null || true)"
+if [[ "$existing_health" == *'"application":"ZplStuff"'* ]]; then
+    echo "A ZplStuff server is already responding at $base_address. Stop it before starting another instance." >&2
+    exit 1
+fi
 
 export ASPNETCORE_URLS="$base_address"
 "$application" &
@@ -28,7 +38,8 @@ for ((attempt = 0; attempt < 30; attempt++)); do
         echo "ZplStuff stopped before its web server became ready." >&2
         exit 1
     fi
-    if curl --silent --fail "$base_address/health" >/dev/null; then
+    health_response="$(curl --silent --fail --max-time 1 "$base_address/health" 2>/dev/null || true)"
+    if [[ "$health_response" == *'"application":"ZplStuff"'* && "$health_response" == *'"status":"ok"'* ]]; then
         ready=true
         break
     fi
