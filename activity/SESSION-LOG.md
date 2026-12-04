@@ -1672,3 +1672,33 @@
 - Readback sizes: Labelary verifier 11,128 characters; Program 1,837; new PNG ordering test file 6,749; security documentation 7,270; roadmap 18,227; decisions 6,665. Changed source/test files remain below 25 KB and the source files remain below 20 KB.
 - Recursive tree: 138 tracked files and zero `.github/workflows/` entries. Current main before this verification note: `5e871738902cbb97465eeafd0c07a74631730d6c`.
 - .NET environment was checked directly with `dotnet --info`; shell returned exit 127 (`dotnet: command not found`). No restore, build or xUnit tests were run. This is recorded as blocked, not passed.
+
+
+## 2026-12-04 — API null-body and Excel upload boundary hardening
+
+- Re-read _lookatMe.md in full, activity/STATUS.md, the complete session log, docs/ROADMAP.md and activity/DECISIONS.md before starting. Worked only in fwjlh/ZplStuff on main.
+- Reconciled the five unchecked roadmap gates and the ten-item release-gate list. .NET 10 restore/build/xUnit/coverage and golden-image verification, genuine printer captures, authoritative Asian mapping data, Windows USB/spooler and hosted/cross-platform validation remain environment- or evidence-dependent; no unsupported completion claims were made.
+- Audited all HTTP POST endpoint groups for JSON null request bodies. Added early HTTP 400 responses before request property access on 17 routes:
+  1. Local render.
+  2. Template-variable inspection.
+  3. Template validation.
+  4. Template preview.
+  5. Template batch.
+  6. Explicit Labelary verification.
+  7. Database profile unlock.
+  8. Database profile save.
+  9. Database profile connection test.
+  10. Database query.
+  11. Database-to-template batch.
+  12. Printer profile save.
+  13. Printer TCP connection test.
+  14. Zebra identity query.
+  15. Zebra inspection query.
+  16. Confirmed printer test-print.
+  17. Saved-template creation.
+- Hardened Excel upload handling: reject missing, empty or over-10-MB multipart files before opening their streams; independently reject null/blank, over-255-character, path-bearing or control-character filenames in ExcelWorkbookReader.
+- Added HTTP integration coverage that submits JSON null to all 17 routes and expects HTTP 400. Added Excel reader tests for null, traversal, backslash, control-character and overlong filenames, plus endpoint tests for empty and over-limit uploads.
+- Implementation commit: 03eee789cd600712b28116b2a7be18af650b1372. Regression commits: d4eb1c0f75656c28048ef90ea5da4a8110ef461c. Security/roadmap/decision commit: c8aa2cba98a19de82f596a882a8e9ab0eaf7e3a0.
+- Readback is pending; source/test limits checked before commit: RenderingEndpoints 5,922 chars; DatabaseEndpoints 7,523; PrinterEndpoints 6,937; TemplateEndpoints 4,730; ExcelWorkbookReader 14,322; EndpointIntegrationTests 22,125; ExcelWorkbookReaderTests 8,885. All changed source files remain below the 20 KB preferred threshold and all files below the 25 KB hard limit.
+- dotnet --info was attempted in the execution shell and returned exit 127 (dotnet: command not found). Restore, build and xUnit tests could not run. No test pass is claimed.
+- Next: fetch all changed source/tests/docs/activity files from main, verify route guards and test markers, refresh status pointers, and preserve the ten external release gates. No workflows were added; the application remains localhost-only.
