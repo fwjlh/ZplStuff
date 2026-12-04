@@ -33,3 +33,6 @@
 
 - Validate XLSX ZIP package entry names and metadata before passing the archive to ExcelDataReader: reject rooted/backslash/dot-segment paths, ambiguous duplicate parts, control/drive syntax, oversized names or entries, directory payloads and Unix symlink/special-file entries. Keep the 50 MB aggregate expanded-size cap.
 - For XLSX ZIP entries, also cap individual path segments at 255 characters, reject trailing dots/spaces and inconsistent directory metadata, and reject non-empty entries whose compressed length is zero.
+
+
+- Treat local database-vault and printer-profile storage as security boundaries: canonicalize configured paths, reject existing symbolic links/dangling links/reparse points in every path component before access, and use owner-only Unix directory/file modes for persisted profile data and atomic-write temporary files. This reduces static path-redirection and cross-user disclosure/tampering risk; it does not claim race-free protection against a privileged local attacker who can replace path components concurrently.
