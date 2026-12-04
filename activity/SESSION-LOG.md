@@ -2195,3 +2195,14 @@
 - Verification: Node.js 22.16.0 focused tests passed 2/2; a focused auditor integration harness exercised both reordered-attribute and case-variant direct references against a GPL-3.0-only nuspec and confirmed the transitive exception was not applied (4 assertions passed). `node --check` passed for the reconstructed helper and auditor harness. This is not the complete repository Node test suite; the exact full suite was not run from a local checkout.
 - Environment limitations remain: no .NET SDK or PowerShell; .NET restore/build/xUnit/coverage and PowerShell verification remain unexecuted. No Windows/macOS/Linux publish or hardware tests were run. No workflow files were added.
 - Next: provision .NET 10 verification and proceed with the ImageSharp-free renderer migration; keep localhost-only hosting until authentication/authorization/HTTPS gates are met.
+
+
+## 2026-12-04 — Imported MSBuild package-reference audit coverage
+
+- **Completed production item 2:** the NuGet auditor previously searched only `.csproj` files for direct PackageReference declarations. MSBuild commonly imports dependency declarations from `Directory.Build.props`, custom `.props` and `.targets` files; a direct ImageSharp reference there could therefore be omitted from the direct/transitive classification and incorrectly receive the transitive-only exception.
+- Extended the shared MSBuild file classifier to include `.csproj`, `.fsproj`, `.vbproj`, `.proj`, `.props` and `.targets`. The licence auditor now scans all those files before applying the ImageSharp exception. This is intentionally conservative: unimported props/targets can cause a false direct classification, which fails closed rather than granting the exception.
+- Added regression coverage for all supported MSBuild file types and rejection of unrelated XML files.
+- Production files: `scripts/package-references.mjs`, `scripts/verify-licenses.mjs`. Regression file: `tests/scripts/nuget-package-paths.test.mjs`.
+- Commit: `f19707abf15bb4f0c7b51d2b7d55f45897ad5871`.
+- Verification: Node.js 22.16.0 focused suite passed 3/3. Focused auditor integration exercised two direct ImageSharp declarations inside `Directory.Build.props` (attribute order and casing variants); both correctly bypassed the transitive exception and failed on the deliberately unapproved GPL-3.0-only nuspec. Both cases passed their expected-failure assertions. `node --check` passed for the reconstructed helper/auditor harness. Full repository Node suite not run.
+- .NET SDK and PowerShell remain unavailable; no .NET restore/build/xUnit/coverage or PowerShell result is claimed.
