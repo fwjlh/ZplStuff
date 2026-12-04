@@ -71,8 +71,6 @@ public static class BarcodeProofreader
         var barcodes = results
             .Where(result => !string.IsNullOrWhiteSpace(result.Text))
             .Select(result => CreateDetectedBarcode(result, bitmap.Width, bitmap.Height))
-            .Where(result => result is not null)
-            .Select(result => result!)
             .OrderBy(result => result.Location?.Y ?? double.MaxValue)
             .ThenBy(result => result.Location?.X ?? double.MaxValue)
             .ThenBy(result => result.Format, StringComparer.Ordinal)
@@ -82,10 +80,10 @@ public static class BarcodeProofreader
         return new BarcodeProofreadResponse(barcodes.Length > 0, barcodes);
     }
 
-    private static DetectedBarcode? CreateDetectedBarcode(Result result, int imageWidth, int imageHeight)
+    private static DetectedBarcode CreateDetectedBarcode(Result result, int imageWidth, int imageHeight)
     {
         if (result.Text.Length > MaximumBarcodeValueCharacters)
-            return null;
+            throw new ArgumentException("A decoded barcode value exceeds the 4,096-character limit.");
         return new DetectedBarcode(
             result.BarcodeFormat.ToString(),
             result.Text,
