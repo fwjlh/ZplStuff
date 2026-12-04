@@ -97,10 +97,10 @@ Verification: source/test files were read back from main and remain below 20 KB.
 
 1. Full .NET 10 restore/build/xUnit/browser verification and line/branch coverage on the development machine.
 2. Genuine printer-originated command/font/graphic fixtures with model, firmware, resolution and capture provenance.
-3. Authoritative Zebra custom ^CI source/destination remapping and representative fixtures.
-4. Remaining Asian conversion-table decoding backed by authoritative mapping data and fixtures.
-5. USB and Windows spooler adapters, including discovery, driver errors and cancellation on a Windows/device host.
-6. Hosted authentication/authorization and HTTPS with deployment validation before network-hosted use.
+3. Remaining Asian conversion-table decoding backed by authoritative mapping data and fixtures.
+4. USB and Windows spooler adapters, including discovery, driver errors and cancellation on a Windows/device host.
+5. Hosted authentication/authorization and HTTPS with deployment validation before network-hosted use.
+6. Windows/Linux/macOS published-output validation, including native renderer and desktop-launcher checks.
 
 Subsequent gates: Windows/Linux/macOS published-output validation, barcode DPI/rotation/quiet-zone/JPEG compatibility, and physical print-quality checks. The app remains localhost-only; commercial release is not cleared.
 ## Latest hardening — Labelary PNG chunk and palette validation
@@ -433,3 +433,15 @@ Six further production safeguards were implemented:
 6. Local multi-label rendering enforces an 18 MB aggregate Base64 response-character budget before allocating each encoded image string, in addition to the existing 15 MB raw PNG budget.
 
 Added regressions for oversized barcode-analysis input, oversized encoded scanner input and in-bounds decoded barcode overlay geometry. Existing rendering regressions cover valid image output. No build or tests were run because .NET 10 is unavailable in this environment.
+
+
+## 2026-12-04 — Zebra custom ^CI source/destination remapping
+
+- Implemented official Zebra custom character remapping for static barcode fields using character sets ^CI0 through ^CI13.
+- Interprets each documented source/destination pair in the correct direction: input byte d maps to output character position s. Applies remapping before the selected single-byte character-set conversion to both ordinary ASCII field data and ^FH-decoded bytes.
+- Enforces the documented maximum of 256 pairs and decimal byte range 0-255. Incomplete pairs, invalid numbers, unsupported character-set combinations and duplicate destination bytes remain explicitly inconclusive.
+- Added regression coverage for plain and ^FH fields, multiple pairs, mapping direction, state reset, malformed/out-of-range pairs, unsupported character sets, duplicate destinations, and the 256-pair boundary.
+- Official reference: https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-ci.html (Zebra documents remapping for firmware x.14 and later).
+- Implementation commit: a5375ad4354650854a11b2db96c2366292dec539.
+- Source/test files remain below the 25 KB hard limit. .NET 10 is not installed in this execution environment; restore, build and xUnit tests were not run. No test pass is claimed.
+- Remaining first-batch gates: .NET 10 full verification; physical printer captures; Asian conversion tables; Windows USB/spooler; hosted authentication/HTTPS; cross-platform publish validation.

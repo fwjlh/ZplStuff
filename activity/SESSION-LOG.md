@@ -1471,3 +1471,15 @@
 - Read back all three changed files from `main`: importer 13,238 characters; ZIP helper 5,737; Excel test suite 7,152. All remain below 25 KB.
 - .NET execution remains unavailable (`dotnet --info`: command not found, exit 127). Tests are authored but not run; no build or test pass is claimed.
 - Next: continue only with evidence-backed, host-independent production work until the external release gates can be completed on the user's development machine and hardware.
+
+
+## 2026-12-04 — Zebra custom ^CI source/destination remapping
+
+- Read the repository instructions, current status, latest session history and engineering decisions before changing source.
+- Used Zebra's official ^CI command reference to confirm the x.14+ firmware boundary, supported character-set range (0-13), pair direction (input destination byte maps to output source character position), decimal byte range and 256-pair limit.
+- Added a dedicated character-set state reader and applied validated custom mappings before the existing single-byte decoder. Both literal ASCII field data and ^FH byte sequences now use the same mapping semantics.
+- Invalid/incomplete/out-of-range mappings, duplicate destination bytes and unsupported code-page combinations remain inconclusive rather than guessed.
+- Added regression tests for mapping direction, literal and hexadecimal field data, multiple mappings, state reset, invalid values, duplicate destinations and the 256-pair boundary.
+- Implementation commit: a5375ad4354650854a11b2db96c2366292dec539.
+- No .NET 10 SDK is available in this environment. Restore, build and xUnit tests were not run; no pass is claimed.
+- Next: preserve physical printer captures and Asian conversion tables as evidence-gated work; then implement Windows USB/spooler and hosted authentication/HTTPS only with the required Windows host and deployment identity-provider configuration. Full .NET 10 verification and cross-platform publish validation remain open.
