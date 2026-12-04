@@ -1586,3 +1586,26 @@
 - Validation command `dotnet --info` returned `bash: dotnet: command not found` (exit 127). Restore/build/xUnit tests were not run. No pass is claimed.
 - The path checks reduce pre-planted link attacks but are not a guarantee against a privileged local process racing path replacement. No remote hosting was enabled.
 - Next: verify committed source/test/docs by reading them back, then continue with evidence-independent production hardening while keeping all six external release gates open.
+
+
+## 2026-12-04 — Quoted SQL, database-session and loopback request hardening
+
+- Re-read `_lookatMe.md` in full, `activity/STATUS.md`, the latest session history, `docs/ROADMAP.md` and `activity/DECISIONS.md` before work. Repository scope remained `fwjlh/ZplStuff` on `main`.
+- Reviewed the SQL lexical guard, database query result conversion, SQL Server connection construction and loopback request middleware against the hostile-input requirement.
+- Implemented ten production safeguards:
+  1. Quoted SQL identifiers now count toward the 20,000-token ceiling, closing a token-budget accounting gap.
+  2. Bracketed, double-quoted and backtick-quoted identifiers are inspected rather than skipped blindly.
+  3. Quoted `XP_` and `SP_` call targets are rejected, including case variants and trailing whitespace.
+  4. Quoted `OPENROWSET`, `OPENQUERY` and `OPENDATASOURCE` call targets are rejected.
+  5. Quoted SQLite `load_extension` call targets are rejected.
+  6. Known SQL Server server-side file-reading functions (`fn_xe_file_target_read_file`, `fn_get_audit_file`, `fn_trace_gettable`, `fn_dblog`, `fn_dump_dblog`) are rejected in quoted and unquoted form.
+  7. SQL Server query connections now disable physical connection pooling.
+  8. SQL Server query connections explicitly disable connection-string security-info persistence.
+  9. Database result column names must be non-empty, at most 256 characters and free of control characters.
+  10. Provider-specific scalar result types outside the explicit bounded conversion allowlist are rejected instead of being materialised/stringified through a generic fallback.
+- Loopback request protection now requires an exact same-origin `Origin` header for POST, PUT, PATCH and DELETE. GET, HEAD and OPTIONS remain usable without Origin for local navigation and read-only clients. Added method-matrix regression coverage.
+- Regression coverage includes dangerous quoted function targets, quoted-identifier token exhaustion, benign quoted reserved words, SQL Server connection-builder security settings, blank/control/oversized result-column names, and state-changing versus safe HTTP methods.
+- Implementation/test commits: `e6d4e422ad3c5058f96ee8bc43dd74bc9389bc64`, `99f855d1650943d2337d41cccffe3e05d6a974a9`, `32f3459845ca72c7c4a8d211c20be3ca40817bc4`, `542eca60fc5b76951f893ceab4a4aa71caddb051`, `0a3cb14ce1fb5eb05193e3fb8933382658604b9a`.
+- Documentation, decision and roadmap commit: `d8ce378748af7362519825c39ea73264c0f23f62`.
+- Verification: GitHub source/test readback is required after this entry. `dotnet --info` returned `dotnet: command not found` (exit 127), so restore, build and xUnit tests were not run. No passing test result is claimed.
+- The application remains loopback-only. The SQL lexical guard is still defence in depth, not a substitute for SELECT-only database permissions. The six external release gates and commercial dependency/licence review remain open.
