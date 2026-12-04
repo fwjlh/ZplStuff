@@ -1319,7 +1319,7 @@
 - Extended the bounded SGD line reader used by Zebra inspection to require an LF terminator, distinguish incomplete responses from timeouts/no-response, and reject non-ASCII control or binary bytes.
 - Kept model identification separate from the optional system-status query: a malformed status response is reported in the detail without incorrectly erasing a valid model identity; malformed identity data remains inconclusive.
 - Added regression cases for unterminated model identity, unterminated system status and binary system-status bytes. Existing oversized-response and timeout recovery tests remain applicable.
-- Implementation commit: `1613bba7bf5c59ab9f0ecdb99a258aa99109e1b7`; regression commits: `9e7fe5d1f59b0bac505c63e78e81f31b2d30fc6e`, `93c210ed9bc1e5bd61bf859e7962afdf06c85bfa`.
+- Implementation commits: `1613bba7bf5c59ab9f0ecdb99a258aa99109e1b7`, `a004c12c1656989da531129ef075c58436ffebbb`; regression commits: `9e7fe5d1f59b0bac505c63e78e81f31b2d30fc6e`, `93c210ed9bc1e5bd61bf859e7962afdf06c85bfa`.
 - Updated `docs/ROADMAP.md` to mark the three now-implemented printer profile/protocol safeguards complete (commit `99c2d2289c2efccff555298afbc162d2599135f1`).
 - Updated `activity/STATUS.md` with the next six outstanding roadmap priorities (commit `c5242d1fc1ec3dd6b9282f8cb46b58ebd20bce88`).
 - Verification remains source-read only: `dotnet --info` returned `dotnet: command not found`; no restore, build, xUnit tests, browser verifier or coverage run was possible. No test pass is claimed.
