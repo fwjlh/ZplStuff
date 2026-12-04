@@ -1571,3 +1571,18 @@
 - The six release gates remain open: full .NET 10 verification; genuine printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. The application remains localhost-only.
 
 - Follow-up: expanded the symlink regression suite beyond the Templates root to cover a linked template-ID directory and a linked saved-definition file. Commit: `154e01b8304706cbc8de51a9ba75f36863570ee4`. Tests are authored but unexecuted because the .NET SDK is unavailable.
+
+
+## 2026-12-04 — Local database and printer profile storage hardening
+
+- Re-read `_lookatMe.md` in full, `activity/STATUS.md`, the latest relevant session log, `docs/ROADMAP.md` and `activity/DECISIONS.md` before changing code. Repository scope stayed `fwjlh/ZplStuff`, branch `main`.
+- The six unfinished release gates remain .NET 10 full verification; physical printer-originated fixtures; authoritative Asian conversion tables; Windows USB/spooler support; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. These require unavailable SDK, hardware, authoritative data or target environments. No evidence was fabricated.
+- Audited both local profile stores. The encrypted database vault and saved printer profiles trusted their configured filesystem paths and could follow pre-planted symlinks/reparse points.
+- Canonicalized both store file paths and added path-component checks before status, read and atomic-write operations. Checks reject symbolic links, dangling links and reparse points; temp paths and replacement destinations are checked too.
+- Added owner-only Unix permissions: storage directories 0700 and profile/temp files 0600. The encrypted vault applies restrictive permissions before reading existing profile data and after atomic writes; printer profile persistence applies the same permissions to its local configuration.
+- Database production commits: `ba8478809fbc6e6b0178d0e3be0ae98e484ab3e4`, `f880123737dc04f24271cf2ab5c3e4277d57b654`, `fe75f2f4e2a449b5528402ddd7e38d7b5743ad0c`. Database test commits: `96ad1c2aab8863705a8df2857d06070bca73ea41`, `8503b7f2173d0c480b4ee74f712d56eb71a80ef0`.
+- Printer production commits: `da20bc4a1b6c019e3701a4a8e7bf4f312e2ec8d1`, `2cb59e3028ebabf51050d08250aaccdc13163f6e`, `d0f7890ecb51632cf8b8a10d4e711166ade86d24`. Printer test commits: `e7a6443fda5cdcd6b2e967e2f98b26ff1cdef726`, `fea5198f5de0ff754df6a2f20bc54033b4e82a24`.
+- Roadmap commit: `f352f745de4adae0641dd67a4c15eca8de69b369`. Decision commit: `324517b31138c67fa91b6fb7c70a7e39f9c9572b`. Status commit: `bf17e5e62dca821d01a340cfc6c52fa373a06e99`.
+- Validation command `dotnet --info` returned `bash: dotnet: command not found` (exit 127). Restore/build/xUnit tests were not run. No pass is claimed.
+- The path checks reduce pre-planted link attacks but are not a guarantee against a privileged local process racing path replacement. No remote hosting was enabled.
+- Next: verify committed source/test/docs by reading them back, then continue with evidence-independent production hardening while keeping all six external release gates open.
