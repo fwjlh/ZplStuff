@@ -4,13 +4,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findRedistributableLicenceFiles, readRegularFile, resolveNuGetPackageDirectory } from "./nuget-package-paths.mjs";
 import { isApprovedSpdxExpression } from "./spdx-license-expression.mjs";
-import { findDirectPackageReferences, isMSBuildPackageReferenceFile } from "./package-references.mjs";
+import { inspectDirectPackageReferences, isMSBuildPackageReferenceFile } from "./package-references.mjs";
 
 const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const packagesRoot = process.env.NUGET_PACKAGES ?? path.join(os.homedir(), ".nuget", "packages");
 const failures = [];
 const packages = new Map();
 const direct = new Set();
+let hasUnresolvedDirectReferences = false;
 const maximumRepositoryEntries = 100_000;
 const maximumRepositoryDepth = 64;
 const maximumProjectFileBytes = 2 * 1024 * 1024;
@@ -64,7 +65,9 @@ if (lockFiles.length === 0) {
 
 for (const projectFile of walk(root, isMSBuildPackageReferenceFile)) {
   const source = readRegularFile(projectFile, maximumProjectFileBytes, "project file").toString("utf8");
-  for (const packageId of findDirectPackageReferences(source)) direct.add(packageId);
+  const references = inspectDirectPackageReferences(source);
+  for (const packageId of references.packageIds) direct.add(packageId);
+  hasUnresolvedDirectReferences ||= references.hasUnresolvedReferences;
 }
 
 for (const lockFile of lockFiles) {
@@ -123,7 +126,8 @@ for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeC
     failures.push(`${id} ${version}: ${error.message}`);
     continue;
   }
-  if (id.toLowerCase() === "sixlabors.imagesharp" && version === "3.2.1" && !direct.has(id.toLowerCase())) {
+  if (id.toLowerCase() === "sixlabors.imagesharp" && version === "3.2.1"
+      && !direct.has(id.toLowerCase()) && !hasUnresolvedDirectReferences) {
     console.log("PASS SixLabors.ImageSharp 3.2.1 [Split License: Apache-2.0 grant for transitive dependency]");
     continue;
   }
