@@ -1,0 +1,50 @@
+# Commercial release and third-party licensing gate
+
+ZplStuff must be distributable as a paid product without mandatory third-party licence fees, recurring maintenance fees, royalties, revenue shares, licence keys, or restrictive commercial-use terms.
+
+## ZplStuff's own source and product terms
+
+The repository is public, but it does not currently declare an open-source licence for ZplStuff's own code. Public visibility does not grant third parties permission to reuse it. Do not label ZplStuff itself MIT/Apache unless the owner deliberately chooses that. Before selling binaries, provide the product's own commercial EULA, warranty/support terms and privacy/data-handling terms; third-party permissive licences do not replace those product terms.
+
+## Approved dependency policy
+
+- Prefer MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, Unlicense, Zlib and clearly documented public-domain components.
+- Preserve every required copyright, attribution, NOTICE and licence text in redistributable builds.
+- Do not add copyleft or source-disclosure obligations without an explicit legal review and a deliberate product decision.
+- Do not add a package that requires payment, a commercial licence, a build key, an EULA fee or a revenue-based contribution for the intended commercial use.
+- Apply the policy to every transitive dependency, native runtime asset, embedded font, icon, sample file and generated binary—not just direct PackageReference entries.
+
+## Automated controls
+
+1. Direct package versions are centralised in `Directory.Packages.props`.
+2. NuGet lock files are enabled and must be committed after restore.
+3. NuGet vulnerability auditing is enabled for all dependency levels.
+4. `scripts/verify-licenses.mjs` reads every generated lock file, checks the local package nuspec licence expression against a narrow allowlist and fails closed on unknown/custom licences.
+5. Both `scripts/verify.ps1` and `scripts/verify.sh` run the licence audit after restore and before build/test.
+6. `scripts/collect-licenses.mjs` copies runtime package LICENSE/NOTICE/COPYING files into the Web publish folder and creates a package/version manifest. The Web project runs this collector before publish and copies the generated bundle alongside `THIRD-PARTY-NOTICES.md`.
+
+The automated check is intentionally conservative. A package with a file-based licence or missing SPDX expression requires manual review; do not widen the allowlist merely to make the script pass.
+
+## Explicitly reviewed exceptions and boundaries
+
+- **SixLabors.ImageSharp 3.2.1:** transitive-only pin from BinaryKits.Zpl.Label, not a direct PackageReference. The Six Labors Split License grants Apache-2.0 terms for transitive dependencies. Keep it transitive; adding a direct reference changes the applicable licence path. Restore must confirm the resolved version and runtime compatibility. Do not suppress vulnerability advisories.
+- **NPOI:** removed from tests because NPOI 2.8.1 binary distribution carries an Open Source Maintenance Fee EULA for revenue-generating users. Test XLSX fixtures now use .NET ZIP/XML APIs.
+- **BinaryKits.Zpl.Viewer:** MIT package. Its published source contains an embedded `ZplGS.ttf` resource; the repository has a root MIT licence and no separate font licence notice. Preserve MIT attribution and confirm asset provenance if the upstream maintainer can provide it.
+- **Labelary:** optional external verification only. Labelary states that its public API is free for commercial use without signup/API key, but it has shared request limits and no SLA/privacy guarantees. The user must explicitly choose external verification; do not send ZPL during local preview or claim that the free service is on-premises or confidential.
+
+## Release checklist
+
+A commercial release is blocked until all of the following are true:
+
+- [ ] Restore has generated and committed every `packages.lock.json`.
+- [ ] `scripts/verify-licenses.mjs` passes on a clean machine with the restored dependency cache.
+- [ ] Every package flagged for manual review has an approved licence and no paid-use condition.
+- [ ] Every bundled font, native binary, icon, sample and other non-code asset has a documented redistribution right.
+- [ ] `dotnet list package --include-transitive --vulnerable` has been reviewed; no unresolved exploitable vulnerability is shipped and no advisory is hidden by suppression.
+- [ ] Release builds and tests pass on the supported Windows, Linux and macOS targets.
+- [ ] Published folders are inspected to confirm the actual redistributed files match the audited dependency and asset inventory, including self-contained .NET runtime files.
+- [ ] The .NET runtime's own `LICENSE.txt` and `ThirdPartyNotices.txt` (or equivalent files from the selected runtime pack) are present in self-contained distributions; verify rather than assuming the SDK copied them.
+- [ ] Third-party notices and licence texts are included in each redistributable package.
+- [ ] The product's own end-user licence, warranty, support, privacy and data-handling terms are written and reviewed.
+
+Passing the SPDX allowlist script alone is not legal clearance. This file records engineering controls, not legal advice or a warranty that every upstream right has been established.
