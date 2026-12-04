@@ -35,9 +35,9 @@ public sealed class ApiRequestRateLimitingTests
         var client = host.GetTestClient();
 
         for (var index = 0; index < 120; index++)
-            Assert.Equal(StatusCodes.Status200OK, (int)(await client.GetAsync("/api/templates")).StatusCode);
+            Assert.Equal(StatusCodes.Status200OK, (int)(await client.GetAsync("/api/general")).StatusCode);
 
-        var rejected = await client.GetAsync("/api/templates");
+        var rejected = await client.GetAsync("/api/general");
 
         Assert.Equal(StatusCodes.Status429TooManyRequests, (int)rejected.StatusCode);
     }
