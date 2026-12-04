@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `25dd560bfdf4cb80974643929f7cb51e5104f6f5`
-Latest regression-test commit: `25dd560bfdf4cb80974643929f7cb51e5104f6f5`
+Latest implementation commit: `3fa2b3e87232ad713903a3fcff228f3f57323c7b`
+Latest regression-test commit: `3fa2b3e87232ad713903a3fcff228f3f57323c7b`
 Latest roadmap commit: `8b813c3b211e5e5cc9b9815a42eead39f01a21f5`
-Latest session-log commit: `87d9f569c7c134655c23273d542283bad31db35a`
+Latest session-log commit: `8c03ee9ad8ad9b2f3cea6aa40d572bac56febf42`
 
 ## Active repository
 
@@ -775,3 +775,13 @@ These ten remain open; this batch completed independent local-storage hardening 
 - Implementation and regression commit: 25dd560bfdf4cb80974643929f7cb51e5104f6f5. Roadmap/decision commit: 8b813c3b211e5e5cc9b9815a42eead39f01a21f5. Session-log commit: 87d9f569c7c134655c23273d542283bad31db35a.
 - Readback verification is being completed from main. The .NET 10 SDK is unavailable in this environment; restore, build and xUnit tests remain unrun. No pass is claimed.
 - The external release gates remain open: full .NET 10 restore/build/test/coverage and golden-image verification; genuine printer-originated fixtures; authoritative Asian conversion tables; Windows USB/spooler adapters; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS publish validation. Commercial dependency/licence, barcode stress/compatibility and physical print-quality checks also remain open.
+
+
+## Latest hardening — SQLite query compatibility and bounded template diagnostics
+
+- SQLite results now use the provider-supported GetValue path with text-length and Base64-expansion checks; SQL Server retains bounded streaming reads.
+- Template-format diagnostics are capped at 2,000, with a source-positioned TPL999 suppression marker and early termination. The validator no longer retains a HashSet of every valid placeholder match.
+- Added/updated SQLite and template-validator regression coverage. The second batch records 20 production safeguards in docs/ROADMAP.md.
+- Implementation/regression commit: 3fa2b3e87232ad713903a3fcff228f3f57323c7b. Roadmap/decision commit: 02febb3102d109e52eccf6982d3c4c7c386ebf07. Session-log commit: 8c03ee9ad8ad9b2f3cea6aa40d572bac56febf42.
+- Build/test attempt: dotnet test ZplStuff.sln --no-restore could not start because dotnet is not installed (exit 127). No test pass is claimed.
+- .NET 10 restore/build/xUnit/coverage/golden-image verification, printer-originated captures, authoritative Asian mappings, Windows USB/spooler, hosted authentication/authorization/HTTPS, cross-platform publishing, commercial dependency/licence review and physical print-quality checks remain open release gates.
