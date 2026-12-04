@@ -236,6 +236,27 @@ public sealed class BarcodeProofreadComparatorTests
     }
 
     [Fact]
+    public void Compare_DetectedBarcodeWithoutFormat_RejectsInput()
+    {
+        var detected = new[] { new DetectedBarcode(string.Empty, "VALUE") };
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreadComparator.Compare([], detected));
+
+        Assert.Contains("format and value", exception.Message);
+    }
+
+    [Fact]
+    public void Compare_ExpectationWithoutCommand_IsInconclusive()
+    {
+        var report = BarcodeProofreadComparator.Compare(
+            [new ZplBarcodeExpectation(string.Empty, "VALUE", null)], []);
+
+        Assert.Equal("inconclusive", report.Verdict);
+        Assert.Equal(1, report.InconclusiveCount);
+    }
+
+    [Fact]
     public void Compare_UnexpectedDecodedBarcode_ReturnsFailed()
     {
         var report = BarcodeProofreadComparator.Compare(
