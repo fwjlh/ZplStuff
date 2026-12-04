@@ -106,7 +106,7 @@ public static class BarcodeProofreadComparator
         for (var itemIndex = 0; itemIndex < detected.Count; itemIndex++)
         {
             var item = detected[itemIndex];
-            if (string.IsNullOrWhiteSpace(item.Format) || string.IsNullOrWhiteSpace(item.Value))
+            if (string.IsNullOrWhiteSpace(item.Format) || string.IsNullOrEmpty(item.Value))
                 continue;
 
             var key = new BarcodeKey(item.Format, item.Value);

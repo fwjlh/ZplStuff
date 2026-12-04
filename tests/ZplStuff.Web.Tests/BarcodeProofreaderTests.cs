@@ -19,9 +19,7 @@ public sealed class BarcodeProofreaderTests
     [Fact]
     public void Scan_BmpImage_RejectsUnsupportedFormat()
     {
-        using var bitmap = new SKBitmap(10, 10);
-        using var encoded = bitmap.Encode(SKEncodedImageFormat.Bmp, 100);
-        var imageBase64 = Convert.ToBase64String(encoded.ToArray());
+        const string imageBase64 = "Qk06AAAAAAAAADYAAAAoAAAAAQAAAAEAAAABABgAAAAAAAQAAAATCwAAEwsAAAAAAAAAAAAAAAD/AA==";
 
         var exception = Assert.Throws<ArgumentException>(
             () => BarcodeProofreader.Scan(imageBase64));
