@@ -261,4 +261,14 @@ public sealed class ZplCommandTokenizerTests
 
         Assert.Equal("XA", Assert.Single(result.Commands).Code);
     }
+
+    [Fact]
+    public void Tokenize_PreCancelledRequest_StopsBeforeWork()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => ZplCommandTokenizer.Tokenize("^XA^XZ", cancellation.Token));
+    }
+
 }

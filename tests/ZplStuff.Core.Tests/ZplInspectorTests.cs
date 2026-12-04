@@ -134,4 +134,14 @@ public sealed class ZplInspectorTests
 
         Assert.Contains(result.Warnings, warning => warning.Contains("line 1, column 4"));
     }
+
+    [Fact]
+    public void Inspect_PreCancelledRequest_StopsBeforeWork()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => ZplInspector.Inspect("^XA^XZ", cancellation.Token));
+    }
+
 }

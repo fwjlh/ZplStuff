@@ -73,4 +73,14 @@ public sealed class ZplStructureAnalyzerTests
     {
         Assert.Throws<ArgumentNullException>(() => ZplStructureAnalyzer.Analyze(null!));
     }
+
+    [Fact]
+    public void Analyze_PreCancelledRequest_StopsBeforeWork()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => ZplStructureAnalyzer.Analyze([], cancellation.Token));
+    }
+
 }

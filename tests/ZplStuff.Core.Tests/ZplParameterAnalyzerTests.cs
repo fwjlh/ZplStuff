@@ -82,4 +82,14 @@ public sealed class ZplParameterAnalyzerTests
         Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Code == "ZPL005");
         Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Code == "ZPL006");
     }
+
+    [Fact]
+    public void Analyze_PreCancelledRequest_StopsBeforeWork()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => ZplParameterAnalyzer.Analyze("^XA", [], cancellation.Token));
+    }
+
 }
