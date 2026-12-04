@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using ZplStuff.Web.Storage;
 
 namespace ZplStuff.Web.Printing;
 
@@ -150,8 +151,7 @@ public sealed class PrinterProfileStore(string dataDirectory) : IDisposable
         EnsureSafeStoragePath(temporaryPath);
         try
         {
-            await File.WriteAllTextAsync(temporaryPath, json, cancellationToken);
-            RestrictUnixPermissions(temporaryPath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            await PrivateFileWriter.WriteNewAsync(temporaryPath, Encoding.UTF8.GetBytes(json), cancellationToken);
             EnsureSafeStoragePath(filePath);
             File.Move(temporaryPath, filePath, true);
             RestrictUnixPermissions(filePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);

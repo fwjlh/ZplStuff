@@ -391,6 +391,30 @@ public sealed class TemplateDefinitionStoreTests
         }
     }
 
+    [Fact]
+    public async Task SaveAsync_RestrictsTemplateFilesAndDirectoryToOwnerOnUnix()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var store = new TemplateDefinitionStore(directory);
+            var saved = await store.SaveAsync(CreateRequest(null, "Private", "Version one"), CancellationToken.None);
+            if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS() && !OperatingSystem.IsFreeBSD())
+                return;
+
+            var templatesDirectory = Path.Combine(directory, "Templates");
+            var definitionPath = Path.Combine(templatesDirectory, saved.Id + ".json");
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
+                File.GetUnixFileMode(templatesDirectory));
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite,
+                File.GetUnixFileMode(definitionPath));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
     private static TemplateSaveRequest CreateRequest(string? id, string name, string zpl) =>
         new(id, name, zpl, 4, 6, 203, new Dictionary<string, string?> { ["OrderId"] = "A-100" });
 

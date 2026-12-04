@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ZplStuff.Web.Storage;
 
 namespace ZplStuff.Web.Templates;
 
@@ -297,11 +298,13 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
     {
         var directory = Path.GetDirectoryName(path)!;
         Directory.CreateDirectory(directory);
+        RestrictUnixPermissions(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         var temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            var json = JsonSerializer.Serialize(definition, JsonOptions);
-            await File.WriteAllTextAsync(temporaryPath, json, cancellationToken);
+            EnsureNoReparsePoints(dataDirectory, temporaryPath);
+            var json = JsonSerializer.SerializeToUtf8Bytes(definition, JsonOptions);
+            await PrivateFileWriter.WriteNewAsync(temporaryPath, json, cancellationToken);
             File.Move(temporaryPath, path, true);
         }
         finally
@@ -309,6 +312,12 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
             if (File.Exists(temporaryPath))
                 File.Delete(temporaryPath);
         }
+    }
+
+    private static void RestrictUnixPermissions(string path, UnixFileMode permissions)
+    {
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() || OperatingSystem.IsFreeBSD())
+            File.SetUnixFileMode(path, permissions);
     }
 
     private static void ValidateRequest(TemplateSaveRequest request)
