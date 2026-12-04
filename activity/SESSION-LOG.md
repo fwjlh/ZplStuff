@@ -1894,8 +1894,21 @@
 - Added cancellation checkpoints around image-byte/codec/bitmap work, immediately before/after ZXing's synchronous `DecodeMultiple` call, and while materialising barcode results. Barcode comparison now checks cancellation while validating inputs, indexing detections, matching expected fields and adding unmatched findings.
 - Passed request-aborted tokens from the render, template-variable, template-validation and barcode-proofread HTTP endpoints. Request cancellation is rethrown by barcode proof-reading instead of being converted into a generic 422 response.
 - Added eight pre-cancelled regression tests covering tokenization, structure analysis, parameter analysis, ZPL inspection, variable inspection, template validation, barcode scanning and barcode comparison. Existing local-render cancellation coverage also exercises the cancellable label-count path.
-- Completed 20 cancellation-hardening safeguards, recorded individually in `docs/ROADMAP.md`.
+- Completed 22 cancellation-hardening safeguards, recorded individually in `docs/ROADMAP.md`.
 - Implementation commits: `645f2c4b699fdc7fa9815d152fccab311d2ff69c`, `b16b5645681cd066f2b084264f98c1e9d6ec7d20`, `32fa7ffa26e31334a9f245298cf92178ea32d390`. Regression-test commits: `f667c8388825942d7254f936d0b1385edff3bb06`, `7a1ae32bc83cd2883aea0b81f436e84d419eb532`.
 - Readback confirmed the changed production/test files are below the 25 KB hard limit. .NET 10 build/test execution remains blocked because `dotnet` is not installed in this environment (exit 127); the new tests are committed but unexecuted. No passing test claim is made.
 - Limitation: BinaryKits ZPL analysis, individual image draws, Skia codec/bitmap calls, ZXing `DecodeMultiple`, a single regex match and the barcode-expectation extractor are synchronous third-party/internal calls that cannot be interrupted mid-call. Cancellation is checked immediately before/after those operations where possible. No workflows were added.
 - Next: retain the external release gates for full .NET 10 restore/build/xUnit/coverage and golden images, printer-originated fixtures, authoritative Asian mappings, hosted authentication/authorization, Windows USB/spooler and cross-platform published-output validation. Do not claim any of those gates passed without their required hosts, data or devices.
+
+
+## Final readback — cancellable parser and barcode jobs
+
+- Re-fetched all eleven changed production files and eight changed regression-test files from `main`.
+- Verified cancellation-token APIs/checkpoints in tokenization, structure/parameter analysis, ZPL inspection, template variable inspection, template validation, local-render label counting, barcode scanning and barcode comparison.
+- Verified request-aborted tokens reach render inspection, template-variable inspection, template validation and barcode proof-reading. Verified barcode cancellation is rethrown rather than translated into HTTP 422.
+- Verified all eight pre-cancelled regression tests are present. The pre-existing local-render cancellation regression remains in place.
+- Read back `docs/ROADMAP.md`, `docs/RENDERING.md`, `activity/DECISIONS.md` and this session log. The roadmap records 22 completed cancellation safeguards; the five external release gates remain open.
+- Changed production and test files are all below the 25 KB hard limit. The recursive Git tree contains 165 entries, is not truncated, and contains no `.github/workflows/` paths.
+- Implementation commits: `645f2c4b699fdc7fa9815d152fccab311d2ff69c`, `b16b5645681cd066f2b084264f98c1e9d6ec7d20`, `32fa7ffa26e31334a9f245298cf92178ea32d390`. Regression commits: `f667c8388825942d7254f936d0b1385edff3bb06`, `7a1ae32bc83cd2883aea0b81f436e84d419eb532`. Roadmap/documentation commit: `370962f5b56e85c304e514248bb13af870c64d09`.
+- `dotnet --info` was attempted in the container and failed with exit 127 (`dotnet: command not found`). Restore, build and xUnit execution were not possible. No passing test claim is made.
+- No workflows were added. The .NET 10, printer-fixture, Asian-mapping, hosted-authentication, USB/spooler and cross-platform-publish gates remain open until their required hosts, devices, data and deployment validation are available.
