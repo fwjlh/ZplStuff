@@ -247,5 +247,4 @@
 - [x] Reject persisted sample values containing ZPL command introducers.
 - [x] Enforce the aggregate 1 MB sample-data character budget on loaded definitions.
 - [x] Convert malformed persisted JSON into a consistent invalid-data failure.
-- [x] Reject linked, dangling-link and reparse-point definition/version files during reads and storage accounting.
-- [x] Validate the complete version directory before recursive deletion; reject links, nested directories and excessive entries.
+- [x] Reject linked, dangling-link and reparse-point paths during definition/version reads, storage accounting and recursive deletion; preflight deletion rejects nested directories and more than 100 entries.
