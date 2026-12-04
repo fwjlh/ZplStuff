@@ -2030,3 +2030,10 @@
 - The first committed readback exposed malformed PowerShell replacement text and a duplicated launcher-verification guard. The malformed script was not treated as complete.
 - Reconstructed the PowerShell licence audit from its prior committed version, then added strict package ID/version validation, package-cache reparse-point checks, and regular-file nuspec validation. Reconstructed the PowerShell verification entry point with one guard per step.
 - Node regression suite remains 6/6 passed. PowerShell execution is unavailable in this Linux environment and is explicitly deferred to the Windows development host. Final committed readback is required before closing this work item.
+
+
+## Follow-on verification — lock-file and nuspec symlink rejection
+
+- Extended the publish-time collector to require a regular lock file before parsing. Extended the Node licence auditor to ignore symlinked repository entries and validate the complete package tree before opening the nuspec.
+- Added end-to-end child-process regressions for a symlinked lock file and a traversal package ID in a crafted lock file. Exact committed test suite was executed with Node.js 22.16.0: 8 passed, 0 failed.
+- `node --check` passed for the package-path helper, collector, auditor and regression suite in the local test harness. PowerShell parsing/execution remains unrun (`pwsh` is not installed); .NET restore/build/xUnit remain unrun (`dotnet` is not installed).

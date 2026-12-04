@@ -1014,8 +1014,8 @@ The physical printer and platform items cannot be counted complete without their
 ## Latest production security hardening — NuGet licence collector path traversal (2026-12-04)
 
 - Completed one production build/publish security item: lock-file package IDs and versions are now validated before becoming filesystem path segments; package paths are constrained to the NuGet cache and checked for symlinks/reparse points; recursive notice collection rejects linked and special entries instead of copying their targets.
-- The same path checks now protect both Node.js and PowerShell licence auditors. Six Node built-in regression tests cover valid package paths, traversal/invalid IDs, malformed versions, cache symlinks, linked LICENSE files and regular nested notices. Verification scripts execute this regression suite.
-- Node.js 22.16.0: 6/6 regression tests passed. .NET SDK remains absent; C# restore/build/xUnit remain unexecuted. No .NET test pass is claimed.
+- The same path checks now protect both Node.js and PowerShell licence auditors. Eight Node built-in regression tests cover valid package paths, traversal/invalid IDs, malformed versions, cache symlinks, linked LICENSE files and regular nested notices. Verification scripts execute this regression suite.
+- Node.js 22.16.0: 8/8 regression tests passed. .NET SDK remains absent; C# restore/build/xUnit remain unexecuted. No .NET test pass is claimed.
 - Implementation/test commit and documentation/activity commit are recorded in the latest session log. This does not resolve the outstanding ImageSharp renderer dependency or clear commercial release.
 
 ## Next 20 highest-priority unfinished items
@@ -1048,3 +1048,10 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 
 - Readback caught a malformed PowerShell edit and duplicate verification guard in the initial NuGet path-hardening commit. Both files have been reconstructed from the prior committed versions with the intended changes applied cleanly.
 - Node tests remain 6/6 passed. PowerShell parsing/execution has not been run because PowerShell is unavailable here; Windows verification remains required.
+
+
+## Follow-on NuGet lock-file and auditor hardening (2026-12-04)
+
+- The publish-time collector now rejects a symbolic-link/non-regular `packages.lock.json` before parsing it. The Node licence auditor skips repository symlinks during discovery and checks the complete package tree before reading the nuspec, preventing a linked nuspec from redirecting its read.
+- Added two end-to-end Node regression cases: symlinked lock-file rejection and traversal package-ID rejection by the actual collector. Total Node regression result: 8 passed, 0 failed.
+- PowerShell script was read back after correction but cannot be parsed/executed in this environment because `pwsh` is unavailable. Windows execution remains required.

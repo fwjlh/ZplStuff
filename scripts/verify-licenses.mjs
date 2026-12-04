@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveNuGetPackageDirectory } from "./nuget-package-paths.mjs";
+import { findRedistributableLicenceFiles, resolveNuGetPackageDirectory } from "./nuget-package-paths.mjs";
 
 const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const packagesRoot = process.env.NUGET_PACKAGES ?? path.join(os.homedir(), ".nuget", "packages");
@@ -15,6 +15,7 @@ function walk(directory, predicate) {
   const matches = [];
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const full = path.join(directory, entry.name);
+    if (entry.isSymbolicLink()) continue;
     if (entry.isDirectory()) matches.push(...walk(full, predicate));
     else if (predicate(full)) matches.push(full);
   }
@@ -51,6 +52,12 @@ for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeC
   }
   if (!fs.existsSync(packageDirectory)) {
     failures.push(`${id} ${version}: missing from NuGet cache; restore again.`);
+    continue;
+  }
+  try {
+    findRedistributableLicenceFiles(packageDirectory);
+  } catch (error) {
+    failures.push(`${id} ${version}: ${error.message}`);
     continue;
   }
   const nuspecs = fs.readdirSync(packageDirectory).filter(file => file.toLowerCase().endsWith(".nuspec"));

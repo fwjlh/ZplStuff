@@ -15,6 +15,11 @@ if (!fs.existsSync(lockFile)) {
   console.error("Third-party licence collection blocked: restore the Web project to generate packages.lock.json.");
   process.exit(1);
 }
+const lockMetadata = fs.lstatSync(lockFile);
+if (lockMetadata.isSymbolicLink() || !lockMetadata.isFile()) {
+  console.error("Third-party licence collection blocked: packages.lock.json must be a regular file.");
+  process.exit(1);
+}
 
 const lock = JSON.parse(fs.readFileSync(lockFile, "utf8"));
 const packages = new Map();

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -68,4 +69,42 @@ test("licence traversal returns regular upstream notice files", () => {
     const licence = path.join(nested, "LICENSE.txt");
     fs.writeFileSync(licence, "MIT");
     assert.deepEqual(findRedistributableLicenceFiles(root), [licence]);
+});
+
+
+test("publish-time licence collection refuses a symlinked lock file", t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-lock-link-"));
+    const webDirectory = path.join(root, "src", "ZplStuff.Web");
+    fs.mkdirSync(webDirectory, { recursive: true });
+    const externalLock = path.join(root, "external-lock.json");
+    fs.writeFileSync(externalLock, JSON.stringify({ dependencies: {} }));
+    try {
+        fs.symlinkSync(externalLock, path.join(webDirectory, "packages.lock.json"));
+    } catch (error) {
+        if (["EPERM", "EACCES", "ENOTSUP"].includes(error.code)) {
+            t.skip("The current host does not permit creating file symlinks.");
+            return;
+        }
+        throw error;
+    }
+    const script = new URL("../../scripts/collect-licenses.mjs", import.meta.url);
+    const result = spawnSync(process.execPath, [script.pathname, root], { encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /must be a regular file/);
+});
+
+test("publish-time licence collection rejects traversal in lock package IDs", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-lock-traversal-"));
+    const webDirectory = path.join(root, "src", "ZplStuff.Web");
+    fs.mkdirSync(webDirectory, { recursive: true });
+    fs.writeFileSync(path.join(webDirectory, "packages.lock.json"), JSON.stringify({
+        dependencies: { "net10.0": { "../../outside": { type: "Transitive", resolved: "1.2.3" } } }
+    }));
+    const script = new URL("../../scripts/collect-licenses.mjs", import.meta.url);
+    const result = spawnSync(process.execPath, [script.pathname, root], {
+        encoding: "utf8",
+        env: { ...process.env, NUGET_PACKAGES: path.join(root, "packages") }
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /invalid path characters/);
 });
