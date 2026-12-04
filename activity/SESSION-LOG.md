@@ -1644,3 +1644,25 @@
 - Final changed-file sizes: `PrinterService.cs` 19,289 characters; `PrinterServiceBoundaryTests.cs` 14,251; `SECURITY.md` 6,911; `ROADMAP.md` 17,254; `DECISIONS.md` 6,235. All code/test files are below 25 KB; source remains below the preferred 20 KB threshold.
 - Recursive Git tree verification: 137 tracked files and no `.github/workflows/` paths. Current main before this final readback log commit: `551a4e0b3bb84d8de59d4beb260a81239cbf2e4e`.
 - Build/test availability check repeated: `dotnet --info` exits 127 because dotnet is not installed. No restore, build or xUnit tests were run. This remains a development-host blocker, not a successful test result.
+
+
+## 2026-12-04 — Labelary response and PNG parser hardening
+
+- Re-read `_lookatMe.md` in full, `activity/STATUS.md`, the latest relevant session log, `docs/ROADMAP.md` and `activity/DECISIONS.md` before work. Scope remained `fwjlh/ZplStuff` on `main` only.
+- Reviewed the Labelary HTTP integration and PNG parser. The external service response and all PNG metadata are treated as untrusted input.
+- Implemented ten production safeguards:
+  1. Require HTTP 200 rather than accepting arbitrary successful 2xx responses.
+  2. Disable automatic redirects on the named Labelary HTTP client, preventing external redirect destinations from being followed implicitly.
+  3. Reject null HttpClient arguments explicitly.
+  4. Reject null render-request arguments explicitly.
+  5. Validate the X-Total-Count header before reading the response body.
+  6. Reject remote page counts above 100, matching the supported label-index range and preventing attacker-controlled multi-page work amplification.
+  7. Cap PNG chunk count at 4,096 to bound CPU work on tiny ancillary chunks within the 20 MB response limit.
+  8. Count zero-length IDAT chunks as the beginning of the image-data ordering region.
+  9. Reject PLTE and tRNS chunks after any IDAT chunk, including an empty one.
+  10. Require indexed-colour PLTE before any IDAT and reject non-contiguous IDAT sequences even when the first IDAT is empty.
+- Added `LabelaryPngOrderingTests.cs` covering empty-IDAT ordering bypasses, late palette/transparency chunks, indexed-colour palette ordering, excessive chunk counts, non-200 statuses/redirects, page-count overflow and null arguments.
+- Production commits: `8d2c1db84f935938292fc35df088a10c24380546`, `9849fbbae784f6ade8c0f053b57277209ddcf546`. Regression commit: `3eec08fc977ef8fe3643efbaa488b2bfa1b78c2f`. Security/roadmap/decision documentation: `121ed9984c82bcf519e605ce3f490d490d4b7bd7`.
+- Source size: `LabelaryVerifier.cs` 11,128 characters; new test file 6,749 characters; `Program.cs` 1,837 characters. All remain below the preferred 20 KB source threshold and 25 KB hard limit.
+- Attempted `dotnet --info` using the execution shell; result was `dotnet: command not found`, exit 127. Restore, build and xUnit tests could not run; no pass is claimed.
+- Next: refresh status pointers, read back every changed file from `main`, verify file sizes and ensure no workflows were added. Preserve the six external release gates: .NET 10 full verification; genuine printer captures; authoritative Asian mappings; Windows USB/spooler; hosted authentication/authorization/HTTPS; and cross-platform published-output validation. Application remains localhost-only.
