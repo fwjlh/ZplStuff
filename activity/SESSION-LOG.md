@@ -1369,3 +1369,20 @@
 - Verification: source/test files were committed to main, but no .NET SDK is installed in this environment. Restore, build and xUnit tests were not run; no test pass is claimed.
 - Next: continue with remaining roadmap work where authoritative source data and available execution hosts permit. Full .NET verification, genuine printer captures, Zebra custom/Asian conversion mappings, USB/spooler support and hosted authentication/HTTPS remain open.
 
+
+## 2026-12-04 — Template persistence, validation and import boundaries
+
+- Re-read the full working instructions, current status, latest session log and roadmap before selecting this batch; all work remained in fwjlh/ZplStuff on main.
+- Saved template definitions now use a single opened asynchronous stream and enforce the 3 MB limit while reading, rather than relying on a separate FileInfo size check followed by an unbounded File.ReadAllTextAsync call.
+- Template storage measurement now checks cancellation while enumerating, caps unexpected file counts at 50,500 and saturates byte accumulation rather than using LINQ Sum that can overflow. The final storage comparison uses remaining-capacity arithmetic.
+- Saved-template sample-data totals now use remaining-capacity arithmetic rather than Enumerable.Sum.
+- Template validation now checks sample-data count, case-insensitive duplicate names and the 1 MB aggregate data budget before ZPL/placeholder analysis. It creates one case-insensitive lookup for missing-variable checks instead of repeatedly searching the dictionary.
+- Malformed-format diagnostics now calculate source line/column positions with one forward-moving cursor. Previously each diagnostic rescanned from the beginning, allowing many malformed placeholders in a 1 MB template to cause quadratic work.
+- Database binary values now calculate the maximum permitted raw bytes from the remaining Base64 response budget before allocating the byte array. This avoids overflow in the previous `(length + 2) * 4` encoded-length calculation and prevents narrowing an oversized provider length to int.
+- Excel imports now enforce the 5 MB aggregate result cap before adding cell lengths, reject trimmed column headers longer than 128 characters, and preflight byte-array Base64 expansion against the 32,000-character cell cap.
+- Added regressions for oversized persisted definitions, storage above 500 MB, aggregate template sample data, duplicate case-insensitive validation keys, many malformed formatting positions, oversized Excel headers, aggregate Excel rows and oversized database binary results.
+- Implementation commits: 913fef3736d720083a02c7a7bbc15571e6c51ebd (template persistence), 44d45d65d49a61193da8023ef4b5d3ebaa85d98d (template validation), 156047d90bbf8641386a1eadb2d61a93cae1f5ac (database binary results), 2c111a7865d7c62c2609bb60b1995da6f3ebe0fd and a54d254357d4864a102d53c32f4efb3fddbce288 (Excel import).
+- Regression-test commits: 08d42dcf719cd531cff6f4efc8fa99361946ebe9, 43d92b0f98ca373388f10b0c6cf2480ac84ccba5, 7a1dfa0c6683fd6770b951b2e1c07f1643387d58 and 2451e89ab5206e1772eccd51b71ad2241d825bf4.
+- Verification: committed files were read back from main. `dotnet --info` returned `bash: dotnet: command not found` (exit 127), so no restore, build or xUnit execution was possible. No tests are claimed to pass. Node.js 22.16.0 is present, but no repository Node verifier was executed in this batch.
+- Next: full .NET 10 verification on the development machine; genuine printer-originated fixtures; source-backed custom ^CI remapping and remaining Asian tables; USB/Windows spooler; hosted authentication/authorization and HTTPS; then cross-platform published-output and physical print-quality validation. Hardware and authoritative mapping items remain open.
+
