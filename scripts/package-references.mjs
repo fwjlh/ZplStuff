@@ -1,7 +1,7 @@
 function decodeXmlPackageValue(value) {
     if (/[$@%]\(/.test(value)) return null;
 
-    const decoded = value.replace(/&(?:#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt);/g, entity => {
+    const decoded = value.replace(/&(?:#x[0-9a-fA-F]+|#\d+|amp|quot|apos|lt|gt);/g, entity => {
         if (entity === "&amp;") return "&";
         if (entity === "&quot;") return '"';
         if (entity === "&apos;") return "'";
