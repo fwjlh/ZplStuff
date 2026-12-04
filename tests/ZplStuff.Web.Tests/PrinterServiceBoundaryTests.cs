@@ -115,6 +115,72 @@ public sealed class PrinterServiceBoundaryTests
         }
     }
 
+    [Fact]
+    public async Task InspectZebraAsync_RejectsUnterminatedIdentityResponse()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var peerTask = Task.Run(async () =>
+        {
+            var responses = new[]
+            {
+                Encoding.ASCII.GetBytes("\"ZT411,V75.20.19Z,12,8192KB,Cutter\""),
+                Encoding.ASCII.GetBytes("\"1,1,00000000,00000004,0,00000000,00000000\"\r\n")
+            };
+            foreach (var response in responses)
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                await using var stream = client.GetStream();
+                var buffer = new byte[1];
+                while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\n') { }
+                await stream.WriteAsync(response);
+            }
+        });
+
+        var result = await service.InspectZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("inconclusive", result.Outcome);
+        Assert.Null(result.Model);
+        Assert.Contains("line terminator", result.Detail);
+    }
+
+    [Fact]
+    public async Task InspectZebraAsync_RejectsBinarySystemStatusResponse()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var service = CreateService(port);
+        var peerTask = Task.Run(async () =>
+        {
+            var responses = new[]
+            {
+                Encoding.ASCII.GetBytes("\"ZT411,V75.20.19Z,12,8192KB,Cutter\"\r\n"),
+                new byte[] { (byte)'"', (byte)'1', 0xff, (byte)'"', 13, 10 }
+            };
+            foreach (var response in responses)
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                await using var stream = client.GetStream();
+                var buffer = new byte[1];
+                while (await stream.ReadAsync(buffer) > 0 && buffer[0] != (byte)'\n') { }
+                await stream.WriteAsync(response);
+            }
+        });
+
+        var result = await service.InspectZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("identified", result.Outcome);
+        Assert.Equal("ZT411", result.Model);
+        Assert.Contains("non-ASCII", result.Detail);
+    }
+
     private static PrinterService CreateService(int port)
     {
         var settings = new Dictionary<string, string?>
