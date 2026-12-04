@@ -55,9 +55,12 @@ public static partial class ZplTemplateRenderer
             if (entry.Value?.IndexOfAny(['^', '~']) >= 0)
                 throw new ArgumentException("Variable values cannot contain ZPL command introducers '^' or '~'.", nameof(values));
 
-            totalCharacters += entry.Key.Length + (entry.Value?.Length ?? 0);
-            if (totalCharacters > MaximumVariableCharacters)
+            var valueLength = entry.Value?.Length ?? 0;
+            var remainingCharacters = MaximumVariableCharacters - totalCharacters;
+            if (entry.Key.Length > remainingCharacters
+                || valueLength > remainingCharacters - entry.Key.Length)
                 throw new ArgumentException("Variable data exceeds the 1 MB character limit.", nameof(values));
+            totalCharacters += entry.Key.Length + valueLength;
             if (entry.Value is not null)
                 availableValues.Add(entry.Key, entry.Value);
         }
@@ -153,7 +156,7 @@ public static partial class ZplTemplateRenderer
 
     private static void AppendBounded(StringBuilder output, ReadOnlySpan<char> value)
     {
-        if (output.Length + value.Length > MaximumOutputCharacters)
+        if (value.Length > MaximumOutputCharacters - output.Length)
             throw new ArgumentException("The substituted ZPL exceeds the 5 MB output limit.");
         output.Append(value);
     }
