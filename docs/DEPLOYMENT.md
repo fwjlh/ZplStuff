@@ -64,3 +64,10 @@ Set `ZplStuff__DataDirectory` to a writable, persistent folder outside the publi
 The application currently has no authentication/authorization. Keep it bound to loopback. Do not expose it to a LAN, reverse proxy or public internet until authentication, authorization, TLS and per-user data access are implemented.
 
 **Publish commands are documented but have not been executed in this environment.** Native rendering and raw printer networking must be tested on each target platform.
+
+## Publish and launcher preflight
+
+- Both publish scripts require the .NET 10 SDK and Node.js. Node is needed by the MSBuild-time third-party licence collector; the scripts now fail before publishing when either prerequisite or the Web project file is missing.
+- The Windows launcher refuses to start when port 5080 is already occupied and confirms that the health endpoint identifies this application before opening the browser.
+- The Linux/macOS launcher checks for curl before starting, refuses to attach to an already-running ZplStuff instance, and verifies both the application and health status in the readiness response.
+- Run the launcher from the published directory. If port 5080 is occupied by another process, stop that process or change the configured launch port deliberately; the launcher will not silently connect to another service.
