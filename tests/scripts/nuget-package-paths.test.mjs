@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { isApprovedSpdxExpression } from "../../scripts/spdx-license-expression.mjs";
+import { findDirectPackageReferences } from "../../scripts/package-references.mjs";
 import { fileURLToPath } from "node:url";
 import {
     findRedistributableLicenceFiles,
@@ -320,4 +321,25 @@ test("SPDX licence expressions accept only approved identifiers and valid operat
     ]) {
         assert.equal(isApprovedSpdxExpression(expression), false, expression);
     }
+});
+
+
+test("direct NuGet references are detected regardless of attribute order and package ID casing", () => {
+    const projectSource = [
+        '<PackageReference Version="3.2.1" Include="SixLabors.ImageSharp" />',
+        '<PackageReference Include="MICROSOFT.DATA.SQLCLIENT" Version="6.1.8" />',
+        '<PackageReference Version="1.0.0" Include="Example.One; Example.Two" />'
+    ].join("\n");
+
+    assert.deepEqual(
+        [...findDirectPackageReferences(projectSource)].sort(),
+        ["example.one", "example.two", "microsoft.data.sqlclient", "sixlabors.imagesharp"]
+    );
+});
+
+test("direct NuGet reference detection ignores package references without Include attributes", () => {
+    assert.deepEqual(
+        [...findDirectPackageReferences('<PackageReference Update="SixLabors.ImageSharp" />')],
+        []
+    );
 });
