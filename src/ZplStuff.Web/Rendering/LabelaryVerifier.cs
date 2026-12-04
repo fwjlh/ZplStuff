@@ -78,6 +78,7 @@ public static class LabelaryVerifier
         var hasImageData = false;
         var hasImageDataEnded = false;
         var hasPalette = false;
+        var paletteEntries = 0;
         var hasTransparency = false;
         byte colorType = 0;
         byte bitDepth = 0;
@@ -136,10 +137,13 @@ public static class LabelaryVerifier
                 if (colorType == 3 && length / 3 > (1 << bitDepth))
                     return false;
                 hasPalette = true;
+                paletteEntries = length / 3;
             }
             else if (isTransparency)
             {
-                if (hasTransparency || hasImageData || !IsValidTransparencyChunk(colorType, length))
+                if (hasTransparency || hasImageData
+                    || colorType == 3 && (!hasPalette || length > paletteEntries)
+                    || !IsValidTransparencyChunk(colorType, length))
                     return false;
                 hasTransparency = true;
             }
