@@ -392,3 +392,12 @@ test("unknown or invalid XML entities fail closed during package reference inspe
         assert.equal(result.hasUnresolvedReferences, true, include);
     }
 });
+
+
+test("direct package references are detected when earlier quoted conditions contain greater-than operators", () => {
+    const result = inspectDirectPackageReferences(
+        '<PackageReference Condition="' + "'$(MSBuildVersion)' >= '17.0'" + '" Include="SixLabors.ImageSharp" />'
+    );
+    assert.deepEqual([...result.packageIds], ["sixlabors.imagesharp"]);
+    assert.equal(result.hasUnresolvedReferences, false);
+});
