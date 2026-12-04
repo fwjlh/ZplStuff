@@ -1773,3 +1773,36 @@
 - Roadmap commit: `d99062d5cfdf32a954ab9e1348c7a9179b56f515`.
 - .NET SDK availability was not improved by this environment; restore/build/xUnit execution remains unavailable. The new test is committed but unexecuted. No passing test result is claimed.
 - Next: continue with independent production hardening where source review and regression coverage can be completed safely; keep the ten external release gates open until validated on their required hosts/devices.
+
+
+## 2026-12-04 — Persisted template integrity and hostile-storage hardening
+
+- Re-read the repository working instructions, current status, latest relevant session-log entries, roadmap and decisions. Worked only in fwjlh/ZplStuff on main.
+- Audited saved-template reads and enumeration as hostile filesystem/data boundaries. The write path already validated incoming templates, but persisted JSON could be malformed or violate current limits; directory listing and recursive deletion also needed fail-closed handling for planted entries.
+- Completed 20 production safeguards:
+  1. Template listing is capped at 500 definitions and rejects overflow.
+  2. Version listing is capped at 100 snapshots and rejects overflow.
+  3. Save-time template counting stops at 501 entries.
+  4. Definition filenames must be canonical GUIDs.
+  5. Version filenames must be numeric and within 1–100.
+  6. Persisted IDs must match their definition filenames.
+  7. Persisted versions must match their version filenames.
+  8. Persisted version numbers must be within the supported range.
+  9. Persisted update timestamps cannot be unset.
+  10. Loaded definitions are checked against the same contract as new writes.
+  11. Persisted names must be non-empty and at most 100 characters.
+  12. Persisted ZPL must be non-empty and at most 1 MB.
+  13. Persisted dimensions must be finite and within supported bounds.
+  14. Persisted DPI must be 203, 300 or 600.
+  15. Persisted sample dictionaries must exist and contain at most 500 values.
+  16. Persisted sample keys must be valid and case-insensitively unique.
+  17. Persisted sample values cannot inject ^ or ~ ZPL commands.
+  18. Persisted sample data must remain within the aggregate 1 MB character budget.
+  19. Malformed persisted JSON is surfaced as InvalidDataException.
+  20. Definition/version reads, storage accounting and recursive deletion reject linked/dangling/reparse-point paths; deletion also rejects nested directories and more than 100 entries.
+- Corrected WriteAtomicallyAsync to be an instance method because it uses the primary-constructor dataDirectory value for path revalidation.
+- Added TemplateStorageSafety.cs to keep the main store below the 20 KB preferred source limit. Added TemplateStorageHardeningTests.cs: 12 focused facts plus 14 invalid persisted-definition cases (26 cases total), including symlink, deletion, enumeration, filename/path mismatch, malformed JSON and persisted-contract coverage.
+- Implementation and regression tests were committed together: 25dd560bfdf4cb80974643929f7cb51e5104f6f5.
+- Roadmap and decision record: 8b813c3b211e5e5cc9b9815a42eead39f01a21f5.
+- .NET 10 SDK is not installed in this execution environment. Restore, build and xUnit tests were not run; no pass is claimed. Source/test readback is being performed from main.
+- Next: complete readback and status pointers; continue with independent production hardening. Keep the external release gates open until the .NET 10 development host, printer hardware, authoritative mapping sources and deployment targets are available. No workflows were added.
