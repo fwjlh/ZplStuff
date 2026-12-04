@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `32fa7ffa26e31334a9f245298cf92178ea32d390`
-Latest regression-test commit: `7a1ae32bc83cd2883aea0b81f436e84d419eb532`
-Latest roadmap commit: `370962f5b56e85c304e514248bb13af870c64d09`
-Latest session-log commit: `4be392e9aea47a873db4a5a8898fbb6a21ba1a72`
+Latest implementation commit: `e4db1848f3a4c6b626d6a45a145d1b0b1b3a7137`
+Latest regression-test commit: `9f13595bc1488df196e289859bccab7521de90c2`
+Latest roadmap commit: `bb845c9f858d97f7d20cdced1b616e68178c2936`
+Latest session-log commit: `685578e95408e53fa12c9d1b327cf10494f90f74`
 
 ## Active repository
 
@@ -881,3 +881,15 @@ The roadmap's five remaining release gates are broad. The next engineering break
 20. Add a repeatable cross-platform publish/renderer smoke-test harness for Windows, Linux and macOS.
 
 Items 1–14 require careful security design and regression coverage; items 15–19 require hardware/Windows validation; item 20 requires target-host execution. The existing localhost-only restriction remains in force until the authentication, authorization, HTTPS and deployment gates are actually validated.
+
+
+## Latest hardening — cancellable SQL validation and database reads (2026-12-04)
+
+- Completed 22 production cancellation safeguards across the read-only SQL lexer and database query service.
+- SQL validation now observes cancellation while scanning normal tokens, comments, quoted values, quoted identifiers, bracket identifiers, long identifiers and trailing-statement content. Forbidden-token validation checks cancellation too.
+- Database request preflight, SQL validation, parameter validation/binding, row/column traversal and final result publication now observe the same request token.
+- SQL Server synchronous `GetChars`/`GetBytes` and SQLite synchronous `GetValue` calls are checked immediately before/after; asynchronous database open/read/execute operations receive the cancellation token.
+- Added three pre-cancelled regression tests for SQL validation, query execution and connection testing.
+- Implementation: `e4db1848f3a4c6b626d6a45a145d1b0b1b3a7137`. Tests: `9f13595bc1488df196e289859bccab7521de90c2`. Roadmap/docs: `bb845c9f858d97f7d20cdced1b616e68178c2936`. Final session log: `685578e95408e53fa12c9d1b327cf10494f90f74`.
+- Readback confirmed all changed production and test files are below 25 KB; `docs/ROADMAP.md` is 24,983 characters after moving detailed completed cancellation checklists to `docs/ROADMAP-HARDENING.md`. Recursive tree: 166 entries, complete, no workflow paths, no source/test file above 25 KB.
+- Verification remains blocked: `dotnet --info` returns exit 127 (`dotnet: command not found`). Restore, build and xUnit tests have not run; no pass is claimed.
