@@ -2206,3 +2206,11 @@
 - Commit: `f19707abf15bb4f0c7b51d2b7d55f45897ad5871`.
 - Verification: Node.js 22.16.0 focused suite passed 3/3. Focused auditor integration exercised two direct ImageSharp declarations inside `Directory.Build.props` (attribute order and casing variants); both correctly bypassed the transitive exception and failed on the deliberately unapproved GPL-3.0-only nuspec. Both cases passed their expected-failure assertions. `node --check` passed for the reconstructed helper/auditor harness. Full repository Node suite not run.
 - .NET SDK and PowerShell remain unavailable; no .NET restore/build/xUnit/coverage or PowerShell result is claimed.
+
+
+## Read-back correction — MSBuild extension matcher
+
+- Post-commit read-back found the MSBuild extension regex had been over-escaped in the generated source, so the intended imported-file classifier would not match normal project/props/targets suffixes. Corrected the regex to a single escaped dot in `scripts/package-references.mjs`.
+- Correction commit: `98e5750c63b3e6d92eae6447b7ea8d0792bcdcdb`. Re-fetched the committed module and verified the pattern contains exactly one backslash before the dot.
+- Re-ran the focused Node 22.16.0 tests after correction: 3 passed, 0 failed. Re-ran the imported-`Directory.Build.props` auditor integration: 2/2 expected rejections passed. `node --check` passed for the reconstructed helper and auditor harness.
+- This correction is included in the second production item; it is not counted as a separate item. Full repository Node suite, .NET and PowerShell checks remain unexecuted.
