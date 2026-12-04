@@ -17,9 +17,9 @@ internal static class ZplBarcodeCharacterTables
         "\u02C6\u2030\u0160\u2039\u0152\uFFFD\u017D\uFFFD" +
         "\uFFFD\u2018\u2019\u201C\u201D\u2022\u2013\u2014" +
         "\u02DC\u2122\u0161\u203A\u0153\uFFFD\u017E\u0178";
-    internal static readonly int[] ZebraNationalSetBytePositions =
+    private static readonly int[] ZebraNationalSetBytePositionValues =
         [0x23, 0x30, 0x40, 0x5b, 0x5c, 0x5d, 0x5e, 0x60, 0x7b, 0x7c, 0x7d, 0x7e];
-    internal static readonly string[] ZebraNationalSetOverrides =
+    private static readonly string[] ZebraNationalSetOverrideValues =
     [
         "#0@[¢]^'{|}~",
         "#0@¼¢¾^'¼½¾~",
@@ -36,4 +36,6 @@ internal static class ZplBarcodeCharacterTables
         "#0@[¥]^'{|}~"
     ];
 
+    internal static ReadOnlySpan<int> ZebraNationalSetBytePositions => ZebraNationalSetBytePositionValues;
+    internal static IReadOnlyList<string> ZebraNationalSetOverrides => Array.AsReadOnly(ZebraNationalSetOverrideValues);
 }
