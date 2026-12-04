@@ -78,6 +78,24 @@ public sealed class LabelaryPngOrderingTests
     }
 
     [Fact]
+    public async Task Verify_RejectsLabelCountAboveTheMaximumPageIndex()
+    {
+        using var client = new HttpClient(new StubHandler(_ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = CreatePngContent(DecodePng())
+            };
+            response.Headers.Add("X-Total-Count", "101");
+            return response;
+        }));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            LabelaryVerifier.VerifyAsync(
+                client, new RenderRequest("^XA^XZ", 4, 6, 203), CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Verify_NullClientIsRejectedAsArgumentError()
     {
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
@@ -159,11 +177,15 @@ public sealed class LabelaryPngOrderingTests
     private static HttpClient CreateClient(HttpStatusCode statusCode, byte[] png) =>
         new(new StubHandler(_ => new HttpResponseMessage(statusCode)
         {
-            Content = new ByteArrayContent(png)
-            {
-                Headers = { ContentType = new MediaTypeHeaderValue("image/png") }
-            }
+            Content = CreatePngContent(png)
         }));
+
+    private static ByteArrayContent CreatePngContent(byte[] png)
+    {
+        var content = new ByteArrayContent(png);
+        content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        return content;
+    }
 
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond)
         : HttpMessageHandler

@@ -12,6 +12,7 @@ public static class LabelaryVerifier
     private const int MaximumZplCharacters = 1_000_000;
     private const int MaximumImageBytes = 20_000_000;
     private const int MaximumPngChunks = 4_096;
+    private const int MaximumLabelCount = 100;
     private const double MaximumPixelArea = 12_000_000;
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
     private static readonly uint[] PngCrcTable = CreatePngCrcTable();
@@ -65,7 +66,7 @@ public static class LabelaryVerifier
         var headers = values.ToArray();
         if (headers.Length != 1
             || !int.TryParse(headers[0], NumberStyles.None, CultureInfo.InvariantCulture, out var count)
-            || count < 1)
+            || count is < 1 or > MaximumLabelCount)
             throw new HttpRequestException("Labelary returned an invalid label-count header.");
         return count;
     }
