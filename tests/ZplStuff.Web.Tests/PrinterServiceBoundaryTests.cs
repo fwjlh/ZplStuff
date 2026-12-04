@@ -229,6 +229,19 @@ public sealed class PrinterServiceBoundaryTests
     }
 
     [Fact]
+    public async Task IdentifyZebraAsync_RejectsProductNameAboveOneHundredTwentyEightCharacters()
+    {
+        var (service, peerTask) = StartIdentityPeer("\"" + new string('A', 129) + "\"\r\n");
+
+        var result = await service.IdentifyZebraAsync(
+            new PrinterConnectionTestRequest("Test"), CancellationToken.None);
+        await peerTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal("unexpected-response", result.Outcome);
+        Assert.Null(result.ProductName);
+    }
+
+    [Fact]
     public async Task InspectZebraAsync_RejectsUnquotedIdentity()
     {
         var (service, peerTask) = StartInspectionPeer(

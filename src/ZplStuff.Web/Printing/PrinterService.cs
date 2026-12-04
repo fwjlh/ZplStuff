@@ -122,7 +122,7 @@ public sealed partial class PrinterService(
                 "The device did not recognise the device.product_name setting; Zebra Link-OS identity is not confirmed.", DateTimeOffset.UtcNow);
         if (text.Length >= 2 && text[0] == '"' && text[^1] == '"')
         {
-            var productName = text[1..^1].Trim();
+            var productName = text[1..^1];
             if (productName.Length is > 0 and <= MaximumProductNameCharacters
                 && productName.All(character => character is >= ' ' and <= '~' && character != '"')
                 && !char.IsWhiteSpace(productName[0]) && !char.IsWhiteSpace(productName[^1]))
