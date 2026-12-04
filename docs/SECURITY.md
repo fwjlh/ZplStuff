@@ -56,3 +56,8 @@ The application applies limits to uploaded workbooks, ZPL source, rendered image
 - HSTS is emitted only when the incoming request is HTTPS. The application does not silently upgrade its documented local HTTP launch.
 - All `/api` responses are marked `no-store` with legacy no-cache headers because query results, profile metadata and generated label data can be sensitive. Static assets retain normal browser caching behaviour.
 - These headers strengthen browser handling but do not add user authentication, per-user authorization or a safe network-hosting boundary.
+
+
+## Loopback socket binding
+
+The application validates its listener configuration before building the web host. Explicit URLs and named Kestrel endpoints must use localhost or a loopback IP address; wildcard, external, ambiguous, path-bearing and credential-bearing URLs fail startup. Port-only HTTP_PORTS/HTTPS_PORTS settings are rejected because they do not express a loopback host and can bind beyond the local interface. The request middleware remains a second independent loopback host/client/origin check. This is still a localhost-only application, not a supported remote-hosting configuration.

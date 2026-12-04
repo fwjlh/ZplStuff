@@ -75,3 +75,27 @@
 - [x] Preserve cancellation checkpoints while materialising every decoded barcode.
 - [x] Add regression cases for malformed alphabet/padding, non-canonical pad bits and unsupported image signatures.
 - [x] Verify existing JPEG export decoding and add rotated Code 128 and 203/300/600-DPI rendered barcode regressions.
+
+
+## Localhost-only listener binding
+
+- [x] Validate explicitly configured URL lists before host startup.
+- [x] Allow localhost HTTP listeners.
+- [x] Allow localhost HTTPS listeners.
+- [x] Allow IPv4 loopback listener addresses.
+- [x] Allow IPv6 loopback listener addresses.
+- [x] Reject wildcard IPv4 listener addresses.
+- [x] Reject wildcard host tokens.
+- [x] Reject plus-sign wildcard host tokens.
+- [x] Reject non-loopback IPv4 addresses.
+- [x] Reject external DNS names and localhost lookalikes.
+- [x] Reject trailing-dot localhost variants.
+- [x] Reject unsupported URL schemes.
+- [x] Reject URL user information.
+- [x] Reject URL paths beyond the root.
+- [x] Reject URL query strings.
+- [x] Reject URL fragments.
+- [x] Reject empty URL entries in a semicolon-separated list.
+- [x] Validate each named Kestrel endpoint independently.
+- [x] Reject Kestrel endpoints without an explicit URL.
+- [x] Reject HTTP_PORTS and HTTPS_PORTS port-only settings that cannot prove loopback binding.

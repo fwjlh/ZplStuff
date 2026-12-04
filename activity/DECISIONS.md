@@ -75,3 +75,6 @@
 
 
 - Validate barcode image Base64 canonically before allocation, check cancellation during long encoded scans, zero decoded image bytes after use, and preflight PNG/JPEG signatures before invoking the image codec. Keep rotation and supported-DPI compatibility tests as regression gates; do not infer physical print quality from a digital scan.
+
+
+- Keep ZplStuff bound to loopback at the socket configuration layer as well as the request middleware. Reject wildcard, non-loopback, ambiguous URL and port-only Kestrel binding configuration during startup. Do not add a remote-hosting mode until authentication, authorization and HTTPS deployment requirements are implemented and validated.

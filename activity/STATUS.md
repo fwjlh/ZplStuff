@@ -913,3 +913,12 @@ Items 1–14 require careful security design and regression coverage; items 15�
 - Implementation commits: `dbb2569a56d088d7fa67af7777b2b36091d84d3d`, `8bff10e1b9a4a1bfa4e2975a3339d709850180a6`; regression commits: `1f8e8678d798edcef12128ca4708618ac0988177`, `ebfc331d9a7b055a4bb72d3f1cfbb135e9dcad73`; docs: `85263bc88136ef430a2e52bf9128e958402a456c`; session log: `0cd8b6d4e08b433e27243aa645d3e41d2862a63e`.
 - `dotnet --info` was attempted and failed with exit 127 (`dotnet: command not found`). Restore, build and xUnit tests remain unexecuted. No passing result is claimed.
 - Keep hosted authentication/authorization, printer-originated fixtures, Windows USB/spooler, cross-platform publish, physical print-quality and quiet-zone verification open. App remains localhost-only.
+
+
+## Latest security hardening — enforce localhost-only listener binding at startup (2026-12-04)
+
+- Added startup validation for configured URLs and named Kestrel endpoints. Wildcard/external/ambiguous addresses fail before the host starts; only localhost and explicit IPv4/IPv6 loopback addresses are accepted.
+- Rejected HTTP_PORTS/HTTPS_PORTS port-only configuration because it cannot establish a loopback-only bind.
+- Added 20 focused startup-binding safeguards and regression cases. Existing request-level LoopbackOnlyMiddleware remains as a second boundary.
+- Implementation commits: `415e1affbd336d434e1bb47c2d0d4196fcc2fe7a`, `2947f566eb3cafdd717e25d75a89ff5a2dd96943`.
+- .NET SDK unavailable (exit 127); build/tests not executed. No pass is claimed. Remote hosting remains unsupported pending authentication/authorization/HTTPS.

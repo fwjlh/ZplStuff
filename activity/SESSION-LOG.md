@@ -1965,3 +1965,14 @@
 - .NET SDK check: dotnet --info failed with exit 127 (dotnet: command not found). Restore, build and xUnit tests were not run; new tests remain unexecuted and no passing result is claimed.
 - Limitation: Skia and ZXing decoding remain synchronous. Cancellation is observed before and after those calls, not during them. Rotation/DPI regressions are authored but require execution on the .NET 10 development host. Physical print-quality and quiet-zone certification remain open.
 - Next: proceed with the authentication/authorization release work while preserving localhost-only access; printer-originated fixtures, Windows USB/spooler and cross-platform publish validation still require their actual hardware/host environments.
+
+
+## 2026-12-04 — Startup validation for localhost-only listener binding
+
+- Reviewed the existing localhost middleware and found that it rejected non-loopback requests after Kestrel had already opened its configured listener. Wildcard URLs or port-only ASP.NET Core HTTP_PORTS/HTTPS_PORTS settings could therefore expose a listening socket even though ordinary remote requests were rejected by middleware.
+- Added LoopbackBindingValidator and invoked it immediately after WebApplication.CreateBuilder. It validates every configured URL, every named Kestrel endpoint, and rejects port-only HTTP_PORTS/HTTPS_PORTS settings. Only localhost and explicit loopback IP addresses are accepted. Malformed, wildcard, external, credential-bearing, path/query/fragment-bearing and ambiguous configurations fail startup.
+- Added 20 focused startup-binding safeguards and regression cases for valid localhost/IPv4/IPv6, wildcard/external hosts, localhost lookalikes, unsupported schemes, URL metadata, empty URL entries, Kestrel endpoint omissions and port-only bindings.
+- Implementation commit: 415e1affbd336d434e1bb47c2d0d4196fcc2fe7a. Follow-up port-only binding implementation/tests: 2947f566eb3cafdd717e25d75a89ff5a2dd96943.
+- .NET SDK remains unavailable (`dotnet --info` exit 127); build and xUnit execution are not possible here. Regression tests are committed but unexecuted; no pass is claimed.
+- This hardens the local-only deployment boundary; it does not implement authentication or authorise remote hosting. Keep the application localhost-only until the full authentication, authorization and HTTPS work is completed and validated.
+- Next: continue the authentication/authorization release work. Physical printer captures and Windows USB/spooler/cross-platform host validation remain dependent on real hardware and target hosts.
