@@ -5,6 +5,14 @@ namespace ZplStuff.Core.Tests;
 
 public sealed class ZplBarcodeExpectationEncodingTests
 {
+    [Fact]
+    public void Extract_OverlongSource_RejectsBeforeTokenizing()
+    {
+        var zpl = new string('A', 1_000_001);
+        var exception = Assert.Throws<ArgumentException>(() => ZplBarcodeExpectationExtractor.Extract(zpl));
+        Assert.Contains("1 MB", exception.Message);
+    }
+
     [Theory]
     [InlineData("^FH^FDABC_2D123", "ABC-123")]
     [InlineData("^FH_^FDABC_2D123", "ABC-123")]

@@ -26,6 +26,14 @@ public sealed class BarcodeProofreaderTests
     }
 
     [Fact]
+    public void Scan_WhitespacePaddedOversizeBase64_RejectsBeforeDecode()
+    {
+        var oversized = new string(' ', 1) + new string('A', 10_000_000);
+        var exception = Assert.Throws<ArgumentException>(() => BarcodeProofreader.Scan(oversized));
+        Assert.Contains("size limit", exception.Message);
+    }
+
+    [Fact]
     public void Scan_NonImageBytes_RejectsRequest()
     {
         var encoded = Convert.ToBase64String("not an image"u8.ToArray());

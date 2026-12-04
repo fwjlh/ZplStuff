@@ -11,6 +11,7 @@ public static class LocalZplRenderer
     private const double MaximumPixelArea = 12_000_000;
     private const int MaximumLabelsPerPreview = 20;
     private const int MaximumTotalPngBytes = 15_000_000;
+    private const int MaximumTotalEncodedImageCharacters = 18_000_000;
 
     public static RenderResponse Render(RenderRequest request)
     {
@@ -42,13 +43,18 @@ public static class LocalZplRenderer
         var drawer = new ZplElementDrawer(printerStorage);
         var images = new List<string>(analysis.LabelInfos.Length);
         var totalImageBytes = 0;
+        var totalEncodedCharacters = 0;
         foreach (var label in analysis.LabelInfos)
         {
             var image = drawer.Draw(
                 label.ZplElements, widthMillimetres, heightMillimetres, (int)Math.Round(dotsPerMillimetre));
             totalImageBytes += image.Length;
             if (totalImageBytes > MaximumTotalPngBytes)
-                throw new ArgumentException("The rendered PNG output exceeds the 15 MB response limit.");
+                throw new ArgumentException("The rendered PNG output exceeds the 15 MB image limit.");
+            var encodedLength = ((long)image.Length + 2) / 3 * 4;
+            if (encodedLength > MaximumTotalEncodedImageCharacters - totalEncodedCharacters)
+                throw new ArgumentException("The encoded preview images exceed the 18 MB response limit.");
+            totalEncodedCharacters += (int)encodedLength;
             images.Add(Convert.ToBase64String(image));
         }
 

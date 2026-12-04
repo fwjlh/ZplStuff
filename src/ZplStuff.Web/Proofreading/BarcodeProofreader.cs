@@ -43,7 +43,7 @@ public static class BarcodeProofreader
             throw new ArgumentException("The image exceeds the proof-read size limit.");
 
         var imageBytes = DecodeImageBytes(imageBase64);
-        var stream = new MemoryStream(imageBytes, writable: false);
+        using var stream = new MemoryStream(imageBytes, writable: false);
         using var codec = SKCodec.Create(stream);
         if (codec is null)
             throw new ArgumentException("The supplied data is not a supported image.");
@@ -73,8 +73,11 @@ public static class BarcodeProofreader
     private static BarcodeImageLocation? GetLocation(ResultPoint[]? points, int imageWidth, int imageHeight)
     {
         if (points is not { Length: > 0 }) return null;
-        var xs = points.Select(point => (double)point.X).ToArray();
-        var ys = points.Select(point => (double)point.Y).ToArray();
+        var finitePoints = points.Where(point => float.IsFinite(point.X) && float.IsFinite(point.Y)).ToArray();
+        if (finitePoints.Length == 0) return null;
+
+        var xs = finitePoints.Select(point => Math.Clamp((double)point.X, 0, imageWidth)).ToArray();
+        var ys = finitePoints.Select(point => Math.Clamp((double)point.Y, 0, imageHeight)).ToArray();
         var left = xs.Min();
         var top = ys.Min();
         return new BarcodeImageLocation(left, top, xs.Max() - left, ys.Max() - top, imageWidth, imageHeight);
