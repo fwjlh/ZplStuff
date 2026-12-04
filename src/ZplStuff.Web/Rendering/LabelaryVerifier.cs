@@ -77,6 +77,10 @@ public static class LabelaryVerifier
         var firstChunk = true;
         var hasImageData = false;
         var hasImageDataEnded = false;
+        var hasPalette = false;
+        var hasTransparency = false;
+        byte colorType = 0;
+        byte bitDepth = 0;
         while (offset <= image.Length - 12)
         {
             var chunkLength = BinaryPrimitives.ReadUInt32BigEndian(image.Slice(offset, 4));
@@ -85,21 +89,26 @@ public static class LabelaryVerifier
 
             var length = (int)chunkLength;
             var type = image.Slice(offset + 4, 4);
+            if (!IsValidChunkType(type))
+                return false;
             var chunkData = image.Slice(offset + 8, length);
             var expectedCrc = BinaryPrimitives.ReadUInt32BigEndian(image.Slice(offset + 8 + length, 4));
             if (CalculatePngCrc(image.Slice(offset + 4, length + 4)) != expectedCrc)
                 return false;
 
             var isHeader = type.SequenceEqual("IHDR"u8);
+            var isPalette = type.SequenceEqual("PLTE"u8);
+            var isTransparency = type.SequenceEqual("tRNS"u8);
             var isImageData = type.SequenceEqual("IDAT"u8);
+            var isEnd = type.SequenceEqual("IEND"u8);
             if (firstChunk)
             {
                 if (!isHeader || length != 13)
                     return false;
                 var width = BinaryPrimitives.ReadUInt32BigEndian(chunkData[..4]);
                 var height = BinaryPrimitives.ReadUInt32BigEndian(chunkData.Slice(4, 4));
-                var bitDepth = chunkData[8];
-                var colorType = chunkData[9];
+                bitDepth = chunkData[8];
+                colorType = chunkData[9];
                 var validBitDepth = colorType switch
                 {
                     0 => bitDepth is 1 or 2 or 4 or 8 or 16,
@@ -114,14 +123,29 @@ public static class LabelaryVerifier
                     return false;
                 firstChunk = false;
             }
-            else if (isHeader)
+            else if (isHeader || isEnd && length != 0)
             {
                 return false;
             }
 
-            if (isImageData)
+            if (isPalette)
             {
-                if (hasImageDataEnded)
+                if (hasPalette || hasImageData || colorType is 0 or 4
+                    || length is < 3 or > 768 || length % 3 != 0)
+                    return false;
+                if (colorType == 3 && length / 3 > (1 << bitDepth))
+                    return false;
+                hasPalette = true;
+            }
+            else if (isTransparency)
+            {
+                if (hasTransparency || hasImageData || !IsValidTransparencyChunk(colorType, length))
+                    return false;
+                hasTransparency = true;
+            }
+            else if (isImageData)
+            {
+                if (hasImageDataEnded || colorType == 3 && !hasPalette)
                     return false;
                 hasImageData |= length > 0;
             }
@@ -130,13 +154,41 @@ public static class LabelaryVerifier
                 hasImageDataEnded = true;
             }
 
+            if (!IsKnownCriticalChunk(type))
+                return false;
             offset += length + 12;
-            if (type.SequenceEqual("IEND"u8))
-                return length == 0 && hasImageData && offset == image.Length;
+            if (isEnd)
+                return hasImageData && offset == image.Length;
         }
 
         return false;
     }
+
+    private static bool IsValidChunkType(ReadOnlySpan<byte> type)
+    {
+        if (type.Length != 4)
+            return false;
+        foreach (var value in type)
+            if (value is not (>= (byte)'A' and <= (byte)'Z') and not (>= (byte)'a' and <= (byte)'z'))
+                return false;
+        return (type[2] & 0x20) == 0;
+    }
+
+    private static bool IsKnownCriticalChunk(ReadOnlySpan<byte> type) =>
+        (type[0] & 0x20) != 0
+        || type.SequenceEqual("IHDR"u8)
+        || type.SequenceEqual("PLTE"u8)
+        || type.SequenceEqual("IDAT"u8)
+        || type.SequenceEqual("IEND"u8);
+
+    private static bool IsValidTransparencyChunk(byte colorType, int length) =>
+        colorType switch
+        {
+            0 => length == 2,
+            2 => length == 6,
+            3 => length is > 0 and <= 256,
+            _ => false
+        };
 
     private static uint CalculatePngCrc(ReadOnlySpan<byte> data)
     {
