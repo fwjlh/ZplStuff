@@ -80,6 +80,8 @@
 - [x] Treat expectations without a usable static command/value as inconclusive.
 - [x] Index detections by format/value and consume duplicate occurrences with queues for linear-time matching.
 - [x] Reject negative label indexes and oversized ZPL before decoding image bytes.
+- [x] Cap ZPL barcode expectation extraction at 2,000 fields per label.
+- [x] Extract and validate expected ZPL barcodes before decoding the submitted image.
 
 ## Template persistence, validation and import boundaries
 - [x] Read saved template JSON through one bounded stream, enforcing the 3 MB limit while bytes are consumed.
