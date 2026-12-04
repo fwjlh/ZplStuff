@@ -110,8 +110,8 @@ public sealed class LabelaryPngStructureTests
         var png = CreatePng();
         png[25] = 2;
         WritePngChunkCrc(png, 8, 13);
-        png = InsertPngChunk(png, "tRNS", [0, 0, 0, 0, 0, 0]);
         png = InsertPngChunk(png, "PLTE", [1, 2, 3]);
+        png = InsertPngChunk(png, "tRNS", [0, 0, 0, 0, 0, 0]);
         await AssertRejectedPng(png);
     }
 
