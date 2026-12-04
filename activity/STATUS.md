@@ -3,7 +3,7 @@
 Updated: 2026-12-04
 
 Latest implementation commit: `991d6ce3f1cd8a6c62cc20784df541a1f8adeaa2`
-Latest regression-test commit: `26ccbfed46b195ee2b76a1023e9b280331ae20bd`
+Latest regression-test commit: `154e01b8304706cbc8de51a9ba75f36863570ee4`
 Latest roadmap commit: `4eca9e799dced14989358346273a62c8b95a65a9`
 Latest session-log commit: `30e9ca3c6e23d58c8bd7d189dd81028634439f12`
 
@@ -533,3 +533,5 @@ Production commit: `991d6ce3f1cd8a6c62cc20784df541a1f8adeaa2`. Regression test: 
 Validation: `dotnet --info` returned exit 127 (`dotnet: command not found`). No restore, build or xUnit tests ran; no pass is claimed. Changed source and test files remain below the 25 KB hard limit.
 
 The six release gates remain open: full .NET 10 verification; genuine printer-originated compatibility captures; authoritative Asian conversion tables; Windows USB/spooler adapters and device validation; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS published-output validation. The app remains localhost-only.
+
+- Follow-up regression coverage: added separate symbolic-link tests for a template-ID directory and a saved definition file (`154e01b8304706cbc8de51a9ba75f36863570ee4`). All three symlink tests remain conditional only on the host being able to create links.
