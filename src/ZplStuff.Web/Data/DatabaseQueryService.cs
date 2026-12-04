@@ -12,6 +12,7 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
     private const int MaximumQueryCharacters = 100_000;
     private const int MaximumRows = 500;
     private const int MaximumColumns = 100;
+    private const int MaximumColumnNameCharacters = 256;
     private const int MaximumResultCharacters = 5_000_000;
     private const int MaximumParameterCharacters = 100_000;
     private const int CommandTimeoutSeconds = 30;
@@ -170,6 +171,10 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         for (var index = 0; index < reader.FieldCount; index++)
         {
             var columnName = reader.GetName(index);
+            if (string.IsNullOrWhiteSpace(columnName)
+                || columnName.Length > MaximumColumnNameCharacters
+                || columnName.Any(char.IsControl))
+                throw new InvalidOperationException("The query returned a blank, oversized or invalid column name.");
             if (row.ContainsKey(columnName))
                 throw new InvalidOperationException("The query returned duplicate column names. Add unique aliases.");
 
@@ -211,8 +216,20 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
             return Convert.ToBase64String(bytes);
         }
 
+        var fieldType = reader.GetFieldType(index);
+        if (!IsSupportedScalarType(fieldType))
+            throw new InvalidOperationException("The query returned a data type that cannot be safely converted for label data.");
+
         return FormatValue(reader.GetValue(index));
     }
+
+    private static bool IsSupportedScalarType(Type type) =>
+        type == typeof(bool) || type == typeof(byte) || type == typeof(sbyte)
+        || type == typeof(short) || type == typeof(ushort) || type == typeof(int)
+        || type == typeof(uint) || type == typeof(long) || type == typeof(ulong)
+        || type == typeof(float) || type == typeof(double) || type == typeof(decimal)
+        || type == typeof(char) || type == typeof(DateTime) || type == typeof(DateTimeOffset)
+        || type == typeof(Guid) || type == typeof(TimeSpan);
 
     private static string? FormatValue(object value)
     {
@@ -224,7 +241,15 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
             return dateTime.ToString("O", CultureInfo.InvariantCulture);
         if (value is DateTimeOffset dateTimeOffset)
             return dateTimeOffset.ToString("O", CultureInfo.InvariantCulture);
-        return Convert.ToString(value, CultureInfo.InvariantCulture);
+        if (value is Guid guid)
+            return guid.ToString("D", CultureInfo.InvariantCulture);
+        if (value is TimeSpan timeSpan)
+            return timeSpan.ToString("c", CultureInfo.InvariantCulture);
+        if (value.GetType() == typeof(string))
+            return (string)value;
+        if (value is IFormattable formatted && IsSupportedScalarType(value.GetType()))
+            return formatted.ToString(null, CultureInfo.InvariantCulture);
+        throw new InvalidOperationException("The query returned a data type that cannot be safely converted for label data.");
     }
 
     private static bool IsSupportedProvider(string provider) =>

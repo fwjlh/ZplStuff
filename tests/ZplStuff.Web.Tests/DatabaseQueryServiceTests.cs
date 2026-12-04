@@ -310,6 +310,47 @@ public sealed class DatabaseQueryServiceTests
         }
     }
 
+    [Theory]
+    [InlineData("SELECT 1 AS \"\"")]
+    [InlineData("SELECT 1 AS \"bad\nname\"")]
+    public async Task QueryAsync_RejectsInvalidColumnNames(string query)
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.QueryAsync(
+                new DatabaseQueryRequest("Test", query, new Dictionary<string, string?>()),
+                CancellationToken.None));
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
+    [Fact]
+    public async Task QueryAsync_RejectsColumnNamesAboveTwoHundredFiftySixCharacters()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+        try
+        {
+            await CreateDatabaseAsync(databasePath);
+            var service = CreateService(databasePath);
+            var query = "SELECT 1 AS \"" + new string('A', 257) + "\"";
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.QueryAsync(
+                new DatabaseQueryRequest("Test", query, new Dictionary<string, string?>()),
+                CancellationToken.None));
+        }
+        finally
+        {
+            DeleteDatabaseFiles(databasePath);
+        }
+    }
+
     [Fact]
     public async Task QueryAsync_RejectsResultAboveFiveMegabytes()
     {
