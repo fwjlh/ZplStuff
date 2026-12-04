@@ -2,10 +2,10 @@
 
 Updated: 2026-12-04
 
-Latest implementation commit: `8e101a5a994ec465e59e8780410e72d062edf38b`
+Latest implementation commit: `fd91daccc5719e15a760c53a9ab299536029ff80`
 Latest regression-test commit: `5391c0f2ac6cefc086ca896003c19cd2dda29348`
 Latest roadmap commit: `28ffd4671fd3714652f8ff02baa6f0c3498556fa`
-Latest session-log commit: `ac648ff9b733c5e9a26a48fcd83220481ed58cd7`
+Latest session-log commit: `57e4bc80167ff730c4c0ff985c3bea8032bcc499`
 
 ## Active repository
 
@@ -13,7 +13,7 @@ Latest session-log commit: `ac648ff9b733c5e9a26a48fcd83220481ed58cd7`
 - Branch: `main`
 - Keep `fwjlh/DocumentBarcodeScanner` separate. A documentation-only provenance acknowledgement was added there; no scanner application source, dependencies or configuration were changed.
 - Latest implementation work is committed directly to `main`.
-- Latest recursive tree review: 117 tracked files; no GitHub Actions workflows; no source/test file exceeds 25 KB. The Labelary verifier test suite is split to keep each source file within the preferred 20 KB target. The cumulative activity log is intentionally larger.
+- Latest recursive tree review: 130 tracked files; no GitHub Actions workflows; no source/test file exceeds the 25 KB hard limit. ZplBarcodeExpectationExtractor.cs is about 23.4 KB; its Zebra character tables were split into ZplBarcodeCharacterTables.cs. The cumulative activity log is intentionally larger.
 
 ## Current feature: label image export and automatic barcode proof-reading
 
@@ -53,7 +53,7 @@ Ten production safeguards now bound the barcode proof-reading path:
 9. Format/value queue indexing provides linear-time one-to-one matching while preserving duplicate physical detections.
 10. Negative label indexes and ZPL over 1 MB are rejected before image Base64 decoding.
 
-Nine new regression tests cover comparison caps, null/malformed records and endpoint early validation. Existing duplicate occurrence tests cover queue matching. Implementation commits: 4d584e2daf55530684ca88202806ed1cba4dbdc7, 5690b79370a802ef26baf4fe5f87857f2cee9cdd, 695ab5d7d659a800ba1c6ee58142709c078f41cf, d0554e383079d0a86c4403d2b682ca00efd9d16a, 503c9ff0f55b1c94154bc37c17e4e008e183d0e5. Test commits: b8bbf70de476a4ea79705c8feb30ec6fd4c77020, f344729e381033855b1babba456c301a76a65641, 618df4d3487030459eb4a10f9f64d81536627d4b. Roadmap: 566cd5ac6cd0430a7fe21526ee094fe77f8fe194.
+Nine new regression tests cover comparison caps, null/malformed records and endpoint early validation. Existing duplicate occurrence tests cover queue matching. Follow-up hardening also caps ZPL expectation extraction at 2,000 fields and extracts expectations before image decoding; Core and HTTP regressions cover that ordering. Implementation commits: 4d584e2daf55530684ca88202806ed1cba4dbdc7, 5690b79370a802ef26baf4fe5f87857f2cee9cdd, 695ab5d7d659a800ba1c6ee58142709c078f41cf, d0554e383079d0a86c4403d2b682ca00efd9d16a, 503c9ff0f55b1c94154bc37c17e4e008e183d0e5. Test commits: b8bbf70de476a4ea79705c8feb30ec6fd4c77020, f344729e381033855b1babba456c301a76a65641, 618df4d3487030459eb4a10f9f64d81536627d4b. Roadmap: 566cd5ac6cd0430a7fe21526ee094fe77f8fe194.
 
 Verification: source/test files were read back from main and remain below 20 KB. dotnet --info returned exit 127 (dotnet not found); restore, build and xUnit execution remain unrun. No test pass is claimed.
 
