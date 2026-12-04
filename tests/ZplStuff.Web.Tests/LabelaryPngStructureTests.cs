@@ -104,6 +104,17 @@ public sealed class LabelaryPngStructureTests
         await AssertRejectedPng(png);
     }
 
+    [Fact]
+    public async Task Verify_PngPaletteAfterTransparency_RejectsResponse()
+    {
+        var png = CreatePng();
+        png[25] = 2;
+        WritePngChunkCrc(png, 8, 13);
+        png = InsertPngChunk(png, "tRNS", [0, 0, 0, 0, 0, 0]);
+        png = InsertPngChunk(png, "PLTE", [1, 2, 3]);
+        await AssertRejectedPng(png);
+    }
+
     private static byte[] CreatePng() =>
         Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==");
 
