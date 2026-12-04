@@ -57,6 +57,18 @@
 - [x] Expand representative command/graphic compatibility fixtures for shipping-label command mixes; fixture provenance explicitly distinguishes hand-authored examples from physical-printer captures.
 - [ ] Add printer-originated command/font/graphic compatibility fixtures with model, firmware and capture provenance.
 
+## Labelary PNG structural validation
+- [x] Reject non-letter PNG chunk type bytes.
+- [x] Reject chunk names with the reserved third-letter bit set.
+- [x] Reject unknown critical PNG chunks while allowing valid ancillary chunks.
+- [x] Reject duplicate palette chunks.
+- [x] Require palette chunks to precede transparency and image data.
+- [x] Validate palette length bounds and RGB-entry alignment.
+- [x] Require indexed-colour images to provide a palette before image data.
+- [x] Enforce indexed-colour palette entry counts against the declared bit depth.
+- [x] Reject palettes for grayscale and grayscale-alpha colour types.
+- [x] Validate transparency chunk uniqueness, colour-type-specific lengths, palette dependency and ordering.
+
 ## Template persistence, validation and import boundaries
 - [x] Read saved template JSON through one bounded stream, enforcing the 3 MB limit while bytes are consumed.
 - [x] Make template storage accounting overflow-safe and reject unexpectedly large file counts before summing the data directory.
