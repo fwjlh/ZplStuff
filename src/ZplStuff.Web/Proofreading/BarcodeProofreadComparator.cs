@@ -41,7 +41,8 @@ public static class BarcodeProofreadComparator
         {
             var item = expected[index];
             var fieldNumber = index + 1;
-            if (item.Limitation is not null || string.IsNullOrWhiteSpace(item.Value))
+            if (item.Limitation is not null || string.IsNullOrWhiteSpace(item.Value)
+                || string.IsNullOrWhiteSpace(item.Command))
             {
                 inconclusiveCount++;
                 findings.Add(new BarcodeProofreadFinding(
@@ -94,6 +95,8 @@ public static class BarcodeProofreadComparator
             throw new ArgumentException("The expected barcode list contains an empty entry.", nameof(expected));
         if (detected.Any(item => item is null))
             throw new ArgumentException("The detected barcode list contains an empty entry.", nameof(detected));
+        if (detected.Any(item => string.IsNullOrWhiteSpace(item.Format) || string.IsNullOrWhiteSpace(item.Value)))
+            throw new ArgumentException("Detected barcodes must contain a format and value.", nameof(detected));
     }
 
     private static Dictionary<BarcodeKey, Queue<int>> IndexDetections(
