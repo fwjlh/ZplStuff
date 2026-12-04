@@ -20,32 +20,39 @@ public static class ReadOnlySqlValidator
         "SHUTDOWN", "TRUNCATE", "UPDATE", "USE", "VACUUM"
     };
 
-    public static void Validate(string query)
+    public static void Validate(string query, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
         if (query.Length > MaximumQueryCharacters)
             throw new ArgumentException("SQL must contain no more than 100,000 characters.", nameof(query));
-        var tokens = ReadTokens(query);
+        var tokens = ReadTokens(query, cancellationToken);
         if (tokens.Count == 0 || (!tokens[0].Equals("SELECT", StringComparison.OrdinalIgnoreCase)
             && !tokens[0].Equals("WITH", StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("Only a single SELECT query is permitted.", nameof(query));
-        if (tokens.Any(token => ForbiddenKeywords.Contains(token)
-            || ForbiddenCallableIdentifiers.Contains(token)
-            || token.StartsWith("XP_", StringComparison.OrdinalIgnoreCase)
-            || token.StartsWith("SP_", StringComparison.OrdinalIgnoreCase)))
-            throw new ArgumentException("The query contains a command that is not permitted in read-only mode.", nameof(query));
-        if (tokens[0].Equals("WITH", StringComparison.OrdinalIgnoreCase)
-            && !tokens.Contains("SELECT", StringComparer.OrdinalIgnoreCase))
+        var hasSelect = false;
+        foreach (var token in tokens)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (ForbiddenKeywords.Contains(token)
+                || ForbiddenCallableIdentifiers.Contains(token)
+                || token.StartsWith("XP_", StringComparison.OrdinalIgnoreCase)
+                || token.StartsWith("SP_", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("The query contains a command that is not permitted in read-only mode.", nameof(query));
+            hasSelect |= token.Equals("SELECT", StringComparison.OrdinalIgnoreCase);
+        }
+        if (tokens[0].Equals("WITH", StringComparison.OrdinalIgnoreCase) && !hasSelect)
             throw new ArgumentException("A common table expression must finish with a SELECT query.", nameof(query));
     }
 
-    private static List<string> ReadTokens(string query)
+    private static List<string> ReadTokens(string query, CancellationToken cancellationToken)
     {
         var tokens = new List<string>();
         var index = 0;
 
         while (index < query.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var current = query[index];
             if (char.IsWhiteSpace(current))
             {
@@ -55,27 +62,27 @@ public static class ReadOnlySqlValidator
 
             if (current == '-' && HasNext(query, index, '-'))
             {
-                index = SkipLineComment(query, index + 2);
+                index = SkipLineComment(query, index + 2, cancellationToken);
                 continue;
             }
 
             if (current == '/' && HasNext(query, index, '*'))
             {
-                index = SkipBlockComment(query, index + 2);
+                index = SkipBlockComment(query, index + 2, cancellationToken);
                 continue;
             }
 
             if (current == '\'')
             {
-                index = SkipQuotedValue(query, index + 1, '\'');
+                index = SkipQuotedValue(query, index + 1, '\'', cancellationToken);
                 continue;
             }
 
             if (current is '"' or '`')
             {
                 var identifierStart = index + 1;
-                var end = SkipQuotedValue(query, identifierStart, current);
-                ValidateQuotedIdentifier(query.AsSpan(identifierStart, end - identifierStart - 1));
+                var end = SkipQuotedValue(query, identifierStart, current, cancellationToken);
+                ValidateQuotedIdentifier(query.AsSpan(identifierStart, end - identifierStart - 1), cancellationToken);
                 AddToken(tokens, string.Empty);
                 index = end;
                 continue;
@@ -84,8 +91,8 @@ public static class ReadOnlySqlValidator
             if (current == '[')
             {
                 var identifierStart = index + 1;
-                var end = SkipBracketIdentifier(query, identifierStart);
-                ValidateQuotedIdentifier(query.AsSpan(identifierStart, end - identifierStart - 1));
+                var end = SkipBracketIdentifier(query, identifierStart, cancellationToken);
+                ValidateQuotedIdentifier(query.AsSpan(identifierStart, end - identifierStart - 1), cancellationToken);
                 AddToken(tokens, string.Empty);
                 index = end;
                 continue;
@@ -93,7 +100,7 @@ public static class ReadOnlySqlValidator
 
             if (current == ';')
             {
-                if (HasSqlAfter(query, index + 1))
+                if (HasSqlAfter(query, index + 1, cancellationToken))
                     throw new ArgumentException("Multiple SQL statements are not permitted.", nameof(query));
                 break;
             }
@@ -102,7 +109,10 @@ public static class ReadOnlySqlValidator
             {
                 var start = index++;
                 while (index < query.Length && (char.IsLetterOrDigit(query[index]) || query[index] == '_'))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
                     index++;
+                }
                 AddToken(tokens, query[start..index]);
                 continue;
             }
@@ -120,8 +130,9 @@ public static class ReadOnlySqlValidator
         tokens.Add(token);
     }
 
-    private static void ValidateQuotedIdentifier(ReadOnlySpan<char> identifier)
+    private static void ValidateQuotedIdentifier(ReadOnlySpan<char> identifier, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         identifier = identifier.Trim();
         if (identifier.StartsWith("XP_", StringComparison.OrdinalIgnoreCase)
             || identifier.StartsWith("SP_", StringComparison.OrdinalIgnoreCase)
@@ -130,18 +141,22 @@ public static class ReadOnlySqlValidator
                 "The query contains a command that is not permitted in read-only mode.", "query");
     }
 
-    private static int SkipLineComment(string query, int index)
+    private static int SkipLineComment(string query, int index, CancellationToken cancellationToken)
     {
         while (index < query.Length && query[index] is not ('\r' or '\n'))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
             index++;
+        }
         return index;
     }
 
-    private static int SkipBlockComment(string query, int index)
+    private static int SkipBlockComment(string query, int index, CancellationToken cancellationToken)
     {
         var depth = 1;
         while (index < query.Length && depth > 0)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (query[index] == '/' && HasNext(query, index, '*'))
             {
                 if (depth == MaximumBlockCommentDepth)
@@ -166,10 +181,11 @@ public static class ReadOnlySqlValidator
         return index;
     }
 
-    private static int SkipQuotedValue(string query, int index, char quote)
+    private static int SkipQuotedValue(string query, int index, char quote, CancellationToken cancellationToken)
     {
         while (index < query.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (query[index] != quote)
             {
                 index++;
@@ -188,10 +204,11 @@ public static class ReadOnlySqlValidator
         throw new ArgumentException("The SQL query contains an unterminated quoted value.", nameof(query));
     }
 
-    private static int SkipBracketIdentifier(string query, int index)
+    private static int SkipBracketIdentifier(string query, int index, CancellationToken cancellationToken)
     {
         while (index < query.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (query[index] != ']')
             {
                 index++;
@@ -210,17 +227,18 @@ public static class ReadOnlySqlValidator
         throw new ArgumentException("The SQL query contains an unterminated bracket identifier.", nameof(query));
     }
 
-    private static bool HasSqlAfter(string query, int index)
+    private static bool HasSqlAfter(string query, int index, CancellationToken cancellationToken)
     {
         var remainder = query[index..];
-        return ReadTokensWithoutSemicolon(remainder);
+        return ReadTokensWithoutSemicolon(remainder, cancellationToken);
     }
 
-    private static bool ReadTokensWithoutSemicolon(string query)
+    private static bool ReadTokensWithoutSemicolon(string query, CancellationToken cancellationToken)
     {
         var index = 0;
         while (index < query.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (char.IsWhiteSpace(query[index]))
             {
                 index++;
@@ -229,13 +247,13 @@ public static class ReadOnlySqlValidator
 
             if (query[index] == '-' && HasNext(query, index, '-'))
             {
-                index = SkipLineComment(query, index + 2);
+                index = SkipLineComment(query, index + 2, cancellationToken);
                 continue;
             }
 
             if (query[index] == '/' && HasNext(query, index, '*'))
             {
-                index = SkipBlockComment(query, index + 2);
+                index = SkipBlockComment(query, index + 2, cancellationToken);
                 continue;
             }
 

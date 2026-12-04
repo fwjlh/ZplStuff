@@ -40,8 +40,9 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        ValidateRequest(request);
-        ReadOnlySqlValidator.Validate(request.Query);
+        cancellationToken.ThrowIfCancellationRequested();
+        ValidateRequest(request, cancellationToken);
+        ReadOnlySqlValidator.Validate(request.Query, cancellationToken);
 
         var storedProfile = profileStore.GetProfile(request.ConnectionName);
         var connectionString = storedProfile?.ConnectionString
@@ -58,7 +59,7 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         command.CommandText = request.Query;
         command.CommandType = CommandType.Text;
         command.CommandTimeout = CommandTimeoutSeconds;
-        AddParameters(command, request.Parameters);
+        AddParameters(command, request.Parameters, cancellationToken);
 
         await using var reader = await command.ExecuteReaderAsync(
             CommandBehavior.SingleResult | CommandBehavior.SequentialAccess, cancellationToken);
@@ -69,17 +70,20 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
 
         while (await reader.ReadAsync(cancellationToken))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (rows.Count == MaximumRows)
                 throw new InvalidOperationException("The query returned more than 500 rows. Add a narrower filter.");
-            var row = ReadRow(reader, ref resultCharacters);
+            var row = ReadRow(reader, ref resultCharacters, cancellationToken);
             rows.Add(row);
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         return new DatabaseQueryResult(rows, rows.Count);
     }
 
     public async Task TestConnectionAsync(string profileName, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (!IsValidConnectionName(profileName))
             throw new ArgumentException("Select a valid configured database profile.");
 
@@ -94,11 +98,13 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
 
         await using var connection = CreateConnection(provider, connectionString);
         await connection.OpenAsync(cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT 1";
         command.CommandType = CommandType.Text;
         command.CommandTimeout = 15;
         var result = await command.ExecuteScalarAsync(cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         if (result is null || result == DBNull.Value)
             throw new InvalidOperationException("The database did not return the connection test result.");
     }
@@ -140,11 +146,13 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
 
     private static void AddParameters(
         DbCommand command,
-        IReadOnlyDictionary<string, string?> parameters)
+        IReadOnlyDictionary<string, string?> parameters,
+        CancellationToken cancellationToken)
     {
         var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in parameters)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var name = entry.Key.StartsWith('@') ? entry.Key[1..] : entry.Key;
             if (!IsValidParameterName(name))
                 throw new ArgumentException("SQL parameter names must start with a letter or underscore and contain only letters, digits or underscores.");
@@ -165,11 +173,13 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
 
     private static IReadOnlyDictionary<string, string?> ReadRow(
         DbDataReader reader,
-        ref int resultCharacters)
+        ref int resultCharacters,
+        CancellationToken cancellationToken)
     {
         var row = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         for (var index = 0; index < reader.FieldCount; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var columnName = reader.GetName(index);
             if (string.IsNullOrWhiteSpace(columnName)
                 || columnName.Length > MaximumColumnNameCharacters
@@ -181,7 +191,7 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
             var remainingCharacters = MaximumResultCharacters - resultCharacters - columnName.Length;
             if (remainingCharacters < 0)
                 throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
-            var value = ReadColumnValue(reader, index, remainingCharacters);
+            var value = ReadColumnValue(reader, index, remainingCharacters, cancellationToken);
             if (value?.Length > remainingCharacters)
                 throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
             row.Add(columnName, value);
@@ -191,46 +201,59 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         return row;
     }
 
-    private static string? ReadColumnValue(DbDataReader reader, int index, int remainingCharacters)
+    private static string? ReadColumnValue(DbDataReader reader, int index, int remainingCharacters, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (reader.IsDBNull(index))
             return null;
         if (reader is SqliteDataReader)
-            return ReadSqliteColumnValue(reader, index, remainingCharacters);
+            return ReadSqliteColumnValue(reader, index, remainingCharacters, cancellationToken);
         if (reader.GetFieldType(index) == typeof(string))
         {
             var length = reader.GetChars(index, 0, null, 0, 0);
+            cancellationToken.ThrowIfCancellationRequested();
             if (length > remainingCharacters)
                 throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
             var characters = new char[(int)length];
+            cancellationToken.ThrowIfCancellationRequested();
             reader.GetChars(index, 0, characters, 0, characters.Length);
+            cancellationToken.ThrowIfCancellationRequested();
             return new string(characters);
         }
 
         if (reader.GetFieldType(index) == typeof(byte[]))
         {
             var length = reader.GetBytes(index, 0, null, 0, 0);
+            cancellationToken.ThrowIfCancellationRequested();
             var maximumBytes = (long)(remainingCharacters / 4) * 3;
             if (length > maximumBytes)
                 throw new InvalidOperationException("The query result exceeded the 5 MB data limit.");
             var bytes = new byte[(int)length];
+            cancellationToken.ThrowIfCancellationRequested();
             reader.GetBytes(index, 0, bytes, 0, bytes.Length);
+            cancellationToken.ThrowIfCancellationRequested();
             return Convert.ToBase64String(bytes);
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         var fieldType = reader.GetFieldType(index);
         if (!IsSupportedScalarType(fieldType))
             throw new InvalidOperationException("The query returned a data type that cannot be safely converted for label data.");
 
-        return FormatValue(reader.GetValue(index));
+        var scalar = reader.GetValue(index);
+        cancellationToken.ThrowIfCancellationRequested();
+        return FormatValue(scalar);
     }
 
     private static string? ReadSqliteColumnValue(
         DbDataReader reader,
         int index,
-        int remainingCharacters)
+        int remainingCharacters,
+        CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var value = reader.GetValue(index);
+        cancellationToken.ThrowIfCancellationRequested();
         if (value is string text)
         {
             if (text.Length > remainingCharacters)
@@ -289,8 +312,9 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         && name.Length <= 64
         && name.All(character => char.IsLetterOrDigit(character) || character is '_' or '-');
 
-    private static void ValidateRequest(DatabaseQueryRequest request)
+    private static void ValidateRequest(DatabaseQueryRequest request, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (!IsValidConnectionName(request.ConnectionName))
             throw new ArgumentException("Select a valid configured database profile.");
         if (string.IsNullOrWhiteSpace(request.Query) || request.Query.Length > MaximumQueryCharacters)
@@ -302,6 +326,7 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         var parameterCharacters = 0;
         foreach (var parameter in request.Parameters)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (parameter.Value is null)
                 continue;
             if (parameter.Value.Length > MaximumParameterCharacters - parameterCharacters)
