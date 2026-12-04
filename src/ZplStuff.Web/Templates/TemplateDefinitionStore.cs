@@ -200,14 +200,60 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
     private static int GetJsonByteCount(TemplateDefinition definition) =>
         JsonSerializer.SerializeToUtf8Bytes(definition, JsonOptions).Length;
 
-    private string GetTemplatesDirectory() => Path.Combine(dataDirectory, "Templates");
+    private string GetTemplatesDirectory()
+    {
+        var path = Path.Combine(dataDirectory, "Templates");
+        EnsureNoReparsePoints(dataDirectory, path);
+        return path;
+    }
 
-    private string GetDefinitionPath(string id) => Path.Combine(GetTemplatesDirectory(), id + ".json");
+    private string GetDefinitionPath(string id)
+    {
+        var path = Path.Combine(GetTemplatesDirectory(), id + ".json");
+        EnsureNoReparsePoints(dataDirectory, path);
+        return path;
+    }
 
-    private string GetVersionsDirectory(string id) => Path.Combine(GetTemplatesDirectory(), id, "Versions");
+    private string GetVersionsDirectory(string id)
+    {
+        var path = Path.Combine(GetTemplatesDirectory(), id, "Versions");
+        EnsureNoReparsePoints(dataDirectory, path);
+        return path;
+    }
 
-    private string GetVersionPath(string id, int version) =>
-        Path.Combine(GetVersionsDirectory(id), version.ToString("D4", System.Globalization.CultureInfo.InvariantCulture) + ".json");
+    private string GetVersionPath(string id, int version)
+    {
+        var path = Path.Combine(GetVersionsDirectory(id), version.ToString("D4", System.Globalization.CultureInfo.InvariantCulture) + ".json");
+        EnsureNoReparsePoints(dataDirectory, path);
+        return path;
+    }
+
+    private static void EnsureNoReparsePoints(string trustedRoot, string targetPath)
+    {
+        var root = Path.GetFullPath(trustedRoot);
+        var target = Path.GetFullPath(targetPath);
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+        var prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
+        if (!target.StartsWith(prefix, comparison))
+            throw new InvalidDataException("Template storage resolved outside its configured data directory.");
+
+        var relativePath = Path.GetRelativePath(root, target);
+        var current = root;
+        foreach (var segment in relativePath.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, segment);
+            if (!File.Exists(current) && !Directory.Exists(current))
+                continue;
+
+            var attributes = File.GetAttributes(current);
+            if ((attributes & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("Template storage cannot contain symbolic links or reparse points.");
+        }
+    }
 
     private async Task<int> CountTemplatesAsync(CancellationToken cancellationToken)
     {
