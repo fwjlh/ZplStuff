@@ -188,7 +188,7 @@ public sealed partial class PrinterService(
             await stream.WriteAsync(command, responseTimeout.Token);
             await stream.FlushAsync(responseTimeout.Token);
 
-            var response = new byte[512];
+            var response = new byte[MaximumSgdResponseBytes];
             var length = 0;
             var lineTerminated = false;
             while (length < response.Length)
@@ -264,7 +264,7 @@ public sealed partial class PrinterService(
         if (value is null || value.Length < 2 || value[0] != '"' || value[^1] != '"')
             return false;
 
-        var fields = value[1..^1].Split("\\\",\\\"");
+        var fields = value[1..^1].Split("\",\"");
         return fields.Length == 7 && fields.All(field =>
             field.Length is > 0 and <= 32
             && field.All(character => char.IsAsciiLetterOrDigit(character)));
@@ -279,16 +279,16 @@ public sealed partial class PrinterService(
 
     private static string[]? ParseHostIdentification(string? value)
     {
-        value = UnquoteSgdValue(value);
-        if (string.IsNullOrWhiteSpace(value) || value == "?")
+        if (string.IsNullOrWhiteSpace(value) || UnquoteSgdValue(value) == "?")
             return null;
-
         if (value.Length < 2 || value[0] != '\"' || value[^1] != '\"')
             return null;
-        if (value[1..^1].Contains('\"'))
+
+        var identity = value[1..^1];
+        if (identity.Contains('\"'))
             return null;
 
-        var fields = value.Split(',');
+        var fields = identity.Split(',');
         if (fields.Length != 5 || fields.Any(field => string.IsNullOrWhiteSpace(field)))
             return null;
 
