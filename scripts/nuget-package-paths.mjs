@@ -42,7 +42,7 @@ export function readRegularFile(filePath, maximumBytes, description) {
 
     const flags = fs.constants.O_RDONLY |
         (fs.constants.O_NONBLOCK ?? 0) |
-        (fs.constants.O_NOFOLLOW ?? 0);
+        0;
     const descriptor = fs.openSync(filePath, flags);
     try {
         const opened = fs.fstatSync(descriptor, { bigint: true });

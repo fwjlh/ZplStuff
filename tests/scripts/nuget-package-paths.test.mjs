@@ -213,6 +213,6 @@ test("licence manifest metadata cannot inject additional Markdown table rows", (
     });
     assert.equal(result.status, 0, result.stderr);
     const manifest = fs.readFileSync(path.join(webDirectory, "third-party-licenses", "README.md"), "utf8");
-    assert.equal(manifest.split("\\n").filter(line => line.startsWith("| Safe.Package ")).length, 1);
+    assert.equal(manifest.split("\n").filter(line => line.startsWith("| Safe.Package ")).length, 1);
     assert.ok(manifest.includes("MIT \\| injected"));
 });
