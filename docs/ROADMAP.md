@@ -178,6 +178,11 @@
 - [x] Canonicalize saved-printer-profile storage paths and reject symbolic links, dangling links and filesystem reparse points before reads or atomic writes.
 - [x] Restrict Unix saved-printer-profile directories to owner-only access and profile/temp files to owner read/write permissions.
 - [x] Require complete, bounded LF-terminated ASCII Zebra SGD responses; reject truncated and binary/control-byte responses without inventing identity or status.
+- [x] Permit carriage return only as the final byte before LF; reject embedded CR, control and non-ASCII bytes in both identity and inspection response paths.
+- [x] Require quoted host-identification records with exactly five bounded fields; reject embedded quotes and malformed/unquoted records.
+- [x] Validate printhead dots/mm against the supported 6, 8, 12 and 24 values before reporting a model/firmware inspection as identified.
+- [x] Limit product names to 128 printable ASCII characters and reject embedded quotes or surrounding whitespace.
+- [x] Expose raw system status only when it contains exactly seven quoted, non-empty alphanumeric fields of at most 32 characters; discard malformed values.
 - [ ] USB and Windows spooler adapters, including device discovery, driver/spooler error reporting and cancellation.
 - [x] Cross-platform self-contained publish instructions.
 - [x] Add PowerShell/Bash self-contained publish scripts and browser-opening local launchers.
