@@ -5,7 +5,7 @@ Updated: 2026-12-04
 Latest implementation commit: `1549e5dc9f69d2b001fbd590f7bcedc216abf7fc`
 Latest regression-test commit: `035f2212e6fc42a57a3baa001d33dc97bd28317d`
 Latest roadmap commit: `ba9343926a9def1f9d072a17e92b35cffc439145`
-Latest session-log commit: `eae52b7e0d5944d02f369ffec71beaedeae58c33`
+Latest session-log commit: `346e366151c0f15fbd19b181db68e43ae16eb9bf`
 
 ## Active repository
 
@@ -605,7 +605,7 @@ Ten grouped production safeguards are now in place:
 9. Printhead resolution is accepted only for 6, 8, 12 or 24 dots/mm.
 10. Raw system status is returned only for exactly seven quoted, non-empty alphanumeric fields of at most 32 characters; malformed status is discarded.
 
-Regression cases cover embedded CR, unquoted identity, unsupported resolution, embedded quotes, overlong product names and malformed status fields. Source/test readback and size checks are required after this status update. Implementation commits: `3d6cad27f0b0e009e36b1642d28baeecb29092ac`, `e21284c875bc1174945fdfcb856faf3e89e4cf9a`, `2b06cbc987f2c05eff52bb96d5a20efac86e74ef`, `fb88539756b907a0908160f9f5415f630ff8176a`, `1ef9ee77eb690f15b5cec3dd59b0f7bae50bf5da`, `1549e5dc9f69d2b001fbd590f7bcedc216abf7fc`; regression commits: `0eab102c7871097689f4ed06f6f33b37cfc32f3e`, `035f2212e6fc42a57a3baa001d33dc97bd28317d`; docs/roadmap/decision: `ba9343926a9def1f9d072a17e92b35cffc439145`; session log: `eae52b7e0d5944d02f369ffec71beaedeae58c33`.
+Regression cases cover embedded CR, unquoted identity, unsupported resolution, embedded quotes, overlong product names and malformed status fields. Readback verification completed from `main`: implementation, tests, security docs, roadmap, decisions, session log and status were fetched again; all expected markers were present. `PrinterService.cs` is 19,289 characters and its boundary tests are 14,251; both remain below 25 KB. Recursive tree contains 137 tracked files and no `.github/workflows/` paths. Implementation commits: `3d6cad27f0b0e009e36b1642d28baeecb29092ac`, `e21284c875bc1174945fdfcb856faf3e89e4cf9a`, `2b06cbc987f2c05eff52bb96d5a20efac86e74ef`, `fb88539756b907a0908160f9f5415f630ff8176a`, `1ef9ee77eb690f15b5cec3dd59b0f7bae50bf5da`, `1549e5dc9f69d2b001fbd590f7bcedc216abf7fc`; regression commits: `0eab102c7871097689f4ed06f6f33b37cfc32f3e`, `035f2212e6fc42a57a3baa001d33dc97bd28317d`; docs/roadmap/decision: `ba9343926a9def1f9d072a17e92b35cffc439145`; session log: `eae52b7e0d5944d02f369ffec71beaedeae58c33`.
 
 `dotnet --info` returned exit 127 (`dotnet: command not found`). Restore, build and xUnit tests remain unrun; no pass is claimed. The application remains localhost-only. No workflows were added.
 
