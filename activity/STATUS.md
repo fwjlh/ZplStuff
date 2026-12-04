@@ -1093,3 +1093,6 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 
 
 - Follow-up readback correction: fixed the Node auditor's safe-reader import, collector Markdown escaping regexes and staging cleanup on validation failures; repaired the manifest regression fixture. These were corrected before counting the NuGet file-read/bundle-integrity item complete.
+
+
+- Final manifest review: encode ampersands before Markdown/HTML metacharacters and correct the regression assertion to split on actual newline characters. Exact Node suite execution remains pending.

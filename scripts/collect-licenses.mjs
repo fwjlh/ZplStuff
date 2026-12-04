@@ -161,6 +161,7 @@ function safeProjectReference(value) {
 
 function escapeMarkdownCell(value) {
     return String(value)
+        .replaceAll("&", "&amp;")
         .replaceAll("\\", "\\\\")
         .replaceAll("|", "\\|")
         .replace(/[\r\n\t]/g, " ")

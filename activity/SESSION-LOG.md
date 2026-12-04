@@ -2079,3 +2079,8 @@
 
 - Post-commit source review caught three integration issues before declaring the change verified: the Node auditor needed the new safe-reader import; the collector's Markdown sanitization regexes had over-escaped character classes; and the staging directory needed cleanup when package validation returns failures without throwing. Corrected these and fixed the manifest integration fixture's directory setup/newline assertion.
 - This correction is committed separately. Tests are still pending execution in the isolated harness; no pass is claimed until run.
+
+
+## Manifest escaping fixture correction
+
+- Final fixture review corrected the line-splitting assertion to use actual newline characters and made ampersand escaping explicit before Markdown/HTML metacharacter escaping. The manifest remains generated from escaped package-controlled text.
