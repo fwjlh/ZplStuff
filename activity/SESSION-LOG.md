@@ -1427,4 +1427,4 @@
 - These additional regressions are also authored but unexecuted because the .NET SDK is unavailable.
 
 - File-size review caught the Core barcode expectation extractor crossing the repository's 25 KB hard ceiling after adding its new guard. Moved the existing immutable character mapping tables into ZplBarcodeCharacterTables.cs; the extractor is now about 23.4 KB and the table file about 1.8 KB. Both remain below the hard limit.
-- Size refactor commits: b60a547b54479b5514529e28d0b188a9dd1bbcaa (extractor) and fd91daccc5719e15a760c53a9ab299536029ff80 (new table file). No behavior change; .NET verification remains unavailable.
+- Size refactor commits: b60a547b54479b5514529e28d0b188a9dd1bbcaa (extractor) and fd91daccc5719e15a760c53a9ab299536029ff80 (new table file). No behavior change; .NET verification remains unavailable. Final status pointer: 985453302f2c864ee4f82b7d5372cec6a8cd0b21.
