@@ -276,12 +276,12 @@ public sealed class PrinterServiceBoundaryTests
     }
 
     private static (PrinterService Service, Task PeerTask) StartIdentityPeer(string response) =>
-        StartPeer(new[] { response }, false);
+        StartPeer(new[] { response });
 
     private static (PrinterService Service, Task PeerTask) StartInspectionPeer(string identity, string status) =>
-        StartPeer(new[] { identity, status }, true);
+        StartPeer(new[] { identity, status });
 
-    private static (PrinterService Service, Task PeerTask) StartPeer(string[] responses, bool inspection)
+    private static (PrinterService Service, Task PeerTask) StartPeer(string[] responses)
     {
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
@@ -296,7 +296,7 @@ public sealed class PrinterServiceBoundaryTests
                     using var client = await listener.AcceptTcpClientAsync();
                     await using var stream = client.GetStream();
                     var command = new byte[1];
-                    while (await stream.ReadAsync(command) > 0 && command[0] != (byte)'\\n') { }
+                    while (await stream.ReadAsync(command) > 0 && command[0] != (byte)'\n') { }
                     await stream.WriteAsync(Encoding.ASCII.GetBytes(response));
                 }
             }
