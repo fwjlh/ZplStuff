@@ -177,6 +177,65 @@ public sealed class BarcodeProofreadComparatorTests
     }
 
     [Fact]
+    public void Compare_TooManyExpectedBarcodes_RejectsInputBeforeMatching()
+    {
+        var expected = Enumerable.Range(0, 2_001)
+            .Select(index => new ZplBarcodeExpectation("BC", index.ToString(), null))
+            .ToArray();
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreadComparator.Compare(expected, []));
+
+        Assert.Contains("2,000", exception.Message);
+    }
+
+    [Fact]
+    public void Compare_TooManyDetectedBarcodes_RejectsInputBeforeMatching()
+    {
+        var detected = Enumerable.Range(0, 2_001)
+            .Select(index => new DetectedBarcode("CODE_128", index.ToString()))
+            .ToArray();
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreadComparator.Compare([], detected));
+
+        Assert.Contains("2,000", exception.Message);
+    }
+
+    [Fact]
+    public void Compare_NullExpectedEntry_RejectsInput()
+    {
+        var expected = new ZplBarcodeExpectation[] { null! };
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreadComparator.Compare(expected, []));
+
+        Assert.Contains("empty entry", exception.Message);
+    }
+
+    [Fact]
+    public void Compare_NullDetectedEntry_RejectsInput()
+    {
+        var detected = new DetectedBarcode[] { null! };
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => BarcodeProofreadComparator.Compare([], detected));
+
+        Assert.Contains("empty entry", exception.Message);
+    }
+
+    [Fact]
+    public void Compare_ExpectationWithoutValueOrLimitation_IsInconclusive()
+    {
+        var report = BarcodeProofreadComparator.Compare(
+            [new ZplBarcodeExpectation("BC", null, null)], []);
+
+        Assert.Equal("inconclusive", report.Verdict);
+        Assert.Equal(1, report.InconclusiveCount);
+        Assert.Equal("inconclusive", Assert.Single(report.Findings).Status);
+    }
+
+    [Fact]
     public void Compare_UnexpectedDecodedBarcode_ReturnsFailed()
     {
         var report = BarcodeProofreadComparator.Compare(
