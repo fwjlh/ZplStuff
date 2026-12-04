@@ -5,7 +5,7 @@ Updated: 2026-12-04
 Latest implementation commit: `c6c3c76e060d04184c008e97cb4ca4fe452dbe70`
 Latest regression-test commit: `c888dac61bd83526b231d9126cb406d20ac1aa93`
 Latest roadmap commit: `74c08c1eecf1483a66bf9371cdb497a724125b4b`
-Latest session-log commit: `a749f31d6d5962301ef304d0acc99cc5549e5085`
+Latest session-log commit: `ea58034a7a8fec4024a278d17769dc445775b9d2`
 
 ## Active repository
 
@@ -53,7 +53,7 @@ Ten production validation gaps were closed in the remote PNG response parser:
 9. Reject PLTE for grayscale and grayscale-alpha images.
 10. Validate tRNS uniqueness, ordering, colour-type-specific length and indexed-palette dependency/size.
 
-Ten focused HTTP regression tests were added in LabelaryPngStructureTests.cs, using CRC-correct malformed PNG chunks to exercise the intended validation rules. Existing LabelaryVerifierTests.cs was split from the new tests to preserve the preferred source-file size.
+Eleven focused HTTP regression tests were added in LabelaryPngStructureTests.cs, using CRC-correct malformed PNG chunks to exercise the intended validation rules. Existing LabelaryVerifierTests.cs was split from the new tests to preserve the preferred source-file size.
 
 Implementation commits: 1375d454114d5b0755439f526edc0966ac9d6112, 4cce7d41048e9970a1f4ad848ae324c82ffaa7d2, 364d22d74ed4550f5f12204950a37257e434b3e9, c6c3c76e060d04184c008e97cb4ca4fe452dbe70. Regression-test commits: 37a322c7918e98960b8546a7f14b81a7f443bc54, 5e367990669cec0f62bca2688cc8a98f19437c3c, 4b42aca1f98e5038cb790a476b833724e95c8f35, 9556298e26eeace67e9773088893132b95f067d1, f169c471454290986b7f6f6e21b45ff0017bac37, 4ab8787292169f67d3cd3388f7f4c90a7c1219a4, d18a699e8fae19d1a64836df7f4fc6369fdf7429, c888dac61bd83526b231d9126cb406d20ac1aa93. Roadmap: 74c08c1eecf1483a66bf9371cdb497a724125b4b.
 
