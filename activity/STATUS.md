@@ -1185,3 +1185,13 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Focused Node.js 22.16.0 verification: syntax check passed; 1 regression test passed, 0 failed, 0 skipped in a reconstructed isolated harness. The full repository Node suite and .NET/PowerShell suites were not run from a local checkout; outbound GitHub DNS is unavailable in this host.
 - Activity log commit: `d71cd833a19339c08b3c8ff107d282ec795a359a`.
 - Remaining highest-priority work is unchanged: full .NET 10 verification; ImageSharp-free renderer migration; hosted authentication/authorization and HTTPS; authoritative Zebra Asian mapping/fixture coverage; Windows USB/spooler support; and Windows/Linux/macOS publish and physical-print validation.
+
+
+## NuGet cache ancestor symlink rejection — 2026-12-04
+
+- Fixed the NuGet package-cache path validator to inspect every existing component from the filesystem root, not only the configured cache root and its package/version descendants. Symlinked or non-directory ancestors now fail closed; missing cache suffixes remain valid for restore-time resolution.
+- Added a regression test for a symlinked parent directory leading to an otherwise ordinary package-cache path.
+- Implementation/test commit: `6728bc890c9bdb4b9dbbade0c3173d352bdfc653`.
+- Node.js 22.16.0 syntax check and isolated execution of the exact updated path-component validation logic passed. The complete repository Node test suite, .NET build/xUnit and PowerShell verification remain unexecuted because there is no local checkout, .NET SDK or PowerShell host; GitHub DNS resolution fails from the execution container.
+- Activity log commit: `d957ff4d931a75a50e04a03eaf31f780d5d4364c`.
+- Commercial-release blocker remains: BinaryKits.Zpl.Viewer still pulls ImageSharp transitively. Other release gates include full .NET verification, hosted authentication/authorization/HTTPS, authoritative printer/code-page fixtures, Windows USB/spooler support and cross-platform publish/device validation.
