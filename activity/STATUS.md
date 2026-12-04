@@ -480,3 +480,17 @@ No build or tests were run in this GitHub-only execution environment; no .NET 10
 - Combined-report implementation/regression commit: 5b38143448bbb86dc353d45ab6a69db6a52bfcca.
 - Read back all changed source and test files from main. Largest changed file is below 11 KB; all remain under the 25 KB hard limit.
 - No .NET 10 build or tests were run in this GitHub-only execution environment; no passing test claim is made.
+
+
+## 2026-12-04 — Per-client API resource budgets
+
+- Added a fixed-window per-client request budget for every API route: 120 requests per minute for ordinary API operations.
+- Applied a stricter 20-request/minute budget to local rendering, template preview/batch, Labelary verification, database query and Excel import operations.
+- Limited printer test-print sends to 3 requests/minute and encrypted database-vault unlock attempts to 3 requests/minute.
+- All partitions use the direct connection IP (normalising IPv4-mapped IPv6); forwarded headers are deliberately ignored so untrusted clients cannot choose their own rate-limit identity.
+- Rate-limit queues are disabled to avoid retaining attacker-controlled requests in memory. Rejections return HTTP 429 with Retry-After: 60.
+- Non-API static assets are excluded. Security headers and loopback checks run before rate limiting, so rejected API requests retain the established security response policy.
+- Added six integration regressions covering expensive-operation budgets, general API budgets, printer send limits, vault unlock limits, independent category budgets and static asset exclusion.
+- Commits: implementation `3f733888cb593437b588842c4ce55782a00bb3c3`; tests `ed95ba9493f4cd9937de7847ecbd9c17af624618`; middleware wiring `ae7a32e3fce1b1b0630941eaa85e24ab082afe83`; namespace fixes `c0b43a932bb40c51367bee8f09fa9f91965a1a4f` and `3ef7a7542fb95d502462ffaeffbf3c48699faaf9`; roadmap `a56b1080275fe4d5c166951e108d90a10bc2a735`.
+- .NET 10 SDK is unavailable in this environment. No restore, build or xUnit test was run; the new integration tests are committed but unexecuted. No test pass is claimed.
+- The six release gates remain open: full .NET 10 verification; genuine printer-originated fixtures; authoritative Asian character mappings; Windows USB/spooler implementation and device validation; hosted authentication/authorization/HTTPS; and Windows/Linux/macOS published-output validation.
