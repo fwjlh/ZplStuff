@@ -1324,3 +1324,17 @@
 - Updated `activity/STATUS.md` with the next six outstanding roadmap priorities (commit `c5242d1fc1ec3dd6b9282f8cb46b58ebd20bce88`).
 - Verification remains source-read only: `dotnet --info` returned `dotnet: command not found`; no restore, build, xUnit tests, browser verifier or coverage run was possible. No test pass is claimed.
 - Next six: full .NET 10 verification on the dev machine; genuine printer captures; authoritative custom `^CI` remapping; authoritative Asian conversion mappings; USB/Windows spooler; authentication/authorization plus HTTPS for hosted use. Cross-platform publish and physical print validation remain subsequent gates.
+
+
+## 2026-12-04 — browser and API response security
+
+- Read _lookatMe.md in full, followed by activity/STATUS.md, the latest activity/SESSION-LOG.md entries and activity/DECISIONS.md. Continued exclusively in fwjlh/ZplStuff on main.
+- Re-read the current roadmap and inspected application middleware registration, endpoint surface, deployment/security guidance and browser resource usage before selecting work.
+- Added ResponseSecurityHeadersMiddleware and registered it before loopback middleware so even rejected requests receive browser security headers.
+- Added ten production protections: restrictive same-origin Content Security Policy; MIME sniffing denial; frame denial; no-referrer; restrictive Permissions Policy; same-origin opener isolation; same-origin resource isolation; legacy cross-domain policy denial; HSTS on HTTPS only; and private API no-store caching. API responses also receive Pragma/Expires compatibility headers. Static asset caching is not disabled.
+- Kept style-src 'unsafe-inline' because the current interface positions/scales barcode overlays and preview elements with runtime style attributes; scripts remain same-origin only and inline scripts are not permitted. CSP permits data/blob images for generated label previews and restricts network connections to the app origin.
+- Added ResponseSecurityHeadersMiddlewareTests covering security headers, CSP directives, HTTPS-only HSTS, API cache prevention, static asset cache separation and continuation to downstream middleware.
+- Updated docs/SECURITY.md with the actual browser protections and their limits; updated docs/ROADMAP.md with ten explicit completed security tasks.
+- Commits: middleware 4e5592d99c3ee27a367e93afd6c6e1c2b4975f79; Program wiring 1066258a5c5866832d4c73b4618e89cc9c4ae281; initial test suite b1983fa078afeeb5ce6334524b68aa0eeb3cee56; test header access correction fbc010083e6fe71cf2d48e9d8a91e22e5a3eae9d; security guide c088e8c76cfbe3b41e95c2d8e01ca314b1bab288; roadmap 2a942e21e4458c417085b5b9680c2725d42961af; status 7bc55a6baa1c86312f9822dd53a87b5229dfcdf8.
+- Test command attempted: dotnet --info. Result: bash: dotnet: command not found (exit 127). No restore, build or xUnit run was possible; tests are not claimed to pass.
+- Next: verify this middleware against the actual browser workflow when the .NET 10 dev environment is available; then address genuine printer fixture provenance, authoritative ^CI mappings, USB/spooler, authentication and cross-platform published output. Security headers do not change the localhost-only/no-auth deployment restriction.
