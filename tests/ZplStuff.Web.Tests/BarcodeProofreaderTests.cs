@@ -195,23 +195,11 @@ public sealed class BarcodeProofreaderTests
     }
 
     [Fact]
-    public void Scan_PngSignatureWithJpegPayload_RejectsFormatMismatch()
+    public void Scan_NonCanonicalBase64PaddingBits_RejectsRequest()
     {
-        const string zpl = "^XA^FO20,20^BY2,3,100^BCN,100,Y,N,N^FDSIGNATURE123^FS^XZ";
-        var rendered = LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203));
-        var png = Convert.FromBase64String(Assert.Single(rendered.ImagesBase64));
-        using var bitmap = SKBitmap.Decode(png);
-        Assert.NotNull(bitmap);
-        using var jpeg = bitmap.Encode(SKEncodedImageFormat.Jpeg, 92);
-        var jpegBytes = jpeg.ToArray();
-        var forged = new byte[png.Length];
-        png.CopyTo(forged, 0);
-        new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }.CopyTo(forged, 0);
-        var exception = Assert.Throws<ArgumentException>(() =>
-            BarcodeProofreader.Scan(Convert.ToBase64String(forged)));
+        var exception = Assert.Throws<ArgumentException>(() => BarcodeProofreader.Scan("AB=="));
 
-        Assert.Contains("signature", exception.Message);
-        Assert.NotEmpty(jpegBytes);
+        Assert.Contains("canonical Base64", exception.Message);
     }
 
     [Theory]

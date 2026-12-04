@@ -184,10 +184,11 @@ public static class BarcodeProofreader
 
         var imageBytes = new byte[decodedLength];
         if (!Convert.TryFromBase64String(imageBase64, imageBytes, out var bytesWritten)
-            || bytesWritten != decodedLength)
+            || bytesWritten != decodedLength
+            || !Convert.ToBase64String(imageBytes).Equals(imageBase64, StringComparison.Ordinal))
         {
             CryptographicOperations.ZeroMemory(imageBytes);
-            throw new ArgumentException("The image data is not valid Base64.");
+            throw new ArgumentException("The image data is not valid canonical Base64.");
         }
 
         try
