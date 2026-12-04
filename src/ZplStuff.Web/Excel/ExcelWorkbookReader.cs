@@ -83,10 +83,10 @@ public sealed class ExcelWorkbookReader
         var rawHeaders = new string?[reader.FieldCount];
         for (var index = 0; index < reader.FieldCount; index++)
         {
-            var rawHeader = FormatCellValue(reader.GetValue(index));
+            var rawHeader = FormatCellValue(reader.GetValue(index))?.Trim();
             if (rawHeader?.Length > MaximumHeaderCharacters)
                 throw new ArgumentException("Column headers cannot exceed 128 characters.");
-            rawHeaders[index] = rawHeader?.Trim();
+            rawHeaders[index] = rawHeader;
         }
         var lastHeaderIndex = Array.FindLastIndex(rawHeaders, header => !string.IsNullOrWhiteSpace(header));
         if (lastHeaderIndex < 0)
