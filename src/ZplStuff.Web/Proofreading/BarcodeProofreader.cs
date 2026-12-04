@@ -98,12 +98,15 @@ public static class BarcodeProofreader
 
         var xs = finitePoints.Select(point => Math.Clamp((double)point.X, 0, imageWidth)).ToArray();
         var ys = finitePoints.Select(point => Math.Clamp((double)point.Y, 0, imageHeight)).ToArray();
-        var left = xs.Min();
-        var top = ys.Min();
-        var width = xs.Max() - left;
-        var height = ys.Max() - top;
-        if (width <= 0 || height <= 0)
+        var left = Math.Clamp(xs.Min(), 0, imageWidth - 1);
+        var top = Math.Clamp(ys.Min(), 0, imageHeight - 1);
+        var rawWidth = xs.Max() - xs.Min();
+        var rawHeight = ys.Max() - ys.Min();
+        if (rawWidth <= 0 && rawHeight <= 0)
             return null;
+
+        var width = Math.Min(Math.Max(1, rawWidth), imageWidth - left);
+        var height = Math.Min(Math.Max(1, rawHeight), imageHeight - top);
         return new BarcodeImageLocation(left, top, width, height, imageWidth, imageHeight);
     }
 
