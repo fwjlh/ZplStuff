@@ -1386,3 +1386,17 @@
 - Verification: committed files were read back from main. `dotnet --info` returned `bash: dotnet: command not found` (exit 127), so no restore, build or xUnit execution was possible. No tests are claimed to pass. Node.js 22.16.0 is present, but no repository Node verifier was executed in this batch.
 - Next: full .NET 10 verification on the development machine; genuine printer-originated fixtures; source-backed custom ^CI remapping and remaining Asian tables; USB/Windows spooler; hosted authentication/authorization and HTTPS; then cross-platform published-output and physical print-quality validation. Hardware and authoritative mapping items remain open.
 
+
+## 2026-12-04 — Labelary PNG chunk and palette validation
+
+- Re-read the repository instructions, status, latest session log, decisions and roadmap before starting. Work remained exclusively in fwjlh/ZplStuff on main.
+- Selected ten concrete PNG validation gaps inside the existing Labelary response boundary rather than fabricating printer captures or guessing Zebra character mappings that require external evidence.
+- Hardened the PNG parser to reject non-letter chunk type bytes, a set reserved third-letter bit, and unknown critical chunks.
+- Added palette invariants: no duplicate PLTE, PLTE must precede transparency and IDAT, RGB palette data must contain 1–256 complete entries, indexed images must have a palette, indexed palette entries cannot exceed the declared bit depth, and grayscale/grayscale-alpha images cannot carry PLTE.
+- Added transparency invariants: tRNS must be unique, precede IDAT, use the colour-type-specific payload length, follow PLTE for indexed images and not exceed the palette entry count.
+- Added ten focused HTTP-level regression cases in a separate LabelaryPngStructureTests.cs file so the existing LabelaryVerifierTests.cs remains below the preferred source-file size. Tests construct CRC-correct malformed chunks so failures exercise structural validation rather than CRC rejection.
+- Implementation commits: 1375d454114d5b0755439f526edc0966ac9d6112, 4cce7d41048e9970a1f4ad848ae324c82ffaa7d2, 364d22d74ed4550f5f12204950a37257e434b3e9, c6c3c76e060d04184c008e97cb4ca4fe452dbe70.
+- Regression-test commits: 37a322c7918e98960b8546a7f14b81a7f443bc54, 5e367990669cec0f62bca2688cc8a98f19437c3c, 4b42aca1f98e5038cb790a476b833724e95c8f35, 9556298e26eeace67e9773088893132b95f067d1, f169c471454290986b7f6f6e21b45ff0017bac37, 4ab8787292169f67d3cd3388f7f4c90a7c1219a4, d18a699e8fae19d1a64836df7f4fc6369fdf7429, c888dac61bd83526b231d9126cb406d20ac1aa93.
+- Roadmap commit: 74c08c1eecf1483a66bf9371cdb497a724125b4b.
+- Verification: changed source and test files were read back from main. dotnet --info returned bash: dotnet: command not found (exit 127); no restore, build or xUnit tests could run. Node 22.16.0 and npm 10.9.0 are available, but the browser verifier was not run because this batch changes C# only. No test pass is claimed.
+- Next: continue with implementable work that does not invent hardware or authoritative mapping evidence. Genuine printer fixtures, Zebra custom/Asian mappings, Windows USB/spooler support, hosted authentication/HTTPS and the full .NET 10 verification remain release blockers.
