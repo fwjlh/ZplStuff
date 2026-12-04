@@ -18,8 +18,8 @@ public static class BarcodeProofreadEndpoints
 
             try
             {
-                var scan = BarcodeProofreader.Scan(request.ImageBase64);
                 var expected = ZplStuff.Core.ZplBarcodeExpectationExtractor.Extract(request.Zpl, request.LabelIndex);
+                var scan = BarcodeProofreader.Scan(request.ImageBase64);
                 var report = BarcodeProofreadComparator.Compare(expected, scan.Barcodes);
                 return Results.Ok(new
                 {
