@@ -8,6 +8,7 @@ public static class ReadOnlySqlValidator
 
     private static readonly HashSet<string> ForbiddenCallableIdentifiers = new(StringComparer.OrdinalIgnoreCase)
     {
+        "FN_DBLOG", "FN_DUMP_DBLOG", "FN_GET_AUDIT_FILE", "FN_TRACE_GETTABLE", "FN_XE_FILE_TARGET_READ_FILE",
         "LOAD_EXTENSION", "OPENQUERY", "OPENROWSET", "OPENDATASOURCE"
     };
 
@@ -29,6 +30,7 @@ public static class ReadOnlySqlValidator
             && !tokens[0].Equals("WITH", StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("Only a single SELECT query is permitted.", nameof(query));
         if (tokens.Any(token => ForbiddenKeywords.Contains(token)
+            || ForbiddenCallableIdentifiers.Contains(token)
             || token.StartsWith("XP_", StringComparison.OrdinalIgnoreCase)
             || token.StartsWith("SP_", StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("The query contains a command that is not permitted in read-only mode.", nameof(query));
@@ -120,6 +122,7 @@ public static class ReadOnlySqlValidator
 
     private static void ValidateQuotedIdentifier(ReadOnlySpan<char> identifier)
     {
+        identifier = identifier.Trim();
         if (identifier.StartsWith("XP_", StringComparison.OrdinalIgnoreCase)
             || identifier.StartsWith("SP_", StringComparison.OrdinalIgnoreCase)
             || ForbiddenCallableIdentifiers.Contains(identifier.ToString()))
