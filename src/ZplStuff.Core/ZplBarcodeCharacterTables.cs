@@ -36,6 +36,8 @@ internal static class ZplBarcodeCharacterTables
         "#0@[¥]^'{|}~"
     ];
 
+    private static readonly IReadOnlyList<string> ZebraNationalSetOverrideView = Array.AsReadOnly(ZebraNationalSetOverrideValues);
+
     internal static ReadOnlySpan<int> ZebraNationalSetBytePositions => ZebraNationalSetBytePositionValues;
-    internal static IReadOnlyList<string> ZebraNationalSetOverrides => Array.AsReadOnly(ZebraNationalSetOverrideValues);
+    internal static IReadOnlyList<string> ZebraNationalSetOverrides => ZebraNationalSetOverrideView;
 }
