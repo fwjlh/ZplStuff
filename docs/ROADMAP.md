@@ -274,3 +274,6 @@
 
 
 - [x] Propagate request cancellation through XLS/XLSX signature checks, ZIP metadata and bounded decompression, ExcelDataReader setup, worksheet traversal and HTTP error handling; add pre-cancelled and mid-archive regression tests.
+
+
+- [x] Prevent the confirmed test-print endpoint from becoming a printer administration channel: reject control-prefix commands and block format/graphic/font storage, object deletion, memory/configuration updates, reset/cancel/pause/start and diagnostic-label commands; preserve command-like field payload text.

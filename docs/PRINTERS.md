@@ -68,3 +68,8 @@ These SGD settings are firmware/model dependent. An unsupported setting, timeout
 
 
 Official references: [Zebra device.host_identification](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-sgd-printer-commands/r-sgd-device-host-identification.html), [Zebra zpl.system_status](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-sgd-commands-from-a-to-d/r-sgd-zpl-system-status.html), and [SGD command support and firmware notes](https://docs.zebra.com/us/en/printers/software/zpl-pg/r-sgd-sgd-printer-commands.html).
+
+
+## Test-print command safety
+
+The confirmed test-print action accepts one structurally valid label, but it is not a general-purpose printer administration channel. It rejects all control-prefix commands and blocks printer-control, configuration and persistent-storage commands even when they use the active command prefix. This includes format/graphic/font downloads, object deletion, memory initialisation, configuration updates, reset/cancel/pause/start operations and diagnostic labels. Command-like text inside a field-data payload remains ordinary label content and is not treated as an executable command.

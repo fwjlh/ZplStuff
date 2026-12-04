@@ -60,3 +60,6 @@
 
 
 - Excel import must observe the HTTP request-aborted token throughout its own validation and traversal loops. ZIP expansion checks cancellation at bounded 64 KB read intervals. ExcelDataReader's synchronous read call cannot be interrupted mid-call, so check immediately before and after each call and never translate request cancellation into an invalid-workbook response.
+
+
+- The confirmed single-label test-print action is not a printer administration interface. Reject all control-prefix commands and explicitly deny persistent-storage, object deletion, memory initialisation, configuration update, reset/cancel/pause/start and diagnostic-label commands. Apply the check to parsed tokens so command-like field payload text remains harmless.

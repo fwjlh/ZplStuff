@@ -1838,3 +1838,17 @@
 - Documentation/roadmap/decision commit: pending at log creation.
 - dotnet --info was attempted in the current environment and failed with exit 127 (dotnet: command not found). Restore, build and xUnit tests remain unrun; no pass is claimed. The two new regression tests are committed but unexecuted.
 - Next: finish documentation/status pointers, read back the committed source and tests, and continue with the next independent production hardening batch. Do not close the external .NET, printer fixture, Asian mapping, authentication, USB/spooler or cross-platform publishing gates without the required host/data/hardware evidence. No workflows were added.
+
+
+## 2026-12-04 — Test-print printer-administration command boundary
+
+- Continued the repository-only security audit after cancellable Excel import. Scope remained fwjlh/ZplStuff and main only.
+- Audited the confirmed test-print path. It already required explicit confirmation, a configured profile, one structurally valid label and at most one print quantity, but it still accepted parsed printer-control and persistent-storage commands. A hostile local caller could therefore use the test-print feature to alter printer state, erase/download objects, reset/cancel jobs or print diagnostic labels.
+- Added PrinterTestPrintSafety and invoked it on the ZPL tokenizer output before connecting to the configured printer.
+- Blocked 22 command codes covering format/graphic/font downloads, object deletion, image save, optional-memory initialization, configuration update, reset, cancellation, pause/start, diagnostic labels, darkness and status commands. All control-prefix commands are rejected, including commands after custom control-prefix changes.
+- Preserved the existing custom command-prefix label workflow. Because the check uses parsed tokens, command-looking text inside ^FD payload remains harmless and is not treated as executable ZPL.
+- Added 22 integration theory cases proving each blocked command is rejected before a TCP connection is opened, plus a regression proving command-like field text is not mistaken for a command.
+- Production/test commit: 7febd18ec304a400744ea8181295dcb1bba933e7.
+- Documentation/roadmap/decision commit: pending at log creation.
+- dotnet is not installed (exit 127); the C# build and xUnit suite could not run. The regression tests are committed but unexecuted; no pass is claimed.
+- Next: update status pointers, read back all changed files and continue the next security audit. The app remains localhost-only; this change does not authorise network-hosted printer access. No workflows were added.
