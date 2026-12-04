@@ -132,7 +132,7 @@ public static class ZplCommandTokenizer
                         commandLine,
                         commandColumn,
                         ZplDiagnosticSeverity.Error));
-                    AdvanceToEnd(source, ref index, ref line, ref column);
+                    AdvanceToEnd(source, ref index, ref line, ref column, cancellationToken);
                     break;
                 }
 

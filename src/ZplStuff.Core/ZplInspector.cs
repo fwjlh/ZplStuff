@@ -16,8 +16,14 @@ public static class ZplInspector
             return new ZplInspection(0, false, false, ["ZPL is empty."], []);
 
         var tokenization = ZplCommandTokenizer.Tokenize(zpl, cancellationToken);
-        var hasStart = tokenization.Commands.Any(IsFormatStart);
-        var hasEnd = tokenization.Commands.Any(IsFormatEnd);
+        var hasStart = false;
+        var hasEnd = false;
+        foreach (var command in tokenization.Commands)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            hasStart |= IsFormatStart(command);
+            hasEnd |= IsFormatEnd(command);
+        }
         var structureDiagnostics = ZplStructureAnalyzer.Analyze(tokenization.Commands, cancellationToken);
         var parameterDiagnostics = ZplParameterAnalyzer.Analyze(zpl!, tokenization.Commands, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();

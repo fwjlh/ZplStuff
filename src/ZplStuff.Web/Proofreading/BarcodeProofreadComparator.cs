@@ -30,7 +30,7 @@ public static class BarcodeProofreadComparator
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(expected);
         ArgumentNullException.ThrowIfNull(detected);
-        ValidateInput(expected, detected);
+        ValidateInput(expected, detected, cancellationToken);
 
         var detectionsByValue = IndexDetections(detected, cancellationToken);
         var matchedDetections = new bool[detected.Count];
@@ -91,16 +91,25 @@ public static class BarcodeProofreadComparator
 
     private static void ValidateInput(
         IReadOnlyList<ZplBarcodeExpectation> expected,
-        IReadOnlyList<DetectedBarcode> detected)
+        IReadOnlyList<DetectedBarcode> detected,
+        CancellationToken cancellationToken)
     {
         if (expected.Count > MaximumComparedBarcodes || detected.Count > MaximumComparedBarcodes)
             throw new ArgumentException("A maximum of 2,000 expected and detected barcodes can be compared.");
-        if (expected.Any(item => item is null))
-            throw new ArgumentException("The expected barcode list contains an empty entry.", nameof(expected));
-        if (detected.Any(item => item is null))
-            throw new ArgumentException("The detected barcode list contains an empty entry.", nameof(detected));
-        if (detected.Any(item => string.IsNullOrWhiteSpace(item.Format) || string.IsNullOrEmpty(item.Value)))
-            throw new ArgumentException("Detected barcodes must contain a format and value.", nameof(detected));
+        foreach (var item in expected)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (item is null)
+                throw new ArgumentException("The expected barcode list contains an empty entry.", nameof(expected));
+        }
+        foreach (var item in detected)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (item is null)
+                throw new ArgumentException("The detected barcode list contains an empty entry.", nameof(detected));
+            if (string.IsNullOrWhiteSpace(item.Format) || string.IsNullOrEmpty(item.Value))
+                throw new ArgumentException("Detected barcodes must contain a format and value.", nameof(detected));
+        }
     }
 
     private static Dictionary<BarcodeKey, Queue<int>> IndexDetections(

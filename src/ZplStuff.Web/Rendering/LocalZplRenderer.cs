@@ -19,7 +19,7 @@ public static class LocalZplRenderer
         ArgumentNullException.ThrowIfNull(request);
         ValidateRequest(request);
         cancellationToken.ThrowIfCancellationRequested();
-        if (CountLabelStarts(request.Zpl) > MaximumLabelsPerPreview)
+        if (CountLabelStarts(request.Zpl, cancellationToken) > MaximumLabelsPerPreview)
             throw new ArgumentException("A maximum of 20 labels can be previewed at once.");
 
         var widthMillimetres = request.WidthInches * 25.4;
@@ -68,9 +68,18 @@ public static class LocalZplRenderer
         return new RenderResponse(images, analysis.Errors ?? [], analysis.UnknownCommands ?? []);
     }
 
-    private static int CountLabelStarts(string zpl) =>
-        ZplCommandTokenizer.Tokenize(zpl).Commands.Count(command =>
-            command.IsCommandPrefix && command.Code == "XA");
+    private static int CountLabelStarts(string zpl, CancellationToken cancellationToken)
+    {
+        var commands = ZplCommandTokenizer.Tokenize(zpl, cancellationToken).Commands;
+        var count = 0;
+        foreach (var command in commands)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (command.IsCommandPrefix && command.Code == "XA")
+                count++;
+        }
+        return count;
+    }
 
     private static void ValidateRequest(RenderRequest request)
     {
