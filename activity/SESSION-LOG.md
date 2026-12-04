@@ -2125,3 +2125,14 @@
 - Execution host rechecked: Node.js 22.16.0 and Git 2.47.3 are present; `.NET` SDK and PowerShell are absent. A Git clone was attempted but DNS resolution for github.com failed. The working directory is not a Git checkout. GitHub connector reads/writes are available, but this host cannot run repository Node tests against an exact checkout, .NET builds/xUnit/coverage, PowerShell verification or publish checks. Do not infer a clean/dirty local working tree from API state.
 - No production or regression-test changes were made because they could not be safely compiled/tested or executed from this host. Qualifying production items completed this session: **0**. No test results are claimed. No workflow was added.
 - Next safe step: provision a .NET 10 development host with the repository checkout and run the documented verification suite. Then perform the renderer migration as a separately reviewed production change with exact package/license audit, golden-image and barcode regressions. Keep hosted use blocked until authentication/authorization/HTTPS are designed and verified; keep USB/spooler and physical-print work gated on Windows and real-device access.
+
+
+## 2026-12-04 — NuGet licence path classification regression
+
+- Re-reviewed the committed NuGet licence collector and auditor after the previous bounded-traversal work. Found that `isLicenceDirectoryPath` was passed the absolute package-cache path. If any ancestor directory of the NuGet package cache was named `licenses`, `license`, `notices` or `notice`, every regular file below that package could be incorrectly classified as a redistributable notice.
+- Fixed traversal to carry each entry's package-relative path alongside its absolute path. Filesystem operations and copied source paths continue to use the absolute path; licence-directory classification now uses only the package-relative path.
+- Added a regression case with the package stored beneath a parent directory named `licenses`, containing both an unrelated `payload.dll` and a genuine `LICENSE.txt`. The expected result contains only the licence file.
+- Production file: `scripts/nuget-package-paths.mjs`. Regression file: `tests/scripts/nuget-package-paths.test.mjs`.
+- Commit: `5c8181144cf9d6ff6e558a84c18470f0f9bf8384` (`fix(licensing): scope notice directories to package paths`).
+- Verification: GitHub read-back confirmed both committed files and the exact diff. Node.js 22.16.0 `node --check` passed on the reconstructed changed helper; the focused regression test passed (1 passed, 0 failed, 0 skipped) in a local isolated harness reconstructed from the committed source logic. The exact repository-wide Node suite was not run from a Git checkout; the container cannot resolve github.com. .NET build/xUnit, PowerShell and cross-platform publish checks remain unexecuted.
+- No unrelated files or workflows changed. No claim is made that this resolves the ImageSharp renderer licensing blocker.
