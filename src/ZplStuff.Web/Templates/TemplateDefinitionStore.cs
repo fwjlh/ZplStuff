@@ -11,6 +11,7 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
     private const long MaximumDefinitionFileBytes = 3_000_000;
     private const int MaximumSampleValues = 500;
     private const int MaximumSampleCharacters = 1_000_000;
+    private const int MaximumStorageFiles = MaximumTemplates * (MaximumVersions + 1);
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true
@@ -160,7 +161,9 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         var addedBytes = GetJsonByteCount(updated) * 2L
             + (current is null ? 0 : GetJsonByteCount(current));
         var existingBytes = await GetStorageBytesAsync(cancellationToken);
-        if (existingBytes - replacedBytes + addedBytes > MaximumTotalStorageBytes)
+        var existingAfterReplacement = Math.Max(0, existingBytes - replacedBytes);
+        if (existingAfterReplacement > MaximumTotalStorageBytes
+            || addedBytes > MaximumTotalStorageBytes - existingAfterReplacement)
             throw new InvalidOperationException("Saved template storage is limited to 500 MB. Remove old templates or choose another data directory.");
     }
 
@@ -169,10 +172,26 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
         var directory = GetTemplatesDirectory();
         if (!Directory.Exists(directory))
             return 0;
-        return await Task.Run(
-            () => Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories)
-                .Sum(path => new FileInfo(path).Length),
-            cancellationToken);
+        return await Task.Run(() => MeasureStorageBytes(directory, cancellationToken), cancellationToken);
+    }
+
+    private static long MeasureStorageBytes(string directory, CancellationToken cancellationToken)
+    {
+        long totalBytes = 0;
+        var fileCount = 0;
+        foreach (var path in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            fileCount++;
+            if (fileCount > MaximumStorageFiles)
+                throw new InvalidOperationException("Saved template storage contains too many files. Remove unexpected files before saving.");
+            var fileLength = new FileInfo(path).Length;
+            if (fileLength > long.MaxValue - totalBytes)
+                return long.MaxValue;
+            totalBytes += fileLength;
+        }
+
+        return totalBytes;
     }
 
     private static long GetFileLength(string path) =>
@@ -202,11 +221,27 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
     {
         if (!File.Exists(path))
             return null;
-        if (new FileInfo(path).Length > MaximumDefinitionFileBytes)
-            throw new InvalidDataException("The saved template file exceeds the 3 MB size limit.");
-        var json = await File.ReadAllTextAsync(path, cancellationToken);
-        return JsonSerializer.Deserialize<TemplateDefinition>(json, JsonOptions)
+        var bytes = await ReadDefinitionBytesAsync(path, cancellationToken);
+        return JsonSerializer.Deserialize<TemplateDefinition>(bytes, JsonOptions)
             ?? throw new InvalidDataException("The saved template file is invalid.");
+    }
+
+    private static async Task<byte[]> ReadDefinitionBytesAsync(string path, CancellationToken cancellationToken)
+    {
+        await using var source = new FileStream(
+            path, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024,
+            FileOptions.Asynchronous | FileOptions.SequentialScan);
+        using var destination = new MemoryStream();
+        var buffer = new byte[64 * 1024];
+        int bytesRead;
+        while ((bytesRead = await source.ReadAsync(buffer, cancellationToken)) > 0)
+        {
+            if (bytesRead > MaximumDefinitionFileBytes - destination.Length)
+                throw new InvalidDataException("The saved template file exceeds the 3 MB size limit.");
+            await destination.WriteAsync(buffer.AsMemory(0, bytesRead), cancellationToken);
+        }
+
+        return destination.ToArray();
     }
 
     private static async Task WriteAtomicallyAsync(
@@ -252,9 +287,16 @@ public sealed class TemplateDefinitionStore(string dataDirectory)
             throw new ArgumentException("Sample variable names must be unique, ignoring case.");
         if (request.SampleData.Values.Any(value => value?.IndexOfAny(['^', '~']) >= 0))
             throw new ArgumentException("Sample values cannot contain ZPL command introducers '^' or '~'.");
-        var totalCharacters = request.SampleData.Sum(entry => entry.Key.Length + (entry.Value?.Length ?? 0));
-        if (totalCharacters > MaximumSampleCharacters)
-            throw new ArgumentException("Template sample data exceeds the 1 MB limit.");
+        var totalCharacters = 0;
+        foreach (var entry in request.SampleData)
+        {
+            var valueLength = entry.Value?.Length ?? 0;
+            var remainingCharacters = MaximumSampleCharacters - totalCharacters;
+            if (entry.Key.Length > remainingCharacters
+                || valueLength > remainingCharacters - entry.Key.Length)
+                throw new ArgumentException("Template sample data exceeds the 1 MB limit.");
+            totalCharacters += entry.Key.Length + valueLength;
+        }
     }
 
     private static bool IsValidSampleName(string name) =>
