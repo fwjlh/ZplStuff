@@ -10,11 +10,11 @@ function decodeXmlPackageValue(value) {
         const hexadecimal = entity.startsWith("&#x");
         const digits = entity.slice(hexadecimal ? 3 : 2, -1);
         const codePoint = Number.parseInt(digits, hexadecimal ? 16 : 10);
-        if (!Number.isSafeInteger(codePoint) || !isXmlCharacter(codePoint)) return "\\u0000";
+        if (!Number.isSafeInteger(codePoint) || !isXmlCharacter(codePoint)) return "\u0000";
         return String.fromCodePoint(codePoint);
     });
 
-    if (decoded.includes("\\u0000") || /&[^;\\s]*;/.test(decoded)) return null;
+    if (decoded.includes("\u0000") || /&[^;\s]*;/.test(decoded)) return null;
     return decoded;
 }
 
@@ -29,8 +29,8 @@ export function inspectDirectPackageReferences(projectSource) {
     const packageIds = new Set();
     let hasUnresolvedReferences = false;
 
-    for (const match of projectSource.matchAll(/<PackageReference\\b([^>]*)>/g)) {
-        const include = match[1].match(/\\bInclude\\s*=\\s*(["'])(.*?)\\1/);
+    for (const match of projectSource.matchAll(/<PackageReference\b([^>]*)>/g)) {
+        const include = match[1].match(/\bInclude\s*=\s*(["'])(.*?)\1/);
         if (!include) continue;
         const decodedInclude = decodeXmlPackageValue(include[2]);
         if (decodedInclude === null) {
@@ -49,7 +49,7 @@ export function findDirectPackageReferences(projectSource) {
     return inspectDirectPackageReferences(projectSource).packageIds;
 }
 
-const msBuildProjectFilePattern = /\\.(?:csproj|fsproj|vbproj|proj|props|targets)$/i;
+const msBuildProjectFilePattern = /\.(?:csproj|fsproj|vbproj|proj|props|targets)$/i;
 
 export function isMSBuildPackageReferenceFile(filePath) {
     return msBuildProjectFilePattern.test(filePath);
