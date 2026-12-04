@@ -97,3 +97,8 @@ Use **Preview query results** first to run the read-only query and inspect up to
 - Connection strings and SQL parameter values are not written to application logs.
 
 Run this application on localhost for desktop use. Do not expose database query endpoints to an untrusted network without adding authentication and authorization.
+
+
+## Cancellation and query execution
+
+The request-aborted token is observed before SQL validation and database connection setup, throughout SQL token scanning (including comments, quoted values and identifiers), parameter preflight/binding, row/column traversal and final result publication. SQL Server's synchronous `GetChars`/`GetBytes` calls and SQLite's synchronous `GetValue` materialisation cannot be interrupted mid-call; cancellation is checked immediately before and after them. Provider network reads use the asynchronous APIs with the request token.

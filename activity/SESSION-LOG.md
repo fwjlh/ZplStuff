@@ -1912,3 +1912,16 @@
 - Implementation commits: `645f2c4b699fdc7fa9815d152fccab311d2ff69c`, `b16b5645681cd066f2b084264f98c1e9d6ec7d20`, `32fa7ffa26e31334a9f245298cf92178ea32d390`. Regression commits: `f667c8388825942d7254f936d0b1385edff3bb06`, `7a1ae32bc83cd2883aea0b81f436e84d419eb532`. Roadmap/documentation commit: `370962f5b56e85c304e514248bb13af870c64d09`.
 - `dotnet --info` was attempted in the container and failed with exit 127 (`dotnet: command not found`). Restore, build and xUnit execution were not possible. No passing test claim is made.
 - No workflows were added. The .NET 10, printer-fixture, Asian-mapping, hosted-authentication, USB/spooler and cross-platform-publish gates remain open until their required hosts, devices, data and deployment validation are available.
+
+
+## 2026-12-04 — Cancellable SQL validation and database query processing
+
+- Continued hostile-input resource auditing after parser/template/barcode cancellation. SQL validation could scan up to 100,000 characters across comments, quoted values and identifiers without observing request cancellation. Database result processing also lacked explicit checkpoints between columns and around synchronous provider materialisation.
+- Added optional cancellation support to `ReadOnlySqlValidator.Validate`, preserving existing callers. The SQL lexer now checks cancellation while scanning normal SQL, comments, nested block comments, quoted values, quoted identifiers, bracket identifiers, long unquoted identifiers and trailing-statement content. Forbidden-token validation also observes cancellation.
+- Propagated the request token through database request preflight, SQL validation, parameter binding, row/column processing and result publication. Added checks before/after synchronous SQL Server `GetChars`/`GetBytes` reads and SQLite `GetValue` materialisation. The database connection test now observes cancellation before opening and after executing `SELECT 1`.
+- Added three pre-cancelled regression tests for SQL validation, database query and database connection test.
+- Completed 22 production cancellation safeguards, recorded individually in `docs/ROADMAP.md`.
+- Implementation commit: `e4db1848f3a4c6b626d6a45a145d1b0b1b3a7137`. Regression-test commit: `9f13595bc1488df196e289859bccab7521de90c2`.
+- .NET 10 SDK remains unavailable; no restore, build or xUnit test execution is claimed. New tests are committed but unexecuted.
+- Limitation: SQL Server synchronous field reads and SQLite synchronous value materialisation cannot be interrupted mid-call; cancellation is checked immediately before/after. Database provider async open/read/execute calls receive the cancellation token.
+- Next: complete readback and status pointers; then continue with the remaining release gates without treating missing SDK, physical printer captures, authoritative mapping sources or target deployment hosts as completed work.

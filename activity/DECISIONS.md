@@ -69,3 +69,6 @@
 
 
 - Propagate request-aborted cancellation through ZPL parsing/inspection, template-variable analysis and validation, local preview label counting and barcode proof-reading. Add cancellation checks to long field-data and binary graphic scans, analyzer loops, comparison loops and result materialisation. Keep synchronous third-party parser/decoder calls bracketed by cancellation checks rather than claiming they are interruptible.
+
+
+- Extend request cancellation through the read-only SQL lexer and database query pipeline: comments, quoted values/identifiers, parameter validation/binding, row/column traversal and provider-specific materialisation. Preserve async provider cancellation and bracket synchronous reader calls with checks.

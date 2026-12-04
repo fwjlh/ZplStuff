@@ -306,3 +306,30 @@
 - [x] Check cancellation while validating, indexing, matching and reporting barcode comparison results.
 - [x] Forward HTTP request-aborted tokens through render inspection, variable inspection, template validation and barcode proof-reading; preserve cancellation rather than returning a malformed-input or generic 422 response.
 
+
+
+## Cancellable SQL validation and database result reads
+
+- [x] Add an optional cancellation token to read-only SQL validation without breaking existing callers.
+- [x] Check cancellation before validating SQL input or starting tokenization.
+- [x] Pass cancellation through the SQL token scanner.
+- [x] Check cancellation at each top-level SQL scan iteration.
+- [x] Check cancellation while inspecting tokens for forbidden operations and callable identifiers.
+- [x] Check cancellation while scanning line comments.
+- [x] Check cancellation while scanning nested block comments.
+- [x] Check cancellation while scanning quoted string values.
+- [x] Check cancellation while scanning double-quoted/backtick identifiers.
+- [x] Check cancellation while scanning bracket-quoted identifiers.
+- [x] Check cancellation during long unquoted identifier scans.
+- [x] Check cancellation while checking for trailing statements after a semicolon.
+- [x] Check cancellation before database request preflight.
+- [x] Pass the query token into read-only SQL validation before opening a connection.
+- [x] Check cancellation while validating aggregate SQL parameter values.
+- [x] Check cancellation while binding SQL parameters.
+- [x] Check cancellation between database result rows.
+- [x] Check cancellation between result columns and before value conversion.
+- [x] Check cancellation before and after synchronous SQL Server GetChars/GetBytes reads.
+- [x] Check cancellation before and after SQLite value materialisation.
+- [x] Check cancellation before opening a connection and after execution of the harmless SELECT 1 test.
+- [x] Check cancellation before returning completed query results.
+
