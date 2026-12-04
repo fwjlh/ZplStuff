@@ -82,18 +82,28 @@ public static partial class ZplTemplateRenderer
         var output = new StringBuilder();
         var usedVariables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var missingVariables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var commands = ZplCommandTokenizer.Tokenize(template, cancellationToken).Commands;
+        var commandIndex = 0;
+        var commandPrefix = '^';
+        var controlPrefix = '~';
         var cursor = 0;
 
         foreach (Match match in TemplatePlaceholderPattern.GetRegex().Matches(template))
         {
             cancellationToken.ThrowIfCancellationRequested();
+            UpdateActivePrefixes(template, match, commands, ref commandIndex,
+                ref commandPrefix, ref controlPrefix);
             AppendBounded(output, template.AsSpan(cursor, match.Index - cursor));
             var variableName = match.Groups[1].Value;
             if (availableValues.TryGetValue(variableName, out var value))
             {
                 usedVariables.Add(variableName);
                 var format = match.Groups[2].Success ? match.Groups[2].Value : string.Empty;
-                AppendBounded(output, FormatValue(variableName, value, format));
+                var formattedValue = FormatValue(variableName, value, format);
+                if (formattedValue.Contains(commandPrefix) || formattedValue.Contains(controlPrefix))
+                    throw new ArgumentException(
+                        $"Variable '{variableName}' contains an active ZPL command or control prefix.", nameof(values));
+                AppendBounded(output, formattedValue);
             }
             else
             {
@@ -116,6 +126,34 @@ public static partial class ZplTemplateRenderer
             output.ToString(),
             missingVariables.OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray(),
             unusedVariables);
+    }
+
+    private static void UpdateActivePrefixes(
+        string template,
+        Match match,
+        IReadOnlyList<ZplCommandToken> commands,
+        ref int commandIndex,
+        ref char commandPrefix,
+        ref char controlPrefix)
+    {
+        while (commandIndex < commands.Count && commands[commandIndex].Offset < match.Index)
+        {
+            var command = commands[commandIndex++];
+            if (command.Introducer != commandPrefix || command.Code is not ("CC" or "CT"))
+                continue;
+
+            var prefixOffset = command.Offset + 3;
+            if (prefixOffset >= match.Index && prefixOffset < match.Index + match.Length)
+                throw new ArgumentException(
+                    "Template variables cannot define ZPL command or control prefixes.", nameof(template));
+            if (prefixOffset >= template.Length)
+                continue;
+
+            if (command.Code == "CC")
+                commandPrefix = template[prefixOffset];
+            else
+                controlPrefix = template[prefixOffset];
+        }
     }
 
     private static string FormatValue(string name, string value, string format)

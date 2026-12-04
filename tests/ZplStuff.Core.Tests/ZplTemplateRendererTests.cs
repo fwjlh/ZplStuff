@@ -147,6 +147,53 @@ public sealed class ZplTemplateRendererTests
     }
 
     [Fact]
+    public void Render_RejectsCustomCommandPrefixInjectionInFieldData()
+    {
+        const string template = "^CC!^XA!FD{{Name}}!FS!XZ";
+        var values = new Dictionary<string, string?> { ["Name"] = "safe!FS!ID" };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateRenderer.Render(template, values));
+
+        Assert.Contains("active ZPL command or control prefix", exception.Message);
+    }
+
+    [Fact]
+    public void Render_RejectsCustomControlPrefixInjectionInFieldData()
+    {
+        const string template = "^CT#^XA^FD{{Name}}^FS^XZ";
+        var values = new Dictionary<string, string?> { ["Name"] = "safe#JA" };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateRenderer.Render(template, values));
+
+        Assert.Contains("active ZPL command or control prefix", exception.Message);
+    }
+
+    [Fact]
+    public void Render_AllowsFormerCustomPrefixAfterCommandPrefixIsRestored()
+    {
+        const string template = "^CC!!CC^^XA^FD{{Name}}^FS^XZ";
+        var values = new Dictionary<string, string?> { ["Name"] = "safe!text" };
+
+        var result = ZplTemplateRenderer.Render(template, values);
+
+        Assert.Contains("^FDsafe!text^FS", result.Zpl);
+    }
+
+    [Fact]
+    public void Render_RejectsVariableUsedToDefineItsOwnCommandPrefix()
+    {
+        const string template = "^CC{{Prefix}}^XA^FD{{Name}}^FS^XZ";
+        var values = new Dictionary<string, string?> { ["Prefix"] = "!", ["Name"] = "safe" };
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            ZplTemplateRenderer.Render(template, values));
+
+        Assert.Contains("cannot define ZPL command or control prefixes", exception.Message);
+    }
+
+    [Fact]
     public void Render_AllowsOrdinarySpecialCharactersInVariableValues()
     {
         const string value = "Order #100 / A&B (fragile) - 50%";
