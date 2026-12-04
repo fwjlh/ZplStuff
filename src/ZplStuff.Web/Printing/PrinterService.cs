@@ -23,10 +23,10 @@ public sealed partial class PrinterService(
     public async Task<IReadOnlyList<PrinterProfile>> GetProfilesAsync(CancellationToken cancellationToken)
     {
         var profiles = configuration.GetSection("PrinterProfiles").GetChildren()
-            .Take(MaximumConfiguredProfiles)
             .Select(section => TryGetConfiguredProfile(section.Key))
             .Where(profile => profile is not null)
             .Select(profile => profile!)
+            .Take(MaximumConfiguredProfiles)
             .GroupBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
 
