@@ -253,14 +253,14 @@ public sealed class ZplBarcodeExpectationEncodingTests
     }
 
     [Fact]
-    public void Extract_HexadecimalFieldEncoding_UnsupportedCharacterSetRemainsInconclusive()
+    public void Extract_HexadecimalFieldEncoding_Ci31DecodesSupportedWindows1250Bytes()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
             "^XA^CI31^BCN,100,Y,N,N^FH_^FDABC_E9123^FS^XZ");
 
         var expectation = Assert.Single(result);
-        Assert.Null(expectation.Value);
-        Assert.Contains("active ^CI code page is not yet compared", expectation.Limitation ?? string.Empty);
+        Assert.Equal("ABCé123", expectation.Value);
+        Assert.Null(expectation.Limitation);
     }
 
 }
