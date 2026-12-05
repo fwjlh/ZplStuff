@@ -2672,3 +2672,11 @@
 - Corrected the regression to assert `ABCé123` with no limitation. Commit: `f08fc4fb57ee1d3a7caba6f27c41b62d9f3b2c7b`.
 - No TRX or Cobertura report was produced; xUnit and coverage are not yet verified. Next: inspect the next committed Windows run and continue from its actual result. Do not repeat the already-passing package/licence/notice investigation without new evidence.
 
+
+## 2026-12-05 — Correct default CI0 extended-byte expectation
+
+- Retrieved harvested run `20261205-130718-583`, tested commit `18bf5f3876c96593c8a2f75acafde2d34cee4cef`. Browser/launcher/Node checks, restore, SQL lock validation, strict licence audit and runtime notice collection passed; full solution build had zero warnings/errors.
+- xUnit advanced past the corrected CI31 test, then failed the old test `NonAsciiByteRemainsInconclusive`. The test uses default `^CI0`, whose Zebra national-set decoder supports Code Page 850 extended bytes. Byte `E9` maps to `Ú`; expecting an inconclusive result was stale.
+- Updated the test to assert `ABCÚ123` and a null limitation. Commit: `f01177458d26f9f9e3c31f27f970cbf83968194b`.
+- No TRX or Cobertura report was produced; xUnit and coverage remain unverified. Next: inspect the next harvested Windows run and continue from the next actual failure or coverage result. Do not repeat the already-passing package/licence/notice investigations without new evidence.
+
