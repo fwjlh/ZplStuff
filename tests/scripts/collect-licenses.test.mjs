@@ -161,3 +161,21 @@ test("notice collection includes the vendored Microsoft SNI notice for the exact
         fs.readFileSync(path.join(fixture.outputDirectory, "Microsoft.Data.SqlClient.SNI.runtime-8.0.0", "Microsoft.Data.SqlClient.NOTICE.txt"), "utf8"),
         /MICROSOFT SOFTWARE LICENSE TERMS/);
 });
+
+
+test("notice collection checks third-party manual-review hashes even when package notices exist", () => {
+    const fixture = createFixture(packageHash, false, [{
+        packageId: "xunit.abstractions",
+        version: "2.0.3",
+        kind: "third-party",
+        contentHash: "B".repeat(86) + "==",
+        licence: "Apache-2.0 AND MIT",
+        sourceUrl: "https://github.com/xunit/xunit/blob/main/license.txt",
+        termsSummary: "Exact package review with an intentionally mismatched hash.",
+        approvedForDistribution: true
+    }], true, "", "xunit.abstractions", "2.0.3");
+    const result = fixture.run();
+
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /manual-review content hash does not match packages.lock.json/);
+});
