@@ -14,6 +14,7 @@ const projectDirectory = path.join(root, "src", "ZplStuff.Web");
 const lockFile = path.join(projectDirectory, "packages.lock.json");
 const packagesRoot = process.env.NUGET_PACKAGES ?? path.join(os.homedir(), ".nuget", "packages");
 const outputDirectory = path.join(projectDirectory, "third-party-licenses");
+const manualReviewFile = path.join(path.dirname(fileURLToPath(import.meta.url)), "licence-manual-reviews.json");
 const maximumLockFileBytes = 20 * 1024 * 1024;
 const maximumNuspecBytes = 2 * 1024 * 1024;
 const maximumNoticeBytes = 5 * 1024 * 1024;
@@ -30,11 +31,12 @@ function main() {
 function collectIntoStagingDirectory(stagingDirectory) {
     const lock = JSON.parse(readRegularFile(lockFile, maximumLockFileBytes, "packages.lock.json").toString("utf8"));
     const packages = collectResolvedPackages(lock);
+    const manualReviews = loadManualReviews();
     const failures = [];
     const manifest = createManifestHeader();
 
     for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeCompare(b.id))) {
-        collectPackageNotice({ id, version, stagingDirectory, packagesRoot, failures, manifest });
+        collectPackageNotice({ id, version, stagingDirectory, packagesRoot, failures, manifest, manualReviews });
     }
 
     if (failures.length > 0) {
@@ -71,8 +73,30 @@ function collectResolvedPackages(lock) {
     return packages;
 }
 
+function loadManualReviews() {
+    const document = JSON.parse(readRegularFile(manualReviewFile, 128 * 1024, "licence manual-review register").toString("utf8"));
+    if (!document || document.schemaVersion !== 1 || !Array.isArray(document.reviews) || document.reviews.length > 100) {
+        throw new Error("Licence manual-review register has an unsupported schema.");
+    }
+    const reviews = new Map();
+    for (const review of document.reviews) {
+        if (!review || typeof review.packageId !== "string" || typeof review.version !== "string"
+            || typeof review.licence !== "string" || typeof review.approvedForDistribution !== "boolean") {
+            throw new Error("Licence manual-review register contains an invalid entry.");
+        }
+        const key = review.packageId.toLowerCase() + "/" + review.version;
+        if (reviews.has(key)) throw new Error("Licence manual-review register contains duplicate package/version entries.");
+        reviews.set(key, review);
+    }
+    return reviews;
+}
+
 function collectPackageNotice(options) {
-    const { id, version, stagingDirectory, packagesRoot, failures, manifest } = options;
+    const { id, version, stagingDirectory, packagesRoot, failures, manifest, manualReviews } = options;
+    if (id.toLowerCase() === "microsoft.identity.client.nativeinterop") {
+        failures.push(`${id} ${version}: Microsoft Software License Terms prohibit redistribution.`);
+        return;
+    }
     let packageDirectory;
     let files;
     try {
@@ -106,7 +130,7 @@ function collectPackageNotice(options) {
         return;
     }
 
-    const metadata = readPackageMetadata(nuspec);
+    const metadata = readPackageMetadata(nuspec, manualReviews.get(id.toLowerCase() + "/" + version));
     const destination = path.join(stagingDirectory, id + "-" + version);
     const names = [];
     try {
@@ -142,11 +166,11 @@ function isExistingDirectory(directory) {
     }
 }
 
-function readPackageMetadata(nuspec) {
+function readPackageMetadata(nuspec, manualReview) {
     const getTag = name => nuspec.match(new RegExp("<" + name + "[^>]*>([\\s\\S]*?)</" + name + ">", "i"))?.[1]?.trim().replace(/&amp;/g, "&") ?? "";
     const licence = nuspec.match(/<license\s+[^>]*type=["']expression["'][^>]*>([\s\S]*?)<\/license>/i)?.[1]?.trim() ?? "";
     const project = safeProjectReference(getTag("projectUrl") || getTag("repositoryUrl")) || getTag("authors");
-    return { licence, project };
+    return { licence: licence || manualReview?.licence || "", project };
 }
 
 function safeProjectReference(value) {
@@ -176,7 +200,7 @@ function createManifestHeader() {
         "",
         "Generated from src/ZplStuff.Web/packages.lock.json. Each package's upstream licence/notice files are copied into its package subdirectory.",
         "",
-        "| Package | Version | Declared licence | Upstream project | Included files |",
+        "| Package | Version | Declared or reviewed licence | Upstream project | Included files |",
         "|---|---:|---|---|---|"
     ];
 }
