@@ -58,8 +58,17 @@ try {
     }
 
     $initialChanges = Get-GitText -GitArguments @("status", "--porcelain", "--untracked-files=all")
+    $pendingRunDirectories = @()
     if (-not [string]::IsNullOrWhiteSpace($initialChanges)) {
-        throw "Working tree is not clean. Commit or safely set aside existing work before running this script."
+        $changeLines = @($initialChanges -split '\r?\n' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+        foreach ($changeLine in $changeLines) {
+            if ($changeLine -match '^\?\? (activity/test-runs/\d{8}-\d{6}-\d{3})/') {
+                $pendingRunDirectories += $Matches[1]
+                continue
+            }
+            throw "Working tree contains changes outside an uncommitted verification evidence folder. Preserve or commit those changes before running verification. First unexpected entry: $changeLine"
+        }
+        $pendingRunDirectories = @($pendingRunDirectories | Sort-Object -Unique)
     }
 
     Invoke-Git -GitArguments @("fetch", "origin")
@@ -70,10 +79,22 @@ try {
     $ahead = [int]$divergence[0]
     $behind = [int]$divergence[1]
     if ($ahead -gt 0) {
-        throw "Local main contains $ahead unpushed commit(s). Push or reconcile them manually; this script will not push unrelated commits."
+        $localOnlyCommitText = Get-GitText -GitArguments @("rev-list", "origin/main..HEAD")
+        $localOnlyCommits = @($localOnlyCommitText -split '\\r?\\n' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+        foreach ($localCommit in $localOnlyCommits) {
+            $changedPathText = Get-GitText -GitArguments @("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", $localCommit)
+            $changedPaths = @($changedPathText -split '\\r?\\n' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+            if ($changedPaths.Count -eq 0 -or ($changedPaths | Where-Object { $_ -notlike "activity/test-runs/*" }).Count -gt 0) {
+                throw "Local main contains an unpushed commit with changes outside activity/test-runs. No commit was pushed or rewritten. Reconcile that user commit manually."
+            }
+        }
+        Write-Host "Found $ahead unpushed verification-evidence commit(s); these are safe to rebase and publish."
     }
-    if ($behind -gt 0) {
-        Invoke-Git -GitArguments @("pull", "--ff-only", "origin", "main")
+    if ($ahead -gt 0 -and $behind -gt 0) {
+        Invoke-Git -GitArguments @("rebase", "origin/main")
+    }
+    elseif ($behind -gt 0) {
+        Invoke-Git -GitArguments @("merge", "--ff-only", "origin/main")
     }
 
     $runId = [DateTime]::UtcNow.ToString("yyyyMMdd-HHmmss-fff")
@@ -165,14 +186,122 @@ try {
     if ($coverageCount -eq 0) {
         $summary += @("## Warning", "", "No Cobertura coverage report was produced. Coverage was not verified.", "")
     }
-    Set-Content -Path $summaryPath -Value $summary -Encoding UTF8
+    $summaryText = ($summary -join [Environment]::NewLine)
+    $summaryText = [System.Text.RegularExpressions.Regex]::Replace($summaryText, '(?m)[ \t]+$', '')
+    $summaryText = $summaryText.TrimEnd() + [Environment]::NewLine
+    [System.IO.File]::WriteAllText($summaryPath, $summaryText, (New-Object System.Text.UTF8Encoding($false)))
 
+    # Recover evidence left uncommitted by an earlier wrapper failure, but never stage unrelated work.
+    foreach ($pendingRunDirectory in $pendingRunDirectories) {
+        $pendingSummaryPath = Join-Path $repositoryRoot (Join-Path $pendingRunDirectory "summary.md")
+        if (Test-Path -LiteralPath $pendingSummaryPath -PathType Leaf) {
+            $pendingSummary = [System.IO.File]::ReadAllText($pendingSummaryPath)
+            $pendingSummary = [System.Text.RegularExpressions.Regex]::Replace($pendingSummary, '(?m)[ \t]+$', '')
+            $pendingSummary = $pendingSummary.TrimEnd() + [Environment]::NewLine
+            [System.IO.File]::WriteAllText($pendingSummaryPath, $pendingSummary, (New-Object System.Text.UTF8Encoding($false)))
+        }
+        Invoke-Git -GitArguments @("add", "--", $pendingRunDirectory)
+    }
     Invoke-Git -GitArguments @("add", "--", $runRelativePath)
-    # Captured console/TRX evidence may legitimately contain trailing whitespace; validate the authored summary only.
+    foreach ($pendingRunDirectory in $pendingRunDirectories) {
+        $pendingSummaryRelativePath = "$pendingRunDirectory/summary.md"
+        if (Test-Path -LiteralPath (Join-Path $repositoryRoot $pendingSummaryRelativePath) -PathType Leaf) {
+            Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", $pendingSummaryRelativePath)
+        }
+    }
     Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", "$runRelativePath/summary.md")
     $stagedFiles = Get-GitText -GitArguments @("diff", "--cached", "--name-only")
-    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "$runRelativePath/*" }).Count -gt 0) {
-        throw "Safety check failed: only this verification run may be staged."
+    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "activity/test-runs/*" }).Count -gt 0) {
+        throw "Safety check failed: only verification-run evidence may be staged."
+    }
+
+    Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
+    $resultCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
+    Invoke-Git -GitArguments @("push", "origin", "main")
+    Invoke-Git -GitArguments @("fetch", "origin")
+    $remoteHead = Get-GitText -GitArguments @("rev-parse", "origin/main")
+    if ($remoteHead -ne $resultCommit) {
+        throw "Push verification failed: origin/main does not point to the recorded test-results commit."
+    }
+    $remainingChanges = Get-GitText -GitArguments @("status", "--porcelain", "--untracked-files=all")
+    if (-not [string]::IsNullOrWhiteSpace($remainingChanges)) {
+        Write-Warning "Other generated or modified files remain in the working tree; they were not staged or pushed."
+    }
+
+    Write-Host ""
+    Write-Host "Verification: $resultText"
+    Write-Host "Results committed and pushed: $resultCommit"
+    Write-Host "Results directory: $runRelativePath"
+    Write-Host "Console output: $runRelativePath/verify-output.txt"
+    Write-Host "TRX files: $trxCount; Cobertura files: $coverageCount"
+
+    if (-not $verificationPassed) {
+        exit 1
+    }
+}
+finally {
+    Pop-Location
+}
+, '')
+    $summaryText = $summaryText.TrimEnd() + [Environment]::NewLine
+    [System.IO.File]::WriteAllText($summaryPath, $summaryText, (New-Object System.Text.UTF8Encoding($false)))
+
+    # Recover evidence left uncommitted by an earlier wrapper failure, but never stage unrelated work.
+    foreach ($pendingRunDirectory in $pendingRunDirectories) {
+        $pendingSummaryPath = Join-Path $repositoryRoot (Join-Path $pendingRunDirectory "summary.md")
+        if (Test-Path -LiteralPath $pendingSummaryPath -PathType Leaf) {
+            $pendingSummary = [System.IO.File]::ReadAllText($pendingSummaryPath)
+            $pendingSummary = [System.Text.RegularExpressions.Regex]::Replace($pendingSummary, '(?m)[ \t]+$', '')
+            $pendingSummary = $pendingSummary.TrimEnd() + [Environment]::NewLine
+            [System.IO.File]::WriteAllText($pendingSummaryPath, $pendingSummary, (New-Object System.Text.UTF8Encoding($false)))
+        }
+        Invoke-Git -GitArguments @("add", "--", $pendingRunDirectory)
+    }
+    Invoke-Git -GitArguments @("add", "--", $runRelativePath)
+    Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", "activity/test-runs")
+    $stagedFiles = Get-GitText -GitArguments @("diff", "--cached", "--name-only")
+    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "activity/test-runs/*" }).Count -gt 0) {
+        throw "Safety check failed: only verification-run evidence may be staged."
+    }
+
+    Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
+    $resultCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
+    Invoke-Git -GitArguments @("push", "origin", "main")
+    Invoke-Git -GitArguments @("fetch", "origin")
+    $remoteHead = Get-GitText -GitArguments @("rev-parse", "origin/main")
+    if ($remoteHead -ne $resultCommit) {
+        throw "Push verification failed: origin/main does not point to the recorded test-results commit."
+    }
+    $remainingChanges = Get-GitText -GitArguments @("status", "--porcelain", "--untracked-files=all")
+    if (-not [string]::IsNullOrWhiteSpace($remainingChanges)) {
+        Write-Warning "Other generated or modified files remain in the working tree; they were not staged or pushed."
+    }
+
+    Write-Host ""
+    Write-Host "Verification: $resultText"
+    Write-Host "Results committed and pushed: $resultCommit"
+    Write-Host "Results directory: $runRelativePath"
+    Write-Host "Console output: $runRelativePath/verify-output.txt"
+    Write-Host "TRX files: $trxCount; Cobertura files: $coverageCount"
+
+    if (-not $verificationPassed) {
+        exit 1
+    }
+}
+finally {
+    Pop-Location
+}
+, '')
+            $pendingSummary = $pendingSummary.TrimEnd() + [Environment]::NewLine
+            [System.IO.File]::WriteAllText($pendingSummaryPath, $pendingSummary, (New-Object System.Text.UTF8Encoding($false)))
+        }
+        Invoke-Git -GitArguments @("add", "--", $pendingRunDirectory)
+    }
+    Invoke-Git -GitArguments @("add", "--", $runRelativePath)
+    Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", "activity/test-runs")
+    $stagedFiles = Get-GitText -GitArguments @("diff", "--cached", "--name-only")
+    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "activity/test-runs/*" }).Count -gt 0) {
+        throw "Safety check failed: only verification-run evidence may be staged."
     }
 
     Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
