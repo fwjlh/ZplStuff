@@ -103,7 +103,7 @@ public sealed class ExcelWorkbookReaderTests
     [InlineData("../orders.xlsx")]
     [InlineData("folder\\orders.xlsx")]
     [InlineData("bad\u0001name.xlsx")]
-    [InlineData("orders.xlsx" + new string('x', 250))]
+    [InlineData("orders.xlsx" + "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")]
     public void Read_RejectsUnsafeUploadedFileNames(string fileName)
     {
         using var stream = OpenXmlTestWorkbook.Create(new[] { "Id" });
