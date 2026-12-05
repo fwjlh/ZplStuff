@@ -205,7 +205,7 @@ public sealed class PrinterServiceTests
             await using var statusStream = statusClient.GetStream();
             var statusBuffer = new byte[1];
             while (await statusStream.ReadAsync(statusBuffer) > 0 && statusBuffer[0] != (byte)'\n') { }
-            await statusStream.WriteAsync(Encoding.ASCII.GetBytes("\"0,0,00000000,00000000,0,00000000,00000000\"\r\n"));
+            await statusStream.WriteAsync(Encoding.ASCII.GetBytes("\"0\",\"0\",\"00000000\",\"00000000\",\"0\",\"00000000\",\"00000000\"\r\n"));
         });
 
         var result = await service.InspectZebraAsync(
