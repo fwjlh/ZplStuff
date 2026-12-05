@@ -1,3 +1,11 @@
+## Latest Windows verification — CI31 barcode expectation corrected — 2026-12-05
+
+- Retrieved harvested run `20261205-130459-624`, which tested `e8838ee6cfb38498a0469fb6fe88c1a8dd0258c3` on `main` with .NET SDK 10.0.401 and Node.js 22.11.0.
+- Browser checks, launcher checks, Node regression suites, restore, SQL Server lock checks, strict licence validation and runtime notice collection passed; the full solution build completed with zero errors.
+- xUnit then failed only at `ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_UnsupportedCharacterSetRemainsInconclusive`. The test used `^CI31`, but CI31 is already implemented as Windows-1250 and is covered by the neighbouring supported-code-page tests. The encoded byte `E9` is valid Windows-1250 and decodes to `é`; the old assertion incorrectly expected an unsupported-code-page limitation.
+- Updated the test to assert `ABCé123` and a null limitation. Test commit: `f08fc4fb57ee1d3a7caba6f27c41b62d9f3b2c7b`.
+- The harvested run produced no TRX or Cobertura report. No xUnit pass or coverage result is claimed. Next: inspect the next harvested Windows run and continue through xUnit/coverage. Package/licence/notice gates passed; do not reopen them without new evidence.
+
 ## Latest Windows verification — warehouse fixture expectations corrected — 2026-12-05
 
 - Retrieved harvested run `20261205-130104-595`, which tested commit `2ee26aa8e99cb10c2b9517dc0a724e1b73f432e8` using .NET SDK 10.0.401 and Node.js 22.11.0.
