@@ -199,23 +199,28 @@ function auditPackage(id, version, contentHash, reviews) {
     return;
   }
 
-  const match = nuspec.match(/<license\s+[^>]*type=["']expression["'][^>]*>([\s\S]*?)<\/license>/i);
-  if (match) {
-    const expression = match[1].trim().replaceAll("&amp;", "&");
-    if (!isApprovedSpdxExpression(expression)) {
-      failures.push(id + " " + version + ": malformed or non-approved SPDX licence expression '" + expression + "'.");
-      return;
-    }
+  const match = nuspec.match(/<license\\s+[^>]*type=["']expression["'][^>]*>([\\s\\S]*?)<\\/license>/i);
+  const expression = match?.[1]?.trim().replaceAll("&amp;", "&") ?? "";
+  if (expression && isApprovedSpdxExpression(expression)) {
     console.log("PASS " + id + " " + version + " [" + expression + "]");
     return;
   }
 
   const review = reviews.get(packageKey(id, version));
   if (!review) {
-    failures.push(id + " " + version + ": no SPDX licence expression in nuspec; exact manual review required.");
+    const reason = expression
+      ? "non-approved SPDX licence expression '" + expression + "'"
+      : "no SPDX licence expression in nuspec";
+    failures.push(id + " " + version + ": " + reason + "; exact manual review required.");
     return;
   }
-  if (review.kind === "third-party" && !verifyThirdPartyReview(review, packageDirectory, contentHash, id, version)) return;
+  if (review.kind === "third-party") {
+    if (expression) {
+      failures.push(id + " " + version + ": third-party manual review cannot override a declared non-approved SPDX expression.");
+      return;
+    }
+    if (!verifyThirdPartyReview(review, packageDirectory, contentHash, id, version)) return;
+  }
 
   const basis = review.kind === "microsoft" ? "Microsoft terms" : "version-and-hash-pinned third-party review";
   console.log("REVIEWED " + id + " " + version + " [" + review.licence + "; " + basis + "]");
