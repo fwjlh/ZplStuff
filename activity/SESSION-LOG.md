@@ -2422,3 +2422,13 @@
 - Added a regression with `^CT!` and `^FH~`, comparing raw literal command text with the explicitly hex-encoded equivalent.
 - Implementation commit: `0c8552692eea32ffbf258510c3fe24098afe94e5`. Regression commit: `28450782259d77768d5b7599821879a2e5158074`.
 - No .NET tests were run in this environment; the regression is committed but unexecuted.
+
+## 2026-12-05 — Repair verification wrapper after PowerShell parser failure
+
+- User reported parser errors in `scripts/Update-And-Test.ps1` at lines 252, 280, 285, 289, 291, 415 and 477. Inspection confirmed the file contained duplicated publish/finally sections and a truncated single-quoted lock-file regular expression; this was a real script corruption, not an application test failure.
+- Rebuilt the wrapper from the last known structurally clean version (`63110489addb2ee4de587c7b7231d09bdc86283f`) instead of trying to patch the duplicated fragments.
+- Reapplied the intended lock-file support in four bounded places: permit only verification evidence and `packages.lock.json` in the initial dirty-tree check; allow local unpublished commits only when every changed path is verification evidence or a NuGet lock file; stage regenerated lock files explicitly; and validate the staged path list against those same two allowed categories. All other source/user changes still block the script.
+- Current script commit: `c7d41a915d54e65427b6e449547002d7037e1ee7`.
+- Read the complete 255-line script back from `main`. A lexical delimiter/string scan found no unmatched braces, parentheses, brackets or unterminated quotes; there is one outer try/finally, one push operation, one result commit operation and one lock-file staging operation. No PowerShell runtime is installed in this environment, so a native PowerShell parser run has not been possible and is not claimed.
+- Also inspected every tracked NuGet lock file on `main`: the Web and Web.Tests graphs now resolve `Bitbeans.Zpl.Viewer`; none of the four lock files contains `SixLabors.ImageSharp` or `BinaryKits.Zpl.Label`. This is lock-file evidence only; the strict licence audit and .NET build/tests still need to run.
+- Next step: run the repaired wrapper on Windows after pulling the latest `main`; inspect the newly published verification evidence before any further renderer changes.
