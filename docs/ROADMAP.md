@@ -2,7 +2,7 @@
 
 ## Commercial dependency licensing
 - [x] Keep Microsoft's native Microsoft.Data.SqlClient provider; do not require a separate ODBC driver for SQL Server access.
-- [ ] Restore and verify the Microsoft.Data.SqlClient 7.1.2 plus Azure.Identity 1.21.0 graph; confirm Microsoft.Identity.Client.Broker and Microsoft.Identity.Client.NativeInterop are absent from runtime and test lock graphs.
+- [ ] Restore and verify the Microsoft.Data.SqlClient 8.0.0 plus Azure.Identity 1.21.0 graph; confirm Microsoft.Identity.Client.Broker and Microsoft.Identity.Client.NativeInterop are absent from runtime and test lock graphs.
 - [x] Add a version-specific Microsoft SNI runtime terms review; preserve Microsoft's NOTICE and comply with its application redistribution conditions.
 - [x] Add a content-hash-pinned manual review for test-only xunit.abstractions 2.0.3 and verify the NuGet cache hash.
 - [ ] Run the full strict licence audit, .NET build, xUnit, coverage, renderer golden-image and barcode proof-reading checks.
