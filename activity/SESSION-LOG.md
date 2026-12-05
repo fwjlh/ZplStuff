@@ -2315,3 +2315,10 @@
 - PowerShell parsing was tightened by assigning Git output before splitting lines. Commits: `38db7e40313ddbac48197e3f1d2eafe26c9547a4`, `237e72699d81455ca81def2cab692e6717265339`.
 - Next invocation must not run a plain `git pull --ff-only` first. One-time recovery: fetch, inspect the local-only commit's changed paths, and rebase only if all are beneath `activity/test-runs/`; then the updated wrapper is available and handles the same case automatically on future runs. The previously untracked evidence run remains preserved by the pending-run recovery logic.
 - PowerShell/.NET execution cannot be run in this environment. No claim is made that the local commit is evidence-only until the developer-side path inspection confirms it.
+
+
+## 2026-12-05 — Update-And-Test PowerShell script repair
+
+- Removed the accidentally duplicated trailing fragments after the script's first complete `finally` block. Those fragments caused the parser errors reported at lines 245, 290, 294, 297, 299 and 330.
+- Corrected the local-only commit and changed-path line splitting expressions to use PowerShell regex newline patterns (`\r?\n`) rather than escaped literal backslashes. This ensures each local-only commit and changed path is inspected individually before any rebase decision.
+- The repair is committed to `main`. PowerShell parser/runtime validation and .NET verification have not been run in this environment; run the updated script on the VS2026 machine to confirm.
