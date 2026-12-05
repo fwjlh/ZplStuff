@@ -1382,3 +1382,12 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - Developer run `20261205-110827-304` stopped before Node checks/restore because `ProcessStartInfo.ArgumentList` is unavailable in Windows PowerShell 5.1 (.NET Framework), leaving the property null. No application tests ran; zero TRX/Cobertura files were produced.
 - Updated `scripts/verify.ps1` to use quoted `ProcessStartInfo.Arguments`, retaining separate-process execution and concurrent stdout/stderr capture. Fix: `d78a2982f781833ce96db2eb7f512ba402db758b`; activity record: `002fe09647b7b06d7e5a732189faec7d6e84aceb`.
 - Source reviewed; PowerShell runtime is unavailable here, so the fix is not yet runtime-verified. Next gate is one Windows rerun and inspection of its newly pushed evidence. Do not infer restore/build/test success from this harness correction.
+
+
+## Latest verification and licensing blocker — 2026-12-05
+
+- Latest pushed run: `20261205-111321-230`; tested `b839ce2f990d12c2bf604ae89282e5c2b95f47ee`. Browser checks passed, launcher checks passed 11 assertions, Node security/package tests passed 30/30, coverage-directory regression passed 1/1, and NuGet restore completed.
+- Strict licence audit failed on `Microsoft.Data.SqlClient.SNI.runtime 6.0.3`, `Microsoft.Identity.Client.NativeInterop 0.20.6` and test-only `xunit.abstractions 2.0.3` because their nuspecs have no SPDX expression. .NET build/xUnit/coverage did not run; no TRX/Cobertura reports.
+- The official SqlClient NOTICE confirms the SNI runtime is governed by Microsoft .NET Library License terms, not the parent package's MIT licence. Those additional distribution conditions conflict with ZplStuff's no-restrictive-EULA policy. NativeInterop remains blocked pending package-local notice inspection. xunit.abstractions is test-only and requires exact package/hash-pinned manual licence review.
+- Fail-closed audit retained; no package exceptions added. Third-party notice, decision and roadmap updated. Commits: `195328055cddaf97d00b19e7e8df5750df4aaecb`, `55019023060641ba4b0ef4625fc0bae1e8994483`, `40bbb1cf93a2191d1e06af031d2881297bef91f5`, session record `bd08f18b00f72b549b4dcf896e24c1d8735f36aa`.
+- Next: replace/decouple the SQL Server provider path from the SNI and NativeInterop EULA-bound packages; inspect NativeInterop package-local terms; then complete a hash-pinned xunit abstractions review and rerun the full .NET verification. No build/test pass is claimed.
