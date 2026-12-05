@@ -24,10 +24,10 @@ const failures = [];
 function readCentralPackageVersions() {
     const xml = readRegularFile(centralPackagesPath, 1024 * 1024, "Directory.Packages.props").toString("utf8");
     const versions = new Map();
-    for (const match of xml.matchAll(/<PackageVersion\\b([^>]*)\\/?\\s*>/gi)) {
+    for (const match of xml.matchAll(/<PackageVersion\b([^>]*)\\/?\s*>/gi)) {
         const attributes = match[1];
-        const id = attributes.match(/\\bInclude\\s*=\\s*["']([^"']+)["']/i)?.[1];
-        const version = attributes.match(/\\bVersion\\s*=\\s*["']([^"']+)["']/i)?.[1];
+        const id = attributes.match(/\bInclude\s*=\s*["']([^"']+)["']/i)?.[1];
+        const version = attributes.match(/\bVersion\s*=\s*["']([^"']+)["']/i)?.[1];
         if (id && version) versions.set(id.toLowerCase(), version);
     }
 
