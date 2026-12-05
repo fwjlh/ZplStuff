@@ -27,9 +27,9 @@ The automated check is intentionally conservative. A package with a file-based l
 
 ## Explicitly reviewed exceptions and boundaries
 
-- **SixLabors.ImageSharp 3.2.1:** transitive-only pin from BinaryKits.Zpl.Label, not a direct PackageReference. The Six Labors Split License grants Apache-2.0 terms for transitive dependencies. Keep it transitive; adding a direct reference changes the applicable licence path. Restore must confirm the resolved version and runtime compatibility. Do not suppress vulnerability advisories.
+- **Bitbeans.Zpl.Viewer 1.1.0:** MIT package using SkiaSharp/HarfBuzz; its published dependency list does not include ImageSharp. Its source acknowledges BinaryKits.Zpl and the SkiaSharp port by ivanjx, and its package contains an embedded ZPL symbol font. Preserve the full upstream MIT notice and origin acknowledgements. Linux rendering also requires the SkiaSharp Linux native asset, fontconfig and usable fonts.
+- **SixLabors.ImageSharp:** removed from the project dependency declarations by replacing BinaryKits.Zpl.Viewer. The next restore must regenerate and commit lock files, then prove ImageSharp is absent from the complete resolved graph. Do not mark this gate complete until the licence audit, build, tests and publish inspection pass.
 - **NPOI:** removed from tests because NPOI 2.8.1 binary distribution carries an Open Source Maintenance Fee EULA for revenue-generating users. Test XLSX fixtures now use .NET ZIP/XML APIs.
-- **BinaryKits.Zpl.Viewer:** MIT package. Its published source contains an embedded `ZplGS.ttf` resource; the repository has a root MIT licence and no separate font licence notice. Preserve MIT attribution and confirm asset provenance if the upstream maintainer can provide it.
 - **Labelary:** optional external verification only. Labelary states that its public API is free for commercial use without signup/API key, but it has shared request limits and no SLA/privacy guarantees. The user must explicitly choose external verification; do not send ZPL during local preview or claim that the free service is on-premises or confidential.
 
 ## Release checklist
