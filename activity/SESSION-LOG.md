@@ -2720,3 +2720,11 @@
   - Coverage reporter and regression: `cdfec242f4a92b30d51d49b77f48c006aed95788`, `4e1eca542567efbc13e66ceef5640976bd5873b8`, `f291174b88ee51952e1dad7c4aab1efa54938259`, `9197c1f46d108c01b2bbb6b6bfdd6b33af005120`, `a55563031f98808f913dabad51d9936086cc80aa`, `622158f48802d2e0552c6afe8eb8d334e4367893`.
 - These corrections await Windows execution. Next: inspect the next harvested run; do not repeat the package/licence/notice investigation that passed. Continue through barcode correctness and line/branch coverage without excluding application code.
 
+
+
+## 2026-12-05 — Fix self-closing Cobertura line parsing
+
+- Inspected harvested run `20261205-134339-845`, tested commit `c5deb680c3999082815f85ea68f4ff5f4b735120`. The coverage regression expected three unique source lines but reporter returned two because the paired-line regex alternative consumed a self-closing `<line .../>` tag and then failed to find a closing tag.
+- Reordered the alternatives so self-closing Cobertura line elements are parsed first, and adjusted capture-group selection. Existing test verifies the third line is included and mirrored reports are deduplicated.
+- Commit: `70994bd05dc50e43bcb22b93050ea58d44cb38cc`. Status update: `2a1c217f0c745186cde0b6b18d4967581b9954a2`.
+- No local Node/.NET execution was performed by this session. The fix awaits the next Windows verification. The previous run did not reach restore, build, xUnit or coverage collection. Next: pull `main`, run `scripts/verify.ps1`, inspect both TRX reports and unique-source coverage, then continue fixing failures.
