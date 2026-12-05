@@ -1,3 +1,17 @@
+## Latest Windows verification — four Core test failures identified and corrected — 2026-12-05
+
+- Retrieved run `20261205-131501-263`, tested commit `d8a7d499c130fbeeac941695914b1b312671e934`, .NET SDK 10.0.401 and Node.js 22.11.0.
+- Browser and launcher checks, Node regression suites, restore, SQL lock validation, strict licence audit (64 package/version pairs), runtime notice collection (38 pairs), and full solution build passed. Build: 0 warnings, 0 errors.
+- Core.Tests completed 282 tests: 278 passed, 4 failed. TRX and Cobertura were produced. Core coverage: 1,851/2,079 lines (89.03%) and 862/1,035 branches (83.28%). This is Core-only evidence, not the complete solution coverage.
+- Four failures from the TRX:
+  1. CI33 byte 0x98 was decoded by .NET CP1251 as U+0098 despite being undefined in the Windows-1251 mapping. Added an explicit undefined-byte guard for CI33; commit `bfe05718deef0cb062e7b416c9232c9d240020a7`.
+  2. An incomplete CTE containing only its inner SELECT was accepted. The validator now tracks parenthesis depth and requires an outer SELECT after the CTE body; commit `0ae798587dd65d63386f663d0c503c6bc4b07ed3`.
+  3. The quoted-identifier token-limit test generated a query over the separate 100,000-character limit, so it tested the wrong guard. Shortened fixture identifiers while retaining 20,000 tokens; commit `e03410bedac0f6e6a4dec5ced5fe0f391fc40e64`.
+  4. The tokenizer test expected `~HS` to remain active after `^CT#`, but CT correctly changes the control prefix. Corrected the test to use `^HS` to test that the command prefix is unchanged; commit `e9dc9ea70301e0a1c14b64a9e5befceccacf72f0`.
+- The attempted continue-on-failure verifier still stopped after Core.Tests. PowerShell treated native process failure/output as a terminating error before the loop advanced. Test execution now uses `ProcessStartInfo` with both output streams captured, returns the exit code without emitting native error records, and catches per-project launch failures so Web.Tests continues; commits `9830dc5870c5968513b89e44221c78276452f9fd`, `19c20fff13d2b13f0f5838b1d17d3a9210219be7`, `436a1649e292db9276859a3493c6ea6a362ad7e8`.
+- Strengthened the orchestration regression check; commit `51f1602c67ec844809f242886c72bf5d5c923b67`. Corrected its literal continuation assertion; commit `c4734a5be25651fcd2ff2270da220fef008e3148`.
+- No claim is made that the corrections have passed a Windows run. Next run must execute both Core.Tests and Web.Tests even if Core fails, collect both TRX/Cobertura sets, and report all remaining failures. Continue fixing all discovered issues rather than stopping at the first.
+
 ## Verification now continues through every test project — 2026-12-05
 
 - Retrieved run `20261205-130718-583`, tested commit `18bf5f3876c96593c8a2f75acafde2d34cee4cef`. Restore, SQL lock verification, strict licence validation for 64 package/version pairs, runtime notice collection for 38 pairs, and full solution build passed; build had 0 warnings and 0 errors.
