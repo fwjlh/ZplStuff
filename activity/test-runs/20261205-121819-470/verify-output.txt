@@ -1,0 +1,413 @@
+﻿Using .NET SDK 10.0.401
+Browser checks passed: 6 JavaScript modules, syntax, selectors, imports and file sizes.
+Launcher checks passed: 11 prerequisite, port and readiness assertions.
+TAP version 13
+# Subtest: package paths accept ordinary NuGet IDs and normalized versions
+ok 1 - package paths accept ordinary NuGet IDs and normalized versions
+  ---
+  duration_ms: 2.0926
+  ...
+# Subtest: package IDs cannot escape the package cache
+ok 2 - package IDs cannot escape the package cache
+  ---
+  duration_ms: 0.2623
+  ...
+# Subtest: package versions cannot introduce path segments
+ok 3 - package versions cannot introduce path segments
+  ---
+  duration_ms: 0.2772
+  ...
+# Subtest: package versions above the filesystem segment limit are rejected before path resolution
+ok 4 - package versions above the filesystem segment limit are rejected before path resolution
+  ---
+  duration_ms: 0.2645
+  ...
+# Subtest: package cache symlink components are rejected
+ok 5 - package cache symlink components are rejected
+  ---
+  duration_ms: 2.4849
+  ...
+# Subtest: licence traversal refuses a symbolic link instead of copying its target
+ok 6 - licence traversal refuses a symbolic link instead of copying its target
+  ---
+  duration_ms: 2.3062
+  ...
+# Subtest: licence traversal returns regular upstream notice files
+ok 7 - licence traversal returns regular upstream notice files
+  ---
+  duration_ms: 1.9769
+  ...
+# Subtest: publish-time licence collection refuses a symlinked lock file
+ok 8 - publish-time licence collection refuses a symlinked lock file
+  ---
+  duration_ms: 84.8652
+  ...
+# Subtest: publish-time licence collection rejects traversal in lock package IDs
+ok 9 - publish-time licence collection rejects traversal in lock package IDs
+  ---
+  duration_ms: 77.8904
+  ...
+# Subtest: licence traversal rejects package trees deeper than the configured bound
+ok 10 - licence traversal rejects package trees deeper than the configured bound
+  ---
+  duration_ms: 34.2014
+  ...
+# Subtest: licence traversal rejects an oversized individual notice file
+ok 11 - licence traversal rejects an oversized individual notice file
+  ---
+  duration_ms: 2.0149
+  ...
+# Subtest: licence traversal rejects aggregate notice data above its bound
+ok 12 - licence traversal rejects aggregate notice data above its bound
+  ---
+  duration_ms: 7.6455
+  ...
+# Subtest: bounded file reads reject symbolic links
+ok 13 - bounded file reads reject symbolic links
+  ---
+  duration_ms: 1.0352
+  ...
+# Subtest: bounded file reads reject oversized metadata before allocation
+ok 14 - bounded file reads reject oversized metadata before allocation
+  ---
+  duration_ms: 1.1142
+  ...
+# Subtest: bounded file reads return the exact regular-file contents
+ok 15 - bounded file reads return the exact regular-file contents
+  ---
+  duration_ms: 1.0853
+  ...
+# Subtest: failed licence collection preserves the previous published notice bundle
+ok 16 - failed licence collection preserves the previous published notice bundle
+  ---
+  duration_ms: 74.2834
+  ...
+# Subtest: licence manifest metadata cannot inject additional Markdown table rows
+ok 17 - licence manifest metadata cannot inject additional Markdown table rows
+  ---
+  duration_ms: 74.1329
+  ...
+# Subtest: Node licence auditor rejects repository trees deeper than its traversal bound
+ok 18 - Node licence auditor rejects repository trees deeper than its traversal bound
+  ---
+  duration_ms: 99.4162
+  ...
+# Subtest: Node licence auditor does not follow linked repository directories
+ok 19 - Node licence auditor does not follow linked repository directories
+  ---
+  duration_ms: 62.9069
+  ...
+# Subtest: licence directory matching is scoped to the package, not its parent directories
+ok 20 - licence directory matching is scoped to the package, not its parent directories
+  ---
+  duration_ms: 1.7863
+  ...
+# Subtest: package cache ancestors are checked for symbolic links
+ok 21 - package cache ancestors are checked for symbolic links
+  ---
+  duration_ms: 1.0029
+  ...
+# Subtest: SPDX licence expressions accept only approved identifiers and valid operator grammar
+ok 22 - SPDX licence expressions accept only approved identifiers and valid operator grammar
+  ---
+  duration_ms: 0.4104
+  ...
+# Subtest: direct NuGet references are detected regardless of attribute order and package ID casing
+ok 23 - direct NuGet references are detected regardless of attribute order and package ID casing
+  ---
+  duration_ms: 0.4381
+  ...
+# Subtest: direct NuGet reference detection ignores package references without Include attributes
+ok 24 - direct NuGet reference detection ignores package references without Include attributes
+  ---
+  duration_ms: 0.0728
+  ...
+# Subtest: licence audit scans imported MSBuild props and targets as well as project files
+ok 25 - licence audit scans imported MSBuild props and targets as well as project files
+  ---
+  duration_ms: 0.1558
+  ...
+# Subtest: direct package references decode XML numeric entities before licence classification
+ok 26 - direct package references decode XML numeric entities before licence classification
+  ---
+  duration_ms: 0.1391
+  ...
+# Subtest: unresolved MSBuild package properties disable transitive-only licence exceptions
+ok 27 - unresolved MSBuild package properties disable transitive-only licence exceptions
+  ---
+  duration_ms: 0.1344
+  ...
+# Subtest: unknown or invalid XML entities fail closed during package reference inspection
+ok 28 - unknown or invalid XML entities fail closed during package reference inspection
+  ---
+  duration_ms: 0.0811
+  ...
+# Subtest: direct package references are detected when earlier quoted conditions contain greater-than operators
+ok 29 - direct package references are detected when earlier quoted conditions contain greater-than operators
+  ---
+  duration_ms: 0.3359
+  ...
+# Subtest: MSBuild percent-escaped package IDs and expressions are decoded before classification
+ok 30 - MSBuild percent-escaped package IDs and expressions are decoded before classification
+  ---
+  duration_ms: 0.233
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 636.3998
+TAP version 13
+# Subtest: manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package
+ok 1 - manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package
+  ---
+  duration_ms: 116.2434
+  ...
+# Subtest: third-party manual review rejects a different lock-file content hash
+ok 2 - third-party manual review rejects a different lock-file content hash
+  ---
+  duration_ms: 88.8192
+  ...
+# Subtest: third-party manual review rejects a mismatched NuGet cache hash
+ok 3 - third-party manual review rejects a mismatched NuGet cache hash
+  ---
+  duration_ms: 84.7871
+  ...
+# Subtest: Microsoft NativeInterop is rejected because its package terms prohibit redistribution
+ok 4 - Microsoft NativeInterop is rejected because its package terms prohibit redistribution
+  ---
+  duration_ms: 93.527
+  ...
+# Subtest: unreviewed packages without SPDX metadata remain blocked
+ok 5 - unreviewed packages without SPDX metadata remain blocked
+  ---
+  duration_ms: 83.6941
+  ...
+# Subtest: all resolved packages require the NuGet cache hash to match the lock file
+ok 6 - all resolved packages require the NuGet cache hash to match the lock file
+  ---
+  duration_ms: 79.3182
+  ...
+# Subtest: all resolved packages require a lock-file content hash
+ok 7 - all resolved packages require a lock-file content hash
+  ---
+  duration_ms: 78.4019
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 744.2764
+TAP version 13
+# Subtest: notice collection publishes files only when lock and cache hashes match
+ok 1 - notice collection publishes files only when lock and cache hashes match
+  ---
+  duration_ms: 89.9385
+  ...
+# Subtest: hash mismatch blocks notice publication and preserves the previous bundle
+ok 2 - hash mismatch blocks notice publication and preserves the previous bundle
+  ---
+  duration_ms: 83.7003
+  ...
+# Subtest: publish collection rejects a Microsoft review with an unverified publisher
+ok 3 - publish collection rejects a Microsoft review with an unverified publisher
+  ---
+  duration_ms: 80.4363
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 350.1677
+TAP version 13
+# Subtest: matching central SQL Server pins and clean lock graphs pass
+ok 1 - matching central SQL Server pins and clean lock graphs pass
+  ---
+  duration_ms: 74.2328
+  ...
+# Subtest: stale SqlClient lock versions fail against the central package pin
+ok 2 - stale SqlClient lock versions fail against the central package pin
+  ---
+  duration_ms: 67.537
+  ...
+# Subtest: broker and NativeInterop packages are rejected in either lock graph
+ok 3 - broker and NativeInterop packages are rejected in either lock graph
+  ---
+  duration_ms: 73.4354
+  ...
+# Subtest: missing required lock files fail closed
+ok 4 - missing required lock files fail closed
+  ---
+  duration_ms: 72.4362
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 381.3851
+TAP version 13
+# Subtest: coverage reporter reads the run-specific committed results directory
+ok 1 - coverage reporter reads the run-specific committed results directory
+  ---
+  duration_ms: 70.2076
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 155.1705
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+SQL Server package pins match both resolved lock graphs; optional broker packages are absent.
+Licence audit blocked:
+ - Azure.Core 1.53.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Azure.Identity 1.21.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Bitbeans.Zpl 1.1.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Bitbeans.Zpl.SkiaSharp 1.1.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Bitbeans.Zpl.Viewer 1.1.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - coverlet.collector 10.1.1: NuGet cache SHA-512 does not match packages.lock.json.
+ - ExcelDataReader 3.9.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - HarfBuzzSharp 14.2.1.400: NuGet cache SHA-512 does not match packages.lock.json.
+ - HarfBuzzSharp.NativeAssets.Linux 14.2.1.400: NuGet cache SHA-512 does not match packages.lock.json.
+ - HarfBuzzSharp.NativeAssets.macOS 14.2.1.400: NuGet cache SHA-512 does not match packages.lock.json.
+ - HarfBuzzSharp.NativeAssets.Win32 14.2.1.400: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.AspNetCore.TestHost 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Bcl.AsyncInterfaces 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Bcl.Cryptography 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.CodeCoverage 18.12.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.SqlClient 8.0.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.SqlClient.Extensions.Abstractions 8.0.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.SqlClient.Internal.Logging 8.0.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.SqlClient.SNI.runtime 8.0.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.Sqlite 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.Sqlite.Core 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Caching.Abstractions 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Caching.Memory 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Configuration.Abstractions 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.DependencyInjection.Abstractions 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Diagnostics.Abstractions 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.FileProviders.Abstractions 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Hosting.Abstractions 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Logging.Abstractions 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Options 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Primitives 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Identity.Client 4.83.1: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Identity.Client.Extensions.Msal 4.83.1: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.IdentityModel.Abstractions 8.14.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.NET.Test.Sdk 18.12.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.SqlServer.Server 1.0.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.TestPlatform.ObjectModel 18.12.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.TestPlatform.TestHost 18.12.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SkiaSharp 4.154.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SkiaSharp.HarfBuzz 4.154.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SkiaSharp.NativeAssets.Linux 4.154.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SkiaSharp.NativeAssets.macOS 4.154.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SkiaSharp.NativeAssets.Win32 4.154.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SQLitePCLRaw.bundle_e_sqlite3 2.1.13: NuGet cache SHA-512 does not match packages.lock.json.
+ - SQLitePCLRaw.core 2.1.13: NuGet cache SHA-512 does not match packages.lock.json.
+ - SQLitePCLRaw.lib.e_sqlite3 2.1.13: NuGet cache SHA-512 does not match packages.lock.json.
+ - SQLitePCLRaw.provider.e_sqlite3 2.1.13: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.ClientModel 1.10.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Configuration.ConfigurationManager 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Diagnostics.EventLog 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Memory.Data 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Security.Cryptography.Pkcs 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Security.Cryptography.ProtectedData 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Threading.RateLimiting 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit 2.9.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.abstractions 2.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.analyzers 1.18.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.assert 2.9.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.core 2.9.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.extensibility.core 2.9.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.extensibility.execution 2.9.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.runner.visualstudio 3.1.5: NuGet cache SHA-512 does not match packages.lock.json.
+ - ZXing.Net 0.16.11: NuGet cache SHA-512 does not match packages.lock.json.
+ - ZXing.Net.Bindings.SkiaSharp 0.16.25: NuGet cache SHA-512 does not match packages.lock.json.
+VERIFICATION FAILED: Third-party licence audit failed. Node.js exit code: 1.
+Licence audit blocked:
+ - Azure.Core 1.53.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Azure.Identity 1.21.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Bitbeans.Zpl 1.1.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Bitbeans.Zpl.SkiaSharp 1.1.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Bitbeans.Zpl.Viewer 1.1.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - coverlet.collector 10.1.1: NuGet cache SHA-512 does not match packages.lock.json.
+ - ExcelDataReader 3.9.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - HarfBuzzSharp 14.2.1.400: NuGet cache SHA-512 does not match packages.lock.json.
+ - HarfBuzzSharp.NativeAssets.Linux 14.2.1.400: NuGet cache SHA-512 does not match packages.lock.json.
+ - HarfBuzzSharp.NativeAssets.macOS 14.2.1.400: NuGet cache SHA-512 does not match packages.lock.json.
+ - HarfBuzzSharp.NativeAssets.Win32 14.2.1.400: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.AspNetCore.TestHost 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Bcl.AsyncInterfaces 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Bcl.Cryptography 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.CodeCoverage 18.12.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.SqlClient 8.0.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.SqlClient.Extensions.Abstractions 8.0.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.SqlClient.Internal.Logging 8.0.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.SqlClient.SNI.runtime 8.0.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.Sqlite 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Data.Sqlite.Core 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Caching.Abstractions 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Caching.Memory 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Configuration.Abstractions 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.DependencyInjection.Abstractions 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Diagnostics.Abstractions 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.FileProviders.Abstractions 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Hosting.Abstractions 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Logging.Abstractions 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Options 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Extensions.Primitives 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Identity.Client 4.83.1: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.Identity.Client.Extensions.Msal 4.83.1: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.IdentityModel.Abstractions 8.14.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.NET.Test.Sdk 18.12.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.SqlServer.Server 1.0.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.TestPlatform.ObjectModel 18.12.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - Microsoft.TestPlatform.TestHost 18.12.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SkiaSharp 4.154.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SkiaSharp.HarfBuzz 4.154.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SkiaSharp.NativeAssets.Linux 4.154.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SkiaSharp.NativeAssets.macOS 4.154.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SkiaSharp.NativeAssets.Win32 4.154.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - SQLitePCLRaw.bundle_e_sqlite3 2.1.13: NuGet cache SHA-512 does not match packages.lock.json.
+ - SQLitePCLRaw.core 2.1.13: NuGet cache SHA-512 does not match packages.lock.json.
+ - SQLitePCLRaw.lib.e_sqlite3 2.1.13: NuGet cache SHA-512 does not match packages.lock.json.
+ - SQLitePCLRaw.provider.e_sqlite3 2.1.13: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.ClientModel 1.10.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Configuration.ConfigurationManager 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Diagnostics.EventLog 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Memory.Data 10.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Security.Cryptography.Pkcs 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Security.Cryptography.ProtectedData 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - System.Threading.RateLimiting 10.0.15: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit 2.9.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.abstractions 2.0.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.analyzers 1.18.0: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.assert 2.9.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.core 2.9.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.extensibility.core 2.9.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.extensibility.execution 2.9.3: NuGet cache SHA-512 does not match packages.lock.json.
+ - xunit.runner.visualstudio 3.1.5: NuGet cache SHA-512 does not match packages.lock.json.
+ - ZXing.Net 0.16.11: NuGet cache SHA-512 does not match packages.lock.json.
+ - ZXing.Net.Bindings.SkiaSharp 0.16.25: NuGet cache SHA-512 does not match packages.lock.json.
+
