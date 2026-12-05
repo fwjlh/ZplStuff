@@ -43,6 +43,15 @@ dotnet publish src/ZplStuff.Web -c Release -r win-x64 --self-contained true -o a
 dotnet publish src/ZplStuff.Web -c Release -r linux-x64 --self-contained true -o artifacts/publish/linux-x64 -p:UseAppHost=true
 ```
 
+The local SkiaSharp renderer uses system typefaces on Linux. Install fontconfig and at least one suitable font family before launching the published app. On Debian/Ubuntu:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends libfontconfig1 fontconfig fonts-dejavu-core fonts-roboto
+```
+
+The application includes `SkiaSharp.NativeAssets.Linux` and the renderer's HarfBuzz native library through NuGet. The operating-system fontconfig library and font files remain host prerequisites; they are not copied into the self-contained publish folder.
+
 ### macOS Apple Silicon
 
 ```bash
