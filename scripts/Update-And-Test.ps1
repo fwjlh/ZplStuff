@@ -57,7 +57,7 @@ try {
         throw "Working tree is not clean. Commit or safely set aside existing work before running this script."
     }
 
-    Invoke-Git -GitArguments @("fetch", "origin", "main")
+    Invoke-Git -GitArguments @("fetch", "origin")
     $divergence = (Get-GitText -GitArguments @("rev-list", "--left-right", "--count", "HEAD...origin/main")) -split '\s+'
     if ($divergence.Count -ne 2) {
         throw "Could not determine local/remote main divergence."
@@ -171,7 +171,7 @@ try {
     Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
     $resultCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
     Invoke-Git -GitArguments @("push", "origin", "main")
-    Invoke-Git -GitArguments @("fetch", "origin", "main")
+    Invoke-Git -GitArguments @("fetch", "origin")
     $remoteHead = Get-GitText -GitArguments @("rev-parse", "origin/main")
     if ($remoteHead -ne $resultCommit) {
         throw "Push verification failed: origin/main does not point to the recorded test-results commit."
