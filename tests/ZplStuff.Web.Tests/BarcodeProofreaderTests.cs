@@ -231,7 +231,7 @@ public sealed class BarcodeProofreaderTests
         {
             canvas.Translate(source.Height, 0);
             canvas.RotateDegrees(90);
-            canvas.DrawBitmap(source, 0, 0);
+            canvas.DrawBitmap(source, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
             canvas.Flush();
         }
         using var encoded = rotated.Encode(SKEncodedImageFormat.Png, 100);
