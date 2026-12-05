@@ -137,7 +137,10 @@ internal static class SqlServerEntraAuthentication
         if (!Uri.TryCreate(configuredAuthority, UriKind.Absolute, out var authorityUri)
             || authorityUri.Scheme != Uri.UriSchemeHttps
             || !string.IsNullOrEmpty(authorityUri.UserInfo)
-            || authorityUri.Port != 443)
+            || authorityUri.Port != 443
+            || authorityUri.AbsolutePath != "/"
+            || !string.IsNullOrEmpty(authorityUri.Query)
+            || !string.IsNullOrEmpty(authorityUri.Fragment))
             throw new InvalidOperationException("AZURE_AUTHORITY_HOST must be a trusted HTTPS Microsoft Entra authority host.");
 
         return new Uri(authorityUri.GetLeftPart(UriPartial.Authority));
