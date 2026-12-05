@@ -2363,3 +2363,11 @@
 - Regression commit: `2fecbb8cd62737c36d0770a1773a04569644e206`.
 - Documentation/decision/roadmap/status commits: `89d741a9db545d1e91cca15b76343d51f69ba336`, `bf84e6a4657cb20447c07f5832b164a4887e148a`, `5fb9c2a4517a3b9b934e8c82754932cd9a9986de`, `552216ad5b8bc7cf2a3c53ea14d77caf030f49dc`, `b3f8d1d920d50ad69715496fc1032aaef1f110e4`, `3c43975f940ad67645b84751463642f08781375e`, `56aaea6c87a14dcb07ae16f18ef4e43f4fdf23fe`, `ce58ca85651c6ddb91a7dd9724c38ca859a4b4cb`, `8127c05f850b2c5abf7ebf2d5f39716782641b13`, `5262bfb43cafbe1c65f38858e012a8d902a7cccc`.
 - No .NET restore/build/xUnit/coverage or PowerShell execution was available in this environment. No runtime pass or commercial clearance is claimed.
+
+## 2026-12-05 — Renderer field-prefix encoding boundary
+
+- Adversarial review of the new `^FH` compatibility adapter identified that its hex representation is byte-based. Added a fail-closed guard: if a non-byte active command/control prefix appears literally inside `^FD`/`^FV` data, rendering is rejected instead of emitting an invalid multi-digit escape.
+- Added a regression test using a non-ASCII command prefix and literal prefix character in field data. The expected outcome is an explicit argument error, not a corrupted image.
+- Updated rendering documentation and the architecture decision record to make this boundary explicit.
+- Implementation commit: `246d80262e0b6f918c59d02c0234d4cb152d1794`. Regression commit: `03b7f0fbb885792782a13058ee8b3f95265fee78`. Documentation/decision commits: `1e9a28dc8a79965cb0adfdde3a3f8fe929aa0bd0`, `8f2b64645aa6f7d2a49a80ef6aabdd2de3e55407`.
+- No .NET runtime verification was available; the new test is committed but not yet executed.
