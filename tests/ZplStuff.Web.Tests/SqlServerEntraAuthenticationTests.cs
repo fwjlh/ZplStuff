@@ -42,8 +42,9 @@ public sealed class SqlServerEntraAuthenticationTests
     [Fact]
     public void CreateCredential_UsesDefaultAzureCredential()
     {
-        using var credential = SqlServerEntraAuthentication.CreateCredential(
+        var credential = SqlServerEntraAuthentication.CreateCredential(
             "ActiveDirectoryDefault", null, null, "https://login.microsoftonline.com/tenant");
+        using var disposable = credential as IDisposable;
 
         Assert.IsType<DefaultAzureCredential>(credential);
     }
@@ -51,11 +52,12 @@ public sealed class SqlServerEntraAuthenticationTests
     [Fact]
     public void CreateCredential_UsesManagedIdentityWithSelectedClientId()
     {
-        using var credential = SqlServerEntraAuthentication.CreateCredential(
+        var credential = SqlServerEntraAuthentication.CreateCredential(
             "ActiveDirectoryManagedIdentity",
             "11111111-1111-1111-1111-111111111111",
             null,
             "https://login.microsoftonline.com/tenant");
+        using var disposable = credential as IDisposable;
 
         Assert.IsType<ManagedIdentityCredential>(credential);
     }
@@ -63,11 +65,12 @@ public sealed class SqlServerEntraAuthenticationTests
     [Fact]
     public void CreateCredential_UsesServicePrincipalClientSecretAndAuthorityTenant()
     {
-        using var credential = SqlServerEntraAuthentication.CreateCredential(
+        var credential = SqlServerEntraAuthentication.CreateCredential(
             "ActiveDirectoryServicePrincipal",
             "11111111-1111-1111-1111-111111111111",
             "test-secret",
             "https://login.microsoftonline.com/22222222-2222-2222-2222-222222222222/");
+        using var disposable = credential as IDisposable;
 
         Assert.IsType<ClientSecretCredential>(credential);
     }
