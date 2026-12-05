@@ -8,7 +8,7 @@ The repository is public, but it does not currently declare an open-source licen
 
 ## Microsoft component terms accepted for redistribution
 
-Microsoft.Data.SqlClient 7.1.2 uses the Microsoft .NET Library License for its SNI runtime. ZplStuff accepts these Microsoft terms. The licence permits object-code redistribution only as part of an application and requires preservation of Microsoft's notices, downstream end-user/distributor terms at least as protective as Microsoft's terms, and the stated indemnity to Microsoft. Do not distribute the SNI runtime as a standalone package.
+Microsoft.Data.SqlClient 8.0.0 uses the Microsoft .NET Library License for its SNI runtime. ZplStuff accepts these Microsoft terms. The licence permits object-code redistribution only as part of an application and requires preservation of Microsoft's notices, downstream end-user/distributor terms at least as protective as Microsoft's terms, and the stated indemnity to Microsoft. Do not distribute the SNI runtime as a standalone package.
 
 The product's commercial EULA must include the required downstream protections and the distribution process must satisfy the indemnity before any paid or public binary release. The dependency audit's Microsoft review record means the terms are accepted; it does not assert that the product EULA or indemnity obligations have already been completed.
 
