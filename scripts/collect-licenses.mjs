@@ -272,13 +272,20 @@ function createFallbackLicenceFiles(metadata, id, version, manualReview, content
         throw new Error("Approved SPDX expression has no complete vendored licence-text mapping.");
     }
 
-    const files = licenceIds.map(licenceId => ({
-        relativePath: "LICENSE-" + licenceId + ".txt",
-        contents: readRegularFile(
+    const files = licenceIds.map(licenceId => {
+        let contents = readRegularFile(
             path.join(licenceTextDirectory, licenceId + ".txt"),
             maximumNoticeBytes,
-            "Vendored SPDX " + licenceId + " text")
-    }));
+            "Vendored SPDX " + licenceId + " text");
+        if (licenceId === "MIT" && metadata.copyright) {
+            contents = Buffer.from(
+                contents.toString("utf8").replace(
+                    "Copyright (c) <year> <copyright holders>",
+                    metadata.copyright),
+                "utf8");
+        }
+        return { relativePath: "LICENSE-" + licenceId + ".txt", contents };
+    });
     const attribution = [
         "Package: " + id + " " + version,
         "Declared/reviewed licence: " + expression,
