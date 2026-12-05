@@ -85,8 +85,11 @@ try {
             $changedPathText = Get-GitText -GitArguments @("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", $localCommit)
             $changedPaths = @($changedPathText -split '\r?\n' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
             $unexpectedPaths = @($changedPaths | Where-Object {
-                $_ -notlike "activity/test-runs/*" -and $_ -notmatch '(^|/)packages\.lock\.json
-        }
+                $_ -notlike "activity/test-runs/*" -and $_ -notmatch '(^|/)packages\.lock\.json$'
+            })
+            if ($changedPaths.Count -eq 0 -or $unexpectedPaths.Count -gt 0) {
+                throw "Local main contains an unpushed commit with changes outside verification evidence and regenerated NuGet lock files. No commit was pushed or rewritten. Reconcile that user commit manually."
+            }
         Write-Host "Found $ahead unpushed verification-evidence commit(s); these are safe to rebase and publish."
     }
     if ($ahead -gt 0 -and $behind -gt 0) {
@@ -212,8 +215,11 @@ try {
     Invoke-Git -GitArguments @("diff", "--cached", "--check")
     $stagedFiles = Get-GitText -GitArguments @("diff", "--cached", "--name-only")
     $unexpectedStagedFiles = @($stagedFiles -split '\r?\n' | Where-Object {
-        -not [string]::IsNullOrWhiteSpace($_) -and $_ -notlike "activity/test-runs/*" -and $_ -notmatch '(^|/)packages\.lock\.json
-
+        -not [string]::IsNullOrWhiteSpace($_) -and $_ -notlike "activity/test-runs/*" -and $_ -notmatch '(^|/)packages\.lock\.json$'
+    })
+    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or $unexpectedStagedFiles.Count -gt 0) {
+        throw "Safety check failed: only verification-run evidence and regenerated NuGet lock files may be staged."
+    }
     Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
     $resultCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
     Invoke-Git -GitArguments @("push", "origin", "main")
