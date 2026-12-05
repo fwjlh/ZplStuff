@@ -2,8 +2,8 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `0c8552692eea32ffbf258510c3fe24098afe94e5`
-Latest regression-test commit: `28450782259d77768d5b7599821879a2e5158074`
+Latest implementation commit: `6417e4ed7f23d38e7471ce31f4cb5de63599f808`
+Latest regression-test commit: `3610361b9af91abc1914e813d1884f0802fb4046`
 Latest roadmap commit: `3c43975f940ad67645b84751463642f08781375e`
 Latest session-log commit: `2750eb25b5f332649c16a62244785daf62cd42a4`
 
@@ -1402,3 +1402,15 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - Latest developer verification remains run `20261205-111321-230`, tested commit `b839ce2f990d12c2bf604ae89282e5c2b95f47ee`: restore completed; browser checks passed (6 modules); launcher checks passed (11 assertions); Node tests passed (30/30); coverage-directory regression passed (1/1); licence audit stopped on the three missing-SPDX packages. No TRX/Cobertura reports were produced, so .NET build and xUnit did not run.
 - Renderer migration remains source-complete but unverified against regenerated lock files, .NET build/tests, coverage, golden images and barcode proof-reading.
 - Next: implement the pinned Microsoft/non-Microsoft manual-review mechanism in the licence audit, then have the Windows verification run proceed beyond the audit. Do not report .NET tests as passing until TRX evidence exists.
+
+
+## Latest Windows verification and SqlClient licensing correction — 2026-12-05
+
+- Retrieved the newest developer run, `20261205-112650-264`, committed as `79cfc7d59e7d6815f143479bea9da6cfe36c546b`. It tested `72a90c96206eaf77e0bc155905c7cf96443f718c`.
+- Browser checks passed for six JavaScript modules; launcher checks passed 11/11; Node security/package tests passed 30/30; coverage-directory regression passed 1/1; NuGet restore completed.
+- The licence audit then stopped on SNI runtime 6.0.3, Identity NativeInterop 0.20.6 and xunit.abstractions 2.0.3. No TRX or Cobertura reports were produced; .NET build, xUnit and coverage did not run.
+- Exact package terms showed NativeInterop 0.20.6 prohibits sharing, publishing or distributing the software. The earlier plan to whitelist it was wrong. Microsoft SqlClient 7.1.2 core no longer depends on the broker/NativeInterop chain; Entra authentication moved to the optional Azure extension. Keep the core provider and exclude the non-redistributable optional broker extension.
+- Updated central SqlClient version to 7.1.2, documented SQL login and Windows integrated support, added a Microsoft SNI terms review and a hash-pinned xunit.abstractions review, made the auditor reject NativeInterop, and added dedicated Node regression tests for review/hash/redistribution rules.
+- The xUnit manual review pins NuGet content hash `pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==`. The audit also checks the restored package-cache `.nupkg.sha512`.
+- **Not yet verified:** the new SqlClient 7.1.2 dependency graph has not yet been restored on Windows. Lock files still need regeneration; the new Node licence-audit regression suite, full licence audit, .NET build/tests, coverage and renderer/barcode checks must run. No .NET pass is claimed.
+- Next: pull latest `main` and run the normal verification wrapper once; inspect the new pushed run evidence and address the first genuine failure. No GitHub Actions were added.
