@@ -26,6 +26,9 @@ function createFixture(cacheHash = packageHash, existingNotice = false, reviews 
     fs.copyFileSync(
         path.join(repositoryScripts, "nuget-package-paths.mjs"),
         path.join(scripts, "nuget-package-paths.mjs"));
+    fs.copyFileSync(
+        path.join(repositoryScripts, "spdx-license-expression.mjs"),
+        path.join(scripts, "spdx-license-expression.mjs"));
     fs.writeFileSync(path.join(scripts, "licence-manual-reviews.json"),
         JSON.stringify({ schemaVersion: 1, reviews }));
     fs.writeFileSync(path.join(project, "packages.lock.json"), JSON.stringify({
