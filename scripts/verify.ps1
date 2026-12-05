@@ -72,10 +72,10 @@ Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "verify-launchers.mjs"))
 Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/nuget-package-paths.test.mjs")) -FailureMessage "NuGet package path security tests failed."
 Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/verify-licenses.test.mjs")) -FailureMessage "Licence audit regression tests failed."
 Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/collect-licenses.test.mjs")) -FailureMessage "Licence notice collection regression tests failed."
-Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "verify-sqlclient-locks.mjs")) -FailureMessage "SQL Server dependency lock verification failed."
 Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/report-coverage.test.mjs")) -FailureMessage "Coverage result-directory regression tests failed."
 & dotnet restore $solution
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
+Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "verify-sqlclient-locks.mjs")) -FailureMessage "SQL Server dependency lock verification failed."
 Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "verify-licenses.mjs")) -FailureMessage "Third-party licence audit failed."
 Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "collect-licenses.mjs")) -FailureMessage "Third-party licence collection failed."
 
