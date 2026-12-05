@@ -6,6 +6,14 @@ ZplStuff must be distributable as a paid product without mandatory third-party l
 
 The repository is public, but it does not currently declare an open-source licence for ZplStuff's own code. Public visibility does not grant third parties permission to reuse it. Do not label ZplStuff itself MIT/Apache unless the owner deliberately chooses that. Before selling binaries, provide the product's own commercial EULA, warranty/support terms and privacy/data-handling terms; third-party permissive licences do not replace those product terms.
 
+## Microsoft component terms accepted for redistribution
+
+Microsoft.Data.SqlClient 7.1.2 uses the Microsoft .NET Library License for its SNI runtime. ZplStuff accepts these Microsoft terms. The licence permits object-code redistribution only as part of an application and requires preservation of Microsoft's notices, downstream end-user/distributor terms at least as protective as Microsoft's terms, and the stated indemnity to Microsoft. Do not distribute the SNI runtime as a standalone package.
+
+The product's commercial EULA must include the required downstream protections and the distribution process must satisfy the indemnity before any paid or public binary release. The dependency audit's Microsoft review record means the terms are accepted; it does not assert that the product EULA or indemnity obligations have already been completed.
+
+The optional Microsoft.Data.SqlClient.Extensions.Azure broker extension is not redistributed because its Microsoft.Identity.Client.NativeInterop dependency has terms that prohibit distribution. Non-interactive Entra authentication is implemented through Azure.Identity and SqlConnection.AccessTokenCallback instead.
+
 ## Approved dependency policy
 
 - Prefer MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, Unlicense, Zlib and clearly documented public-domain components.
@@ -46,5 +54,6 @@ A commercial release is blocked until all of the following are true:
 - [ ] The .NET runtime's own `LICENSE.txt` and `ThirdPartyNotices.txt` (or equivalent files from the selected runtime pack) are present in self-contained distributions; verify rather than assuming the SDK copied them.
 - [ ] Third-party notices and licence texts are included in each redistributable package.
 - [ ] The product's own end-user licence, warranty, support, privacy and data-handling terms are written and reviewed.
+- [ ] The product EULA includes Microsoft's required SNI downstream terms and the required indemnity; the SNI runtime is distributed only as object code within the application.
 
 Passing the SPDX allowlist script alone is not legal clearance. This file records engineering controls, not legal advice or a warranty that every upstream right has been established.
