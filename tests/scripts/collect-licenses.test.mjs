@@ -10,7 +10,7 @@ const repositoryScripts = path.resolve(path.dirname(fileURLToPath(import.meta.ur
 const fixtures = [];
 const packageHash = "A".repeat(86) + "==";
 
-function createFixture(cacheHash = packageHash, existingNotice = false) {
+function createFixture(cacheHash = packageHash, existingNotice = false, reviews = []) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-notice-collection-"));
     fixtures.push(root);
     const project = path.join(root, "src", "ZplStuff.Web");
@@ -26,7 +26,7 @@ function createFixture(cacheHash = packageHash, existingNotice = false) {
         path.join(repositoryScripts, "nuget-package-paths.mjs"),
         path.join(scripts, "nuget-package-paths.mjs"));
     fs.writeFileSync(path.join(scripts, "licence-manual-reviews.json"),
-        JSON.stringify({ schemaVersion: 1, reviews: [] }));
+        JSON.stringify({ schemaVersion: 1, reviews }));
     fs.writeFileSync(path.join(project, "packages.lock.json"), JSON.stringify({
         dependencies: {
             "net10.0": {
@@ -91,4 +91,22 @@ test("hash mismatch blocks notice publication and preserves the previous bundle"
         fs.readFileSync(path.join(fixture.outputDirectory, "previous.txt"), "utf8"),
         "preserve previous bundle");
     assert.equal(fs.existsSync(path.join(fixture.outputDirectory, "Sample.Package-1.0.0")), false);
+});
+
+
+test("publish collection rejects a Microsoft review with an unverified publisher", () => {
+    const fixture = createFixture(packageHash, false, [{
+        packageId: "Microsoft.Fake.Package",
+        version: "1.0.0",
+        kind: "microsoft",
+        publisher: "Unknown publisher",
+        licence: "MIT",
+        sourceUrl: "https://example.invalid/licence",
+        termsSummary: "Not a valid publisher review.",
+        approvedForDistribution: true
+    }]);
+    const result = fixture.run();
+
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Microsoft manual reviews must identify Microsoft as the publisher/);
 });
