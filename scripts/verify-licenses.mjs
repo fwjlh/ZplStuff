@@ -4,17 +4,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findRedistributableLicenceFiles, readRegularFile, resolveNuGetPackageDirectory } from "./nuget-package-paths.mjs";
 import { isApprovedSpdxExpression } from "./spdx-license-expression.mjs";
-import { inspectDirectPackageReferences, isMSBuildPackageReferenceFile } from "./package-references.mjs";
 
 const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const packagesRoot = process.env.NUGET_PACKAGES ?? path.join(os.homedir(), ".nuget", "packages");
 const failures = [];
 const packages = new Map();
-const direct = new Set();
-let hasUnresolvedDirectReferences = false;
 const maximumRepositoryEntries = 100_000;
 const maximumRepositoryDepth = 64;
-const maximumProjectFileBytes = 2 * 1024 * 1024;
 const maximumLockFileBytes = 20 * 1024 * 1024;
 
 function walk(rootDirectory, predicate) {
@@ -61,13 +57,6 @@ const lockFiles = walk(root, file => path.basename(file) === "packages.lock.json
 if (lockFiles.length === 0) {
   console.error("Licence audit blocked: no packages.lock.json files. Run dotnet restore first.");
   process.exit(1);
-}
-
-for (const projectFile of walk(root, isMSBuildPackageReferenceFile)) {
-  const source = readRegularFile(projectFile, maximumProjectFileBytes, "project file").toString("utf8");
-  const references = inspectDirectPackageReferences(source);
-  for (const packageId of references.packageIds) direct.add(packageId);
-  hasUnresolvedDirectReferences ||= references.hasUnresolvedReferences;
 }
 
 for (const lockFile of lockFiles) {
