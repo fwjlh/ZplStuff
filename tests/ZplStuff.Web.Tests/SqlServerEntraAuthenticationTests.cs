@@ -14,9 +14,10 @@ public sealed class SqlServerEntraAuthenticationTests
             "Server=localhost;Database=Labels;Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False");
 
         Assert.NotNull(connection.AccessTokenCallback);
-        Assert.DoesNotContain("Authentication", connection.ConnectionString, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Application Intent=ReadOnly", connection.ConnectionString, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Pooling=False", connection.ConnectionString, StringComparison.OrdinalIgnoreCase);
+        var builder = new SqlConnectionStringBuilder(connection.ConnectionString);
+        Assert.False(builder.ContainsKey("Authentication"));
+        Assert.Equal(ApplicationIntent.ReadOnly, builder.ApplicationIntent);
+        Assert.False(builder.Pooling);
     }
 
     [Fact]
@@ -26,8 +27,9 @@ public sealed class SqlServerEntraAuthenticationTests
             "Server=localhost;Database=Labels;User ID=label-user;Password=secret");
 
         Assert.Null(connection.AccessTokenCallback);
-        Assert.Contains("User ID=label-user", connection.ConnectionString, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Password=secret", connection.ConnectionString, StringComparison.OrdinalIgnoreCase);
+        var builder = new SqlConnectionStringBuilder(connection.ConnectionString);
+        Assert.Equal("label-user", builder.UserID);
+        Assert.Equal("secret", builder.Password);
     }
 
     [Fact]
@@ -87,6 +89,14 @@ public sealed class SqlServerEntraAuthenticationTests
     public void CreateScope_UsesDefaultScope(string resource, string expected)
     {
         Assert.Equal(expected, SqlServerEntraAuthentication.CreateScope(resource));
+    }
+
+    [Fact]
+    public void Supports_IncludesWorkloadIdentityAndManagedIdentityAlias()
+    {
+        Assert.True(SqlServerEntraAuthentication.Supports("ActiveDirectoryWorkloadIdentity"));
+        Assert.True(SqlServerEntraAuthentication.Supports("ActiveDirectoryMSI"));
+        Assert.False(SqlServerEntraAuthentication.Supports("ActiveDirectoryInteractive"));
     }
 
     [Fact]
