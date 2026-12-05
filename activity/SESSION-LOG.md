@@ -2371,3 +2371,11 @@
 - Updated rendering documentation and the architecture decision record to make this boundary explicit.
 - Implementation commit: `246d80262e0b6f918c59d02c0234d4cb152d1794`. Regression commit: `03b7f0fbb885792782a13058ee8b3f95265fee78`. Documentation/decision commits: `1e9a28dc8a79965cb0adfdde3a3f8fe929aa0bd0`, `8f2b64645aa6f7d2a49a80ef6aabdd2de3e55407`. Renderer reference cleanup: `0c4a252082213c38b64eeda7d0369d91b036bdeb`.
 - No .NET runtime verification was available; the new test is committed but not yet executed.
+
+## 2026-12-05 — Renderer comment and graphic-payload safety
+
+- Further parser-boundary review found that the upstream analyzer also splits commands inside `^FX` comments. The adapter now neutralizes active command/control-prefix characters in comment payloads before analysis; comments are not rendered, so their visual output is unchanged.
+- The new viewer explicitly rejects binary `^GF` format B. The ZplStuff tokenizer also treats B/C payloads as length-delimited binary, while the renderer's documented decoder expects ASCII/ACS data. The adapter now rejects B/C raw-binary variants before passing them to the upstream parser, rather than risking command splitting or corrupted output.
+- Added regressions comparing a comment containing a literal `^XA` with an ordinary comment, and asserting explicit rejection of B/C graphic payloads.
+- Implementation commit: `641bf26a626e692ef18f6cd50d620c82a4938557`. Regression commit: `9e285cc6c0c833cff5c42c8b73e7cffb1791429b`. Documentation/decision commits: `9e7bbbfd170762a9004426c0ab6474229f97fa41`, `e0577b28eaf9b18ca51d234c98f437bc3927cb74`.
+- No .NET execution was available; these regressions are committed but unexecuted.
