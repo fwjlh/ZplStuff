@@ -6,7 +6,7 @@ namespace ZplStuff.Web.Data;
 
 internal static class SqlServerEntraAuthentication
 {
-    private const string PublicAuthority = "https://login.microsoftonline.com";
+    private const string PublicAuthority = "https://login.microsoftonline.com/";
 
     internal static bool IsEntraAuthentication(string method) =>
         method.StartsWith("ActiveDirectory", StringComparison.OrdinalIgnoreCase);
@@ -152,7 +152,7 @@ internal static class SqlServerEntraAuthentication
             || !string.IsNullOrEmpty(authorityUri.Fragment))
             throw new InvalidOperationException("AZURE_AUTHORITY_HOST must be a trusted HTTPS Microsoft Entra authority host.");
 
-        return new Uri(authorityUri.GetLeftPart(UriPartial.Authority));
+        return new Uri(authorityUri.GetLeftPart(UriPartial.Authority) + "/");
     }
 
     private static string GetTenantId(string? authority)
