@@ -139,9 +139,9 @@ function collectResolvedPackages(lockFiles) {
   }
 }
 
-function verifyThirdPartyReview(review, packageDirectory, contentHash, id, version) {
-  if (review.contentHash !== contentHash || !isSha512Base64(contentHash)) {
-    failures.push(id + " " + version + ": manual-review content hash does not match packages.lock.json.");
+function verifyPackageContentHash(packageDirectory, contentHash, id, version) {
+  if (!isSha512Base64(contentHash)) {
+    failures.push(id + " " + version + ": packages.lock.json has no valid NuGet SHA-512 content hash.");
     return false;
   }
 
@@ -149,11 +149,19 @@ function verifyThirdPartyReview(review, packageDirectory, contentHash, id, versi
   try {
     const cachedHash = readRegularFile(hashFile, 256, "NuGet package SHA-512 file").toString("utf8").trim();
     if (cachedHash !== contentHash) {
-      failures.push(id + " " + version + ": NuGet cache SHA-512 does not match the reviewed package hash.");
+      failures.push(id + " " + version + ": NuGet cache SHA-512 does not match packages.lock.json.");
       return false;
     }
   } catch (error) {
     failures.push(id + " " + version + ": " + error.message);
+    return false;
+  }
+  return true;
+}
+
+function verifyThirdPartyReview(review, contentHash, id, version) {
+  if (review.contentHash !== contentHash) {
+    failures.push(id + " " + version + ": manual-review content hash does not match packages.lock.json.");
     return false;
   }
   return true;
@@ -177,6 +185,8 @@ function auditPackage(id, version, contentHash, reviews) {
     failures.push(id + " " + version + ": missing from NuGet cache; restore again.");
     return;
   }
+
+  if (!verifyPackageContentHash(packageDirectory, contentHash, id, version)) return;
 
   try {
     findRedistributableLicenceFiles(packageDirectory);
@@ -223,7 +233,7 @@ function auditPackage(id, version, contentHash, reviews) {
       failures.push(id + " " + version + ": third-party manual review cannot override a declared non-approved SPDX expression.");
       return;
     }
-    if (!verifyThirdPartyReview(review, packageDirectory, contentHash, id, version)) return;
+    if (!verifyThirdPartyReview(review, contentHash, id, version)) return;
   }
 
   const basis = review.kind === "microsoft" ? "Microsoft terms" : "version-and-hash-pinned third-party review";
