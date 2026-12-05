@@ -1350,3 +1350,11 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - Inspected the current editor implementation: edits invalidate outstanding render generations, disable stale output actions, and schedule a debounced render; the render response is discarded when its request generation is stale. Updated the browser verifier to assert these current safety invariants instead of the obsolete branch.
 - Verifier commits: `10cc6104c785f90759dd1552aea03fdc0c9a823c`, followed by multiline assertion correction `5e0cfe3fc7ffa542c669b70ec76b1547cb4d0e63`. Read-back confirms all four new safety assertions match the current app source.
 - The verifier has not yet been executed on the VS2026 machine. Next: pull `main` and rerun `scripts/Update-And-Test.ps1`; inspect the newly pushed evidence before claiming restore/build/xUnit/coverage results.
+
+## 2026-12-05 — Normalise Windows line endings in browser verifier
+
+- Retrieved pushed run `20261205-102453-674`. It still stopped before restore/build/tests with `app.js is missing expected editor safety behaviour: function scheduleEditorRender(){`. The run produced zero TRX and zero Cobertura reports; no .NET test result is available.
+- Compared the verifier assertion with `src/ZplStuff.Web/wwwroot/app.js`. The expected function is present and its logic matches, but Windows CRLF checkout line endings were compared against LF-only multiline literals.
+- Updated `scripts/verify-browser.mjs` to read source files through `readNormalizedText`, converting CRLF to LF before static assertions. This applies consistently to every source file read by the browser verifier.
+- Commit: `741400bae44758cc5509882a5f068083c651d789`. This is a source-level correction only; it has not yet been executed on the Windows machine.
+- Next: pull `main` and rerun `scripts/Update-And-Test.ps1`. Inspect the next pushed evidence for browser checks, restore, license audit, build, tests and coverage. Do not treat this fix as verified until the run reports those stages.
