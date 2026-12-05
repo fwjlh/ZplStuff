@@ -5,7 +5,7 @@ Updated: 2026-12-05
 Latest implementation commit: `69a4877cc8649cc9b60668d224cd1b20ad4c8a5b`
 Latest regression-test commit: `505e3b18aa4f64951038a4231b530c193d61772f`
 Latest roadmap commit: `3cc5f6b16bf1728202b7d0e83c427a3d4edb0c58`
-Latest session-log commit: `6a9e5495def3b5d53c03bf5978fb4468d5d3fee2`
+Latest session-log commit: `5a64378e85b06262b25f4e4b56178f01caece88c`
 
 ## Active repository
 
@@ -1448,3 +1448,12 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - The commercial release checklist now explicitly blocks binary release until Microsoft's SNI downstream terms and indemnity are included in the product EULA.
 - Latest code commits: Entra factory hardening 69a4877; SQL connection guard fcb6d4c; regression test 505e3b1. All pushed to main.
 - No local Node/.NET tests were run. The latest Windows run still predates the current source and package pin changes; restore, lock graph, audit, build and test evidence remain outstanding.
+
+
+## Final dependency and audit alignment — 2026-12-05
+
+- Explicitly referenced SqlClient Extensions.Abstractions 7.1.2 for the custom AccessTokenCallback API; kept Internal.Logging transitive.
+- Microsoft SNI terms review now takes precedence over any parent SPDX label, and its regression test proves the Microsoft .NET Library License remains visible.
+- verify.sh now runs the same licence-audit regression suite as verify.ps1.
+- Commercial dependency policy now clearly distinguishes Microsoft terms (accepted and complied with) from non-Microsoft restrictive/paid-use restrictions. The SNI EULA/indemnity release gate remains open.
+- All current changes are pushed to main. The latest Windows run is still 20261205-112650-264 and predates this work; no current build/test result is available.
