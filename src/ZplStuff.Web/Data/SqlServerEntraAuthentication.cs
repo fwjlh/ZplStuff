@@ -114,7 +114,8 @@ internal static class SqlServerEntraAuthentication
             var tenant = authorityUri.AbsolutePath
                 .Split('/', StringSplitOptions.RemoveEmptyEntries)
                 .FirstOrDefault();
-            if (!string.IsNullOrWhiteSpace(tenant))
+            if (!string.IsNullOrWhiteSpace(tenant)
+                && tenant is not "common" and not "organizations" and not "consumers")
                 return tenant;
         }
 
