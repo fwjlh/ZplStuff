@@ -35,8 +35,8 @@ function collectIntoStagingDirectory(stagingDirectory) {
     const failures = [];
     const manifest = createManifestHeader();
 
-    for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeCompare(b.id))) {
-        collectPackageNotice({ id, version, stagingDirectory, packagesRoot, failures, manifest, manualReviews });
+    for (const { id, version, contentHash } of [...packages.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+        collectPackageNotice({ id, version, contentHash, stagingDirectory, packagesRoot, failures, manifest, manualReviews });
     }
 
     if (failures.length > 0) {
