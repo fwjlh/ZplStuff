@@ -138,6 +138,20 @@ public sealed class LocalZplRendererTests
     }
 
     [Fact]
+    public void Render_FieldDataWithExistingHexIndicator_PreservesExistingEscapes()
+    {
+        const string mixedFieldData = "^XA^FO20,20^A0N,30,30^FH!^FDHELLO!5E^XA WORLD^FS^XZ";
+        const string explicitlyEncoded = "^XA^FO20,20^A0N,30,30^FH!^FDHELLO!5E!5EXA WORLD^FS^XZ";
+
+        var mixedResult = LocalZplRenderer.Render(new RenderRequest(mixedFieldData, 4, 2, 203));
+        var encodedResult = LocalZplRenderer.Render(new RenderRequest(explicitlyEncoded, 4, 2, 203));
+
+        Assert.Equal(
+            Convert.FromBase64String(Assert.Single(encodedResult.ImagesBase64)),
+            Convert.FromBase64String(Assert.Single(mixedResult.ImagesBase64)));
+    }
+
+    [Fact]
     public void Render_CommentContainingCommandPrefix_DoesNotAlterLabel()
     {
         const string commented = "^XA^FO20,20^A0N,30,30^FDHELLO^FS^FX ignored ^XA marker^FS^FO20,60^A0N,30,30^FDWORLD^FS^XZ";
