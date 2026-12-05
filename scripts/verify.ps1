@@ -4,6 +4,52 @@ $defaultResultsDirectory = Join-Path (Split-Path -Parent $PSScriptRoot) "TestRes
 $resultsDirectory = if ([string]::IsNullOrWhiteSpace($env:ZPLSTUFF_TEST_RESULTS_DIR)) { $defaultResultsDirectory } else { [System.IO.Path]::GetFullPath($env:ZPLSTUFF_TEST_RESULTS_DIR) }
 New-Item -ItemType Directory -Path $resultsDirectory -Force | Out-Null
 
+function Invoke-NodeScript {
+    param(
+        [string[]]$Arguments,
+        [string]$FailureMessage
+    )
+
+    $nodePath = (Get-Command node -ErrorAction Stop).Source
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = $nodePath
+    $startInfo.UseShellExecute = $false
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    foreach ($argument in $Arguments) {
+        [void]$startInfo.ArgumentList.Add($argument)
+    }
+
+    $process = [System.Diagnostics.Process]::new()
+    $process.StartInfo = $startInfo
+    try {
+        if (-not $process.Start()) {
+            throw "$FailureMessage Node.js could not be started."
+        }
+
+        $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+        $stderrTask = $process.StandardError.ReadToEndAsync()
+        $process.WaitForExit()
+        $stdout = $stdoutTask.GetAwaiter().GetResult()
+        $stderr = $stderrTask.GetAwaiter().GetResult()
+
+        foreach ($line in ($stdout -split '\r?\n')) {
+            if (-not [string]::IsNullOrWhiteSpace($line)) { Write-Host $line }
+        }
+        foreach ($line in ($stderr -split '\r?\n')) {
+            if (-not [string]::IsNullOrWhiteSpace($line)) { Write-Host $line }
+        }
+
+        if ($process.ExitCode -ne 0) {
+            $details = (@($stderr, $stdout) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) -join [Environment]::NewLine
+            throw ("$FailureMessage Node.js exit code: $($process.ExitCode)." + [Environment]::NewLine + $details)
+        }
+    }
+    finally {
+        $process.Dispose()
+    }
+}
+
 $sdkVersion = (& dotnet --version).Trim()
 if ($LASTEXITCODE -ne 0) {
     throw "The .NET SDK is unavailable. Install the .NET 10 SDK and retry."
@@ -18,27 +64,20 @@ Write-Host "Using .NET SDK $sdkVersion"
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
     throw "Node.js is required to run the browser source checks."
 }
-& node (Join-Path $PSScriptRoot "verify-browser.mjs")
-if ($LASTEXITCODE -ne 0) { throw "Browser source verification failed." }
-& node (Join-Path $PSScriptRoot "verify-launchers.mjs")
-if ($LASTEXITCODE -ne 0) { throw "Launcher source verification failed." }
-& node --test (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/nuget-package-paths.test.mjs")
-if ($LASTEXITCODE -ne 0) { throw "NuGet package path security tests failed." }
-& node --test (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/report-coverage.test.mjs")
-if ($LASTEXITCODE -ne 0) { throw "Coverage result-directory regression tests failed." }
+Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "verify-browser.mjs")) -FailureMessage "Browser source verification failed."
+Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "verify-launchers.mjs")) -FailureMessage "Launcher source verification failed."
+Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/nuget-package-paths.test.mjs")) -FailureMessage "NuGet package path security tests failed."
+Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/report-coverage.test.mjs")) -FailureMessage "Coverage result-directory regression tests failed."
 & dotnet restore $solution
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
-& node (Join-Path $PSScriptRoot "verify-licenses.mjs")
-if ($LASTEXITCODE -ne 0) { throw "Third-party licence audit failed." }
-& node (Join-Path $PSScriptRoot "collect-licenses.mjs")
-if ($LASTEXITCODE -ne 0) { throw "Third-party licence collection failed." }
+Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "verify-licenses.mjs")) -FailureMessage "Third-party licence audit failed."
+Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "collect-licenses.mjs")) -FailureMessage "Third-party licence collection failed."
 
 & dotnet build $solution --no-restore
 if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
 
 & dotnet test $solution --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory $resultsDirectory --logger "console;verbosity=normal" --logger "trx"
 if ($LASTEXITCODE -ne 0) { throw "dotnet test failed." }
-& node (Join-Path $PSScriptRoot "report-coverage.mjs")
-if ($LASTEXITCODE -ne 0) { throw "Coverage report generation failed." }
+Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "report-coverage.mjs")) -FailureMessage "Coverage report generation failed."
 
 Write-Host "Build, tests and coverage reporting completed."
