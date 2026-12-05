@@ -2462,3 +2462,16 @@
 - Corrected `THIRD-PARTY-NOTICES.md`, `activity/DECISIONS.md`, `docs/ROADMAP.md` and this status/session record. These are documentation/policy corrections only; the licence audit code has not yet been changed and no tests were run in this documentation batch.
 - Latest verified Windows run remains `20261205-111321-230`: restore and Node/browser/launcher checks passed; audit stopped on three missing-SPDX entries; no .NET build or xUnit results were produced.
 - Next: add a strict version-and-content-hash-pinned manual-review path for the two Microsoft packages and the separately reviewed xUnit package, then rerun the full verification script on the Windows .NET 10 host.
+
+
+## 2026-12-05 — Upgrade SqlClient core and enforce Microsoft redistribution terms
+
+- Retrieved run `20261205-112650-264` from commit `79cfc7d59e7d6815f143479bea9da6cfe36c546b`, tested against `72a90c96206eaf77e0bc155905c7cf96443f718c`. Browser (6 modules), launcher (11 assertions), Node package/security tests (30/30), coverage-directory test (1/1) and restore passed. Licence audit failed on the three missing-SPDX packages; no .NET build, xUnit or coverage report ran.
+- Inspected the exact Microsoft NativeInterop package licence page. Its Microsoft Software License Terms prohibit sharing, publishing or distributing the software. The prior suggestion to whitelist and ship it was incorrect. Microsoft's rule is followed by not redistributing that package.
+- Reviewed SqlClient 7.1.2: the core package no longer depends on Azure.Identity/MSAL broker; Microsoft moved Entra authentication into the optional `Microsoft.Data.SqlClient.Extensions.Azure` package. That extension pulls in the broker/NativeInterop stack, so it is not included. The native core provider continues to support SQL login and Windows integrated connections without an external ODBC driver.
+- Upgraded the central `Microsoft.Data.SqlClient` pin from 6.1.8 to 7.1.2. Preserved the accepted Microsoft SNI object-code terms and added a version-specific manual review. Added an exact content-hash-pinned xunit.abstractions 2.0.3 review.
+- Reworked `scripts/verify-licenses.mjs` to load the review register, reject NativeInterop, enforce the xUnit lock/cache SHA-512 match and retain fail-closed handling for unknown packages. Updated publish-time licence manifest collection to use manually reviewed licence labels and reject NativeInterop. The PowerShell audit entry point now delegates to the same Node implementation.
+- Added `tests/scripts/verify-licenses.test.mjs` for accepted Microsoft SNI terms, exact xUnit hash match, lock/cache hash mismatch, forbidden NativeInterop and unreviewed missing-SPDX packages. Added it to the normal verification run.
+- Updated `docs/DATABASES.md`, `THIRD-PARTY-NOTICES.md`, roadmap, decisions and status. No ODBC dependency or GitHub Actions workflow was introduced.
+- Source changes are committed to `main`; no Node or .NET tests have been run in the assistant environment. The new package graph needs Windows restore, followed by the full verification run. No test pass is claimed.
+- Next: inspect the new Windows run, confirm NativeInterop/Broker are absent from both lock graphs, and resolve any actual build/test regressions before marking the migration complete.
