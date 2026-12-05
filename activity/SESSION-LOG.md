@@ -2386,3 +2386,11 @@
 - The wrapper still refuses to rebase/publish any unpushed commit containing source or other unrelated paths. Only verification evidence and tracked NuGet lock files are accepted.
 - Script commits: `cc4a9d95c1746d2e916a484bd14344ba6de8fcbb`, `af50753c763f4f038580e3465f1707ffd32f478e`, `47651f5c5a7aa587b7d94fd700115daa8dff72fa`.
 - PowerShell execution is not available here; the script has been read back, but the next Windows run remains the runtime syntax/behavior check.
+
+## 2026-12-05 — Preserve existing ZPL field-hex encoding
+
+- Adversarial review found that unconditionally inserting a new `^FH` would override an existing custom field-hex indicator and corrupt pre-encoded data. The adapter now tracks the active `^FH` indicator, reuses it when present, preserves valid existing escape sequences, and escapes only literal indicator/prefix characters.
+- The adapter rejects an active command/control prefix that collides with a required hex digit in an escape sequence. This fails closed rather than allowing the upstream parser to split the escape into commands.
+- Added a regression comparing a field containing both an existing custom `^FH` escape and a raw literal command prefix with the explicitly encoded equivalent.
+- Implementation commit: `374d7f60e01779c9366df390d570aa5851cc38e1`. Regression commit: `fc5bc91a92ed90047f362508e657c27ad2991aef`. Documentation/decision commits: `5b37b1f6e1397687413bb6414683017fb8205e12`, `364896b54b6d39e6a5035d4284db64a01be544e0`.
+- No .NET tests were run in this environment; these changes remain unverified until the user's Windows verification run.
