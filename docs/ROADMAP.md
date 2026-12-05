@@ -7,11 +7,12 @@
 - [x] Add a version-specific Microsoft SNI runtime terms review; preserve Microsoft's NOTICE and comply with its application redistribution conditions.
 - [x] Add a content-hash-pinned manual review for test-only xunit.abstractions 2.0.3 and verify the NuGet cache hash.
 - [x] Run the strict SPDX/content-hash licence audit against all 64 resolved package/version pairs.
-- [ ] Verify generated notice collection, then run the .NET build, xUnit, coverage, renderer golden-image and barcode proof-reading checks.
+- [ ] Run notice-collection regressions on Windows and verify the generated notice bundle.
+- [ ] Run the .NET build, xUnit, coverage, renderer golden-image and barcode proof-reading checks.
 - [x] Implement Entra token authentication through Azure.Identity and SqlConnection.AccessTokenCallback without bundling the broker component.
 - [x] Verify each resolved package's lock-file content hash against NuGet .nupkg.metadata before licence auditing and publish-time notice collection; add mismatch and missing-hash regressions.
 - [x] Add SPDX-based notice generation when packages omit local licence files, while preserving package notices and exact Microsoft SNI terms.
-- [ ] Run the new notice-collection regressions on Windows and verify the published notice bundle.
+
 ## Interface quality
 - [x] Responsive studio shell with dedicated source and preview workspaces, refined label setup controls, keyboard guidance and accessible focus states.
 - [x] High-contrast dark design system with reduced-motion support, responsive mobile layout and consistent component styling.
