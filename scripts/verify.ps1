@@ -87,11 +87,11 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
 $testProjects = @(
     @{
         Name = "ZplStuff.Core.Tests"
-        Path = Join-Path (Split-Path -Parent $PSScriptRoot) "tests/ZplStuff.Core.Tests/ZplStuff.Core.Tests.csproj"
+        Path = (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/ZplStuff.Core.Tests/ZplStuff.Core.Tests.csproj")
     },
     @{
         Name = "ZplStuff.Web.Tests"
-        Path = Join-Path (Split-Path -Parent $PSScriptRoot) "tests/ZplStuff.Web.Tests/ZplStuff.Web.Tests.csproj"
+        Path = (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/ZplStuff.Web.Tests/ZplStuff.Web.Tests.csproj")
     }
 )
 $testFailures = [System.Collections.Generic.List[string]]::new()
