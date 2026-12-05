@@ -152,6 +152,20 @@ public sealed class LocalZplRendererTests
     }
 
     [Fact]
+    public void Render_FieldHexIndicatorDoesNotLeakAcrossCommentSeparator()
+    {
+        const string source = "^XA^FH!^FXcomment^FS^FO20,20^A0N,30,30^FDHELLO ^XA WORLD^FS^XZ";
+        const string expected = "^XA^FH!^FXcomment^FS^FO20,20^A0N,30,30^FH_^FDHELLO _5EXA WORLD^FS^XZ";
+
+        var sourceResult = LocalZplRenderer.Render(new RenderRequest(source, 4, 2, 203));
+        var expectedResult = LocalZplRenderer.Render(new RenderRequest(expected, 4, 2, 203));
+
+        Assert.Equal(
+            Convert.FromBase64String(Assert.Single(expectedResult.ImagesBase64)),
+            Convert.FromBase64String(Assert.Single(sourceResult.ImagesBase64)));
+    }
+
+    [Fact]
     public void Render_CommentContainingCommandPrefix_DoesNotAlterLabel()
     {
         const string commented = "^XA^FO20,20^A0N,30,30^FDHELLO^FS^FX ignored ^XA marker^FS^FO20,60^A0N,30,30^FDWORLD^FS^XZ";
