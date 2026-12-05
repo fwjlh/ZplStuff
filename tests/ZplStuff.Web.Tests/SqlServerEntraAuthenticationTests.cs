@@ -100,6 +100,34 @@ public sealed class SqlServerEntraAuthenticationTests
     }
 
     [Fact]
+    public void ParseAuthorityHost_UsesPublicCloudByDefault()
+    {
+        Assert.Equal(
+            new Uri("https://login.microsoftonline.com"),
+            SqlServerEntraAuthentication.ParseAuthorityHost(null));
+    }
+
+    [Fact]
+    public void ParseAuthorityHost_AcceptsSovereignCloudAuthorityRoot()
+    {
+        Assert.Equal(
+            new Uri("https://login.microsoftonline.us"),
+            SqlServerEntraAuthentication.ParseAuthorityHost("https://login.microsoftonline.us/"));
+    }
+
+    [Theory]
+    [InlineData("http://login.microsoftonline.com")]
+    [InlineData("https://login.microsoftonline.com/tenant")]
+    [InlineData("https://attacker.example/")]
+    [InlineData("https://user@login.microsoftonline.com/")]
+    [InlineData("https://login.microsoftonline.com/?redirect=1")]
+    public void ParseAuthorityHost_RejectsNonRootOrUnsafeAuthority(string authority)
+    {
+        Assert.Throws<InvalidOperationException>(() =>
+            SqlServerEntraAuthentication.ParseAuthorityHost(authority));
+    }
+
+    [Fact]
     public void CreateCallback_RejectsUnsupportedEntraMode()
     {
         Assert.Throws<NotSupportedException>(() =>
