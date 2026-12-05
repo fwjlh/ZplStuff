@@ -42,7 +42,7 @@ public sealed class ZplParameterAnalyzerTests
     {
         var result = ZplInspector.Inspect("^XA\n^FOx,20^FDText^FS^XZ");
 
-        var diagnostic = Assert.Single(result.Diagnostics.Where(item => item.Code == "ZPL006"));
+        var diagnostic = Assert.Single(result.Diagnostics, item => item.Code == "ZPL006");
         Assert.Equal((4, 2, 1), (diagnostic.Offset, diagnostic.Line, diagnostic.Column));
     }
 
