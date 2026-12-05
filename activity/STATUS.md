@@ -2,10 +2,10 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `6ace49b6a271820bcbbc919825dde13f8993e25e`
-Latest regression-test commit: `b3f65f7e11cacc262561b62e181cf10b9e2ffe78`
+Latest implementation commit: `69a4877cc8649cc9b60668d224cd1b20ad4c8a5b`
+Latest regression-test commit: `505e3b18aa4f64951038a4231b530c193d61772f`
 Latest roadmap commit: `3cc5f6b16bf1728202b7d0e83c427a3d4edb0c58`
-Latest session-log commit: `7c498757fcea92867eb813b955651640a7f5f93a`
+Latest session-log commit: `6a9e5495def3b5d53c03bf5978fb4468d5d3fee2`
 
 ## Active repository
 
@@ -1438,3 +1438,13 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - Added the Microsoft SNI downstream-EULA/indemnity condition to the commercial release gate. The manual audit acceptance does not claim that the product EULA has already been completed.
 - Latest recorded Windows run remains 20261205-112650-264, tested against 72a90c9. It predates all current SqlClient/Azure.Identity changes. No .NET build/test results are available yet.
 - Next: user runs the current verification wrapper; inspect the newly committed run evidence, confirm Broker/NativeInterop are absent from both lock graphs, and fix the first real build/test issue. No workflows were added.
+
+
+## Final Entra callback hardening — 2026-12-05
+
+- Corrected credential disposal to use optional IDisposable on concrete Azure.Identity credentials; do not assume the TokenCredential base implements IDisposable.
+- Corrected managed identity options, supplied all workload identity fields, normalized authority URIs, and restricted authority host selection to the server-level environment setting.
+- Added early rejection for Entra plus Integrated Security, plus regression coverage. Added manual-audit test for reviewed Microsoft terms over non-approved SPDX metadata.
+- The commercial release checklist now explicitly blocks binary release until Microsoft's SNI downstream terms and indemnity are included in the product EULA.
+- Latest code commits: Entra factory hardening 69a4877; SQL connection guard fcb6d4c; regression test 505e3b1. All pushed to main.
+- No local Node/.NET tests were run. The latest Windows run still predates the current source and package pin changes; restore, lock graph, audit, build and test evidence remain outstanding.
