@@ -118,6 +118,8 @@ public static class LocalZplRenderer
                     var data = source.AsSpan(dataStart, dataEnd - dataStart);
                     if (ContainsActivePrefix(data, commandPrefix, controlPrefix, cancellationToken))
                     {
+                        if (commandPrefix > byte.MaxValue || controlPrefix > byte.MaxValue)
+                            throw new ArgumentException("The local renderer cannot safely preserve non-byte command/control prefixes in field data.");
                         var indicator = SelectHexIndicator(commandPrefix, controlPrefix);
                         output.Append(source, copiedThrough, command.Offset - copiedThrough);
                         output.Append(commandPrefix).Append("FH").Append(indicator);
