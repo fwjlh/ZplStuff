@@ -70,6 +70,7 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
 Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "verify-browser.mjs")) -FailureMessage "Browser source verification failed."
 Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "verify-launchers.mjs")) -FailureMessage "Launcher source verification failed."
 Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/nuget-package-paths.test.mjs")) -FailureMessage "NuGet package path security tests failed."
+Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/verify-licenses.test.mjs")) -FailureMessage "Licence audit regression tests failed."
 Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/report-coverage.test.mjs")) -FailureMessage "Coverage result-directory regression tests failed."
 & dotnet restore $solution
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
