@@ -1,10 +1,11 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
+const configuredResultsRoot = process.env.ZPLSTUFF_TEST_RESULTS_DIR;
 const testRoots = [
-    join(root, "TestResults"),
+    configuredResultsRoot ? resolve(configuredResultsRoot) : join(root, "TestResults"),
     join(root, "tests", "ZplStuff.Core.Tests", "TestResults"),
     join(root, "tests", "ZplStuff.Web.Tests", "TestResults")
 ];

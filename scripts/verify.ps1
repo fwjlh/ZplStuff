@@ -1,5 +1,8 @@
 $ErrorActionPreference = "Stop"
 $solution = Join-Path (Split-Path -Parent $PSScriptRoot) "ZplStuff.sln"
+$defaultResultsDirectory = Join-Path (Split-Path -Parent $PSScriptRoot) "TestResults"
+$resultsDirectory = if ([string]::IsNullOrWhiteSpace($env:ZPLSTUFF_TEST_RESULTS_DIR)) { $defaultResultsDirectory } else { [System.IO.Path]::GetFullPath($env:ZPLSTUFF_TEST_RESULTS_DIR) }
+New-Item -ItemType Directory -Path $resultsDirectory -Force | Out-Null
 
 $sdkVersion = (& dotnet --version).Trim()
 if ($LASTEXITCODE -ne 0) {
@@ -31,7 +34,7 @@ if ($LASTEXITCODE -ne 0) { throw "Third-party licence collection failed." }
 & dotnet build $solution --no-restore
 if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
 
-& dotnet test $solution --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory (Join-Path (Split-Path -Parent $PSScriptRoot) "TestResults") --logger "console;verbosity=normal"
+& dotnet test $solution --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory $resultsDirectory --logger "console;verbosity=normal" --logger "trx"
 if ($LASTEXITCODE -ne 0) { throw "dotnet test failed." }
 & node (Join-Path $PSScriptRoot "report-coverage.mjs")
 if ($LASTEXITCODE -ne 0) { throw "Coverage report generation failed." }

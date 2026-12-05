@@ -1,0 +1,176 @@
+[CmdletBinding()]
+param()
+
+$ErrorActionPreference = "Stop"
+$repositoryRoot = (git rev-parse --show-toplevel)
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($repositoryRoot)) {
+    throw "Run this script from inside the ZplStuff Git working tree."
+}
+$repositoryRoot = [System.IO.Path]::GetFullPath($repositoryRoot)
+Push-Location $repositoryRoot
+
+function Get-GitText {
+    param([string[]]$GitArguments)
+    $value = & git @GitArguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "Git command failed: git $($GitArguments -join ' ')"
+    }
+    return ($value -join [Environment]::NewLine).Trim()
+}
+
+function Invoke-Git {
+    param([string[]]$GitArguments)
+    & git @GitArguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "Git command failed: git $($GitArguments -join ' ')"
+    }
+}
+
+function Protect-RunOutput {
+    param([string]$Content, [string]$Root)
+    $protected = $Content.Replace($Root, "<REPOSITORY>")
+    if (-not [string]::IsNullOrWhiteSpace($env:USERPROFILE)) {
+        $protected = $protected.Replace($env:USERPROFILE, "<USERPROFILE>")
+    }
+    return [System.Text.RegularExpressions.Regex]::Replace(
+        $protected,
+        '(?i)(password|pwd|clientsecret|api[_-]?key|access[_-]?token)(\s*[=:]\s*)("[^"]*"|''[^'']*''|[^;\s,]+)',
+        '$1$2[REDACTED]'
+    )
+}
+
+try {
+    $remoteUrl = Get-GitText -GitArguments @("remote", "get-url", "origin")
+    $normalizedRemote = $remoteUrl -replace '^git@github\.com:', 'https://github.com/'
+    $normalizedRemote = $normalizedRemote -replace '\.git$', ''
+    if ($normalizedRemote.TrimEnd('/') -ne "https://github.com/fwjlh/ZplStuff") {
+        throw "The origin remote is not fwjlh/ZplStuff. No files or commits were changed."
+    }
+
+    $branch = Get-GitText -GitArguments @("branch", "--show-current")
+    if ($branch -ne "main") {
+        throw "Switch to main before running verification. Current branch: $branch"
+    }
+
+    $initialChanges = Get-GitText -GitArguments @("status", "--porcelain", "--untracked-files=all")
+    if (-not [string]::IsNullOrWhiteSpace($initialChanges)) {
+        throw "Working tree is not clean. Commit or safely set aside existing work before running this script."
+    }
+
+    Invoke-Git -GitArguments @("fetch", "origin", "main")
+    $divergence = (Get-GitText -GitArguments @("rev-list", "--left-right", "--count", "HEAD...origin/main")) -split '\s+'
+    if ($divergence.Count -ne 2) {
+        throw "Could not determine local/remote main divergence."
+    }
+    $ahead = [int]$divergence[0]
+    $behind = [int]$divergence[1]
+    if ($ahead -gt 0) {
+        throw "Local main contains $ahead unpushed commit(s). Push or reconcile them manually; this script will not push unrelated commits."
+    }
+    if ($behind -gt 0) {
+        Invoke-Git -GitArguments @("pull", "--ff-only", "origin", "main")
+    }
+
+    $runId = [DateTime]::UtcNow.ToString("yyyyMMdd-HHmmss-fff")
+    $runRelativePath = "activity/test-runs/$runId"
+    $runDirectory = Join-Path $repositoryRoot $runRelativePath
+    $resultsDirectory = Join-Path $runDirectory "TestResults"
+    New-Item -ItemType Directory -Path $resultsDirectory -Force | Out-Null
+    $outputPath = Join-Path $runDirectory "verify-output.txt"
+    $summaryPath = Join-Path $runDirectory "summary.md"
+
+    $startingCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
+    $sdkVersion = (& dotnet --version 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) { $sdkVersion = "Unavailable" }
+    $nodeVersion = (& node --version 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) { $nodeVersion = "Unavailable" }
+
+    $previousResultsDirectory = $env:ZPLSTUFF_TEST_RESULTS_DIR
+    $env:ZPLSTUFF_TEST_RESULTS_DIR = $resultsDirectory
+    $outputLines = New-Object 'System.Collections.Generic.List[string]'
+    $verificationPassed = $false
+    $failureMessage = ""
+
+    try {
+        $verificationScript = Join-Path $repositoryRoot "scripts/verify.ps1"
+        & $verificationScript *>&1 | ForEach-Object {
+            [void]$outputLines.Add($_.ToString())
+        }
+        if ($LASTEXITCODE -ne 0) {
+            throw "The verification script returned a non-zero native exit code: $LASTEXITCODE"
+        }
+        $verificationPassed = $true
+    }
+    catch {
+        $failureMessage = $_.Exception.Message
+        [void]$outputLines.Add("VERIFICATION FAILED: $failureMessage")
+    }
+    finally {
+        if ($null -eq $previousResultsDirectory) {
+            Remove-Item Env:ZPLSTUFF_TEST_RESULTS_DIR -ErrorAction SilentlyContinue
+        }
+        else {
+            $env:ZPLSTUFF_TEST_RESULTS_DIR = $previousResultsDirectory
+        }
+    }
+
+    $protectedOutput = Protect-RunOutput -Content ($outputLines -join [Environment]::NewLine) -Root $repositoryRoot
+    Set-Content -Path $outputPath -Value $protectedOutput -Encoding UTF8
+
+    $trxCount = @(Get-ChildItem -Path $resultsDirectory -Filter "*.trx" -File -Recurse -ErrorAction SilentlyContinue).Count
+    $coverageCount = @(Get-ChildItem -Path $resultsDirectory -Filter "coverage.cobertura.xml" -File -Recurse -ErrorAction SilentlyContinue).Count
+    $finishedAt = [DateTime]::UtcNow.ToString("o")
+    $resultText = if ($verificationPassed) { "PASSED" } else { "FAILED" }
+    $summary = @(
+        "# ZplStuff verification run",
+        "",
+        "- Result: **$resultText**",
+        "- Started (UTC): $runId",
+        "- Finished (UTC): $finishedAt",
+        "- Commit tested: $startingCommit",
+        "- Branch: main",
+        "- .NET SDK: $sdkVersion",
+        "- Node.js: $nodeVersion",
+        "- Test result files (.trx): $trxCount",
+        "- Coverage reports (Cobertura): $coverageCount",
+        "- Command: scripts/verify.ps1 (restore, licence audit, build, tests and coverage)",
+        "- Full console output: verify-output.txt",
+        "- Raw test and coverage results: TestResults/",
+        ""
+    )
+    if (-not $verificationPassed) {
+        $summary += @("## Failure", "", $failureMessage, "")
+    }
+    if ($trxCount -eq 0) {
+        $summary += @("## Warning", "", "No TRX result file was produced. Check the console output for the stage that stopped.", "")
+    }
+    if ($coverageCount -eq 0) {
+        $summary += @("## Warning", "", "No Cobertura coverage report was produced. Coverage was not verified.", "")
+    }
+    Set-Content -Path $summaryPath -Value $summary -Encoding UTF8
+
+    Invoke-Git -GitArguments @("add", "--", $runRelativePath)
+    Invoke-Git -GitArguments @("diff", "--cached", "--check")
+    $stagedFiles = Get-GitText -GitArguments @("diff", "--cached", "--name-only")
+    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "$runRelativePath/*" }).Count -gt 0) {
+        throw "Safety check failed: only this verification run may be staged."
+    }
+
+    Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
+    $resultCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
+    Invoke-Git -GitArguments @("push", "origin", "main")
+
+    Write-Host ""
+    Write-Host "Verification: $resultText"
+    Write-Host "Results committed and pushed: $resultCommit"
+    Write-Host "Results directory: $runRelativePath"
+    Write-Host "Console output: $runRelativePath/verify-output.txt"
+    Write-Host "TRX files: $trxCount; Cobertura files: $coverageCount"
+
+    if (-not $verificationPassed) {
+        exit 1
+    }
+}
+finally {
+    Pop-Location
+}
