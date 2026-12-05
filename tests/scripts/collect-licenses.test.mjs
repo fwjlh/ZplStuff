@@ -18,6 +18,7 @@ function createFixture(cacheHash = packageHash, existingNotice = false, reviews 
     const packageDirectory = path.join(root, "nuget", packageId.toLowerCase(), version);
     fs.mkdirSync(project, { recursive: true });
     fs.mkdirSync(scripts, { recursive: true });
+    fs.cpSync(path.join(repositoryScripts, "licences"), path.join(scripts, "licences"), { recursive: true });
     fs.mkdirSync(packageDirectory, { recursive: true });
     fs.copyFileSync(
         path.join(repositoryScripts, "collect-licenses.mjs"),
@@ -30,7 +31,7 @@ function createFixture(cacheHash = packageHash, existingNotice = false, reviews 
     fs.writeFileSync(path.join(project, "packages.lock.json"), JSON.stringify({
         dependencies: {
             "net10.0": {
-                "Sample.Package": {
+                [packageId]: {
                     type: "Direct",
                     resolved: version,
                     contentHash: packageHash
