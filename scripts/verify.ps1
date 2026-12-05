@@ -14,7 +14,7 @@ function Invoke-DotNetProcess {
     $startInfo.RedirectStandardOutput = $true
     $startInfo.RedirectStandardError = $true
     $startInfo.Arguments = (($Arguments | ForEach-Object {
-        '"' + $_.Replace('"', '\\"') + '"'
+        '"' + $_.Replace('"', '\"') + '"'
     }) -join ' ')
 
     $process = [System.Diagnostics.Process]::new()
