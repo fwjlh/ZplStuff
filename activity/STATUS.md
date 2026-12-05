@@ -2,9 +2,9 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `237e72699d81455ca81def2cab692e6717265339`
-Latest regression-test commit: `a1f4f714f462f21cf8504ef989c3535d00729bf8`
-Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
+Latest implementation commit: `b9797a5bea6bb1fe71553ac410e86a5f1678b0bd`
+Latest regression-test commit: `2fecbb8cd62737c36d0770a1773a04569644e206`
+Latest roadmap commit: `3c43975f940ad67645b84751463642f08781375e`
 Latest session-log commit: `547217d0e7aaf19be7425a5687d5c2da1eda5627`
 
 ## Active repository
@@ -14,6 +14,16 @@ Latest session-log commit: `547217d0e7aaf19be7425a5687d5c2da1eda5627`
 - Keep `fwjlh/DocumentBarcodeScanner` separate. A documentation-only provenance acknowledgement was added there; no scanner application source, dependencies or configuration were changed.
 - Latest implementation work is committed directly to `main`.
 - Latest recursive tree review: 165 tracked files; no GitHub Actions workflows; no source/test file exceeds the 25 KB hard limit. ZplBarcodeExpectationExtractor.cs is about 23.4 KB; its Zebra character tables were split into ZplBarcodeCharacterTables.cs. The cumulative activity log is intentionally larger.
+
+## Renderer dependency migration — 2026-12-05
+
+- Latest recorded developer run: `20261205-104129-298`, tested commit `c7666...` before this migration. Browser source checks passed for six JavaScript modules; 30/30 Node package-path tests and 1/1 coverage-directory test passed.
+- That run stopped in the licence audit while the old `BinaryKits.Zpl.Viewer -> BinaryKits.Zpl.Label -> SixLabors.ImageSharp` graph was still in its lock files. It produced zero TRX and zero Cobertura reports; no .NET build or xUnit test was started.
+- Replaced the Web package reference with MIT-licensed `Bitbeans.Zpl.Viewer` 1.1.0, removed the central ImageSharp transitive pin and removed the ImageSharp exception from both licence-audit scripts. Added `SkiaSharp.NativeAssets.Linux` and documented Linux fontconfig/font requirements.
+- Reworked `LocalZplRenderer` to use the new analyzer/drawer API, explicitly create/dispose its font manager, and request opaque white PNGs. Existing source, image-size, label-count and output-size limits remain in place.
+- Added an adapter that uses the existing ZPL tokenizer to protect literal active command/control-prefix characters in `^FD`/`^FV` data using field-local `^FH` encoding. A regression test compares the rendered PNG byte-for-byte with an explicitly encoded equivalent.
+- Updated the renderer, commercial-release and third-party-notice documentation. The upstream renderer documents binary `^GF` format B and downloaded font commands as unsupported; OS font availability affects text output.
+- **Not yet verified:** no restore has run against the new package references. The lock files still need regeneration and committing; the full resolved graph must be checked for ImageSharp and BinaryKits packages; .NET build, xUnit, coverage, golden images and barcode proof-reading must then run. Do not mark the renderer migration or commercial release gate complete until those checks pass.
 
 ## Current feature: label image export and automatic barcode proof-reading
 
@@ -95,7 +105,7 @@ Verification: source/test files were read back from main and remain below 20 KB.
 
 ## Next six unfinished release items
 
-1. Full .NET 10 restore/build/xUnit/browser verification and line/branch coverage on the development machine.
+1. Restore the new ImageSharp-free renderer graph, commit regenerated lock files, pass the strict licence audit, then run .NET 10 build/xUnit/coverage and renderer/barcode golden-image verification.
 2. Genuine printer-originated command/font/graphic fixtures with model, firmware, resolution and capture provenance.
 3. Remaining Asian conversion-table decoding backed by authoritative mapping data and fixtures.
 4. USB and Windows spooler adapters, including discovery, driver errors and cancellation on a Windows/device host.
