@@ -4,7 +4,7 @@ Updated: 2026-12-05
 
 Latest implementation commit: `dd03e1faf64f389d383eec101847b25a95c4c4b7`
 Latest regression-test commit: `b8846877d5b726afe98bc5eaef0fe9af74ff1ec4`
-Latest roadmap commit: `391f58fb35df5e3b9fa076f7071be5f23a4491da`
+Latest roadmap commit: `6bbc2e0e32ebc754f12ca7c407cc80d89d2570ee`
 Latest session-log commit: `30d8ff788905129a1e52b5d0c251ef480c4ffa63`
 
 ## Latest Windows verification — NuGet hashes and licence collection
