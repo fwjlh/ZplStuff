@@ -85,10 +85,22 @@ function loadManualReviews() {
     }
     const reviews = new Map();
     for (const review of document.reviews) {
-        if (!review || typeof review.packageId !== "string" || typeof review.version !== "string"
-            || typeof review.licence !== "string" || review.approvedForDistribution !== true
+        if (!review || typeof review !== "object" || Array.isArray(review)
+            || typeof review.packageId !== "string" || review.packageId.trim() === ""
+            || typeof review.version !== "string" || review.version.trim() === ""
+            || typeof review.licence !== "string" || review.licence.trim() === ""
+            || typeof review.sourceUrl !== "string" || !review.sourceUrl.startsWith("https://")
+            || typeof review.termsSummary !== "string" || review.termsSummary.trim() === ""
+            || review.approvedForDistribution !== true
             || !["microsoft", "third-party"].includes(review.kind)) {
             throw new Error("Licence manual-review register contains an invalid entry.");
+        }
+        if (review.kind === "microsoft"
+            && (review.publisher !== "Microsoft" || !review.packageId.startsWith("Microsoft."))) {
+            throw new Error("Microsoft manual reviews must identify Microsoft as the publisher.");
+        }
+        if (review.kind === "third-party" && !/^[A-Za-z0-9+/]{86}==$/.test(review.contentHash)) {
+            throw new Error("Third-party manual reviews must pin a NuGet SHA-512 content hash.");
         }
         const key = review.packageId.toLowerCase() + "/" + review.version;
         if (reviews.has(key)) throw new Error("Licence manual-review register contains duplicate package/version entries.");
