@@ -81,7 +81,7 @@ function loadManualReviews() {
       throw new Error("Licence manual-review register contains an invalid review entry.");
     }
 
-    if (review.kind === "microsoft" && review.publisher !== "Microsoft") {
+    if (review.kind === "microsoft" && (review.publisher !== "Microsoft" || !review.packageId.startsWith("Microsoft."))) {
       throw new Error("Microsoft manual reviews must identify Microsoft as the publisher.");
     }
     if (review.kind === "third-party" && !isSha512Base64(review.contentHash)) {
@@ -201,12 +201,16 @@ function auditPackage(id, version, contentHash, reviews) {
 
   const match = nuspec.match(/<license\s+[^>]*type=["']expression["'][^>]*>([\s\S]*?)<\/license>/i);
   const expression = match?.[1]?.trim().replaceAll("&amp;", "&") ?? "";
+  const review = reviews.get(packageKey(id, version));
+  if (review?.kind === "microsoft") {
+    console.log("REVIEWED " + id + " " + version + " [" + review.licence + "; Microsoft terms]");
+    return;
+  }
   if (expression && isApprovedSpdxExpression(expression)) {
     console.log("PASS " + id + " " + version + " [" + expression + "]");
     return;
   }
 
-  const review = reviews.get(packageKey(id, version));
   if (!review) {
     const reason = expression
       ? "non-approved SPDX licence expression '" + expression + "'"
