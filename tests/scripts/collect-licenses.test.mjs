@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const repositoryScripts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../scripts");
+const fixtures = [];
+const packageHash = "A".repeat(86) + "==";
+
+function createFixture(cacheHash = packageHash, existingNotice = false) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-notice-collection-"));
+    fixtures.push(root);
+    const project = path.join(root, "src", "ZplStuff.Web");
+    const scripts = path.join(root, "scripts");
+    const packageDirectory = path.join(root, "nuget", "sample.package", "1.0.0");
+    fs.mkdirSync(project, { recursive: true });
+    fs.mkdirSync(scripts, { recursive: true });
+    fs.mkdirSync(packageDirectory, { recursive: true });
+    fs.copyFileSync(
+        path.join(repositoryScripts, "collect-licenses.mjs"),
+        path.join(scripts, "collect-licenses.mjs"));
+    fs.copyFileSync(
+        path.join(repositoryScripts, "nuget-package-paths.mjs"),
+        path.join(scripts, "nuget-package-paths.mjs"));
+    fs.writeFileSync(path.join(scripts, "licence-manual-reviews.json"),
+        JSON.stringify({ schemaVersion: 1, reviews: [] }));
+    fs.writeFileSync(path.join(project, "packages.lock.json"), JSON.stringify({
+        dependencies: {
+            "net10.0": {
+                "Sample.Package": {
+                    type: "Direct",
+                    resolved: "1.0.0",
+                    contentHash: packageHash
+                }
+            }
+        }
+    }));
+    fs.writeFileSync(path.join(packageDirectory, "sample.package.1.0.0.nuspec"),
+        '<package><metadata><id>Sample.Package</id><version>1.0.0</version><license type="expression">MIT</license></metadata></package>');
+    fs.writeFileSync(path.join(packageDirectory, "LICENSE.txt"), "Sample upstream licence");
+    fs.writeFileSync(path.join(packageDirectory, "sample.package.1.0.0.nupkg.sha512"), cacheHash);
+    const outputDirectory = path.join(project, "third-party-licenses");
+    if (existingNotice) {
+        fs.mkdirSync(outputDirectory, { recursive: true });
+        fs.writeFileSync(path.join(outputDirectory, "previous.txt"), "preserve previous bundle");
+    }
+
+    return {
+        root,
+        project,
+        outputDirectory,
+        run() {
+            return spawnSync(process.execPath, [
+                path.join(scripts, "collect-licenses.mjs"),
+                root
+            ], {
+                encoding: "utf8",
+                env: { ...process.env, NUGET_PACKAGES: path.join(root, "nuget") }
+            });
+        }
+    };
+}
+
+after(() => {
+    for (const root of fixtures) fs.rmSync(root, { recursive: true, force: true });
+});
+
+test("notice collection publishes files only when lock and cache hashes match", () => {
+    const fixture = createFixture();
+    const result = fixture.run();
+
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.equal(
+        fs.readFileSync(path.join(fixture.outputDirectory, "Sample.Package-1.0.0", "LICENSE.txt"), "utf8"),
+        "Sample upstream licence");
+    assert.match(
+        fs.readFileSync(path.join(fixture.outputDirectory, "README.md"), "utf8"),
+        /Sample\.Package \| 1\.0\.0 \| MIT/);
+});
+
+test("hash mismatch blocks notice publication and preserves the previous bundle", () => {
+    const fixture = createFixture("B".repeat(86) + "==", true);
+    const result = fixture.run();
+
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /NuGet cache SHA-512 does not match packages\.lock\.json/);
+    assert.equal(
+        fs.readFileSync(path.join(fixture.outputDirectory, "previous.txt"), "utf8"),
+        "preserve previous bundle");
+    assert.equal(fs.existsSync(path.join(fixture.outputDirectory, "Sample.Package-1.0.0")), false);
+});
