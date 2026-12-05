@@ -2332,3 +2332,11 @@
 - Commits pushed to `main`: `1de9ec925649b247795ec0395009ac3861e5475b`, `6a81c40caf5ccd7ec8df75421d6ea466132e3048`, `d53a6f8d4f2744136eb80295481298ea26e0eda5`.
 - Read-back sizes from the main tree: `app.js` 22,944 bytes, `proofread-exports.js` 1,918 bytes, `verify-browser.mjs` 19,820 bytes. All under the 25,000-byte limit. No Node or .NET execution was available here; the fix is not claimed as runtime-tested.
 - Next: pull the updated `main` and rerun `scripts/Update-And-Test.ps1`. Inspect the newly published evidence to see whether browser checks now pass and allow restore/build/tests to proceed.
+
+
+## 2026-12-05 — Correct stale editor-safety browser assertion
+
+- Retrieved pushed verification run `20261205-102150-919`. Browser preflight stopped before restore/build/tests because the verifier expected the removed `previewWasPending` branch. No TRX or Cobertura reports were produced; no .NET test result is available.
+- Inspected the current editor implementation: edits invalidate outstanding render generations, disable stale output actions, and schedule a debounced render; the render response is discarded when its request generation is stale. Updated the browser verifier to assert these current safety invariants instead of the obsolete branch.
+- Verifier commits: `10cc6104c785f90759dd1552aea03fdc0c9a823c`, followed by multiline assertion correction `5e0cfe3fc7ffa542c669b70ec76b1547cb4d0e63`. Read-back confirms all four new safety assertions match the current app source.
+- The verifier has not yet been executed on the VS2026 machine. Next: pull `main` and rerun `scripts/Update-And-Test.ps1`; inspect the newly pushed evidence before claiming restore/build/xUnit/coverage results.
