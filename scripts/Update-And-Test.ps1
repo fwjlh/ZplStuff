@@ -79,9 +79,11 @@ try {
     $ahead = [int]$divergence[0]
     $behind = [int]$divergence[1]
     if ($ahead -gt 0) {
-        $localOnlyCommits = @(Get-GitText -GitArguments @("rev-list", "origin/main..HEAD") -split '\\r?\\n')
+        $localOnlyCommitText = Get-GitText -GitArguments @("rev-list", "origin/main..HEAD")
+        $localOnlyCommits = @($localOnlyCommitText -split '\\r?\\n' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
         foreach ($localCommit in $localOnlyCommits) {
-            $changedPaths = @(Get-GitText -GitArguments @("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", $localCommit) -split '\\r?\\n' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+            $changedPathText = Get-GitText -GitArguments @("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", $localCommit)
+            $changedPaths = @($changedPathText -split '\\r?\\n' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
             if ($changedPaths.Count -eq 0 -or ($changedPaths | Where-Object { $_ -notlike "activity/test-runs/*" }).Count -gt 0) {
                 throw "Local main contains an unpushed commit with changes outside activity/test-runs. No commit was pushed or rewritten. Reconcile that user commit manually."
             }
