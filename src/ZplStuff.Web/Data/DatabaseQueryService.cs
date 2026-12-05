@@ -338,9 +338,15 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
             throw new ArgumentException("A maximum of 100 SQL parameters is supported.");
 
         var parameterCharacters = 0;
+        var usedParameterNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var parameter in request.Parameters)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            var parameterName = parameter.Key.StartsWith('@') ? parameter.Key[1..] : parameter.Key;
+            if (!IsValidParameterName(parameterName))
+                throw new ArgumentException("SQL parameter names must start with a letter or underscore and contain only letters, digits or underscores.");
+            if (!usedParameterNames.Add(parameterName))
+                throw new ArgumentException("SQL parameter names must be unique, ignoring case.");
             if (parameter.Value is null)
                 continue;
             if (parameter.Value.Length > MaximumParameterCharacters - parameterCharacters)
