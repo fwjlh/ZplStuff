@@ -2491,3 +2491,17 @@
 - Final source read-back caught an over-escaped regular-expression literal in the rewritten Node auditor. Corrected it to match the XML `<license type="expression">` element and its contents.
 - Fix commit: `d9c5d9710aca4af1774c9c8a204a0503ecd46bb3`.
 - This was caught by source inspection; Node regression tests have not yet been executed locally. The new dedicated test suite exercises both SPDX and manual-review branches on the user's Windows run.
+
+
+## 2026-12-05 — Preserve non-interactive Entra SQL authentication without broker redistribution
+
+- Upgraded the core provider pin to Microsoft.Data.SqlClient 7.1.2 and added Azure.Identity 1.21.0 (MIT). NuGet's .NET 10 dependency group for Azure.Identity depends on Azure.Core only; it does not pull in the broker package.
+- Added SqlServerEntraAuthentication and routed SQL Server connection creation through it. The core provider's AccessTokenCallback supports Active Directory Default, Managed Identity/MSI, Workload Identity and Service Principal modes without the optional SqlClient Azure extension.
+- The callback obtains the SQL resource's /.default scope, observes cancellation, returns the access-token expiry, and disposes the credential immediately after token acquisition. Pooling remains disabled by the existing security decision.
+- Workload identity reads the tenant, client ID (or profile User ID override) and federated token file from host environment. Service principal uses the encrypted profile's client ID/secret and a tenant-specific authority or AZURE_TENANT_ID.
+- Hardened authority selection: profile connection strings cannot select the token authority host. Only server-level AZURE_AUTHORITY_HOST is used, validated as an HTTPS root with no credentials, nonstandard port, path, query or fragment. This supports sovereign/private authority hosts configured by the operator without allowing a saved profile to redirect token requests.
+- Explicitly reject Entra Interactive, Device Code and Entra Integrated modes in this build; retain SQL login and Windows integrated SQL authentication. The optional Azure extension remains excluded because NativeInterop's own Microsoft terms prohibit redistribution.
+- Added SqlServerEntraAuthenticationTests.cs for callback installation, SQL-login preservation, credential mapping, scope formatting, unsupported modes and authority-host validation.
+- Updated database docs, third-party notices, commercial-release obligations, roadmap and decisions. The commercial release checklist now explicitly requires the Microsoft SNI downstream terms and indemnity in the product EULA.
+- Commits: Azure.Identity package pin 0223aba8ebb04e75dd104ee301a3058f267c03dd; web package reference be6b17c9f3383fccb6104fdd017a3127db61d4aa; callback implementation 45637916d29c3ffe86d0c303e01261308ea6f1b8, then service wiring e8241d45d36d59960efdafd970eb378d85f441a5; Entra tests fa9fd733ae35b47b9a9def387c5a85a0e08bca1f; managed identity constructor fix 667a2223e364de893eba91ba918dc581f8cf1e61; authority validation da35d62d76a4e25613d2850cb7397e0830c7f996; workload identity environment mapping 0264feddf82371fa672dfc9f77bde6de8cc7378; authority parser tests 63d562e099f9c891200586662999992852377ed5; final parser/test refinements 6ace49b6a271820bcbbc919825dde13f8993e25e and b3f65f7e11cacc262561b62e181cf10b9e2ffe78.
+- No Node or .NET tests have been executed in this environment. The latest Windows run predates these changes; restore must regenerate lock files, then the full audit/build/test/coverage/render/barcode suite must run. No pass is claimed.
