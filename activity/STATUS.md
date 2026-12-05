@@ -4,8 +4,8 @@ Updated: 2026-12-05
 
 Latest implementation commit: `6417e4ed7f23d38e7471ce31f4cb5de63599f808`
 Latest regression-test commit: `3610361b9af91abc1914e813d1884f0802fb4046`
-Latest roadmap commit: `3c43975f940ad67645b84751463642f08781375e`
-Latest session-log commit: `2750eb25b5f332649c16a62244785daf62cd42a4`
+Latest roadmap commit: `1cefdda22ec019aca1b52ae71df6ff5cc8c31dcc`
+Latest session-log commit: `b14e4ad8550908147e40fddcfb7fea8f07faad28`
 
 ## Active repository
 
@@ -1414,3 +1414,13 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - The xUnit manual review pins NuGet content hash `pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==`. The audit also checks the restored package-cache `.nupkg.sha512`.
 - **Not yet verified:** the new SqlClient 7.1.2 dependency graph has not yet been restored on Windows. Lock files still need regeneration; the new Node licence-audit regression suite, full licence audit, .NET build/tests, coverage and renderer/barcode checks must run. No .NET pass is claimed.
 - Next: pull latest `main` and run the normal verification wrapper once; inspect the new pushed run evidence and address the first genuine failure. No GitHub Actions were added.
+
+
+## Licence audit implementation follow-up — 2026-12-05
+
+- Added `scripts/licence-manual-reviews.json`: exact Microsoft SNI 7.1.2 terms record and a content-hash-pinned xunit.abstractions 2.0.3 review.
+- The Node auditor now supports exact version-specific Microsoft terms reviews, verifies the xUnit package lock hash against the local `.nupkg.sha512`, and hard-fails if Microsoft.Identity.Client.NativeInterop appears in any resolved graph.
+- The publish-time notice collector uses the reviewed licence name and independently refuses to collect NativeInterop. The PowerShell audit entry point now delegates to the same Node implementation to avoid divergent policies.
+- Added `tests/scripts/verify-licenses.test.mjs` with five regression cases and wired it into `scripts/verify.ps1`.
+- Follow-up commits: review register `47c037e96651eb6417cce33abd7f5e740533ca3d`; auditor `c5ec7d55dfb926b1219c956ad0988b61607bb4ee`, then Microsoft-expression handling `f2e6bb48f1ec6de58751513f61c95c27398fd58c`; collector `71a9acf39f566b83910d712591af3335b3a51e69`, then strict review status `e43d19f63f19a1cf6cc8e8dde58582384ef347a6`; tests `3610361b9af91abc1914e813d1884f0802fb4046`; verification runner `fb250efbd9c13b8fe36356fc2b31f6a1d7ad4c0a`; PowerShell audit wrapper `4ee70dbd91d1886e636bbf5162a33c717fbce72a`.
+- The restored dependency lock files are intentionally not hand-edited. The Windows verification run must regenerate them from the new central SqlClient 7.1.2 pin, then prove that NativeInterop/Broker are absent before the licence audit can pass.
