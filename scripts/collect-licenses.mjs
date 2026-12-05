@@ -148,6 +148,17 @@ function collectPackageNotice(options) {
     }
 
     const manualReview = manualReviews.get(id.toLowerCase() + "/" + version);
+    if (manualReview?.kind === "third-party" && manualReview.contentHash !== contentHash) {
+        failures.push(id + " " + version + ": manual-review content hash does not match packages.lock.json.");
+        return;
+    }
+    if (manualReview?.kind === "microsoft"
+        && (id !== "Microsoft.Data.SqlClient.SNI.runtime" || version !== "8.0.0"
+            || manualReview.publisher !== "Microsoft"
+            || manualReview.sourceUrl !== "https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt")) {
+        failures.push(id + " " + version + ": Microsoft manual review does not match the approved package, version, publisher and notice source.");
+        return;
+    }
     const metadata = readPackageMetadata(nuspec, manualReview);
     let sourceFiles;
     try {
