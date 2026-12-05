@@ -24,6 +24,8 @@ if ($LASTEXITCODE -ne 0) { throw "Browser source verification failed." }
 if ($LASTEXITCODE -ne 0) { throw "Launcher source verification failed." }
 & node --test (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/nuget-package-paths.test.mjs")
 if ($LASTEXITCODE -ne 0) { throw "NuGet package path security tests failed." }
+& node --test (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/report-coverage.test.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Coverage result-directory regression tests failed." }
 & dotnet restore $solution
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
 & node (Join-Path $PSScriptRoot "verify-licenses.mjs")

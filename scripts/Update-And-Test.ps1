@@ -74,16 +74,22 @@ try {
     $runId = [DateTime]::UtcNow.ToString("yyyyMMdd-HHmmss-fff")
     $runRelativePath = "activity/test-runs/$runId"
     $runDirectory = Join-Path $repositoryRoot $runRelativePath
-    $resultsDirectory = Join-Path $runDirectory "TestResults"
+    $resultsDirectory = Join-Path $runDirectory "TestEvidence"
     New-Item -ItemType Directory -Path $resultsDirectory -Force | Out-Null
     $outputPath = Join-Path $runDirectory "verify-output.txt"
     $summaryPath = Join-Path $runDirectory "summary.md"
 
     $startingCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
-    $sdkVersion = (& dotnet --version 2>&1 | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0) { $sdkVersion = "Unavailable" }
-    $nodeVersion = (& node --version 2>&1 | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0) { $nodeVersion = "Unavailable" }
+    $sdkVersion = "Unavailable"
+    if (Get-Command dotnet -ErrorAction SilentlyContinue) {
+        $sdkVersion = (& dotnet --version 2>&1 | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0) { $sdkVersion = "Unavailable" }
+    }
+    $nodeVersion = "Unavailable"
+    if (Get-Command node -ErrorAction SilentlyContinue) {
+        $nodeVersion = (& node --version 2>&1 | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0) { $nodeVersion = "Unavailable" }
+    }
 
     $previousResultsDirectory = $env:ZPLSTUFF_TEST_RESULTS_DIR
     $env:ZPLSTUFF_TEST_RESULTS_DIR = $resultsDirectory
@@ -135,7 +141,7 @@ try {
         "- Coverage reports (Cobertura): $coverageCount",
         "- Command: scripts/verify.ps1 (restore, licence audit, build, tests and coverage)",
         "- Full console output: verify-output.txt",
-        "- Raw test and coverage results: TestResults/",
+        "- Raw test and coverage results: TestEvidence/",
         ""
     )
     if (-not $verificationPassed) {
