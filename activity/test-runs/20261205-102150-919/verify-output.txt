@@ -1,0 +1,2 @@
+﻿Using .NET SDK 10.0.401
+VERIFICATION FAILED: FAIL: app.js is missing expected editor safety behaviour: if(previewWasPending)void render()
