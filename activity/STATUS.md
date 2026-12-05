@@ -1299,3 +1299,13 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Both changed source/test files were fetched from `main` after commit. Sizes: helper 2,521 characters; combined Node regression suite 18,709 characters.
 - Session-log commit: `a2ea0b9dccb9bf97e5ab37d9bb0d93193329e6a5`.
 - Remaining critical work: provision a .NET 10 verification host; replace BinaryKits/ImageSharp with a commercially suitable renderer and preserve ZPL/font/barcode/graphic compatibility; complete the remaining security, platform and hardware release gates. The app remains localhost-only.
+
+## VS2026 PowerShell verification and committed test evidence — 2026-12-05
+
+- Added `scripts/Update-And-Test.ps1`: validates repository/branch/clean state, fetches and fast-forward pulls `main`, refuses to push unrelated local commits, runs the verification script, captures a timestamped report and pushes only the run's evidence commit.
+- Test evidence is written to `activity/test-runs/<UTC-run-id>/`: `summary.md`, `verify-output.txt`, TRX results and Cobertura reports under `TestEvidence/`. This path is deliberately not covered by the existing `TestResults/` ignore rule. Console/TRX output redacts the local repository/profile paths and common secret-value assignments.
+- `scripts/verify.ps1` now supports `ZPLSTUFF_TEST_RESULTS_DIR`, emits TRX and console logs, and runs the coverage-directory regression test. `scripts/report-coverage.mjs` uses only the selected run's directory when configured, avoiding stale coverage aggregation. Added `tests/scripts/report-coverage.test.mjs`.
+- Implementation commits: `cd0e4f6545f07165763f6916c0ae06c34abe7122`, `edc8e1df579b66573d2eae8575e5d0e1707e0db5`, `05d1ae0ac2aea4ff392778fac60c789a97b196f3`, `2c7195cceccf074320e47c0029826a8c8a473693`.
+- Node.js 22.16.0 syntax checks passed for the coverage reporter/test; the isolated regression test passed 1/1. PowerShell execution and .NET restore/build/xUnit remain unexecuted here; this host has no `pwsh` or .NET SDK. No VS2026 machine-side run is claimed.
+- Activity detail: `activity/SESSION-LOG.md`, commit `03b8061dd9d4bffec8e2c5b22c292f56d343cd00`.
+- Next: from the VS2026 checkout, update `main` once to receive the script, then run `scripts/Update-And-Test.ps1` in the VS PowerShell terminal. It performs its own subsequent pull and commits/pushes the actual run evidence. The wrapper exits non-zero if verification fails, after attempting to publish the failure evidence.
