@@ -1,3 +1,11 @@
+## Latest Windows verification — warehouse fixture expectations corrected — 2026-12-05
+
+- Retrieved harvested run `20261205-130104-595`, which tested commit `2ee26aa8e99cb10c2b9517dc0a724e1b73f432e8` using .NET SDK 10.0.401 and Node.js 22.11.0.
+- Browser (6 modules), launcher (11 assertions), Node regression suites, NuGet restore, SQL Server lock checks, strict licence validation (64 package/version pairs), notice collection (38 runtime package/version pairs), and the full solution build all completed successfully. Build reported 0 warnings and 0 errors.
+- xUnit then failed in `ZplFixtureTests.Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure` for `warehouse-shipping-label.zpl`. Inspection of the committed fixture shows 20 commands; the test incorrectly expected 16 and its separate expected command sequence omitted the final `^FO`, `^A0`, `^FD`, `^FS` field for `ROCHDALE DC`.
+- Corrected the fixture command count to 20 and added the four missing command codes to the expected sequence. Test commit: `62763e21e0ac28cdf567dc4b7bc37f06e970ea0b`.
+- The harvested run produced no TRX or Cobertura report. No xUnit pass or coverage result is claimed. Next: run the full verification once against this correction, harvest results, and continue from any further xUnit failure or coverage findings. Keep work on `main`; no workflows. Do not reopen package/licence checks without new evidence.
+
 ## Latest Windows verification — Web.Tests compiler errors corrected — 2026-12-05
 
 - Owner's latest verification output confirms the strict licence audit passed for 64 resolved package/version pairs and runtime notices were collected for 38 pairs. Core, Core.Tests and Web compiled; Web.Tests stopped on three compile errors. The run identifier and tested commit were not supplied and are not inferred.
