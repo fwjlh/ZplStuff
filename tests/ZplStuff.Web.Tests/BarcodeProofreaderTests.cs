@@ -104,7 +104,9 @@ public sealed class BarcodeProofreaderTests
 
         var result = BarcodeProofreader.Scan(imageBase64);
 
-        Assert.False(result.IsReadable);
+        Assert.False(
+            result.IsReadable,
+            string.Join("; ", result.Barcodes.Select(barcode => barcode.Format + ":" + barcode.Value)));
         Assert.Empty(result.Barcodes);
     }
 
@@ -122,7 +124,10 @@ public sealed class BarcodeProofreaderTests
         var matches = result.Barcodes
             .Where(barcode => barcode.Format == "CODE_128" && barcode.Value == value)
             .ToArray();
-        Assert.Equal(2, matches.Length);
+        Assert.True(
+            matches.Length == 2,
+            string.Join("; ", matches.Select(barcode =>
+                $"{barcode.Value}@{barcode.Location?.X},{barcode.Location?.Y}")));
     }
 
     [Fact]
