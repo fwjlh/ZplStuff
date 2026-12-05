@@ -2,10 +2,10 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `6417e4ed7f23d38e7471ce31f4cb5de63599f808`
+Latest implementation commit: `d9c5d9710aca4af1774c9c8a204a0503ecd46bb3`
 Latest regression-test commit: `3610361b9af91abc1914e813d1884f0802fb4046`
 Latest roadmap commit: `1cefdda22ec019aca1b52ae71df6ff5cc8c31dcc`
-Latest session-log commit: `b14e4ad8550908147e40fddcfb7fea8f07faad28`
+Latest session-log commit: `fc0465aee6c6ebb5b3edf66fb14dbb69e43dd312`
 
 ## Active repository
 
@@ -1424,3 +1424,5 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - Added `tests/scripts/verify-licenses.test.mjs` with five regression cases and wired it into `scripts/verify.ps1`.
 - Follow-up commits: review register `47c037e96651eb6417cce33abd7f5e740533ca3d`; auditor `c5ec7d55dfb926b1219c956ad0988b61607bb4ee`, then Microsoft-expression handling `f2e6bb48f1ec6de58751513f61c95c27398fd58c`; collector `71a9acf39f566b83910d712591af3335b3a51e69`, then strict review status `e43d19f63f19a1cf6cc8e8dde58582384ef347a6`; tests `3610361b9af91abc1914e813d1884f0802fb4046`; verification runner `fb250efbd9c13b8fe36356fc2b31f6a1d7ad4c0a`; PowerShell audit wrapper `4ee70dbd91d1886e636bbf5162a33c717fbce72a`.
 - The restored dependency lock files are intentionally not hand-edited. The Windows verification run must regenerate them from the new central SqlClient 7.1.2 pin, then prove that NativeInterop/Broker are absent before the licence audit can pass.
+
+- Final audit source read-back caught and corrected an over-escaped XML licence-expression regex in commit `d9c5d9710aca4af1774c9c8a204a0503ecd46bb3`. This correction is source-reviewed but not runtime-tested here.
