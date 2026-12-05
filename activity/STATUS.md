@@ -1332,3 +1332,13 @@ The second developer-machine invocation stopped at the staged summary whitespace
 ## Local/remote evidence commit reconciliation — 2026-12-05
 
 The wrapper previously refused all local-only commits, including its own evidence commits, causing a local-ahead/remote-ahead loop. It now inspects every local-only commit and automatically rebases only when all changed paths are under `activity/test-runs/`; unrelated commits remain protected and are never automatically pushed. Behind-only branches are updated via fast-forward-only merge after fetch. Do not run a plain `git pull --ff-only` before the updated wrapper is obtained. A one-time guarded fetch/path-inspection/rebase is required if the developer checkout currently has one local-only commit. Changes: `38db7e40313ddbac48197e3f1d2eafe26c9547a4`, `237e72699d81455ca81def2cab692e6717265339`. PowerShell/.NET runtime verification remains pending on VS2026.
+
+
+## 2026-12-05 — Browser source size failure and proof-read export extraction
+
+- Retrieved developer verification run `20261205-100748-915` from `activity/test-runs/`. The run used .NET SDK 10.0.401 and Node.js v22.11.0, but stopped in the browser source preflight before restore/build/tests: `app.js exceeds the 25 KB file-size limit`. No TRX or Cobertura report was produced; no .NET test result is available.
+- Root cause: the committed browser module was 24,907 bytes in Git. A Windows checkout with CRLF line endings can exceed the verifier's strict 25,000-byte limit. The source was too close to the hard limit and also above the preferred 15–20 KB range.
+- Extracted JSON/CSV barcode proof-read report export and spreadsheet-formula-injection-safe CSV cell encoding into `src/ZplStuff.Web/wwwroot/proofread-exports.js`. Updated `app.js` to import the module and pass the current report/scope to its export functions. Updated `scripts/verify-browser.mjs` so the export behavior is checked in its new module.
+- GitHub read-back sizes: `app.js` 22,944 bytes; `proofread-exports.js` 1,918 bytes; `verify-browser.mjs` 19,820 bytes. All are below the 25,000-byte limit. The extracted module and updated references were read back from `main`.
+- Commits: `1de9ec925649b247795ec0395009ac3861e5475b` (new export module), `6a81c40caf5ccd7ec8df75421d6ea466132e3048` (app extraction), `d53a6f8d4f2744136eb80295481298ea26e0eda5` (browser verifier).
+- Runtime verification has not yet been rerun. Node syntax/browser checks, .NET restore/build/tests and coverage remain unverified until the developer machine pulls these commits and reruns `scripts/Update-And-Test.ps1`.
