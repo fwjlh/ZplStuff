@@ -67,7 +67,12 @@ function collectResolvedPackages(lock) {
             }
             if (details.resolved === undefined || details.resolved === null || details.resolved === "") continue;
             if (typeof details.resolved !== "string") throw new Error("Resolved package versions must be strings.");
-            packages.set(id.toLowerCase() + "/" + details.resolved, { id, version: details.resolved });
+            const key = id.toLowerCase() + "/" + details.resolved;
+            const existing = packages.get(key);
+            if (existing && existing.contentHash !== details.contentHash) {
+                throw new Error("packages.lock.json contains conflicting content hashes for " + id + " " + details.resolved + ".");
+            }
+            packages.set(key, { id, version: details.resolved, contentHash: details.contentHash ?? null });
         }
     }
     return packages;
@@ -93,7 +98,7 @@ function loadManualReviews() {
 }
 
 function collectPackageNotice(options) {
-    const { id, version, stagingDirectory, packagesRoot, failures, manifest, manualReviews } = options;
+    const { id, version, contentHash, stagingDirectory, packagesRoot, failures, manifest, manualReviews } = options;
     if (id.toLowerCase() === "microsoft.identity.client.nativeinterop") {
         failures.push(`${id} ${version}: Microsoft Software License Terms prohibit redistribution.`);
         return;
@@ -106,6 +111,7 @@ function collectPackageNotice(options) {
             failures.push(`${id} ${version}: missing from NuGet cache.`);
             return;
         }
+        verifyPackageContentHash(packageDirectory, contentHash, id, version);
         files = findRedistributableLicenceFiles(packageDirectory);
     } catch (error) {
         failures.push(`${id} ${version}: ${error.message}`);
@@ -156,6 +162,18 @@ function collectPackageNotice(options) {
         metadata.project || "Not declared",
         names.join(", ")
     ].map(escapeMarkdownCell).join(" | ") + " |");
+}
+
+function verifyPackageContentHash(packageDirectory, contentHash, id, version) {
+    if (typeof contentHash !== "string" || !/^[A-Za-z0-9+/]{86}==$/.test(contentHash)) {
+        throw new Error("packages.lock.json has no valid NuGet SHA-512 content hash.");
+    }
+
+    const hashPath = path.join(packageDirectory, id.toLowerCase() + "." + version + ".nupkg.sha512");
+    const cachedHash = readRegularFile(hashPath, 256, "NuGet package SHA-512 file").toString("utf8").trim();
+    if (cachedHash !== contentHash) {
+        throw new Error("NuGet cache SHA-512 does not match packages.lock.json.");
+    }
 }
 
 function isExistingDirectory(directory) {
