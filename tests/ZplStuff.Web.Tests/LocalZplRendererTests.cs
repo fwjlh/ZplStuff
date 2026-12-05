@@ -124,6 +124,20 @@ public sealed class LocalZplRendererTests
     }
 
     [Fact]
+    public void Render_HyphenIsNotSubstitutedWithEnDash()
+    {
+        const string hyphen = "^XA^FO20,20^A0N,30,30^FDA-B^FS^XZ";
+        const string enDash = "^XA^FO20,20^A0N,30,30^FDA–B^FS^XZ";
+
+        var hyphenResult = LocalZplRenderer.Render(new RenderRequest(hyphen, 4, 2, 203));
+        var enDashResult = LocalZplRenderer.Render(new RenderRequest(enDash, 4, 2, 203));
+
+        Assert.NotEqual(
+            Assert.Single(enDashResult.ImagesBase64),
+            Assert.Single(hyphenResult.ImagesBase64));
+    }
+
+    [Fact]
     public void Render_FieldDataContainingCommandPrefix_PreservesLiteralText()
     {
         const string literalPrefix = "^XA^FO20,20^A0N,30,30^FDHELLO ^XA WORLD^FS^XZ";
