@@ -2484,3 +2484,10 @@
 - Confirmed the SqlClient companion packages `Microsoft.Data.SqlClient.Extensions.Abstractions 7.1.2` and `Microsoft.Data.SqlClient.Internal.Logging 7.1.2` declare MIT; corrected their notice-table entries.
 - Follow-up commits: auditor `f2e6bb48f1ec6de58751513f61c95c27398fd58c`; collector `e43d19f63f19a1cf6cc8e8dde58582384ef347a6`; notices `1d21852a6cbce32fd892503f22b62ab3179fb23e`.
 - No local Node or .NET tests were run. The user-hosted verification run remains the next gate.
+
+
+## 2026-12-05 — Correct the audit's nuspec expression matcher
+
+- Final source read-back caught an over-escaped regular-expression literal in the rewritten Node auditor. Corrected it to match the XML `<license type="expression">` element and its contents.
+- Fix commit: `d9c5d9710aca4af1774c9c8a204a0503ecd46bb3`.
+- This was caught by source inspection; Node regression tests have not yet been executed locally. The new dedicated test suite exercises both SPDX and manual-review branches on the user's Windows run.
