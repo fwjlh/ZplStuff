@@ -80,11 +80,6 @@ foreach ($key in ($resolved.Keys | Sort-Object)) {
         continue
     }
     [xml]$metadata = Get-Content -LiteralPath $nuspec.FullName -Raw
-    if ($package.Id -eq "SixLabors.ImageSharp" -and $package.Version -eq "3.2.1" -and -not $directReferences.Contains($package.Id)) {
-        Write-Host "PASS SixLabors.ImageSharp 3.2.1 [Split License: Apache-2.0 grant for transitive dependency]"
-        continue
-    }
-
     $license = $metadata.SelectSingleNode("//*[local-name()='metadata']/*[local-name()='license']")
     $expression = $null
     if ($null -ne $license -and $license.GetAttribute("type") -eq "expression") {
