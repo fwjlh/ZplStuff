@@ -2663,3 +2663,12 @@
 - xUnit failed in the representative-fixture theory for `warehouse-shipping-label.zpl`. The fixture contains 20 commands, not 16: its final `ROCHDALE DC` field contributes `FO`, `A0`, `FD`, and `FS`. The command-sequence expectation also omitted those four tokens.
 - Corrected the expected command count and sequence. Test commit: `62763e21e0ac28cdf567dc4b7bc37f06e970ea0b`.
 - The wrapper harvested the failure but no TRX or Cobertura report was produced. No xUnit pass or coverage is claimed. Next: one full Windows verification against the corrected test, then continue with remaining test failures and coverage. All changes on main; no workflows. Do not repeat package/licence investigation without new evidence.
+
+## 2026-12-05 — Correct stale CI31 barcode expectation
+
+- Retrieved harvested Windows run `20261205-130459-624`, tested commit `e8838ee6cfb38498a0469fb6fe88c1a8dd0258c3`.
+- Browser/launcher/Node checks, restore, SQL lock validation, strict licence audit and runtime notice collection passed. The complete solution build had zero errors.
+- xUnit stopped at the CI31 hexadecimal-field expectation. The test incorrectly classified `^CI31` as unsupported even though CI31 is implemented using Windows-1250 and covered by the supported code-page tests. Byte `E9` is valid Windows-1250 and decodes to `é`.
+- Corrected the regression to assert `ABCé123` with no limitation. Commit: `f08fc4fb57ee1d3a7caba6f27c41b62d9f3b2c7b`.
+- No TRX or Cobertura report was produced; xUnit and coverage are not yet verified. Next: inspect the next committed Windows run and continue from its actual result. Do not repeat the already-passing package/licence/notice investigation without new evidence.
+
