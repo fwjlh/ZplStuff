@@ -7,6 +7,7 @@
 - [x] Add a content-hash-pinned manual review for test-only xunit.abstractions 2.0.3 and verify the NuGet cache hash.
 - [ ] Run the full strict licence audit, .NET build, xUnit, coverage, renderer golden-image and barcode proof-reading checks.
 - [x] Implement Entra token authentication through Azure.Identity and SqlConnection.AccessTokenCallback without bundling the broker component.
+- [x] Verify each resolved package's lock-file SHA-512 against the NuGet cache before licence auditing and publish-time notice collection; add mismatch and missing-hash regressions.
 
 ## Interface quality
 - [x] Responsive studio shell with dedicated source and preview workspaces, refined label setup controls, keyboard guidance and accessible focus states.
