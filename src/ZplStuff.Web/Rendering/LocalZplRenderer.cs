@@ -112,7 +112,15 @@ public static class LocalZplRenderer
             cancellationToken.ThrowIfCancellationRequested();
             var command = commands[index];
             if (command.IsCommandPrefix && command.Code == "FH")
+            {
                 fieldHexIndicator = ReadFieldHexIndicator(source, command.Offset + 3, commandPrefix, controlPrefix);
+                if (fieldHexIndicator == '~')
+                {
+                    output.Append(source, copiedThrough, command.Offset - copiedThrough);
+                    output.Append(source, command.Offset, 3).Append('_');
+                    copiedThrough = command.Offset + 4;
+                }
+            }
 
             if (command.IsCommandPrefix && command.Code == "GF"
                 && command.Offset + 3 < source.Length
@@ -134,7 +142,9 @@ public static class LocalZplRenderer
                         if (commandPrefix > byte.MaxValue || controlPrefix > byte.MaxValue)
                             throw new ArgumentException("The local renderer cannot safely preserve non-byte command/control prefixes in field data.");
                         var hasExistingIndicator = fieldHexIndicator.HasValue;
-                        var indicator = fieldHexIndicator ?? SelectHexIndicator(commandPrefix, controlPrefix);
+                        var indicator = fieldHexIndicator == '~'
+                            ? '_'
+                            : fieldHexIndicator ?? SelectHexIndicator(commandPrefix, controlPrefix);
                         if (indicator == commandPrefix || indicator == controlPrefix)
                             throw new ArgumentException("The local renderer cannot safely use a field-hex indicator that is also an active command/control prefix.");
                         output.Append(source, copiedThrough, command.Offset - copiedThrough);
