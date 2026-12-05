@@ -1,11 +1,11 @@
 # Current status
 
-Updated: 2026-12-04
+Updated: 2026-12-05
 
-Latest implementation commit: `a1f4f714f462f21cf8504ef989c3535d00729bf8`
+Latest implementation commit: `bed64996217408091a624bf664a6a5aff6646dc1`
 Latest regression-test commit: `a1f4f714f462f21cf8504ef989c3535d00729bf8`
 Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
-Latest session-log commit: `a2ea0b9dccb9bf97e5ab37d9bb0d93193329e6a5`
+Latest session-log commit: `eb68955ae4d911c2bc036e60de897173c610f9c7`
 
 ## Active repository
 
@@ -1317,3 +1317,8 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Secret/path sanitization also applies to TRX XML and failure summaries, including quoted JSON credential keys and authorization values.
 - Follow-up commits: `f03cb112445209d98b8aecb201bd4829d2814a8d`, `bd1667518c3456b7f62ad014319ca46d3e3f61ab`, `0ba9e6197b3874ffe83c60606895ad0ab490d3ad`; correction audit: `activity/SESSION-LOG.md`, commit `6bbee4d8cd48a9dc1ac23d79e2687f09c54df0ce`.
 - Node coverage regression: 1/1 passed. PowerShell/.NET execution still awaits the VS2026 development machine.
+
+
+## 2026-12-05 — VS2026 verification preflight correction
+
+The first developer-machine run recorded .NET SDK 10.0.401 and Node.js v22.11.0 but stopped before restore/build/tests because `scripts/verify-browser.mjs` omitted its Node built-in imports. No TRX or coverage report was generated and no .NET test pass is claimed. The missing imports are now fixed (commit `3c886fc895590ba13310932e811807c4108833c5`). The PowerShell evidence wrapper now limits `git diff --cached --check` to the authored summary, allowing raw console/test evidence to retain meaningful whitespace, and redacts local file URLs (commit `bed64996217408091a624bf664a6a5aff6646dc1`). The developer's pushed lock files and first-run evidence were preserved. Next: pull `main`, rerun the wrapper, then inspect the newly pushed test evidence. PowerShell and .NET execution remain dependent on the developer's VS2026 machine.
