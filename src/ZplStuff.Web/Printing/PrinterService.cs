@@ -106,6 +106,9 @@ public sealed partial class PrinterService(
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
                 "The endpoint response reached the 512-byte identification limit and was discarded.", DateTimeOffset.UtcNow);
 
+        if (!lineTerminated && length == 0)
+            return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "no-response", null,
+                "The connection closed without returning a device product name.", DateTimeOffset.UtcNow);
         if (!lineTerminated)
             return new PrinterIdentityResult(profile.Name, profile.Host, profile.Port, "unexpected-response", null,
                 "The endpoint closed or stopped responding before completing the SGD response line.", DateTimeOffset.UtcNow);
