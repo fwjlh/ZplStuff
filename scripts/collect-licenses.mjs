@@ -81,7 +81,8 @@ function loadManualReviews() {
     const reviews = new Map();
     for (const review of document.reviews) {
         if (!review || typeof review.packageId !== "string" || typeof review.version !== "string"
-            || typeof review.licence !== "string" || typeof review.approvedForDistribution !== "boolean") {
+            || typeof review.licence !== "string" || review.approvedForDistribution !== true
+            || !["microsoft", "third-party"].includes(review.kind)) {
             throw new Error("Licence manual-review register contains an invalid entry.");
         }
         const key = review.packageId.toLowerCase() + "/" + review.version;
@@ -170,7 +171,7 @@ function readPackageMetadata(nuspec, manualReview) {
     const getTag = name => nuspec.match(new RegExp("<" + name + "[^>]*>([\\s\\S]*?)</" + name + ">", "i"))?.[1]?.trim().replace(/&amp;/g, "&") ?? "";
     const licence = nuspec.match(/<license\s+[^>]*type=["']expression["'][^>]*>([\s\S]*?)<\/license>/i)?.[1]?.trim() ?? "";
     const project = safeProjectReference(getTag("projectUrl") || getTag("repositoryUrl")) || getTag("authors");
-    return { licence: licence || manualReview?.licence || "", project };
+    return { licence: manualReview?.licence || licence, project };
 }
 
 function safeProjectReference(value) {
