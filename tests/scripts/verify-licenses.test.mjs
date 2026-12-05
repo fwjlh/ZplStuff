@@ -32,9 +32,10 @@ function createAuditFixture(packages, reviews) {
             item.nuspec ?? "<package><metadata><id>" + item.id + "</id><version>" + item.version + "</version></metadata></package>");
         fs.writeFileSync(path.join(packageDirectory, "LICENSE.txt"), "Reviewed upstream licence notice");
         const contentHash = item.hash ?? ("A".repeat(86) + "==");
-        fs.writeFileSync(
-            path.join(packageDirectory, item.id.toLowerCase() + "." + item.version + ".nupkg.sha512"),
-            item.cacheHash ?? contentHash);
+        fs.writeFileSync(path.join(packageDirectory, ".nupkg.metadata"), JSON.stringify({
+            version: 2,
+            contentHash: item.cacheHash ?? contentHash
+        }));
         lockPackages[item.id] = {
             type: "Transitive",
             resolved: item.version,
@@ -108,13 +109,13 @@ test("third-party manual review rejects a different lock-file content hash", () 
     assert.match(result.stderr, /manual-review content hash does not match/);
 });
 
-test("third-party manual review rejects a mismatched NuGet cache hash", () => {
+test("third-party manual review rejects a mismatched NuGet package content hash", () => {
     const fixture = createAuditFixture([
         { id: "xunit.abstractions", version: "2.0.3", hash: xunitHash, cacheHash: ("A".repeat(86) + "==") }
     ], [xunitReview]);
     const result = fixture.run();
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /NuGet cache SHA-512 does not match/);
+    assert.match(result.stderr, /NuGet package content hash does not match/);
 });
 
 test("Microsoft NativeInterop is rejected because its package terms prohibit redistribution", () => {
@@ -136,7 +137,7 @@ test("unreviewed packages without SPDX metadata remain blocked", () => {
 });
 
 
-test("all resolved packages require the NuGet cache hash to match the lock file", () => {
+test("all resolved packages require NuGet package metadata to match the lock file", () => {
     const fixture = createAuditFixture([
         {
             id: "Permissive.Package",
@@ -148,7 +149,7 @@ test("all resolved packages require the NuGet cache hash to match the lock file"
     ], []);
     const result = fixture.run();
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /NuGet cache SHA-512 does not match packages\.lock\.json/);
+    assert.match(result.stderr, /NuGet package content hash does not match packages\.lock\.json/);
 });
 
 test("all resolved packages require a lock-file content hash", () => {
