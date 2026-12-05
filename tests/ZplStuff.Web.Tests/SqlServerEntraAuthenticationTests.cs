@@ -15,7 +15,7 @@ public sealed class SqlServerEntraAuthenticationTests
 
         Assert.NotNull(connection.AccessTokenCallback);
         var builder = new SqlConnectionStringBuilder(connection.ConnectionString);
-        Assert.False(builder.ContainsKey("Authentication"));
+        Assert.Equal(SqlAuthenticationMethod.NotSpecified, builder.Authentication);
         Assert.Equal(ApplicationIntent.ReadOnly, builder.ApplicationIntent);
         Assert.False(builder.Pooling);
     }
