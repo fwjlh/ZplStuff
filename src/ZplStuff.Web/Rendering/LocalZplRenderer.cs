@@ -108,6 +108,13 @@ public static class LocalZplRenderer
         {
             cancellationToken.ThrowIfCancellationRequested();
             var command = commands[index];
+            if (command.IsCommandPrefix && command.Code == "GF"
+                && command.Offset + 3 < source.Length
+                && char.ToUpperInvariant(source[command.Offset + 3]) is 'B' or 'C')
+            {
+                throw new ArgumentException("The local renderer does not support binary ^GF formats B/C; use ASCII format A or Labelary verification.");
+            }
+
             if (command.IsCommandPrefix && command.Code is "FD" or "FV")
             {
                 var separatorIndex = FindFieldSeparator(commands, index + 1);
@@ -125,6 +132,23 @@ public static class LocalZplRenderer
                         output.Append(commandPrefix).Append("FH").Append(indicator);
                         output.Append(source, command.Offset, dataStart - command.Offset);
                         AppendEscapedFieldData(output, data, indicator, commandPrefix, controlPrefix, cancellationToken);
+                        copiedThrough = dataEnd;
+                    }
+                }
+            }
+            else if (command.IsCommandPrefix && command.Code == "FX")
+            {
+                var separatorIndex = FindFieldSeparator(commands, index + 1);
+                if (separatorIndex >= 0)
+                {
+                    var dataStart = command.Offset + 3;
+                    var dataEnd = commands[separatorIndex].Offset;
+                    var data = source.AsSpan(dataStart, dataEnd - dataStart);
+                    if (ContainsActivePrefix(data, commandPrefix, controlPrefix, cancellationToken))
+                    {
+                        output.Append(source, copiedThrough, command.Offset - copiedThrough);
+                        output.Append(source, command.Offset, dataStart - command.Offset);
+                        AppendNeutralizedComment(output, data, commandPrefix, controlPrefix, cancellationToken);
                         copiedThrough = dataEnd;
                     }
                 }
@@ -148,6 +172,22 @@ public static class LocalZplRenderer
                 return index;
         }
         return -1;
+    }
+
+    private static void AppendNeutralizedComment(
+        System.Text.StringBuilder output,
+        ReadOnlySpan<char> data,
+        char commandPrefix,
+        char controlPrefix,
+        CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < data.Length; index++)
+        {
+            if ((index & 4095) == 0)
+                cancellationToken.ThrowIfCancellationRequested();
+            var character = data[index];
+            output.Append(character == commandPrefix || character == controlPrefix ? ' ' : character);
+        }
     }
 
     private static bool ContainsActivePrefix(
