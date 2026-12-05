@@ -56,7 +56,9 @@ public static class LocalZplRenderer
         {
             RenderFormat = SKEncodedImageFormat.Png,
             OpaqueBackground = true,
-            BackgroundColor = SKColors.White
+            BackgroundColor = SKColors.White,
+            ReplaceDashWithEnDash = false,
+            ReplaceUnderscoreWithEnSpace = false
         };
         using var drawer = new ZplElementDrawer(printerStorage, drawerOptions);
         var images = new List<string>(analysis.LabelInfos.Length);
