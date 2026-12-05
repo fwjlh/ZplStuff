@@ -186,3 +186,6 @@
 - A successful SPDX audit does not mean the notice bundle, .NET build, xUnit, coverage or renderer are verified. Keep each gate separately evidenced. If package validation itself fails again after the content-hash correction, remove the redundant package-validation stage from the next developer run rather than repeatedly stopping before .NET tests; do not relax actual licence restrictions.
 
 - When generating an MIT licence text from a verified SPDX expression, replace the SPDX copyright placeholder only with the package's explicit nuspec `copyright` metadata. Do not infer copyright holders from the NuGet `authors` field; preserve authors separately as attribution metadata. If copyright metadata is absent, leave that fact visible for manual release review.
+
+
+- In private template-rendering helpers, exception parameter names must still identify the corresponding public API argument where that is the actionable caller input. Use the public argument name explicitly when the private helper does not have that identifier in scope; do not use an out-of-scope `nameof` expression.
