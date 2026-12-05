@@ -43,16 +43,16 @@ for (const report of reports) {
     seenReportContents.add(xml);
     uniqueReportCount++;
 
-    if (!xml.match(/<coverage\\b[^>]*>/)) {
+    if (!xml.match(/<coverage\b[^>]*>/)) {
         console.error("Invalid Cobertura report: " + relative(root, report));
         process.exitCode = 1;
         continue;
     }
 
-    for (const classMatch of xml.matchAll(/<class\\b([^>]*)>([\\s\\S]*?)<\\/class>/g)) {
+    for (const classMatch of xml.matchAll(/<class\b([^>]*)>([\s\S]*?)<\/class>/g)) {
         const classAttributes = attributes(classMatch[1]);
         const fileName = classAttributes.filename || classAttributes.name || relative(root, report);
-        for (const lineMatch of classMatch[2].matchAll(/<line\\b([^>]*?)(?:\\/?>)([\\s\\S]*?)<\\/line>|<line\\b([^>]*?)\\/>/g)) {
+        for (const lineMatch of classMatch[2].matchAll(/<line\b([^>]*?)(?:\/?>)([\s\S]*?)<\/line>|<line\b([^>]*?)\/>/g)) {
             const line = attributes(lineMatch[1] || lineMatch[3] || "");
             const lineNumber = line.number || "?";
             const lineKey = fileName + ":" + lineNumber;
@@ -60,7 +60,7 @@ for (const report of reports) {
             existing.covered ||= Number(line.hits || 0) > 0;
 
             const lineBody = lineMatch[2] || "";
-            const conditions = [...lineBody.matchAll(/<condition\\b([^>]*)\\/>/g)];
+            const conditions = [...lineBody.matchAll(/<condition\b([^>]*)\/>/g)];
             for (const conditionMatch of conditions) {
                 const condition = attributes(conditionMatch[1]);
                 const conditionKey = (condition.type || "branch") + ":" + (condition.number || "unknown");
@@ -70,7 +70,7 @@ for (const report of reports) {
             }
 
             if (conditions.length === 0 && line["condition-coverage"]) {
-                const counts = line["condition-coverage"].match(/(\\d+)\\/(\\d+)/);
+                const counts = line["condition-coverage"].match(/(\d+)\/(\d+)/);
                 if (counts) {
                     const coveredCount = Number(counts[1]);
                     const branchCount = Number(counts[2]);
@@ -88,6 +88,7 @@ for (const report of reports) {
     }
 }
 
+const percent = (covered, valid) => valid === 0 ? "n/a" : (covered * 100 / valid).toFixed(2) + "%";
 const linesCovered = [...sourceLines.values()].filter(line => line.covered).length;
 const linesValid = sourceLines.size;
 const allBranches = [...sourceLines.entries()].flatMap(([lineKey, line]) =>
@@ -104,7 +105,6 @@ const partialBranches = [...sourceLines.entries()]
         return lineKey + " (" + percent(covered, line.branches.size) + ")";
     });
 
-const percent = (covered, valid) => valid === 0 ? "n/a" : (covered * 100 / valid).toFixed(2) + "%";
 console.log("Coverage reports: " + uniqueReportCount);
 console.log("Line coverage: " + linesCovered + "/" + linesValid + " (" + percent(linesCovered, linesValid) + ")");
 console.log("Branch coverage: " + branchesCovered + "/" + branchesValid + " (" + percent(branchesCovered, branchesValid) + ")");
