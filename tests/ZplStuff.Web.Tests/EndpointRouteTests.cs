@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using ZplStuff.Web.Endpoints;
 using ZplStuff.Web.Proofreading;
@@ -12,6 +13,7 @@ public sealed class EndpointRouteTests
     public void MapAllEndpointGroups_RegistersExpectedRoutes()
     {
         var builder = WebApplication.CreateBuilder();
+        builder.Services.AddHttpClient();
         using var app = builder.Build();
 
         app.MapSystemEndpoints();
