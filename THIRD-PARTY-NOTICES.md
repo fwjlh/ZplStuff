@@ -11,7 +11,7 @@ The tables below record known direct and renderer-related dependencies. The gene
 | Bitbeans.Zpl.Viewer | 1.1.0 | MIT | Local ZPL parsing and SkiaSharp rendering |
 | ZXing.Net.Bindings.SkiaSharp | 0.16.25 | Apache-2.0 | Barcode decoding from rendered images |
 | SkiaSharp.NativeAssets.Linux | 4.154.0 | MIT | Linux native renderer runtime |
-| Microsoft.Data.SqlClient | 7.1.2 | MIT | SQL Server connectivity |
+| Microsoft.Data.SqlClient | 8.0.0 | MIT | SQL Server connectivity |
 | Microsoft.Data.Sqlite | 10.0.15 | MIT | SQLite connectivity |
 | ExcelDataReader | 3.9.0 | MIT | XLS/XLSX workbook reading |
 | Azure.Identity | 1.21.0 | MIT | Microsoft Entra token acquisition without the broker extension |
@@ -81,9 +81,9 @@ ZplStuff uses the core `Microsoft.Data.SqlClient` `AccessTokenCallback` API with
 
 | Package | Version | Licence | Purpose |
 |---|---:|---|---|
-| Microsoft.Data.SqlClient.SNI.runtime | 7.1.2 | Microsoft .NET Library License | Native SQL Server network transport |
-| Microsoft.Data.SqlClient.Extensions.Abstractions | 7.1.2 | MIT | SqlClient extension contracts |
-| Microsoft.Data.SqlClient.Internal.Logging | 7.1.2 | MIT | SqlClient internal logging |
+| Microsoft.Data.SqlClient.SNI.runtime | 8.0.0 | Microsoft .NET Library License | Native SQL Server network transport |
+| Microsoft.Data.SqlClient.Extensions.Abstractions | 8.0.0 | MIT | SqlClient extension contracts |
+| Microsoft.Data.SqlClient.Internal.Logging | 8.0.0 | MIT | SqlClient internal logging |
 
 The SNI runtime is distributed only as object code as part of the application and remains subject to the Microsoft .NET Library License in the official SqlClient NOTICE. ZplStuff accepts those Microsoft terms. Commercial release remains blocked until the product EULA includes the required downstream protections and the stated indemnity is in place; preserve Microsoft's notices. Preserve any SNI licence/notice files supplied by the NuGet package in the published `third-party-licenses` directory; this file also links to the full upstream SqlClient NOTICE.
 
@@ -91,9 +91,9 @@ Use the core SqlClient package only in the distributable build. Microsoft moved 
 
 ## SQL Server authentication and Microsoft licence decisions
 
-The Microsoft.Data.SqlClient 7.1.2 core package is the supported SQL Server provider. It avoids the older 6.1.8 dependency graph's Microsoft.Identity.Client.Broker and Microsoft.Identity.Client.NativeInterop packages while retaining native SQL Server connectivity. Do not replace this provider with ODBC merely to avoid Microsoft's terms.
+The Microsoft.Data.SqlClient 8.0.0 core package is the supported SQL Server provider. It avoids the older 6.1.8 dependency graph's Microsoft.Identity.Client.Broker and Microsoft.Identity.Client.NativeInterop packages while retaining native SQL Server connectivity. Do not replace this provider with ODBC merely to avoid Microsoft's terms.
 
-Microsoft.Data.SqlClient 7.1.2 uses the Microsoft .NET Library License for its SNI runtime. This is accepted for application object-code redistribution under Microsoft's stated conditions. Preserve the official notices and comply with the downstream-terms and indemnity requirements. See [the official SqlClient NOTICE](https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt).
+Microsoft.Data.SqlClient 8.0.0 uses the Microsoft .NET Library License for its SNI runtime. This is accepted for application object-code redistribution under Microsoft's stated conditions. Preserve the official notices and comply with the downstream-terms and indemnity requirements. See [the official SqlClient NOTICE](https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt).
 
 The optional Microsoft.Data.SqlClient.Extensions.Azure package is not included. Its broker dependency includes Microsoft.Identity.Client.NativeInterop 0.20.6, whose [package-specific Microsoft Software License Terms](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License) prohibit sharing, publishing or distributing the software. ZplStuff uses Azure.Identity with the core driver's AccessTokenCallback instead, preserving non-interactive Entra token modes without redistributing the broker.
 
@@ -101,6 +101,6 @@ The test-only xunit.abstractions 2.0.3 package has no SPDX expression in its nus
 
 Official references:
 - [SqlClient NOTICE and Microsoft .NET Library License terms](https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt)
-- [Microsoft.Data.SqlClient 7.1.2 package](https://www.nuget.org/packages/Microsoft.Data.SqlClient/7.1.2)
+- [Microsoft.Data.SqlClient 8.0.0 package](https://www.nuget.org/packages/Microsoft.Data.SqlClient/7.1.2)
 - [Microsoft.Identity.Client.NativeInterop 0.20.6 licence terms](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License)
 - [xunit.abstractions 2.0.3 package licence information](https://www.nuget.org/packages/xunit.abstractions/2.0.3)
