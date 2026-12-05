@@ -1,12 +1,26 @@
 # Local rendering
 
-ZplStuff uses [BinaryKits.Zpl.Viewer](https://github.com/BinaryKits/BinaryKits.Zpl) through the `BinaryKits.Zpl.Viewer` NuGet package (1.3.1). It analyses ZPL and draws a PNG locally using SkiaSharp. Its published examples show text, graphic shapes, barcodes and QR support. The package is MIT-licensed.
+ZplStuff uses [Bitbeans.Zpl.Viewer 1.1.0](https://www.nuget.org/packages/Bitbeans.Zpl.Viewer/1.1.0) for local ZPL analysis and PNG rendering. It uses SkiaSharp and HarfBuzz and is published under MIT. Its package dependency graph is designed without SixLabors.ImageSharp. The upstream project documents its code lineage from BinaryKits.Zpl and the SkiaSharp port by ivanjx; those acknowledgements and the upstream MIT notice must be retained when redistributing.
 
-## ImageSharp licensing and dependency policy
+The application also uses ZXing.Net with its SkiaSharp binding for barcode proof-reading. The scanner decodes the actual rendered PNG/JPEG and compares values against the ZPL source. It is independent of the renderer's barcode generation path.
 
-The application must not add a direct `SixLabors.ImageSharp` or other Six Labors package reference. `BinaryKits.Zpl.Viewer` brings ImageSharp in transitively through `BinaryKits.Zpl.Label`. `Directory.Packages.props` enables central transitive pinning and selects ImageSharp 3.2.1 without adding a direct `PackageReference`. The transitive dependency grant in the Six Labors Split License is Apache 2.0; the build-time key enforcement described by Six Labors applies to direct package references. This keeps the application out of the direct-dependency licence path.
+## Renderer dependency and platform notes
 
-The pin retains the ImageSharp 3.x API line used to build BinaryKits.Zpl.Label while moving from vulnerable 3.1.12 to the 3.2.1 security-backport release. Upstream 3.2.0 release notes record the v3 security backports, and 3.2.1 includes further security fixes. NuGet advisory records may lag those upstream fixes; do not suppress warnings. Verify the resolved graph, current advisory status and runtime compatibility on restore/build before release. If the renderer is replaced or upgraded, inspect the complete restored dependency graph and current upstream licence terms again.
+- The renderer parses ZPL with `ZplAnalyzer` and draws each parsed label with `ZplElementDrawer`.
+- The application requests PNG output on an opaque white background. The font manager is owned and disposed by the render operation.
+- The package supports text, field blocks, common 1D/2D barcodes, graphic shapes, graphic fields, downloaded graphics/images and stored formats. See the [upstream supported-command matrix](https://github.com/bitbeans/Bitbeans.Zpl/blob/main/docs/viewer-support.md); it is not a complete ZPL II emulator.
+- The renderer's documented `^GF` support covers ASCII hexadecimal, supported compressed ASCII forms and ACS data. Binary format B is rejected by the upstream renderer. ZplStuff's own tokenizer safely bounds/skips binary payloads for analysis, but that does not mean those binary graphics are rendered.
+- Downloaded font commands are not supported. Font mapping depends on installed/registered typefaces, so Windows, Linux and macOS can render text differently. A successful local preview is not proof of printer-identical output.
+- On Linux, the application references `SkiaSharp.NativeAssets.Linux`; the host also needs `libfontconfig1` and at least one usable font. On Debian/Ubuntu, install `fontconfig`, `fonts-dejavu-core` and `fonts-roboto`. The package's HarfBuzz Linux native asset is included transitively.
+- Windows and macOS native Skia assets are supplied by the SkiaSharp package graph. Validate self-contained output on each target OS before release.
+
+The application no longer references BinaryKits.Zpl.Viewer or SixLabors.ImageSharp. The next Windows verification run must regenerate the NuGet lock files and the licence audit must confirm that ImageSharp and all other unapproved packages are absent from the complete resolved graph. Do not mark the commercial dependency gate complete until that run and publish-output review succeed.
+
+## Literal field-data compatibility
+
+The upstream analyzer splits ZPL command streams before interpreting field data. To preserve active command/control-prefix characters that the ZplStuff tokenizer has already identified as literal `^FD`/`^FV` content, the adapter inserts a field-local `^FH` indicator and hex-escapes those characters before analysis. The chosen indicator and any occurrences of it in the field data are escaped as well. This preserves literal command-like text without allowing it to become a new renderer command. A regression test compares the resulting PNG byte-for-byte with an explicitly `^FH`-encoded equivalent.
+
+The adapter tracks active `^CC` and `^CT` prefixes when applying this compatibility encoding. Field data still ends at its actual `^FS` token; the adapter does not reinterpret malformed or unterminated fields.
 
 ## Request flow
 
