@@ -52,7 +52,7 @@ for (const report of reports) {
     for (const classMatch of xml.matchAll(/<class\b([^>]*)>([\s\S]*?)<\/class>/g)) {
         const classAttributes = attributes(classMatch[1]);
         const fileName = classAttributes.filename || classAttributes.name || relative(root, report);
-        for (const lineMatch of classMatch[2].matchAll(/<line\b([^>]*?)(?:\/?>)([\s\S]*?)<\/line>|<line\b([^>]*?)\/>/g)) {
+        for (const lineMatch of classMatch[2].matchAll(/<line\b([^>]*?)>([\s\S]*?)<\/line>|<line\b([^>]*?)\/>/g)) {
             const line = attributes(lineMatch[1] || lineMatch[3] || "");
             const lineNumber = line.number || "?";
             const lineKey = fileName + ":" + lineNumber;
