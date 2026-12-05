@@ -2475,3 +2475,12 @@
 - Updated `docs/DATABASES.md`, `THIRD-PARTY-NOTICES.md`, roadmap, decisions and status. No ODBC dependency or GitHub Actions workflow was introduced.
 - Source changes are committed to `main`; no Node or .NET tests have been run in the assistant environment. The new package graph needs Windows restore, followed by the full verification run. No test pass is claimed.
 - Next: inspect the new Windows run, confirm NativeInterop/Broker are absent from both lock graphs, and resolve any actual build/test regressions before marking the migration complete.
+
+
+## 2026-12-05 — Tighten manual-review implementation
+
+- Updated the licence auditor so a reviewed Microsoft package's exact version-specific terms can be accepted even when the nuspec has a non-SPDX declaration; non-Microsoft manual reviews cannot override an explicitly non-approved SPDX expression.
+- Tightened publish-time review-register validation and made the reviewed licence name take precedence in the generated notice manifest.
+- Confirmed the SqlClient companion packages `Microsoft.Data.SqlClient.Extensions.Abstractions 7.1.2` and `Microsoft.Data.SqlClient.Internal.Logging 7.1.2` declare MIT; corrected their notice-table entries.
+- Follow-up commits: auditor `f2e6bb48f1ec6de58751513f61c95c27398fd58c`; collector `e43d19f63f19a1cf6cc8e8dde58582384ef347a6`; notices `1d21852a6cbce32fd892503f22b62ab3179fb23e`.
+- No local Node or .NET tests were run. The user-hosted verification run remains the next gate.
