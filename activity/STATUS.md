@@ -1309,3 +1309,11 @@ Hardware, target-host and physical-print work must remain blocked until the corr
 - Node.js 22.16.0 syntax checks passed for the coverage reporter/test; the isolated regression test passed 1/1. PowerShell execution and .NET restore/build/xUnit remain unexecuted here; this host has no `pwsh` or .NET SDK. No VS2026 machine-side run is claimed.
 - Activity detail: `activity/SESSION-LOG.md`, commit `03b8061dd9d4bffec8e2c5b22c292f56d343cd00`.
 - Next: from the VS2026 checkout, update `main` once to receive the script, then run `scripts/Update-And-Test.ps1` in the VS PowerShell terminal. It performs its own subsequent pull and commits/pushes the actual run evidence. The wrapper exits non-zero if verification fails, after attempting to publish the failure evidence.
+
+### Verification-wrapper safety corrections — 2026-12-05
+
+- Remote refresh now uses `git fetch origin` before local/remote divergence checks and after pushing, ensuring `origin/main` is actually refreshed.
+- Evidence uses `TestEvidence/` rather than the ignored `TestResults/` directory name. Configured coverage reporting reads only the current run's evidence, not stale project-level reports.
+- Secret/path sanitization also applies to TRX XML and failure summaries, including quoted JSON credential keys and authorization values.
+- Follow-up commits: `f03cb112445209d98b8aecb201bd4829d2814a8d`, `bd1667518c3456b7f62ad014319ca46d3e3f61ab`, `0ba9e6197b3874ffe83c60606895ad0ab490d3ad`; correction audit: `activity/SESSION-LOG.md`, commit `6bbee4d8cd48a9dc1ac23d79e2687f09c54df0ce`.
+- Node coverage regression: 1/1 passed. PowerShell/.NET execution still awaits the VS2026 development machine.
