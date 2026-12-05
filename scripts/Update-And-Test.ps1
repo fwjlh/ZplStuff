@@ -120,6 +120,7 @@ try {
         }
     }
 
+    $failureMessage = Protect-RunOutput -Content $failureMessage -Root $repositoryRoot
     $protectedOutput = Protect-RunOutput -Content ($outputLines -join [Environment]::NewLine) -Root $repositoryRoot
     Set-Content -Path $outputPath -Value $protectedOutput -Encoding UTF8
 
