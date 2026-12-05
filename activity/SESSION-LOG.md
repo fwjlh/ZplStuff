@@ -2517,3 +2517,14 @@
 - Added the explicit Microsoft SNI downstream-EULA/indemnity release gate and clarified that the audit's accepted Microsoft review does not prove the product EULA is already complete.
 - Follow-up commits: credential disposal 9c8a8e2d; test disposal 8e1d1e; fixture cleanup and valid test hashes 727b059; documentation refinements adb63c7; integrated-security guard fcb6d4c; regression test 505e3b1; authority wording 69a4877.
 - No local Node or .NET execution has been claimed. The Windows run is still required to validate compilation and behavior.
+
+
+## 2026-12-05 — Align package pins, audit precedence and cross-platform verification
+
+- Added an explicit Microsoft.Data.SqlClient.Extensions.Abstractions 7.1.2 package reference because the custom callback directly uses SqlAuthenticationParameters and SqlAuthenticationToken. Its MIT licence is recorded; Internal.Logging remains transitive as Microsoft recommends.
+- Confirmed the 7.1.2 SqlClient API surface exposes SqlConnectionStringBuilder.Authentication and SqlAuthenticationParameters Authority, Resource, UserId and Password. The custom callback removes the Authentication keyword before creating SqlConnection and then supplies AccessTokenCallback, so the optional Extensions.Azure provider is not needed.
+- Changed the audit to prioritize the exact Microsoft SNI 7.1.2 terms review even if its nuspec advertises a permissive SPDX expression; a parent MIT label must not hide the SNI NOTICE terms. The regression fixture now tests that case.
+- Added the new licence audit regression suite to verify.sh as well as verify.ps1, keeping Windows/Linux/macOS verification aligned.
+- Clarified the commercial dependency policy: Microsoft components are accepted under Microsoft's terms; the stricter paid-use/restrictive-EULA prohibition applies to non-Microsoft dependencies unless explicitly approved. Commercial release remains blocked until SNI downstream terms and indemnity are included in the product EULA.
+- Latest related commits: SqlClient abstractions pin 20a87cc010463537d2d0af141a7c97be3e557306; direct package reference 54f2a9b011d98d8416a4e271bfa3ea4164ef8771; Microsoft review precedence ac9cbedfbc708b5f270ce9a760d9ebdaa0284b4d; audit regression dd448aa1f31e0ed8dd8264c683bea98c72dd15bb; Linux/macOS runner a406d542b09665dcb3bcdfb883bbf31cb9021ad9; commercial policy 04be5d21ee2dd2dc4d42955ec7f5b66ad232e004.
+- The Windows run 20261205-112650-264 still predates these changes. No .NET or Node test pass is claimed; the next developer run must regenerate lock files and validate the full dependency graph, audit, build, tests, coverage and rendering.
