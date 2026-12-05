@@ -95,12 +95,12 @@ The Microsoft.Data.SqlClient 8.0.0 core package is the supported SQL Server prov
 
 Microsoft.Data.SqlClient 8.0.0 uses the Microsoft .NET Library License for its SNI runtime. This is accepted for application object-code redistribution under Microsoft's stated conditions. Preserve the official notices and comply with the downstream-terms and indemnity requirements. See [the official SqlClient NOTICE](https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt).
 
-The optional Microsoft.Data.SqlClient.Extensions.Azure package is not included. Its broker dependency includes Microsoft.Identity.Client.NativeInterop 0.20.6, whose [package-specific Microsoft Software License Terms](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License) prohibit sharing, publishing or distributing the software. ZplStuff uses Azure.Identity with the core driver's AccessTokenCallback instead, preserving non-interactive Entra token modes without redistributing the broker.
+The optional Microsoft.Data.SqlClient.Extensions.Azure package is not included. Its broker dependency includes Microsoft.Identity.Client.NativeInterop, whose package-specific Microsoft Software License Terms prohibit sharing, publishing or distributing the software. See [the package's licence information](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop). ZplStuff uses Azure.Identity with the core driver's AccessTokenCallback instead, preserving non-interactive Entra token modes without redistributing the broker.
 
 The test-only xunit.abstractions 2.0.3 package has no SPDX expression in its nuspec. NuGet's package License Info points to the xUnit upstream licence text, which covers the project under Apache-2.0 and separately identifies imported .NET Foundation code under MIT. Its exact NuGet package content hash is pinned in scripts/licence-manual-reviews.json; the audit also verifies the restored package's .nupkg.sha512 file.
 
 Official references:
 - [SqlClient NOTICE and Microsoft .NET Library License terms](https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt)
-- [Microsoft.Data.SqlClient 8.0.0 package](https://www.nuget.org/packages/Microsoft.Data.SqlClient/7.1.2)
+- [Microsoft.Data.SqlClient 8.0.0 package](https://www.nuget.org/packages/Microsoft.Data.SqlClient/8.0.0)
 - [Microsoft.Identity.Client.NativeInterop 0.20.6 licence terms](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License)
 - [xunit.abstractions 2.0.3 package licence information](https://www.nuget.org/packages/xunit.abstractions/2.0.3)
