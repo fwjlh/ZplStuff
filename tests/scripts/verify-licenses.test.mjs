@@ -89,7 +89,7 @@ const sniReview = {
 
 test("manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package", () => {
     const fixture = createAuditFixture([
-        { id: "Microsoft.Data.SqlClient.SNI.runtime", version: "7.1.2", nuspec: '<package><metadata><license type="expression">MIT</license></metadata></package>' },
+        { id: "Microsoft.Data.SqlClient.SNI.runtime", version: "8.0.0", nuspec: '<package><metadata><license type="expression">MIT</license></metadata></package>' },
         { id: "xunit.abstractions", version: "2.0.3", hash: xunitHash, cacheHash: xunitHash }
     ], [sniReview, xunitReview]);
     const result = fixture.run();
