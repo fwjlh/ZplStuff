@@ -4,14 +4,18 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+function readNormalizedText(path, encoding = "utf8") {
+    return readFileSync(path, encoding).replace(/\r\n/g, "\n");
+}
 const webRoot = join(root, "src", "ZplStuff.Web", "wwwroot");
-const html = readFileSync(join(webRoot, "index.html"), "utf8");
+const html = readNormalizedText(join(webRoot, "index.html"), "utf8");
 const errors = [];
 const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 const elementIds = new Set(allIds);
 if (elementIds.size !== allIds.length) errors.push("index.html contains duplicate element IDs.");
 const sourceFiles = readdirSync(webRoot).filter(file => file.endsWith(".js"));
-const appSource = readFileSync(join(webRoot, "app.js"), "utf8");
+const appSource = readNormalizedText(join(webRoot, "app.js"), "utf8");
 
 for (const file of ["index.html", "styles.css", ...sourceFiles]) {
     const path = join(webRoot, file);
@@ -20,7 +24,7 @@ for (const file of ["index.html", "styles.css", ...sourceFiles]) {
 
 for (const file of sourceFiles) {
     const path = join(webRoot, file);
-    const source = readFileSync(path, "utf8");
+    const source = readNormalizedText(path, "utf8");
     const bytes = statSync(path).size;
     if (bytes > 25_000) {
         errors.push(file + " exceeds the 25 KB source-file limit (" + bytes + " bytes).");
@@ -68,7 +72,7 @@ for (const [required, label] of [
     ["sequence!==versionLoadSequence", "stale template-version response rejection"],
     ["sequence!==templateLoadSequence", "stale template-definition response rejection"]
 ]) {
-    if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, "templates.js"), "utf8").includes(required)) {
         errors.push("templates.js is missing " + label + ".");
     }
 }
@@ -79,7 +83,7 @@ for (const [required, label] of [
     ["if(JSON.stringify(readDatabaseQueryRequest())!==requestSnapshot)return;", "stale database query rejection"],
     ["sourceSnapshot!==editor.value", "stale database batch rejection"]
 ]) {
-    if (!readFileSync(join(webRoot, "data-sources.js"), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, "data-sources.js"), "utf8").includes(required)) {
         errors.push("data-sources.js is missing " + label + ".");
     }
 }
@@ -90,7 +94,7 @@ for (const [required, label] of [
     ["if(sequence===localBatchSequence)", "stale local batch UI protection"],
     ["databaseBatchSequence++;", "database batch invalidation on query changes"]
 ]) {
-    if (!readFileSync(join(webRoot, "data-sources.js"), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, "data-sources.js"), "utf8").includes(required)) {
         errors.push("data-sources.js is missing " + label + ".");
     }
 }
@@ -101,7 +105,7 @@ for (const [path, required, label] of [
     ["printers.js", "let printerProfileLoadSequence=0;", "printer profile-list sequencing"],
     ["printers.js", "if(sequence!==printerProfileLoadSequence)return;", "stale printer profile-list rejection"]
 ]) {
-    if (!readFileSync(join(webRoot, path), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, path), "utf8").includes(required)) {
         errors.push(path + " is missing " + label + ".");
     }
 }
@@ -112,7 +116,7 @@ for (const [path, required, label] of [
     ["templates.js", "let importSequence=0;", "template import sequencing"],
     ["data-sources.js", 'document.querySelector("#template-data").addEventListener("input"', "local batch invalidation on sample-data edits"]
 ]) {
-    if (!readFileSync(join(webRoot, path), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, path), "utf8").includes(required)) {
         errors.push(path + " is missing " + label + ".");
     }
 }
@@ -122,7 +126,7 @@ for (const [path, required, label] of [
     ["templates.js", 'document.querySelector("#template-data").addEventListener("input"', "template data preview invalidation"],
     ["data-sources.js", 'const localBatchButton=document.querySelector("#batch-button")', "local batch control recovery"]
 ]) {
-    if (!readFileSync(join(webRoot, path), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, path), "utf8").includes(required)) {
         errors.push(path + " is missing " + label + ".");
     }
 }
@@ -132,7 +136,7 @@ for (const [required, label] of [
     ['button.disabled=true;\n try{\n  const response=await fetch("/api/data/profiles/lock"', "database vault lock busy state"],
     ['if(document.querySelector("#database-profile").value!==name)return;', "stale database connection-test result rejection"]
 ]) {
-    if (!readFileSync(join(webRoot, "data-sources.js"), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, "data-sources.js"), "utf8").includes(required)) {
         errors.push("data-sources.js is missing " + label + ".");
     }
 }
@@ -143,7 +147,7 @@ for (const [required, label] of [
     ["sequence!==restoreSequence", "stale template restore rejection"],
     ["if(sequence===deleteSequence)", "stale template deletion status rejection"]
 ]) {
-    if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, "templates.js"), "utf8").includes(required)) {
         errors.push("templates.js is missing " + label + ".");
     }
 }
@@ -152,7 +156,7 @@ for (const [required, label] of [
     ['variable.name+" ["+variable.type+"]', "typed variable catalogue display"],
     ["variable.formats.length", "variable formatting rule display"]
 ]) {
-    if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, "templates.js"), "utf8").includes(required)) {
         errors.push("templates.js is missing " + label + ".");
     }
 }
@@ -166,7 +170,7 @@ for (const [path, required, label] of [
 ]) {
     const source = path.endsWith(".html")
         ? html
-        : readFileSync(join(webRoot, path), "utf8");
+        : readNormalizedText(join(webRoot, path), "utf8");
     if (!source.includes(required)) {
         errors.push(path + " is missing " + label + ".");
     }
@@ -177,7 +181,7 @@ for (const [required, label] of [
     ['editor.addEventListener("input",invalidateTemplateValidation)', "template validation source-change recovery"],
     ["output.textContent=\"Validation in progress…\";", "template validation stale-report clearing"]
 ]) {
-    if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, "templates.js"), "utf8").includes(required)) {
         errors.push("templates.js is missing " + label + ".");
     }
 }
@@ -187,7 +191,7 @@ for (const [path, required, label] of [
     ["templates.js", 'dataInput.dispatchEvent(new Event("input",{bubbles:true}))', "validation invalidation after variable detection"],
     ["data-sources.js", 'sampleDataInput.dispatchEvent(new Event("input",{bubbles:true}))', "validation invalidation after Excel import"]
 ]) {
-    if (!readFileSync(join(webRoot, path), "utf8").includes(required)) {
+    if (!readNormalizedText(join(webRoot, path), "utf8").includes(required)) {
         errors.push(path + " is missing " + label + ".");
     }
 }
@@ -220,7 +224,7 @@ for (const [required, label] of [
 ]) {
     if (!html.includes(required)) errors.push("index.html is missing " + label + ".");
 }
-const styles = readFileSync(join(webRoot, "styles.css"), "utf8");
+const styles = readNormalizedText(join(webRoot, "styles.css"), "utf8");
 for (const [required, label] of [
     [":focus-visible", "visible keyboard focus styling"],
     ["@media(max-width:1050px)", "tablet layout breakpoint"],
@@ -250,14 +254,14 @@ if (!appSource.includes('report.verdict.toUpperCase()')) errors.push("app.js is 
 if (!appSource.includes('finding.status.toUpperCase()')) errors.push("app.js is missing per-barcode proof-read findings.");
 if (!appSource.includes('renderBarcodeLocationOverlays(report.findings,renderModeInput.value,currentLabelIndex)')) errors.push("app.js must render barcode geometry on the selected local label.");
 if (!appSource.includes('labelIndex:index')) errors.push("app.js must associate whole-job findings with their label page.");
-const overlaySource = readFileSync(join(webRoot, "barcode-overlays.js"), "utf8");
+const overlaySource = readNormalizedText(join(webRoot, "barcode-overlays.js"), "utf8");
 if (!overlaySource.includes('bounds.imageWidth') || !overlaySource.includes('bounds.imageHeight')) errors.push("barcode overlays must scale coordinates against the scanned image dimensions.");
 if (!appSource.includes('void proofreadAllLabels();')) errors.push("app.js must automatically proof-read every local rendered label.");
 if (!appSource.includes('void proofreadAllLabelary();')) errors.push("app.js must automatically proof-read every Labelary page.");
 if (!appSource.includes('for(let index=0;index<pageCount;index++)')) errors.push("app.js must iterate through every Labelary page in a multi-label job.");
 if (!appSource.includes('"/api/verification/labelary?labelIndex="+labelIndex')) errors.push("app.js must render each Labelary page for whole-job barcode proof-reading.");
 if (!appSource.includes('renderProofreadReport(totals,"All "+pageCount+" Labelary labels")')) errors.push("app.js must display one aggregate Labelary proof-read report.");
-const proofreadExportsSource = readFileSync(join(webRoot, "proofread-exports.js"), "utf8");
+const proofreadExportsSource = readNormalizedText(join(webRoot, "proofread-exports.js"), "utf8");
 if (!proofreadExportsSource.includes("export function exportProofreadJson(")) errors.push("proofread-exports.js is missing JSON proof-read report export.");
 if (!proofreadExportsSource.includes("export function exportProofreadCsv(")) errors.push("proofread-exports.js is missing CSV proof-read report export.");
 if (!proofreadExportsSource.includes("schemaVersion:1")) errors.push("JSON proof-read exports must include a schema version.");
@@ -270,18 +274,18 @@ if (!appSource.includes('renderedZplSource')) errors.push("app.js must retain th
 if (!appSource.includes('proofreadImage(imageBase64,sourceSnapshot,labelIndex,"JPEG export")')) errors.push("app.js must proof-read the actual JPEG export before download.");
 if (!appSource.includes('readBlobAsBase64(blob)')) errors.push("app.js is missing JPEG image data conversion for proof-reading.");
 if (!appSource.includes('await waitForImage(image)')) errors.push("app.js must wait for the preview image before JPEG conversion.");
-if (!readFileSync(join(webRoot, "templates.js"), "utf8").includes('result.renderedZpl')) errors.push("templates.js must pass substituted ZPL into barcode proof-reading.");
-if (!readFileSync(join(webRoot, "data-sources.js"), "utf8").includes('result.renderedZpl')) errors.push("data-sources.js must pass substituted ZPL into barcode proof-reading.");
+if (!readNormalizedText(join(webRoot, "templates.js"), "utf8").includes('result.renderedZpl')) errors.push("templates.js must pass substituted ZPL into barcode proof-reading.");
+if (!readNormalizedText(join(webRoot, "data-sources.js"), "utf8").includes('result.renderedZpl')) errors.push("data-sources.js must pass substituted ZPL into barcode proof-reading.");
 if (!appSource.includes('canvas.toBlob(resolve,"image/jpeg",0.92)')) errors.push("app.js is missing local JPEG export.");
 if (!appSource.includes('control.addEventListener("change",()=>{labelaryLabelIndex=0;render();})')) errors.push("app.js must reset remote label navigation after dimension changes.");
 if (!html.includes('id="printer-connection-test-button"')) errors.push("index.html is missing the non-printing printer connection button.");
-if (!readFileSync(join(webRoot, "printers.js"), "utf8").includes('addEventListener("click",testPrinterConnection)')) errors.push("printers.js is missing the printer connection button handler.");
-if (!readFileSync(join(webRoot, "printers.js"), "utf8").includes('"/api/printers/test-connection"')) errors.push("printers.js is missing the non-printing TCP connectivity check.");
+if (!readNormalizedText(join(webRoot, "printers.js"), "utf8").includes('addEventListener("click",testPrinterConnection)')) errors.push("printers.js is missing the printer connection button handler.");
+if (!readNormalizedText(join(webRoot, "printers.js"), "utf8").includes('"/api/printers/test-connection"')) errors.push("printers.js is missing the non-printing TCP connectivity check.");
 if (!html.includes('id="printer-identify-zebra-button"')) errors.push("index.html is missing the explicit Zebra identity control.");
-if (!readFileSync(join(webRoot, "printers.js"), "utf8").includes('"/api/printers/identify-zebra"')) errors.push("printers.js is missing the opt-in Zebra identity request.");
-if (!readFileSync(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoints.cs"), "utf8").includes('"/api/printers/identify-zebra"')) errors.push("PrinterEndpoints is missing the Zebra identity route.");
-if (!readFileSync(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoints.cs"), "utf8").includes('"/api/printers/test-connection"')) errors.push("PrinterEndpoints is missing the non-printing connectivity route.");
-const loopbackMiddleware = readFileSync(join(root, "src", "ZplStuff.Web", "Security", "LoopbackOnlyMiddleware.cs"), "utf8");
+if (!readNormalizedText(join(webRoot, "printers.js"), "utf8").includes('"/api/printers/identify-zebra"')) errors.push("printers.js is missing the opt-in Zebra identity request.");
+if (!readNormalizedText(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoints.cs"), "utf8").includes('"/api/printers/identify-zebra"')) errors.push("PrinterEndpoints is missing the Zebra identity route.");
+if (!readNormalizedText(join(root, "src", "ZplStuff.Web", "Endpoints", "PrinterEndpoints.cs"), "utf8").includes('"/api/printers/test-connection"')) errors.push("PrinterEndpoints is missing the non-printing connectivity route.");
+const loopbackMiddleware = readNormalizedText(join(root, "src", "ZplStuff.Web", "Security", "LoopbackOnlyMiddleware.cs"), "utf8");
 if (!loopbackMiddleware.includes('IsAllowedBrowserOrigin(context.Request.Headers["Origin"].ToString(), context.Request)')) errors.push("Loopback middleware must validate browser Origin headers.");
 if (!loopbackMiddleware.includes("IsCrossSiteFetch(context.Request.Headers)")) errors.push("Loopback middleware must reject cross-site Fetch Metadata.");
 if (!loopbackMiddleware.includes("parsed.Port == requestPort")) errors.push("Loopback middleware must reject cross-origin loopback ports.");
@@ -298,7 +302,7 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) {
 }
 
 
-const printerSource = readFileSync(join(webRoot, "printers.js"), "utf8");
+const printerSource = readNormalizedText(join(webRoot, "printers.js"), "utf8");
 for (const required of [
     '"/api/printers/inspect-zebra"',
     'printer-inspect-zebra-button',
