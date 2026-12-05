@@ -28,9 +28,9 @@ function Invoke-Git {
 
 function Protect-RunOutput {
     param([string]$Content, [string]$Root)
-    $protected = $Content.Replace($Root, "<REPOSITORY>")
+    $protected = $Content.Replace($Root, "[REPOSITORY]")
     if (-not [string]::IsNullOrWhiteSpace($env:USERPROFILE)) {
-        $protected = $protected.Replace($env:USERPROFILE, "<USERPROFILE>")
+        $protected = $protected.Replace($env:USERPROFILE, "[USERPROFILE]")
     }
     return [System.Text.RegularExpressions.Regex]::Replace(
         $protected,
@@ -123,7 +123,13 @@ try {
     $protectedOutput = Protect-RunOutput -Content ($outputLines -join [Environment]::NewLine) -Root $repositoryRoot
     Set-Content -Path $outputPath -Value $protectedOutput -Encoding UTF8
 
-    $trxCount = @(Get-ChildItem -Path $resultsDirectory -Filter "*.trx" -File -Recurse -ErrorAction SilentlyContinue).Count
+    $trxFiles = @(Get-ChildItem -Path $resultsDirectory -Filter "*.trx" -File -Recurse -ErrorAction SilentlyContinue)
+    foreach ($trxFile in $trxFiles) {
+        $trxContent = Get-Content -Path $trxFile.FullName -Raw
+        $safeTrxContent = Protect-RunOutput -Content $trxContent -Root $repositoryRoot
+        Set-Content -Path $trxFile.FullName -Value $safeTrxContent -Encoding UTF8
+    }
+    $trxCount = $trxFiles.Count
     $coverageCount = @(Get-ChildItem -Path $resultsDirectory -Filter "coverage.cobertura.xml" -File -Recurse -ErrorAction SilentlyContinue).Count
     $finishedAt = [DateTime]::UtcNow.ToString("o")
     $resultText = if ($verificationPassed) { "PASSED" } else { "FAILED" }
@@ -165,6 +171,15 @@ try {
     Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
     $resultCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
     Invoke-Git -GitArguments @("push", "origin", "main")
+    Invoke-Git -GitArguments @("fetch", "origin", "main")
+    $remoteHead = Get-GitText -GitArguments @("rev-parse", "origin/main")
+    if ($remoteHead -ne $resultCommit) {
+        throw "Push verification failed: origin/main does not point to the recorded test-results commit."
+    }
+    $remainingChanges = Get-GitText -GitArguments @("status", "--porcelain", "--untracked-files=all")
+    if (-not [string]::IsNullOrWhiteSpace($remainingChanges)) {
+        Write-Warning "Other generated or modified files remain in the working tree; they were not staged or pushed."
+    }
 
     Write-Host ""
     Write-Host "Verification: $resultText"
