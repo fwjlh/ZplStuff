@@ -42,8 +42,8 @@ internal static class SqlServerEntraAuthentication
                 new DefaultAzureCredentialOptions { AuthorityHost = authorityHost }),
             "ACTIVEDIRECTORYMANAGEDIDENTITY" or "ACTIVEDIRECTORYMSI" =>
                 CreateManagedIdentityCredential(userId, authorityHost),
-            "ACTIVEDIRECTORYWORKLOADIDENTITY" => new WorkloadIdentityCredential(
-                new WorkloadIdentityCredentialOptions { AuthorityHost = authorityHost }),
+            "ACTIVEDIRECTORYWORKLOADIDENTITY" =>
+                CreateWorkloadIdentityCredential(userId, authorityHost),
             "ACTIVEDIRECTORYSERVICEPRINCIPAL" =>
                 CreateServicePrincipalCredential(userId, password, authority, authorityHost),
             _ => throw new NotSupportedException(
@@ -77,6 +77,29 @@ internal static class SqlServerEntraAuthentication
             new TokenRequestContext(new[] { CreateScope(parameters.Resource) }),
             cancellationToken);
         return new SqlAuthenticationToken(token.Token, token.ExpiresOn);
+    }
+
+    private static TokenCredential CreateWorkloadIdentityCredential(string? userId, Uri authorityHost)
+    {
+        var tenantId = Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
+        var clientId = string.IsNullOrWhiteSpace(userId)
+            ? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID")
+            : userId;
+        var tokenFilePath = Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE");
+        if (string.IsNullOrWhiteSpace(tenantId)
+            || string.IsNullOrWhiteSpace(clientId)
+            || string.IsNullOrWhiteSpace(tokenFilePath))
+            throw new InvalidOperationException(
+                "Active Directory Workload Identity requires AZURE_TENANT_ID, AZURE_CLIENT_ID and AZURE_FEDERATED_TOKEN_FILE.");
+
+        var options = new WorkloadIdentityCredentialOptions
+        {
+            AuthorityHost = authorityHost,
+            TenantId = tenantId,
+            ClientId = clientId,
+            TokenFilePath = tokenFilePath
+        };
+        return new WorkloadIdentityCredential(options);
     }
 
     private static TokenCredential CreateManagedIdentityCredential(string? userId, Uri authorityHost)
