@@ -1,18 +1,35 @@
 # Third-party notices
 
-ZplStuff is intended for commercial redistribution. No dependency may be introduced if it requires a paid licence, recurring maintenance fee, royalty, licence key, or revenue-share payment for the intended use.
+ZplStuff is intended for commercial redistribution. No dependency may be introduced if it requires a paid licence, recurring maintenance fee, royalty, licence key, revenue share, or restrictive EULA for the intended use.
 
-The tables below list direct package references. This is not yet the complete transitive dependency inventory; release packaging is blocked until the resolved dependency graph for every target runtime is generated and checked against upstream licence terms and security advisories. Preserve all upstream copyright and licence notices when redistributing.
+The tables below record known direct and renderer-related dependencies. The generated NuGet lock files and the automated licence audit are authoritative for the complete resolved graph. Preserve every upstream copyright and licence notice in published output.
 
 ## Runtime direct dependencies
 
 | Package | Version | Licence | Purpose |
 |---|---:|---|---|
-| BinaryKits.Zpl.Viewer | 1.3.1 | MIT | Local ZPL parsing and PNG rendering |
+| Bitbeans.Zpl.Viewer | 1.1.0 | MIT | Local ZPL parsing and SkiaSharp rendering |
 | ZXing.Net.Bindings.SkiaSharp | 0.16.25 | Apache-2.0 | Barcode decoding from rendered images |
+| SkiaSharp.NativeAssets.Linux | 4.154.0 | MIT | Linux native renderer runtime |
 | Microsoft.Data.SqlClient | 6.1.8 | MIT | SQL Server connectivity |
 | Microsoft.Data.Sqlite | 10.0.15 | MIT | SQLite connectivity |
 | ExcelDataReader | 3.9.0 | MIT | XLS/XLSX workbook reading |
+
+## Renderer dependency family
+
+| Package | Expected version | Licence | Purpose |
+|---|---:|---|---|
+| Bitbeans.Zpl | 1.1.0 | MIT | ZPL element model used by the viewer |
+| Bitbeans.Zpl.SkiaSharp | 1.1.0 | MIT | SkiaSharp image conversion adapter |
+| SkiaSharp | 4.154.0 | MIT | Cross-platform 2D rendering |
+| SkiaSharp.HarfBuzz | 4.154.0 | MIT | Text shaping integration |
+| HarfBuzzSharp.NativeAssets.Linux | 14.2.1.400 | MIT | Linux text-shaping native runtime |
+| Microsoft.Extensions.Logging.Abstractions | 10.0.14 | MIT | Renderer diagnostic logging |
+| ZXing.Net | 0.16.11 | Apache-2.0 | Renderer barcode encoding |
+
+The Bitbeans.Zpl repository's MIT notice includes the upstream BinaryKits.Zpl copyright (2017) and the Bitbeans.Zpl contributors' copyright (2026). Its README also acknowledges the SkiaSharp port by ivanjx. Preserve the package's complete MIT licence text and those origin acknowledgements. The renderer embeds the ZPL symbol font resource covered by that upstream MIT notice.
+
+The Linux application package uses `SkiaSharp.NativeAssets.Linux`; Linux deployments also require fontconfig and usable system fonts. See [rendering platform notes](docs/RENDERING.md).
 
 ## Test direct dependencies
 
@@ -25,54 +42,26 @@ The tables below list direct package references. This is not yet the complete tr
 | xunit.runner.visualstudio | 3.1.5 | Apache-2.0 | VSTest adapter |
 | coverlet.collector | 10.1.1 | MIT | Coverage collection |
 
-## Bundled upstream asset
+## Removed dependencies
 
-| Asset | Source package | Licence | Redistribution note |
-|---|---|---|---|
-| `ZplGS.ttf` | BinaryKits.Zpl.Viewer 1.3.1 embedded resource | MIT (upstream repository licence) | The upstream repository's root MIT licence is the only published licence for this repository asset; no separate font licence or restriction is declared. Preserve the upstream MIT notice. |
-
-## Known transitive runtime dependencies
-
-| Package | Version | Licence | Scope |
-|---|---:|---|---|
-| BinaryKits.Zpl.Label | 3.3.1 | MIT | ZPL element model and image conversion; dependency of BinaryKits.Zpl.Viewer |
-| SkiaSharp.HarfBuzz | 3.119.1 | MIT | Text shaping for the local renderer |
-| SkiaSharp | 3.119.1 | MIT | 2D rendering engine |
-| ZXing.Net | 0.16.11 | Apache-2.0 | Barcode decoding engine |
-| HarfBuzzSharp | 8.3.1.2 | MIT | Text shaping engine |
-| SkiaSharp.NativeAssets.Linux.NoDependencies | 3.119.1 | MIT | Linux native Skia runtime asset |
-| HarfBuzzSharp.NativeAssets.Linux | 8.3.1.2 | MIT | Linux native HarfBuzz runtime asset |
-
-These are known renderer/scanner transitive dependencies, not a complete resolved inventory. The committed lock files and automated audit must supply the authoritative final list for each target platform.
-
-## Known transitive dependency requiring release review
-
-| Package | Pinned version (restore not yet verified) | Licence position | Release status |
-|---|---:|---|---|
-| SixLabors.ImageSharp | 3.2.1 (central transitive pin) | Six Labors Split License; transitive dependency use is covered by its Apache-2.0 grant | Same-major security backport selected; verify resolved version and audit metadata on restore |
-
-ImageSharp is brought in transitively by BinaryKits.Zpl.Label, which is itself a dependency of BinaryKits.Zpl.Viewer. Do not add a direct ImageSharp package reference as a workaround: the direct-dependency licensing terms differ from the transitive-dependency grant. The ImageSharp version is centrally pinned as a transitive dependency to retain the renderer's 3.x API line and avoid the direct-dependency key path. Keep the transitive boundary intact and confirm the actual resolved version, advisory status and runtime compatibility during restore/build.
-
-## Removed dependency
-
-NPOI 2.8.1 was removed from the test project because its binary package includes an Open Source Maintenance Fee EULA for revenue-generating users. Workbook test fixtures are now generated with .NET's built-in ZIP and XML APIs. The test project no longer accepts that EULA or depends on NPOI.
+- SixLabors.ImageSharp was removed by replacing the BinaryKits.Zpl.Viewer dependency chain with Bitbeans.Zpl.Viewer. The next restore must regenerate all tracked `packages.lock.json` files, and the licence audit must confirm that neither ImageSharp nor any other unapproved package remains in the resolved graph.
+- NPOI 2.8.1 was removed from the test project because its binary package includes an Open Source Maintenance Fee EULA for revenue-generating users. Workbook test fixtures are generated with .NET ZIP and XML APIs.
 
 ## Upstream references
 
-- [BinaryKits.Zpl source and licence](https://github.com/BinaryKits/BinaryKits.Zpl)
+- [Bitbeans.Zpl source and MIT licence](https://github.com/bitbeans/Bitbeans.Zpl)
+- [Bitbeans.Zpl.Viewer on NuGet](https://www.nuget.org/packages/Bitbeans.Zpl.Viewer/1.1.0)
+- [Bitbeans.Zpl supported renderer commands](https://github.com/bitbeans/Bitbeans.Zpl/blob/main/docs/viewer-support.md)
 - [ZXing.Net source and licence](https://github.com/micjahn/ZXing.Net)
 - [ZXing.Net.Bindings.SkiaSharp on NuGet](https://www.nuget.org/packages/ZXing.Net.Bindings.SkiaSharp)
+- [SkiaSharp source and licence](https://github.com/mono/SkiaSharp)
 - [Microsoft.Data.SqlClient](https://github.com/dotnet/SqlClient)
 - [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore)
 - [ExcelDataReader](https://github.com/ExcelDataReader/ExcelDataReader)
-- [SixLabors ImageSharp licence](https://github.com/SixLabors/ImageSharp/blob/main/LICENSE)
-- [SixLabors ImageSharp 3.2.1 release notes](https://github.com/SixLabors/ImageSharp/releases/tag/v3.2.1)
-- [SixLabors ImageSharp security advisories](https://github.com/SixLabors/ImageSharp/security/advisories)
 - [xUnit](https://github.com/xunit/xunit)
 - [Coverlet](https://github.com/coverlet-coverage/coverlet)
 
-Labelary is an external verification service, not an embedded software dependency. Its public API is advertised as free for personal and commercial use without sign-up or an API key, but it has shared usage limits and no SLA or privacy guarantees. ZPL is transmitted to Labelary only when the user explicitly chooses external verification. Do not make Labelary a required runtime dependency or promise its availability. See [Labelary service limits and plans](https://labelary.com/service.html) and [Labelary FAQ](https://labelary.com/faq.html).
-
+Labelary is an external verification service, not an embedded software dependency. Its public API is advertised as free for personal and commercial use without sign-up or an API key, but it has shared usage limits and no SLA or privacy guarantees on the free tier. ZPL is transmitted to Labelary only when the user explicitly chooses external verification. Do not make Labelary a required runtime dependency or promise its availability. See [Labelary service limits and plans](https://labelary.com/service.html) and [Labelary FAQ](https://labelary.com/faq.html).
 
 ## Trademarks
 
