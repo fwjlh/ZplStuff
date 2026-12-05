@@ -2,10 +2,10 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `32e4602e9e8ee152d2b10c929b352e56ee4cd4c2`
-Latest regression-test commit: `4ee8013c185bcbd6a5a6ea0bf444653f1199d312`
+Latest implementation commit: `dd03e1faf64f389d383eec101847b25a95c4c4b7`
+Latest regression-test commit: `b8846877d5b726afe98bc5eaef0fe9af74ff1ec4`
 Latest roadmap commit: `391f58fb35df5e3b9fa076f7071be5f23a4491da`
-Latest session-log commit: `2247a32055f5ff0d619cb46b32eddb7ecd931015`
+Latest session-log commit: `30d8ff788905129a1e52b5d0c251ef480c4ffa63`
 
 ## Latest Windows verification — NuGet hashes and licence collection
 
@@ -19,7 +19,7 @@ Latest session-log commit: `2247a32055f5ff0d619cb46b32eddb7ecd931015`
 
 - Vendored canonical SPDX MIT and Apache-2.0 text and the official SqlClient NOTICE containing the SNI Microsoft .NET Library License.
 - The collector continues to prefer and preserve package-supplied notice files. When none are present, it now generates the canonical text for approved MIT/Apache-2.0 expressions, records package authors/copyright/project metadata from the nuspec, and includes the exact vendored Microsoft SNI notice only for its reviewed package/version/publisher.
-- Added isolated regression tests for MIT fallback, combined Apache-2.0 AND MIT fallback, exact SNI notice selection, hash mismatch preservation and invalid Microsoft publisher rejection.
+- Added isolated regression tests for MIT fallback, combined Apache-2.0 AND MIT fallback, exact SNI notice selection, third-party hash enforcement even when package notices exist, hash mismatch preservation and invalid Microsoft publisher rejection. The generated MIT text uses only the explicit nuspec copyright field; authors remain separate attribution metadata.
 - Source and test files are committed on main. Node tests have not yet been run against these changes; the next Windows run must verify the collector and proceed to .NET build/xUnit/coverage if it succeeds. If package validation itself becomes the blocker again, do not send another identical package-validation run; remove that redundant check from the following run while retaining the actual redistribution restrictions.
 
 ## Active repository
