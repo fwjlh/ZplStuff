@@ -2,10 +2,10 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `d9c5d9710aca4af1774c9c8a204a0503ecd46bb3`
-Latest regression-test commit: `3610361b9af91abc1914e813d1884f0802fb4046`
-Latest roadmap commit: `1cefdda22ec019aca1b52ae71df6ff5cc8c31dcc`
-Latest session-log commit: `fc0465aee6c6ebb5b3edf66fb14dbb69e43dd312`
+Latest implementation commit: `6ace49b6a271820bcbbc919825dde13f8993e25e`
+Latest regression-test commit: `b3f65f7e11cacc262561b62e181cf10b9e2ffe78`
+Latest roadmap commit: `3cc5f6b16bf1728202b7d0e83c427a3d4edb0c58`
+Latest session-log commit: `7c498757fcea92867eb813b955651640a7f5f93a`
 
 ## Active repository
 
@@ -1426,3 +1426,15 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - The restored dependency lock files are intentionally not hand-edited. The Windows verification run must regenerate them from the new central SqlClient 7.1.2 pin, then prove that NativeInterop/Broker are absent before the licence audit can pass.
 
 - Final audit source read-back caught and corrected an over-escaped XML licence-expression regex in commit `d9c5d9710aca4af1774c9c8a204a0503ecd46bb3`. This correction is source-reviewed but not runtime-tested here.
+
+
+## Broker-free Entra authentication implementation — 2026-12-05
+
+- Kept the native Microsoft.Data.SqlClient provider at 7.1.2 and added Azure.Identity 1.21.0 MIT for direct token acquisition. No ODBC driver prerequisite is introduced.
+- Implemented SqlConnection.AccessTokenCallback for Active Directory Default, Managed Identity/MSI, Workload Identity and Service Principal. This avoids Microsoft.Data.SqlClient.Extensions.Azure and its non-redistributable Microsoft.Identity.Client.NativeInterop broker dependency.
+- Explicitly unsupported in this build: Entra Interactive, Device Code and Entra Integrated modes. SQL login and Windows integrated SQL authentication remain supported.
+- Profile connection strings cannot redirect token requests to arbitrary hosts; the authority host is selected from the server-level AZURE_AUTHORITY_HOST setting or the Microsoft public-cloud default. Workload identity and service principal configuration is documented.
+- Added dedicated xUnit tests for callback installation, SQL-login behavior, credential selection, token scope, unsupported modes and authority-host validation. These tests have not yet run.
+- Added the Microsoft SNI downstream-EULA/indemnity condition to the commercial release gate. The manual audit acceptance does not claim that the product EULA has already been completed.
+- Latest recorded Windows run remains 20261205-112650-264, tested against 72a90c9. It predates all current SqlClient/Azure.Identity changes. No .NET build/test results are available yet.
+- Next: user runs the current verification wrapper; inspect the newly committed run evidence, confirm Broker/NativeInterop are absent from both lock graphs, and fix the first real build/test issue. No workflows were added.
