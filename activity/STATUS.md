@@ -17,7 +17,7 @@ Latest session-log commit: `547217d0e7aaf19be7425a5687d5c2da1eda5627`
 
 ## Renderer dependency migration — 2026-12-05
 
-- Latest recorded developer run: `20261205-104129-298`, tested commit `c7666...` before this migration. Browser source checks passed for six JavaScript modules; 30/30 Node package-path tests and 1/1 coverage-directory test passed.
+- Latest recorded developer run: `20261205-104129-298`, tested commit `c7666f404e37914637f5ae72ac45f90685069175` before this migration. Browser source checks passed for six JavaScript modules; 30/30 Node package-path tests and 1/1 coverage-directory test passed.
 - That run stopped in the licence audit while the old `BinaryKits.Zpl.Viewer -> BinaryKits.Zpl.Label -> SixLabors.ImageSharp` graph was still in its lock files. It produced zero TRX and zero Cobertura reports; no .NET build or xUnit test was started.
 - Replaced the Web package reference with MIT-licensed `Bitbeans.Zpl.Viewer` 1.1.0, removed the central ImageSharp transitive pin and removed the ImageSharp exception from both licence-audit scripts. Added `SkiaSharp.NativeAssets.Linux` and documented Linux fontconfig/font requirements.
 - Reworked `LocalZplRenderer` to use the new analyzer/drawer API, explicitly create/dispose its font manager, and request opaque white PNGs. Existing source, image-size, label-count and output-size limits remain in place.
