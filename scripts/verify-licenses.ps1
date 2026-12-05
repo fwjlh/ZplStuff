@@ -14,15 +14,6 @@ if ($lockFiles.Count -eq 0) {
     throw "No packages.lock.json files found. Run dotnet restore before auditing licences."
 }
 
-$directReferences = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach ($projectFile in (Get-ChildItem -Path $RepositoryRoot -Filter "*.csproj" -Recurse -File)) {
-    [xml]$project = Get-Content -LiteralPath $projectFile.FullName -Raw
-    foreach ($reference in $project.SelectNodes("//*[local-name()='PackageReference']")) {
-        $include = $reference.GetAttribute("Include")
-        if (-not [string]::IsNullOrWhiteSpace($include)) { [void]$directReferences.Add($include) }
-    }
-}
-
 $resolved = @{}
 foreach ($lockFile in $lockFiles) {
     $lock = Get-Content -LiteralPath $lockFile.FullName -Raw | ConvertFrom-Json
