@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Commercial dependency licensing
-- [ ] Remove the Microsoft.Data.SqlClient.SNI.runtime Microsoft .NET Library License dependency from the shipped SQL Server connectivity path; replace or isolate SQL Server connectivity behind a provider with commercially acceptable redistribution terms.
-- [ ] Verify and remove or replace Microsoft.Identity.Client.NativeInterop if package-local licence review confirms restrictive Microsoft Software License Terms; do not infer its licence from parent MSAL packages.
-- [ ] Add a version-and-content-hash-pinned manual review record for test-only xunit.abstractions 2.0.3, based on its exact NuGet package licence file; keep unresolved package metadata fail-closed.
-- [ ] Run the complete strict licence audit against restored runtime and test dependency graphs; confirm no ImageSharp, BinaryKits.Zpl.Label or unapproved EULA packages remain.
+- [ ] Add exact-version/content-hash-pinned Microsoft manual-review records for Microsoft.Data.SqlClient.SNI.runtime and Microsoft.Identity.Client.NativeInterop; preserve their Microsoft licence/notice files and document the required downstream terms and redistribution conditions.
+- [ ] Add a version-and-content-hash-pinned manual review record for test-only xunit.abstractions 2.0.3, based on its exact NuGet package licence file; keep unresolved non-Microsoft metadata fail-closed.
+- [ ] Run the complete licence audit against restored runtime and test dependency graphs; confirm no ImageSharp, BinaryKits.Zpl.Label or unsuitable non-Microsoft EULA packages remain.
+- [x] Retain Microsoft.Data.SqlClient for SQL Server connectivity and accept Microsoft's applicable terms; do not replace it with ODBC solely to avoid those terms.
 
 ## Interface quality
 - [x] Responsive studio shell with dedicated source and preview workspaces, refined label setup controls, keyboard guidance and accessible focus states.
