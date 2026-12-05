@@ -2379,3 +2379,10 @@
 - Added regressions comparing a comment containing a literal `^XA` with an ordinary comment, and asserting explicit rejection of B/C graphic payloads.
 - Implementation commit: `641bf26a626e692ef18f6cd50d620c82a4938557`. Regression commit: `9e285cc6c0c833cff5c42c8b73e7cffb1791429b`. Documentation/decision commits: `9e7bbbfd170762a9004426c0ab6474229f97fa41`, `e0577b28eaf9b18ca51d234c98f437bc3927cb74`.
 - No .NET execution was available; these regressions are committed but unexecuted.
+
+## 2026-12-05 — Verification lock-file recovery follow-up
+
+- The first lock-file staging update needed its unpushed-commit recovery predicate to recognise the new allowed `packages.lock.json` paths as well as `activity/test-runs/**`. Updated the predicate and re-read the complete PowerShell block to confirm the foreach/if braces and both path filters are closed correctly.
+- The wrapper still refuses to rebase/publish any unpushed commit containing source or other unrelated paths. Only verification evidence and tracked NuGet lock files are accepted.
+- Script commits: `cc4a9d95c1746d2e916a484bd14344ba6de8fcbb`, `af50753c763f4f038580e3465f1707ffd32f478e`, `47651f5c5a7aa587b7d94fd700115daa8dff72fa`.
+- PowerShell execution is not available here; the script has been read back, but the next Windows run remains the runtime syntax/behavior check.
