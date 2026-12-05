@@ -149,10 +149,16 @@ function collectPackageNotice(options) {
 
     const manualReview = manualReviews.get(id.toLowerCase() + "/" + version);
     const metadata = readPackageMetadata(nuspec, manualReview);
-    let sourceFiles = files.map(file => ({
-        relativePath: path.relative(packageDirectory, file),
-        contents: readRegularFile(file, maximumNoticeBytes, "Package licence/notice file")
-    }));
+    let sourceFiles;
+    try {
+        sourceFiles = files.map(file => ({
+            relativePath: path.relative(packageDirectory, file),
+            contents: readRegularFile(file, maximumNoticeBytes, "Package licence/notice file")
+        }));
+    } catch (error) {
+        failures.push(id + " " + version + ": " + error.message);
+        return;
+    }
     if (sourceFiles.length === 0) {
         try {
             sourceFiles = createFallbackLicenceFiles(metadata, id, version, manualReview, contentHash);
