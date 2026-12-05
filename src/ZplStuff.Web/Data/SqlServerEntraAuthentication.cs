@@ -150,7 +150,7 @@ internal static class SqlServerEntraAuthentication
             || authorityUri.AbsolutePath != "/"
             || !string.IsNullOrEmpty(authorityUri.Query)
             || !string.IsNullOrEmpty(authorityUri.Fragment))
-            throw new InvalidOperationException("AZURE_AUTHORITY_HOST must be a trusted HTTPS Microsoft Entra authority host.");
+            throw new InvalidOperationException("AZURE_AUTHORITY_HOST must be an operator-configured HTTPS authority root without credentials, a nonstandard port, path, query or fragment.");
 
         return new Uri(authorityUri.GetLeftPart(UriPartial.Authority) + "/");
     }
