@@ -1,4 +1,7 @@
-using BinaryKits.Zpl.Viewer;
+using Bitbeans.Zpl.Viewer;
+using Bitbeans.Zpl.Viewer.ElementDrawers;
+using Bitbeans.Zpl.Viewer.Models;
+using SkiaSharp;
 using ZplStuff.Core;
 
 namespace ZplStuff.Web.Rendering;
@@ -12,6 +15,7 @@ public static class LocalZplRenderer
     private const int MaximumLabelsPerPreview = 20;
     private const int MaximumTotalPngBytes = 15_000_000;
     private const int MaximumTotalEncodedImageCharacters = 18_000_000;
+    private static readonly char[] HexIndicators = ['_', '!', '#', '$', '%', '&', '+', '=', ':', ';', '?', '@'];
 
     public static RenderResponse Render(RenderRequest request, CancellationToken cancellationToken = default)
     {
@@ -19,7 +23,9 @@ public static class LocalZplRenderer
         ArgumentNullException.ThrowIfNull(request);
         ValidateRequest(request);
         cancellationToken.ThrowIfCancellationRequested();
-        if (CountLabelStarts(request.Zpl, cancellationToken) > MaximumLabelsPerPreview)
+
+        var tokenization = ZplCommandTokenizer.Tokenize(request.Zpl, cancellationToken);
+        if (CountLabelStarts(tokenization, cancellationToken) > MaximumLabelsPerPreview)
             throw new ArgumentException("A maximum of 20 labels can be previewed at once.");
 
         var widthMillimetres = request.WidthInches * 25.4;
@@ -30,8 +36,9 @@ public static class LocalZplRenderer
             throw new ArgumentException("The selected label size and DPI would create an excessively large image.");
 
         cancellationToken.ThrowIfCancellationRequested();
+        var rendererSource = ProtectFieldDataForViewer(request.Zpl, tokenization.Commands, cancellationToken);
         var printerStorage = new PrinterStorage();
-        var analysis = new ZplAnalyzer(printerStorage).Analyze(request.Zpl);
+        var analysis = new ZplAnalyzer(printerStorage).Analyze(rendererSource);
         cancellationToken.ThrowIfCancellationRequested();
         if (analysis.LabelInfos is null || analysis.LabelInfos.Length == 0)
         {
@@ -44,7 +51,14 @@ public static class LocalZplRenderer
         if (pixelArea * analysis.LabelInfos.Length > MaximumPixelArea)
             throw new ArgumentException("The selected labels and DPI would create an excessively large combined image.");
 
-        var drawer = new ZplElementDrawer(printerStorage);
+        using var fontManager = new FontManager();
+        var drawerOptions = new DrawerOptions(fontManager)
+        {
+            RenderFormat = SKEncodedImageFormat.Png,
+            OpaqueBackground = true,
+            BackgroundColor = SKColors.White
+        };
+        using var drawer = new ZplElementDrawer(printerStorage, drawerOptions);
         var images = new List<string>(analysis.LabelInfos.Length);
         var totalImageBytes = 0;
         var totalEncodedCharacters = 0;
@@ -68,17 +82,110 @@ public static class LocalZplRenderer
         return new RenderResponse(images, analysis.Errors ?? [], analysis.UnknownCommands ?? []);
     }
 
-    private static int CountLabelStarts(string zpl, CancellationToken cancellationToken)
+    private static int CountLabelStarts(ZplTokenization tokenization, CancellationToken cancellationToken)
     {
-        var commands = ZplCommandTokenizer.Tokenize(zpl, cancellationToken).Commands;
         var count = 0;
-        foreach (var command in commands)
+        foreach (var command in tokenization.Commands)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (command.IsCommandPrefix && command.Code == "XA")
                 count++;
         }
         return count;
+    }
+
+    private static string ProtectFieldDataForViewer(
+        string source,
+        IReadOnlyList<ZplCommandToken> commands,
+        CancellationToken cancellationToken)
+    {
+        var output = new System.Text.StringBuilder(source.Length);
+        var copiedThrough = 0;
+        var commandPrefix = '^';
+        var controlPrefix = '~';
+
+        for (var index = 0; index < commands.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var command = commands[index];
+            if (command.IsCommandPrefix && command.Code is "FD" or "FV")
+            {
+                var separatorIndex = FindFieldSeparator(commands, index + 1);
+                if (separatorIndex >= 0)
+                {
+                    var dataStart = command.Offset + 3;
+                    var dataEnd = commands[separatorIndex].Offset;
+                    var data = source.AsSpan(dataStart, dataEnd - dataStart);
+                    if (ContainsActivePrefix(data, commandPrefix, controlPrefix, cancellationToken))
+                    {
+                        var indicator = SelectHexIndicator(commandPrefix, controlPrefix);
+                        output.Append(source, copiedThrough, command.Offset - copiedThrough);
+                        output.Append(commandPrefix).Append("FH").Append(indicator);
+                        output.Append(source, command.Offset, dataStart - command.Offset);
+                        AppendEscapedFieldData(output, data, indicator, commandPrefix, controlPrefix, cancellationToken);
+                        copiedThrough = dataEnd;
+                    }
+                }
+            }
+
+            if (command.IsCommandPrefix && command.Code == "CC" && command.Offset + 3 < source.Length)
+                commandPrefix = source[command.Offset + 3];
+            else if (command.IsCommandPrefix && command.Code == "CT" && command.Offset + 3 < source.Length)
+                controlPrefix = source[command.Offset + 3];
+        }
+
+        output.Append(source, copiedThrough, source.Length - copiedThrough);
+        return copiedThrough == 0 ? source : output.ToString();
+    }
+
+    private static int FindFieldSeparator(IReadOnlyList<ZplCommandToken> commands, int start)
+    {
+        for (var index = start; index < commands.Count; index++)
+        {
+            if (commands[index].IsCommandPrefix && commands[index].Code == "FS")
+                return index;
+        }
+        return -1;
+    }
+
+    private static bool ContainsActivePrefix(
+        ReadOnlySpan<char> data,
+        char commandPrefix,
+        char controlPrefix,
+        CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < data.Length; index++)
+        {
+            if ((index & 4095) == 0)
+                cancellationToken.ThrowIfCancellationRequested();
+            if (data[index] == commandPrefix || data[index] == controlPrefix)
+                return true;
+        }
+        return false;
+    }
+
+    private static char SelectHexIndicator(char commandPrefix, char controlPrefix) =>
+        HexIndicators.First(indicator => indicator != commandPrefix && indicator != controlPrefix);
+
+    private static void AppendEscapedFieldData(
+        System.Text.StringBuilder output,
+        ReadOnlySpan<char> data,
+        char indicator,
+        char commandPrefix,
+        char controlPrefix,
+        CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < data.Length; index++)
+        {
+            if ((index & 4095) == 0)
+                cancellationToken.ThrowIfCancellationRequested();
+
+            var character = data[index];
+            if (character == indicator || character == commandPrefix || character == controlPrefix)
+                output.Append(indicator).Append(((int)character).ToString("X2", System.Globalization.CultureInfo.InvariantCulture));
+            else
+                output.Append(character);
+        }
     }
 
     private static void ValidateRequest(RenderRequest request)
