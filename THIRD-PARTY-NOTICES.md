@@ -74,7 +74,6 @@ Zebra, ZPL and related Zebra product names are trademarks of Zebra Technologies 
 | Package | Version | Licence | Purpose |
 |---|---:|---|---|
 | Azure.Identity | 1.21.0 | MIT | Credential chain, managed identity, workload identity and service principal tokens |
-| Azure.Core | 1.53.0 | MIT | Azure token request and access-token abstractions |
 
 ZplStuff uses the core `Microsoft.Data.SqlClient` `AccessTokenCallback` API with Azure.Identity directly. The optional `Microsoft.Data.SqlClient.Extensions.Azure` package is not included, so the non-redistributable Microsoft broker/NativeInterop component is not shipped. This preserves the supported non-interactive Entra token modes documented in [DATABASES.md](docs/DATABASES.md).
 
