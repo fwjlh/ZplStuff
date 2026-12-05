@@ -5,7 +5,7 @@ Updated: 2026-12-05
 Latest implementation commit: `0c8552692eea32ffbf258510c3fe24098afe94e5`
 Latest regression-test commit: `28450782259d77768d5b7599821879a2e5158074`
 Latest roadmap commit: `3c43975f940ad67645b84751463642f08781375e`
-Latest session-log commit: `08a87c8f93b91c663e55874b4c19240d6f228025`
+Latest session-log commit: `2750eb25b5f332649c16a62244785daf62cd42a4`
 
 ## Active repository
 
@@ -24,6 +24,13 @@ Latest session-log commit: `08a87c8f93b91c663e55874b4c19240d6f228025`
 - Added an adapter that uses the existing ZPL tokenizer to protect literal active command/control-prefix characters in `^FD`/`^FV` data using field-local `^FH` encoding. Regression tests compare rendered PNGs byte-for-byte with explicitly encoded equivalents, including an existing custom `^FH` indicator and escapes. A custom `^CT` prefix with `~` as the valid field-hex indicator is also covered. Pending indicator state resets at `^FS`, including after comments. Non-byte active prefixes in field data are rejected because `^FH` cannot encode them safely. Active prefixes in `^FX` comments are neutralized, and raw-binary `^GF` B/C payloads are rejected before upstream parsing. Unterminated field/comment payloads containing active prefixes are rejected.
 - Updated the renderer, commercial-release and third-party-notice documentation. The upstream renderer documents binary `^GF` format B and downloaded font commands as unsupported; OS font availability affects text output.
 - **Not yet verified:** no restore has run against the new package references. The lock files still need regeneration and committing; the full resolved graph must be checked for ImageSharp and BinaryKits packages; .NET build, xUnit, coverage, golden images and barcode proof-reading must then run. Do not mark the renderer migration or commercial release gate complete until those checks pass.
+
+## Verification wrapper repair — 2026-12-05
+
+- Rebuilt `scripts/Update-And-Test.ps1` from the last known clean version after a previous edit left duplicated commit/publish blocks and a truncated PowerShell regex. Repair commit: `c7d41a915d54e65427b6e449547002d7037e1ee7`.
+- The wrapper safely permits/stages only verification-run evidence and regenerated `packages.lock.json` files. Unrelated source or user changes still stop the process.
+- Full script readback: 255 lines; lexical delimiter/string validation passed. PowerShell itself is not installed in the assistant environment, so native parsing/execution remains unverified.
+- All four tracked NuGet lock files were inspected. Neither `SixLabors.ImageSharp` nor `BinaryKits.Zpl.Label` appears in any resolved graph; Web and Web.Tests resolve `Bitbeans.Zpl.Viewer`. The strict licence audit and .NET build/tests are still outstanding.
 
 ## Current feature: label image export and automatic barcode proof-reading
 
