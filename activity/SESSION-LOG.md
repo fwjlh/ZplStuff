@@ -2637,3 +2637,11 @@
 - GitHub readback confirms the Labelary test now has separate valid using lines and the reported analyzer patterns are removed from both affected Core test files. This is source inspection only; no .NET tests were run in this environment. No xUnit pass or coverage result is claimed.
 - Next: one fresh Windows verification is justified because test source changed. Continue from Web.Tests compilation into xUnit and coverage. Do not repeat the already-passing package/licence validation loop. Keep all work on `main`; no workflows.
 
+
+
+## Latest Windows verification — Excel reader test attribute compile error — 2026-12-05
+
+- Owner supplied the latest `scripts/verify.ps1` compiler output: `ExcelWorkbookReaderTests.cs(106,17)` failed with CS0182. The `InlineData` attribute attempted to construct its long filename argument with `new string('x', 250)`; attribute arguments must be compile-time constants, so the test fixture itself prevented Web.Tests from compiling.
+- Replaced the runtime string construction with a compile-time constant concatenation of two string literals. The resulting filename remains over the configured safe-name length, preserving the intended rejection case; no production validation was changed.
+- Test-source commit: `4e2c71404aecde7f5b005f6822c56c419d9180ad`.
+- This is a source correction only; it has not yet been compiled or executed. No xUnit or coverage pass is claimed. Next: pull current `main` and run the verification script once; continue into xUnit and coverage if compilation succeeds. Do not repeat the already-passing package/licence loop.
