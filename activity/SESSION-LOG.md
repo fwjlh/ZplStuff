@@ -2369,5 +2369,5 @@
 - Adversarial review of the new `^FH` compatibility adapter identified that its hex representation is byte-based. Added a fail-closed guard: if a non-byte active command/control prefix appears literally inside `^FD`/`^FV` data, rendering is rejected instead of emitting an invalid multi-digit escape.
 - Added a regression test using a non-ASCII command prefix and literal prefix character in field data. The expected outcome is an explicit argument error, not a corrupted image.
 - Updated rendering documentation and the architecture decision record to make this boundary explicit.
-- Implementation commit: `246d80262e0b6f918c59d02c0234d4cb152d1794`. Regression commit: `03b7f0fbb885792782a13058ee8b3f95265fee78`. Documentation/decision commits: `1e9a28dc8a79965cb0adfdde3a3f8fe929aa0bd0`, `8f2b64645aa6f7d2a49a80ef6aabdd2de3e55407`.
+- Implementation commit: `246d80262e0b6f918c59d02c0234d4cb152d1794`. Regression commit: `03b7f0fbb885792782a13058ee8b3f95265fee78`. Documentation/decision commits: `1e9a28dc8a79965cb0adfdde3a3f8fe929aa0bd0`, `8f2b64645aa6f7d2a49a80ef6aabdd2de3e55407`. Renderer reference cleanup: `0c4a252082213c38b64eeda7d0369d91b036bdeb`.
 - No .NET runtime verification was available; the new test is committed but not yet executed.
