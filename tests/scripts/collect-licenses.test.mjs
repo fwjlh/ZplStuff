@@ -41,7 +41,10 @@ function createFixture(cacheHash = packageHash, existingNotice = false, reviews 
     fs.writeFileSync(path.join(packageDirectory, "sample.package.1.0.0.nuspec"),
         '<package><metadata><id>Sample.Package</id><version>1.0.0</version><license type="expression">MIT</license></metadata></package>');
     fs.writeFileSync(path.join(packageDirectory, "LICENSE.txt"), "Sample upstream licence");
-    fs.writeFileSync(path.join(packageDirectory, "sample.package.1.0.0.nupkg.sha512"), cacheHash);
+    fs.writeFileSync(path.join(packageDirectory, ".nupkg.metadata"), JSON.stringify({
+        version: 2,
+        contentHash: cacheHash
+    }));
     const outputDirectory = path.join(project, "third-party-licenses");
     if (existingNotice) {
         fs.mkdirSync(outputDirectory, { recursive: true });
@@ -68,7 +71,7 @@ after(() => {
     for (const root of fixtures) fs.rmSync(root, { recursive: true, force: true });
 });
 
-test("notice collection publishes files only when lock and cache hashes match", () => {
+test("notice collection publishes files only when lock and package metadata hashes match", () => {
     const fixture = createFixture();
     const result = fixture.run();
 
@@ -81,12 +84,12 @@ test("notice collection publishes files only when lock and cache hashes match", 
         /Sample\.Package \| 1\.0\.0 \| MIT/);
 });
 
-test("hash mismatch blocks notice publication and preserves the previous bundle", () => {
+test("package content hash mismatch blocks notice publication and preserves the previous bundle", () => {
     const fixture = createFixture("B".repeat(86) + "==", true);
     const result = fixture.run();
 
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /NuGet cache SHA-512 does not match packages\.lock\.json/);
+    assert.match(result.stderr, /NuGet package content hash does not match packages.lock.json/);
     assert.equal(
         fs.readFileSync(path.join(fixture.outputDirectory, "previous.txt"), "utf8"),
         "preserve previous bundle");
