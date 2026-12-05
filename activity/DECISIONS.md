@@ -140,3 +140,12 @@
 - SQL Server remains supported through the core SqlClient provider with SQL login and Windows integrated security. Document that Entra token authentication is not enabled in this build; a future token callback using Azure.Identity can add token-based support without shipping the broker component.
 - Accept Microsoft's .NET Library License for the SqlClient SNI runtime and comply with its application object-code redistribution conditions, including downstream terms and indemnity. Preserve Microsoft's upstream notices in published output.
 - Evidence: Microsoft SqlClient 7.1.2 release and migration notes (https://learn.microsoft.com/sql/connect/ado-net/microsoft-data-sql-client-release-notes); Microsoft SqlClient 7.1.2 package dependencies (https://www.nuget.org/packages/Microsoft.Data.SqlClient/7.1.2); NativeInterop package terms (https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License).
+
+
+## 2026-12-05 — Preserve non-interactive Entra authentication without the broker package
+
+- Do not include `Microsoft.Data.SqlClient.Extensions.Azure` because its broker dependency includes `Microsoft.Identity.Client.NativeInterop`, whose Microsoft terms prohibit redistribution.
+- Preserve non-interactive Microsoft Entra SQL authentication through the core SqlClient `AccessTokenCallback` API and direct `Azure.Identity 1.21.0` dependency. The callback acquires a token and expiration for the requested SQL resource, then disposes its credential after acquisition; SqlClient owns the token for the active connection. SQL connection pooling remains disabled.
+- Support `Active Directory Default`, `Active Directory Managed Identity`, `Active Directory Workload Identity` and `Active Directory Service Principal`. The service-principal path reads client ID/secret from the encrypted connection profile and tenant from the authentication authority or `AZURE_TENANT_ID`.
+- Do not claim support for interactive, device-code or Entra integrated modes; those need additional user-facing flows/provider behavior. Windows integrated SQL authentication remains distinct and supported.
+- Microsoft documents that applications supplying their own `AccessTokenCallback` do not need the Azure extension, and provides the same Azure.Identity token callback pattern: https://learn.microsoft.com/en-us/sql/connect/ado-net/sql/azure-active-directory-authentication.
