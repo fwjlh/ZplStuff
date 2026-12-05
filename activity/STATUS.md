@@ -1391,3 +1391,14 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - The official SqlClient NOTICE confirms the SNI runtime is governed by Microsoft .NET Library License terms, not the parent package's MIT licence. Those additional distribution conditions conflict with ZplStuff's no-restrictive-EULA policy. NativeInterop remains blocked pending package-local notice inspection. xunit.abstractions is test-only and requires exact package/hash-pinned manual licence review.
 - Fail-closed audit retained; no package exceptions added. Third-party notice, decision and roadmap updated. Commits: `195328055cddaf97d00b19e7e8df5750df4aaecb`, `55019023060641ba4b0ef4625fc0bae1e8994483`, `40bbb1cf93a2191d1e06af031d2881297bef91f5`, session record `bd08f18b00f72b549b4dcf896e24c1d8735f36aa`.
 - Next: replace/decouple the SQL Server provider path from the SNI and NativeInterop EULA-bound packages; inspect NativeInterop package-local terms; then complete a hash-pinned xunit abstractions review and rerun the full .NET verification. No build/test pass is claimed.
+
+
+## Licensing policy correction — 2026-12-05
+
+- Owner clarified the rule: Microsoft components are acceptable under Microsoft's applicable licence terms, and ZplStuff must comply with those terms. The prior blanket rejection of restrictive Microsoft EULAs was incorrect and is superseded.
+- Keep `Microsoft.Data.SqlClient 6.1.8` and its SNI runtime dependency. Do not migrate SQL Server access to ODBC just to avoid Microsoft's .NET Library License. Preserve Microsoft's notice and meet its application redistribution requirements, including downstream terms and indemnity.
+- `Microsoft.Identity.Client.NativeInterop 0.20.6` is published by Microsoft/AzureAD; handle its missing SPDX expression through an exact package/version/content-hash Microsoft review, not removal based solely on missing metadata.
+- `xunit.abstractions 2.0.3` remains a separate non-Microsoft test-only licence metadata review.
+- Latest developer verification remains run `20261205-111321-230`, tested commit `b839ce2f990d12c2bf604ae89282e5c2b95f47ee`: restore completed; browser checks passed (6 modules); launcher checks passed (11 assertions); Node tests passed (30/30); coverage-directory regression passed (1/1); licence audit stopped on the three missing-SPDX packages. No TRX/Cobertura reports were produced, so .NET build and xUnit did not run.
+- Renderer migration remains source-complete but unverified against regenerated lock files, .NET build/tests, coverage, golden images and barcode proof-reading.
+- Next: implement the pinned Microsoft/non-Microsoft manual-review mechanism in the licence audit, then have the Windows verification run proceed beyond the audit. Do not report .NET tests as passing until TRX evidence exists.
