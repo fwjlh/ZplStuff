@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
 using Microsoft.Extensions.Configuration;
 using Xunit;
 using ZplStuff.Web.Printing;
@@ -70,12 +71,21 @@ public sealed class PrinterTestPrintSafetyTests
         var service = new PrinterService(
             new ConfigurationBuilder().AddInMemoryCollection(settings).Build(), store);
 
-        var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
-            service.SendTestLabelAsync(
-                new PrinterTestPrintRequest("Test", "^XA^FD^DF ^ID ~JA^FS^XZ", true),
-                CancellationToken.None));
+        const string zpl = "^XA^FD^DF ^ID ~JA^FS^XZ";
+        var receivedTask = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            await using var stream = client.GetStream();
+            using var received = new MemoryStream();
+            await stream.CopyToAsync(received);
+            return Encoding.UTF8.GetString(received.ToArray());
+        });
 
-        Assert.Contains("not configured", exception.Message);
-        Assert.False(listener.Pending());
+        await service.SendTestLabelAsync(
+            new PrinterTestPrintRequest("Test", zpl, true),
+            CancellationToken.None);
+        var receivedZpl = await receivedTask.WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal(zpl, receivedZpl);
     }
 }
