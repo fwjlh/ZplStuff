@@ -2,10 +2,10 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `26d73cd5144d9e926678118cd644d2489b92fcb5`
-Latest regression-test commit: `445e26659f9ea919f5b4b8f225113bdeaac4c342`
+Latest implementation commit: `9c439efb3fa423f74cbe83c954ea257c5eee2ba5`
+Latest regression-test commit: `6d0017bfd530c9430990708bae8a8c7d559e96d7`
 Latest roadmap commit: `3c43975f940ad67645b84751463642f08781375e`
-Latest session-log commit: `aee5096b2f6280e9e57f2d5e3ccabd6d822de540`
+Latest session-log commit: `9f1b0e503fdd8f28aaa6ee3ffbd4d01540ee63a3`
 
 ## Active repository
 
@@ -21,7 +21,7 @@ Latest session-log commit: `aee5096b2f6280e9e57f2d5e3ccabd6d822de540`
 - That run stopped in the licence audit while the old `BinaryKits.Zpl.Viewer -> BinaryKits.Zpl.Label -> SixLabors.ImageSharp` graph was still in its lock files. It produced zero TRX and zero Cobertura reports; no .NET build or xUnit test was started.
 - Replaced the Web package reference with MIT-licensed `Bitbeans.Zpl.Viewer` 1.1.0, removed the central ImageSharp transitive pin and removed the ImageSharp exception from both licence-audit scripts. Added `SkiaSharp.NativeAssets.Linux` and documented Linux fontconfig/font requirements.
 - Reworked `LocalZplRenderer` to use the new analyzer/drawer API, explicitly create/dispose its font manager, and request opaque white PNGs. Existing source, image-size, label-count and output-size limits remain in place.
-- Added an adapter that uses the existing ZPL tokenizer to protect literal active command/control-prefix characters in `^FD`/`^FV` data using field-local `^FH` encoding. Regression tests compare rendered PNGs byte-for-byte with explicitly encoded equivalents, including an existing custom `^FH` indicator and escapes. Non-byte active prefixes in field data are rejected because `^FH` cannot encode them safely. Active prefixes in `^FX` comments are neutralized, and raw-binary `^GF` B/C payloads are rejected before upstream parsing. Unterminated field/comment payloads containing active prefixes are rejected.
+- Added an adapter that uses the existing ZPL tokenizer to protect literal active command/control-prefix characters in `^FD`/`^FV` data using field-local `^FH` encoding. Regression tests compare rendered PNGs byte-for-byte with explicitly encoded equivalents, including an existing custom `^FH` indicator and escapes. Pending indicator state resets at `^FS`, including after comments. Non-byte active prefixes in field data are rejected because `^FH` cannot encode them safely. Active prefixes in `^FX` comments are neutralized, and raw-binary `^GF` B/C payloads are rejected before upstream parsing. Unterminated field/comment payloads containing active prefixes are rejected.
 - Updated the renderer, commercial-release and third-party-notice documentation. The upstream renderer documents binary `^GF` format B and downloaded font commands as unsupported; OS font availability affects text output.
 - **Not yet verified:** no restore has run against the new package references. The lock files still need regeneration and committing; the full resolved graph must be checked for ImageSharp and BinaryKits packages; .NET build, xUnit, coverage, golden images and barcode proof-reading must then run. Do not mark the renderer migration or commercial release gate complete until those checks pass.
 
