@@ -255,7 +255,7 @@ public static class LocalZplRenderer
 
         var candidate = source[parameterIndex];
         if (candidate < ' ' || candidate >= '~'
-            || candidate is '^' or '~'
+            || candidate == '^'
             || candidate == commandPrefix
             || candidate == controlPrefix)
             return '_';
