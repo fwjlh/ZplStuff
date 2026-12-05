@@ -128,6 +128,9 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         if (!SqlServerEntraAuthentication.Supports(authenticationMethod))
             throw new NotSupportedException(
                 "This Microsoft Entra authentication mode is not implemented by the broker-free token callback. Use Active Directory Default, Managed Identity, Workload Identity or Service Principal.");
+        if (builder.IntegratedSecurity)
+            throw new InvalidOperationException(
+                "Microsoft Entra token authentication cannot be combined with Integrated Security.");
 
         builder.Remove("Authentication");
         return new SqlConnection(builder.ConnectionString)
