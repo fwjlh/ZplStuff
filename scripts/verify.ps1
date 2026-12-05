@@ -83,8 +83,44 @@ Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "collect-licenses.mjs"))
 & dotnet build $solution --no-restore
 if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
 
-& dotnet test $solution --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory $resultsDirectory --logger "console;verbosity=normal" --logger "trx"
-if ($LASTEXITCODE -ne 0) { throw "dotnet test failed." }
-Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "report-coverage.mjs")) -FailureMessage "Coverage report generation failed."
+$testProjects = @(
+    @{
+        Name = "ZplStuff.Core.Tests"
+        Path = Join-Path (Split-Path -Parent $PSScriptRoot) "tests/ZplStuff.Core.Tests/ZplStuff.Core.Tests.csproj"
+    },
+    @{
+        Name = "ZplStuff.Web.Tests"
+        Path = Join-Path (Split-Path -Parent $PSScriptRoot) "tests/ZplStuff.Web.Tests/ZplStuff.Web.Tests.csproj"
+    }
+)
+$testFailures = [System.Collections.Generic.List[string]]::new()
 
-Write-Host "Build, tests and coverage reporting completed."
+foreach ($testProject in $testProjects) {
+    $projectResultsDirectory = Join-Path $resultsDirectory $testProject.Name
+    New-Item -ItemType Directory -Path $projectResultsDirectory -Force | Out-Null
+    Write-Host ""
+    Write-Host "Running complete test project: $($testProject.Name)"
+
+    & dotnet test $testProject.Path --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory $projectResultsDirectory --logger "console;verbosity=normal" --logger "trx;LogFileName=$($testProject.Name).trx"
+    $projectExitCode = $LASTEXITCODE
+    if ($projectExitCode -ne 0) {
+        $testFailures.Add("$($testProject.Name) exited with code $projectExitCode.")
+        Write-Host "CONTINUING: $($testProject.Name) failed; the remaining test projects will still run."
+    }
+    else {
+        Write-Host "PASSED: $($testProject.Name)"
+    }
+}
+
+try {
+    Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "report-coverage.mjs")) -FailureMessage "Coverage report generation failed."
+}
+catch {
+    $testFailures.Add("Coverage reporting failed: $($_.Exception.Message)")
+}
+
+if ($testFailures.Count -gt 0) {
+    throw ("All test projects and coverage reporting have been attempted." + [Environment]::NewLine + " - " + ($testFailures -join ([Environment]::NewLine + " - ")))
+}
+
+Write-Host "Build, all test projects and coverage reporting completed successfully."
