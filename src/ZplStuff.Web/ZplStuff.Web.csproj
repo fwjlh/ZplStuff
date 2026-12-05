@@ -8,8 +8,9 @@
     <ProjectReference Include="../ZplStuff.Core/ZplStuff.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="BinaryKits.Zpl.Viewer" />
+    <PackageReference Include="Bitbeans.Zpl.Viewer" />
     <PackageReference Include="ZXing.Net.Bindings.SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" />
