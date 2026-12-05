@@ -2693,3 +2693,13 @@
 
 - Follow-up PowerShell compatibility review parenthesized both `Join-Path` expressions used as hashtable values in the new test-project list. Commit: `11f3eb7e290e08b61d550a78812b2b52f2a8b943`. Native PowerShell parsing still awaits the Windows verification run.
 
+
+## 2026-12-05 — Harvested run 20261205-131501-263; continue-on-failure and four fixes
+
+- Build passed with 0 warnings/errors. Browser/launcher/Node checks, restore, SQL lock checks, strict licence audit (64 package/version pairs) and runtime notice collection (38 pairs) passed.
+- Core.Tests TRX: 282 executed, 278 passed, 4 failed. Core-only Cobertura: 89.03% line coverage and 83.28% branch coverage. Web.Tests did not run because the initial native dotnet invocation interrupted PowerShell before the second loop iteration.
+- Fixed CI33 Windows-1251 undefined byte 0x98; fixed CTE validation to require an outer SELECT after a closed CTE body; shortened the quoted-identifier token-limit fixture so it reaches the token guard rather than the 100,000-character guard; corrected the CT tokenizer test input so it tests command-prefix retention rather than the changed control prefix.
+- Updated test orchestration to invoke dotnet through ProcessStartInfo, capture stdout/stderr as ordinary output, return the exit code, and continue to the next test project. Added assertions for the isolated process runner and continue-on-launch-failure path.
+- Commits: `bfe05718deef0cb062e7b416c9232c9d240020a7`, `0ae798587dd65d63386f663d0c503c6bc4b07ed3`, `e03410bedac0f6e6a4dec5ced5fe0f391fc40e64`, `e9dc9ea70301e0a1c14b64a9e5befceccacf72f0`, `9830dc5870c5968513b89e44221c78276452f9fd`, `19c20fff13d2b13f0f5838b1d17d3a9210219be7`, `436a1649e292db9276859a3493c6ea6a362ad7e8`, `51f1602c67ec844809f242886c72bf5d5c923b67`, `c4734a5be25651fcd2ff2270da220fef008e3148`.
+- Next: Windows run against current main. Inspect both TRX files and both coverage reports; continue through all xUnit and Web integration failures, then close line/branch coverage gaps without exclusions. Native PowerShell/.NET execution of these latest corrections has not been performed here.
+
