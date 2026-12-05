@@ -89,7 +89,7 @@ const sniReview = {
 
 test("manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package", () => {
     const fixture = createAuditFixture([
-        { id: "Microsoft.Data.SqlClient.SNI.runtime", version: "7.1.2" },
+        { id: "Microsoft.Data.SqlClient.SNI.runtime", version: "7.1.2", nuspec: '<package><metadata><license type="expression">LicenseRef-Microsoft</license></metadata></package>' },
         { id: "xunit.abstractions", version: "2.0.3", hash: xunitHash, cacheHash: xunitHash }
     ], [sniReview, xunitReview]);
     const result = fixture.run();
@@ -109,7 +109,7 @@ test("third-party manual review rejects a different lock-file content hash", () 
 
 test("third-party manual review rejects a mismatched NuGet cache hash", () => {
     const fixture = createAuditFixture([
-        { id: "xunit.abstractions", version: "2.0.3", hash: xunitHash, cacheHash: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" }
+        { id: "xunit.abstractions", version: "2.0.3", hash: xunitHash, cacheHash: ("A".repeat(86) + "==") }
     ], [xunitReview]);
     const result = fixture.run();
     assert.notEqual(result.status, 0);
