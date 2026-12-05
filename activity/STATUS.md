@@ -2,10 +2,10 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `b9797a5bea6bb1fe71553ac410e86a5f1678b0bd`
-Latest regression-test commit: `2fecbb8cd62737c36d0770a1773a04569644e206`
+Latest implementation commit: `246d80262e0b6f918c59d02c0234d4cb152d1794`
+Latest regression-test commit: `03b7f0fbb885792782a13058ee8b3f95265fee78`
 Latest roadmap commit: `3c43975f940ad67645b84751463642f08781375e`
-Latest session-log commit: `c39795caf40ce925525365d9941d6f43c325047c`
+Latest session-log commit: `302055ba94eea1dd109524f63e83f14e2a164056`
 
 ## Active repository
 
@@ -21,7 +21,7 @@ Latest session-log commit: `c39795caf40ce925525365d9941d6f43c325047c`
 - That run stopped in the licence audit while the old `BinaryKits.Zpl.Viewer -> BinaryKits.Zpl.Label -> SixLabors.ImageSharp` graph was still in its lock files. It produced zero TRX and zero Cobertura reports; no .NET build or xUnit test was started.
 - Replaced the Web package reference with MIT-licensed `Bitbeans.Zpl.Viewer` 1.1.0, removed the central ImageSharp transitive pin and removed the ImageSharp exception from both licence-audit scripts. Added `SkiaSharp.NativeAssets.Linux` and documented Linux fontconfig/font requirements.
 - Reworked `LocalZplRenderer` to use the new analyzer/drawer API, explicitly create/dispose its font manager, and request opaque white PNGs. Existing source, image-size, label-count and output-size limits remain in place.
-- Added an adapter that uses the existing ZPL tokenizer to protect literal active command/control-prefix characters in `^FD`/`^FV` data using field-local `^FH` encoding. A regression test compares the rendered PNG byte-for-byte with an explicitly encoded equivalent.
+- Added an adapter that uses the existing ZPL tokenizer to protect literal active command/control-prefix characters in `^FD`/`^FV` data using field-local `^FH` encoding. A regression test compares the rendered PNG byte-for-byte with an explicitly encoded equivalent. Non-byte active prefixes in field data are rejected because `^FH` cannot encode them safely.
 - Updated the renderer, commercial-release and third-party-notice documentation. The upstream renderer documents binary `^GF` format B and downloaded font commands as unsupported; OS font availability affects text output.
 - **Not yet verified:** no restore has run against the new package references. The lock files still need regeneration and committing; the full resolved graph must be checked for ImageSharp and BinaryKits packages; .NET build, xUnit, coverage, golden images and barcode proof-reading must then run. Do not mark the renderer migration or commercial release gate complete until those checks pass.
 
