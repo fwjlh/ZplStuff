@@ -2559,3 +2559,12 @@
 - Added the dedicated verify-sqlclient-locks.test.mjs suite to both scripts/verify.ps1 and scripts/verify.sh. The full verification now tests the lock verifier's pass, stale-version, forbidden-package and missing-lock cases before restore, then runs the verifier against freshly restored project lock files after restore.
 - Commits: Windows runner 73057145b83f82cc9cfbb57694716974a6d1ede7; Unix runner 30ccfc102bd4fae58a0e3cf75853461c18c296dc.
 - Node and .NET execution remains pending; no pass is claimed.
+
+
+## Latest Windows verification — package-hash fixture regression — 2026-12-05
+
+- Retrieved both newly committed Windows runs: `20261205-121252-986` and `20261205-121331-427`. Both tested before the fix and stopped in the Node NuGet package-path security suite, before restore, licence audit, .NET build, xUnit or coverage. Each had 29/30 tests passing; zero TRX and zero Cobertura reports were produced.
+- The sole failure was the successful licence-manifest injection test's synthetic package fixture. The collector now correctly requires a valid NuGet SHA-512 `contentHash` in the lock entry and a matching cached `.nupkg.sha512` file; the old fixture omitted both. This was a stale test fixture, not a production licence-audit failure.
+- Updated `tests/scripts/nuget-package-paths.test.mjs` to create a deterministic 64-byte SHA-512 fixture, write the corresponding cache hash file, and include the same hash in `packages.lock.json`. The security checks remain enabled; no validation was weakened.
+- Fix commit: `aaf0db1158533fbdbd433b7239fb27f066641a43`. The source was read and updated through GitHub; Node execution is pending the next Windows verification run. No pass is claimed for the fix or for .NET restore/build/xUnit/coverage.
+- Next: inspect the next pushed verification evidence before any duplicate run. Confirm all Node suites pass, NuGet restore regenerates all four lock files, SqlClient 8.0.0 resolves without Broker/NativeInterop, strict licence audit and notice collection pass, then assess .NET build/xUnit/coverage and renderer/barcode results. Continue on `main` only; no workflows.
