@@ -178,6 +178,8 @@ public static class LocalZplRenderer
                 commandPrefix = source[command.Offset + 3];
             else if (command.IsCommandPrefix && command.Code == "CT" && command.Offset + 3 < source.Length)
                 controlPrefix = source[command.Offset + 3];
+            if (command.IsCommandPrefix && command.Code == "FS")
+                fieldHexIndicator = null;
         }
 
         output.Append(source, copiedThrough, source.Length - copiedThrough);
