@@ -16,9 +16,12 @@ function Invoke-NodeScript {
     $startInfo.UseShellExecute = $false
     $startInfo.RedirectStandardOutput = $true
     $startInfo.RedirectStandardError = $true
-    foreach ($argument in $Arguments) {
-        [void]$startInfo.ArgumentList.Add($argument)
-    }
+    # ArgumentList is unavailable in Windows PowerShell 5.1 (.NET Framework).
+    # The verifier only passes script paths and fixed switches, so quote each argument
+    # for ProcessStartInfo.Arguments to support both Windows PowerShell and PowerShell 7.
+    $startInfo.Arguments = (($Arguments | ForEach-Object {
+        '"' + $_.Replace('"', '\"') + '"'
+    }) -join ' ')
 
     $process = [System.Diagnostics.Process]::new()
     $process.StartInfo = $startInfo
