@@ -3,13 +3,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import test from "node:test";
+import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const sourceDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../scripts");
+const fixtureRoots = [];
 
 function createAuditFixture(packages, reviews) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-licence-audit-"));
+    fixtureRoots.push(root);
     const scriptsDirectory = path.join(root, "scripts");
     const packagesRoot = path.join(root, "nuget");
     const projectDirectory = path.join(root, "src", "Fixture");
@@ -35,7 +37,7 @@ function createAuditFixture(packages, reviews) {
         lockPackages[item.id] = {
             type: "Transitive",
             resolved: item.version,
-            contentHash: item.hash ?? "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            contentHash: item.hash ?? ("A".repeat(86) + "==")
         };
     }
     fs.writeFileSync(path.join(projectDirectory, "packages.lock.json"), JSON.stringify({
@@ -57,6 +59,13 @@ function createAuditFixture(packages, reviews) {
 }
 
 const xunitHash = "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==";
+
+after(() => {
+    for (const root of fixtureRoots) {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
 const xunitReview = {
     packageId: "xunit.abstractions",
     version: "2.0.3",
@@ -91,7 +100,7 @@ test("manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit 
 
 test("third-party manual review rejects a different lock-file content hash", () => {
     const fixture = createAuditFixture([
-        { id: "xunit.abstractions", version: "2.0.3", hash: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", cacheHash: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" }
+        { id: "xunit.abstractions", version: "2.0.3", hash: ("A".repeat(86) + "=="), cacheHash: ("A".repeat(86) + "==") }
     ], [xunitReview]);
     const result = fixture.run();
     assert.notEqual(result.status, 0);
