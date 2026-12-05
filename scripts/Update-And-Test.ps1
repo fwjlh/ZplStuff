@@ -32,10 +32,15 @@ function Protect-RunOutput {
     if (-not [string]::IsNullOrWhiteSpace($env:USERPROFILE)) {
         $protected = $protected.Replace($env:USERPROFILE, "[USERPROFILE]")
     }
-    return [System.Text.RegularExpressions.Regex]::Replace(
+    $redacted = [System.Text.RegularExpressions.Regex]::Replace(
         $protected,
         '(?i)(["'']?)(password|pwd|clientsecret|api[_-]?key|access[_-]?token|authorization)\1(\s*[=:]\s*)("[^"]*"|''[^'']*''|[^;\s,}]+)',
         '$1$2$1$3[REDACTED]'
+    )
+    return [System.Text.RegularExpressions.Regex]::Replace(
+        $redacted,
+        '(?i)file:///([a-z]:/)[^\s)]+',
+        '[LOCAL-FILE]'
     )
 }
 
@@ -163,7 +168,8 @@ try {
     Set-Content -Path $summaryPath -Value $summary -Encoding UTF8
 
     Invoke-Git -GitArguments @("add", "--", $runRelativePath)
-    Invoke-Git -GitArguments @("diff", "--cached", "--check")
+    # Captured console/TRX evidence may legitimately contain trailing whitespace; validate the authored summary only.
+    Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", "$runRelativePath/summary.md")
     $stagedFiles = Get-GitText -GitArguments @("diff", "--cached", "--name-only")
     if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "$runRelativePath/*" }).Count -gt 0) {
         throw "Safety check failed: only this verification run may be staged."
