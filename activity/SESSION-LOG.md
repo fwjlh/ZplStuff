@@ -2322,3 +2322,13 @@
 - Removed the accidentally duplicated trailing fragments after the script's first complete `finally` block. Those fragments caused the parser errors reported at lines 245, 290, 294, 297, 299 and 330.
 - Corrected the local-only commit and changed-path line splitting expressions to use PowerShell regex newline patterns (`\r?\n`) rather than escaped literal backslashes. This ensures each local-only commit and changed path is inspected individually before any rebase decision.
 - The repair is committed to `main`. PowerShell parser/runtime validation and .NET verification have not been run in this environment; run the updated script on the VS2026 machine to confirm.
+
+
+## 2026-12-05 — Fix browser preflight 25 KB failure
+
+- Retrieved and inspected the pushed run `20261205-100748-915`. The report showed the run stopped before restore/build/tests because `scripts/verify-browser.mjs` rejected `app.js` for exceeding 25,000 bytes. The run had .NET SDK 10.0.401 and Node.js v22.11.0, but produced zero TRX and coverage reports.
+- Git stored `app.js` at 24,907 bytes; Windows CRLF conversion can push the checked-out file over the strict 25,000-byte limit. The file was too close to the hard limit and exceeded the preferred size range.
+- Extracted JSON and CSV barcode report export into `proofread-exports.js`, preserving schema-version metadata, aggregate summary rows, CSV escaping and spreadsheet formula-injection protection. Updated the app event handlers to pass the latest report and description, and moved the corresponding static assertions in `verify-browser.mjs` to the extracted module.
+- Commits pushed to `main`: `1de9ec925649b247795ec0395009ac3861e5475b`, `6a81c40caf5ccd7ec8df75421d6ea466132e3048`, `d53a6f8d4f2744136eb80295481298ea26e0eda5`.
+- Read-back sizes from the main tree: `app.js` 22,944 bytes, `proofread-exports.js` 1,918 bytes, `verify-browser.mjs` 19,820 bytes. All under the 25,000-byte limit. No Node or .NET execution was available here; the fix is not claimed as runtime-tested.
+- Next: pull the updated `main` and rerun `scripts/Update-And-Test.ps1`. Inspect the newly published evidence to see whether browser checks now pass and allow restore/build/tests to proceed.
