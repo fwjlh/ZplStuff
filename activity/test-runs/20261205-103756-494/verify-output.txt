@@ -1,0 +1,2 @@
+﻿Using .NET SDK 10.0.401
+VERIFICATION FAILED: FAIL: Loopback middleware must reject cross-site Fetch Metadata.
