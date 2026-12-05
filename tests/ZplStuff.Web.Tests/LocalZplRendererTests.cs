@@ -138,6 +138,33 @@ public sealed class LocalZplRendererTests
     }
 
     [Fact]
+    public void Render_CommentContainingCommandPrefix_DoesNotAlterLabel()
+    {
+        const string commented = "^XA^FO20,20^A0N,30,30^FDHELLO^FS^FX ignored ^XA marker^FS^FO20,60^A0N,30,30^FDWORLD^FS^XZ";
+        const string plainComment = "^XA^FO20,20^A0N,30,30^FDHELLO^FS^FX ignored  marker^FS^FO20,60^A0N,30,30^FDWORLD^FS^XZ";
+
+        var commentedResult = LocalZplRenderer.Render(new RenderRequest(commented, 4, 2, 203));
+        var plainResult = LocalZplRenderer.Render(new RenderRequest(plainComment, 4, 2, 203));
+
+        Assert.Equal(
+            Convert.FromBase64String(Assert.Single(plainResult.ImagesBase64)),
+            Convert.FromBase64String(Assert.Single(commentedResult.ImagesBase64)));
+    }
+
+    [Theory]
+    [InlineData('B')]
+    [InlineData('C')]
+    public void Render_BinaryGraphicFormat_RejectsUnsupportedPayload(char format)
+    {
+        var zpl = $"^XA^FO0,0^GF{format},1,1,1,\u0001^FS^XZ";
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203)));
+
+        Assert.Contains("binary ^GF formats B/C", exception.Message);
+    }
+
+    [Fact]
     public void Render_NonByteCommandPrefixInsideFieldData_RejectsUnsafeEncoding()
     {
         var zpl = "^CC\u0100\u0100XA\u0100FO20,20\u0100A0N,30,30\u0100FD\u0100XA\u0100FS\u0100XZ";
