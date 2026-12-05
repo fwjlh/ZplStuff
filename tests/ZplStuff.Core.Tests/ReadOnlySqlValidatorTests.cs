@@ -92,7 +92,7 @@ public sealed class ReadOnlySqlValidatorTests
     [Fact]
     public void Validate_QuotedIdentifiers_CountTowardTokenLimit()
     {
-        var query = "SELECT " + string.Join(" ", Enumerable.Repeat("[Column]", 20_000));
+        var query = "SELECT " + string.Join(" ", Enumerable.Repeat("[C]", 20_000));
 
         var exception = Assert.Throws<ArgumentException>(() => ReadOnlySqlValidator.Validate(query));
 
