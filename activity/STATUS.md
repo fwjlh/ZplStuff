@@ -1,3 +1,28 @@
+## Latest Windows verification — both test projects and coverage harvested — 2026-12-05
+
+- Retrieved run `20261205-132342-370`, tested commit `468acbb2287262b7f1e3350c80541f10202d2c0f`, .NET SDK 10.0.401 and Node.js 22.11.0.
+- Browser checks passed (6 modules), launcher checks passed (11 assertions), Node preflight/licence checks passed, strict package metadata/manual-review checks passed for 64 package/version pairs, and runtime notices were collected for 38 pairs.
+- Full solution build succeeded with 0 warnings and 0 errors. Both test projects executed and produced TRX plus Cobertura evidence:
+  - Core.Tests: 282 executed, 281 passed, 1 failed.
+  - Web.Tests: 462 executed, 416 passed, 46 failed.
+- The sole Core failure was the CT tokenizer regression's stale expected introducer. After `^CT#`, `^HS` remains a command-prefix command, so its introducer is `^`, not `~`. Corrected the assertion and renamed the test to describe the actual behaviour.
+- Web failures clustered around shared test/setup defects and several production edge cases:
+  - TestServer integration requests had no simulated loopback client address; middleware unit contexts also left the HTTP method unset. Updated the harness to set a loopback remote address and unit contexts to use GET.
+  - SQLite fixture creation used the default connection pool, leaving temporary database handles open during cleanup. Disabled pooling in fixture creation.
+  - Endpoint route discovery did not register IHttpClientFactory. Registered HttpClient services in the route test.
+  - SQL parameter names were validated only after opening the database. Moved name/duplicate validation into request validation before opening a connection.
+  - Corrected the test-print payload test to assert that command-like text inside field data is sent intact; fixed empty-peer-close identification semantics; corrected the Zebra status response fixture to seven quoted fields.
+  - Changed the Entra callback assertion to check the effective SqlAuthenticationMethod rather than SqlConnectionStringBuilder.ContainsKey.
+  - Normalized a tilde ^FH indicator to the local renderer's supported underscore indicator; wrapped malformed worksheet XML as a workbook input ArgumentException.
+- The two barcode scanner failures remain under investigation: a text-only label was reported readable, and only one of two repeated physical barcodes was detected. Added decoded-value/location details to those assertions so the next TRX identifies any false positive or missed occurrence.
+- Coverage output contained four files but only two distinct Cobertura reports: each test project report was mirrored in its TRX result directory and the copied evidence directory. The previous reporter counted identical copies twice and added Core and Web report totals rather than merging source lines. Reworked it to deduplicate identical reports and merge coverage by source file/line and branch-condition identity. Raw-report union currently calculates 1,783/2,698 source lines (66.09%) and 1,148/2,193 branches (52.35%); 915 source lines and 692 branch lines remain uncovered/partial. No application-code exclusions were introduced. The revised reporter regression test checks cross-project union and mirrored-copy deduplication; it still awaits the next Windows execution.
+- Corrections committed to main:
+  - Test harness/fixtures and Core expectation: `c03dc6c478d7e4bd0d5897e8e24d0202cd3cacc7`, `d49a13a714e2dc9f800517596254096a843387da`, `f1755cf61b22accd8f0c106dce2d8d5c2bdef1ff`, `1379c737cb26fccadbeca157c4138fccff765593`, `467a1f0d213d307563b2ffe042b089586b832130`.
+  - SQL validation, printer behaviour/tests, Entra assertion and Excel input handling: `27554b61959ce76b8eaba8c25c8a0db64ca40a79`, `5586e389de70f006dfc68cb2cc41eeedaf0d5572`, `38b39ba6eee5cc47af56fad66639a10a6600f689`, `23c181c1605a13559e5a646422f3fd32a3133968`, `935b5a7ff9f44d00735b7305cd4551852075f6af`, `4898f174fc5ac00c3e39ceeb84d09f50d43b51f7`.
+  - Renderer correction and barcode diagnostics: `e34d6e3ad2fa9a4008fbc862114c138d16be4b6f`, `7d8eceb3cf12c6d57fa1e30cdfeea432314fe633`, `72b5740860eced61998d1fa47374070317eac54e`.
+  - Coverage reporting and regression: `cdfec242f4a92b30d51d49b77f48c006aed95788`, `4e1eca542567efbc13e66ceef5640976bd5873b8`, `f291174b88ee51952e1dad7c4aab1efa54938259`, `9197c1f46d108c01b2bbb6b6bfdd6b33af005120`, `a55563031f98808f913dabad51d9936086cc80aa`, `622158f48802d2e0552c6afe8eb8d334e4367893`.
+- These corrections have not yet been run on Windows. Do not treat them as passed. Next: one pull and verification run against current main; inspect the new TRX and the corrected unique-source coverage report, then continue with barcode proof-reading and the remaining coverage gaps. The package/licence/notice stages passed again; do not reopen them without new evidence.
+
 ## Latest Windows verification — four Core test failures identified and corrected — 2026-12-05
 
 - Retrieved run `20261205-131501-263`, tested commit `d8a7d499c130fbeeac941695914b1b312671e934`, .NET SDK 10.0.401 and Node.js 22.11.0.
