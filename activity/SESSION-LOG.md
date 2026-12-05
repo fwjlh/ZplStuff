@@ -2408,3 +2408,10 @@
 - Added a regression where `^FH!` precedes a comment and its `^FS`; a later field containing literal command text must receive a fresh safe indicator rather than incorrectly reusing `!`.
 - Implementation commit: `9c439efb3fa423f74cbe83c954ea257c5eee2ba5`. Regression commit: `6d0017bfd530c9430990708bae8a8c7d559e96d7`.
 - No .NET tests were run in this environment; this regression is committed but unexecuted.
+
+## 2026-12-05 — Preserve literal hyphen and underscore text
+
+- Inspected the new renderer's `DrawerOptions` defaults and found that it replaces hyphens with en dashes by default. That is not acceptable for a ZPL authoring tool because it silently changes field content.
+- Explicitly disabled hyphen-to-en-dash and underscore-to-en-space transformations; added a regression comparing the rendered output of a hyphen and an en dash.
+- Implementation commit: `d0b72d3422fe967ce72d7b99db6dc137b9c979e5`. Regression commit: `7d0978b9c4c353854f8385f9b6de5fba3efa88b8`. Documentation/decision commits: `ea43e39a48ac620509e4f946e501343f66d00ed3`, `2da3b57661763239ebb71ee6a997dfba677c67ce`.
+- No .NET tests were executed; the new regression is committed but unverified.
