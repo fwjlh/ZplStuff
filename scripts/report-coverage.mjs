@@ -39,9 +39,14 @@ let branchesCovered = 0;
 let branchesValid = 0;
 const uncovered = [];
 const partialBranches = [];
+const seenReportContents = new Set();
+let uniqueReportCount = 0;
 
 for (const report of reports) {
     const xml = readFileSync(report, "utf8");
+    if (seenReportContents.has(xml)) continue;
+    seenReportContents.add(xml);
+    uniqueReportCount++;
     const coverageTag = xml.match(/<coverage\b([^>]*)>/);
     if (!coverageTag) {
         console.error("Invalid Cobertura report: " + relative(root, report));
@@ -68,7 +73,7 @@ for (const report of reports) {
 }
 
 const percent = (covered, valid) => valid === 0 ? "n/a" : (covered * 100 / valid).toFixed(2) + "%";
-console.log("Coverage reports: " + reports.length);
+console.log("Coverage reports: " + uniqueReportCount);
 console.log("Line coverage: " + linesCovered + "/" + linesValid + " (" + percent(linesCovered, linesValid) + ")");
 console.log("Branch coverage: " + branchesCovered + "/" + branchesValid + " (" + percent(branchesCovered, branchesValid) + ")");
 console.log("Uncovered source lines: " + uncovered.length);
