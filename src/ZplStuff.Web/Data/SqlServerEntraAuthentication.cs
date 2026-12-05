@@ -68,15 +68,22 @@ internal static class SqlServerEntraAuthentication
         SqlAuthenticationParameters parameters,
         CancellationToken cancellationToken)
     {
-        using var credential = CreateCredential(
+        var credential = CreateCredential(
             authenticationMethod,
             parameters.UserId,
             parameters.Password,
             parameters.Authority);
-        var token = await credential.GetTokenAsync(
-            new TokenRequestContext(new[] { CreateScope(parameters.Resource) }),
-            cancellationToken);
-        return new SqlAuthenticationToken(token.Token, token.ExpiresOn);
+        try
+        {
+            var token = await credential.GetTokenAsync(
+                new TokenRequestContext(new[] { CreateScope(parameters.Resource) }),
+                cancellationToken);
+            return new SqlAuthenticationToken(token.Token, token.ExpiresOn);
+        }
+        finally
+        {
+            (credential as IDisposable)?.Dispose();
+        }
     }
 
     private static TokenCredential CreateWorkloadIdentityCredential(string? userId, Uri authorityHost)
