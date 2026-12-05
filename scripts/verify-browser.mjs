@@ -51,9 +51,9 @@ for (const required of [
     "maximumFileBytes=4_000_000",
     "source.length>1_000_000",
     "activeFileReader.abort()",
-    "function scheduleEditorRender(){\\n setOutputActionsEnabled(false);\\n clearProofread();\\n labelaryLabelIndex=0;",
+    "function scheduleEditorRender(){\n setOutputActionsEnabled(false);\n clearProofread();\n labelaryLabelIndex=0;",
     "invalidateRender();",
-    "editorRenderTimer=setTimeout(()=>{\\n  editorRenderTimer=null;\\n  render();\\n },180);",
+    "editorRenderTimer=setTimeout(()=>{\n  editorRenderTimer=null;\n  render();\n },180);",
     "if(requestId!==latestRequest)return;"
 ]) {
     if (!appSource.includes(required)) {
