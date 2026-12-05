@@ -1,3 +1,13 @@
+## Verification now continues through every test project — 2026-12-05
+
+- Retrieved run `20261205-130718-583`, tested commit `18bf5f3876c96593c8a2f75acafde2d34cee4cef`. Restore, SQL lock verification, strict licence validation for 64 package/version pairs, runtime notice collection for 38 pairs, and full solution build passed; build had 0 warnings and 0 errors.
+- The previous CI31 correction passed. xUnit then exposed the stale default-`^CI0` expectation: the implementation maps extended bytes through Code Page 850, where byte `E9` is `Ú`. Updated the assertion to `ABCÚ123`; test commit `f01177458d26f9f9e3c31f27f970cbf83968194b`.
+- Inspection of the captured run exposed an orchestration weakness: solution-level `dotnet test` stopped the verification script on a failing project, before reliable per-project TRX/coverage evidence was available.
+- Reworked `scripts/verify.ps1` to run Core.Tests and Web.Tests sequentially in separate result directories, continue to the second project after a failure, attempt coverage reporting regardless, and return a combined failure only after all stages have been attempted. Each project gets a named TRX file and its own Coverlet results directory.
+- Added `tests/scripts/verify-test-orchestration.test.mjs` and wired it into the Node preflight to guard the continue-on-failure behaviour.
+- Commits: verifier `c245787370ca576817fbc56243486b132c498afe`; orchestration regression `b52dde0d65c1986d1e78d5ee91f6e80c2ca540f3`; preflight wiring `7d08de2a9380f3694a4f53fc534bcd11767e9c51`.
+- PowerShell/.NET execution is still required to validate the updated orchestration. Next Windows run should finish both test projects and coverage even if either suite contains failures, so subsequent fixes can be based on the complete TRX and Cobertura evidence. Do not repeat package/licence investigation without new evidence.
+
 ## Latest Windows verification — default CI0 extended-byte expectation corrected — 2026-12-05
 
 - Retrieved harvested run `20261205-130718-583`, tested commit `18bf5f3876c96593c8a2f75acafde2d34cee4cef`.
