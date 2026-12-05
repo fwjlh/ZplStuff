@@ -17,7 +17,7 @@ Open the local URL printed by ASP.NET Core. For a full restore/build/test run wi
 
 ## Current scope
 
-- Split ZPL editor and local PNG preview using BinaryKits.Zpl.Viewer.
+- Split ZPL editor and local PNG preview using Bitbeans.Zpl.Viewer and SkiaSharp; the renderer dependency does not include ImageSharp.
 - Export the selected rendered label as PNG or JPEG; the exact JPEG export is proof-read before it is downloaded.
 - Automatically proof-read every locally rendered label with ZXing.Net and compare decoded values against the exact ZPL source used to render it.
 - Report matched, missing, unexpected and inconclusive barcodes with an overall pass/fail/inconclusive verdict; local multi-label jobs are checked page-by-page automatically.
@@ -37,7 +37,7 @@ Open the local URL printed by ASP.NET Core. For a full restore/build/test run wi
 - Switch the main preview between the fast local renderer and Labelary online mode; Labelary mode sends the current ZPL to the external service and supports multi-label navigation. The **Verify with Labelary** action switches the main preview into online mode.
 - `/health` endpoint and local PNG rendering API.
 
-The local renderer is powered by the MIT-licensed BinaryKits.Zpl.Viewer package. Barcode proof-reading uses ZXing.Net with its SkiaSharp binding and runs against the rendered image locally. It compares static ZPL barcode data with decoded image values and reports unsupported/dynamic fields as inconclusive rather than inventing a pass. It does not prove physical print quality or guarantee printer-identical output. Unsupported ZPL commands and renderer warnings are surfaced.
+The local renderer is powered by the MIT-licensed Bitbeans.Zpl.Viewer package (which acknowledges its BinaryKits.Zpl and ivanjx origins). Barcode proof-reading uses ZXing.Net with its SkiaSharp binding and runs against the rendered image locally. It compares static ZPL barcode data with decoded image values and reports unsupported/dynamic fields as inconclusive rather than inventing a pass. It does not prove physical print quality or guarantee printer-identical output. Unsupported ZPL commands and renderer warnings are surfaced.
 
 See [commercial release licence gate](docs/COMMERCIAL-RELEASE.md), [ZPL lexical analysis scope](docs/ZPL-PARSING.md), [rendering architecture and limitations](docs/RENDERING.md), [database setup and security](docs/DATABASES.md), [Excel import limits](docs/EXCEL.md), [saved templates and version history](docs/TEMPLATES.md), [printer setup and test-print safety](docs/PRINTERS.md), [build/test/coverage instructions](docs/TESTING.md), and [portable deployment](docs/DEPLOYMENT.md) and [security/data handling](docs/SECURITY.md). See [third-party notices](THIRD-PARTY-NOTICES.md) for dependency licences. The renderer and barcode proof-read path still need restore/build/runtime verification on a .NET 10 machine.
 
