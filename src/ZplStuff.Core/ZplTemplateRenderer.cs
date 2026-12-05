@@ -99,7 +99,7 @@ public static partial class ZplTemplateRenderer
                 var formattedValue = FormatValue(variableName, value, format);
                 if (formattedValue.Contains(prefixes.CommandPrefix) || formattedValue.Contains(prefixes.ControlPrefix))
                     throw new ArgumentException(
-                        $"Variable '{variableName}' contains an active ZPL command or control prefix.", nameof(values));
+                        $"Variable '{variableName}' contains an active ZPL command or control prefix.", "values");
                 AppendBounded(output, formattedValue);
             }
             else
