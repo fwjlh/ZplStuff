@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { isApprovedSpdxExpression } from "./spdx-license-expression.mjs";
 import {
     findRedistributableLicenceFiles,
     readRegularFile,
@@ -19,6 +20,7 @@ const manualReviewFile = path.join(path.dirname(fileURLToPath(import.meta.url)),
 const maximumLockFileBytes = 20 * 1024 * 1024;
 const maximumNuspecBytes = 2 * 1024 * 1024;
 const maximumNoticeBytes = 5 * 1024 * 1024;
+const licenceTextDirectory = path.join(path.dirname(fileURLToPath(import.meta.url)), "licences");
 
 function main() {
     const stagingDirectory = fs.mkdtempSync(path.join(projectDirectory, ".third-party-licenses-"));
@@ -145,25 +147,36 @@ function collectPackageNotice(options) {
         return;
     }
 
-    if (files.length === 0) {
-        failures.push(`${id} ${version}: no upstream LICENSE/NOTICE/COPYING file to redistribute.`);
+    const manualReview = manualReviews.get(id.toLowerCase() + "/" + version);
+    const metadata = readPackageMetadata(nuspec, manualReview);
+    let sourceFiles = files.map(file => ({
+        relativePath: path.relative(packageDirectory, file),
+        contents: readRegularFile(file, maximumNoticeBytes, "Package licence/notice file")
+    }));
+    if (sourceFiles.length === 0) {
+        try {
+            sourceFiles = createFallbackLicenceFiles(metadata, id, version, manualReview, contentHash);
+        } catch (error) {
+            failures.push(id + " " + version + ": " + error.message);
+            return;
+        }
+    }
+    if (sourceFiles.length === 0) {
+        failures.push(id + " " + version + ": no package notice or supported SPDX licence text is available.");
         return;
     }
 
-    const metadata = readPackageMetadata(nuspec, manualReviews.get(id.toLowerCase() + "/" + version));
     const destination = path.join(stagingDirectory, id + "-" + version);
     const names = [];
     try {
-        for (const file of files) {
-            const relative = path.relative(packageDirectory, file);
-            const contents = readRegularFile(file, maximumNoticeBytes, "Package licence/notice file");
-            const target = path.join(destination, relative);
+        for (const file of sourceFiles) {
+            const target = path.join(destination, file.relativePath);
             fs.mkdirSync(path.dirname(target), { recursive: true });
-            fs.writeFileSync(target, contents, { flag: "wx" });
-            names.push(relative.replaceAll(path.sep, "/"));
+            fs.writeFileSync(target, file.contents, { flag: "wx" });
+            names.push(file.relativePath.replaceAll(path.sep, "/"));
         }
     } catch (error) {
-        failures.push(`${id} ${version}: ${error.message}`);
+        failures.push(id + " " + version + ": " + error.message);
         fs.rmSync(destination, { recursive: true, force: true });
         return;
     }
@@ -200,10 +213,67 @@ function isExistingDirectory(directory) {
 function readPackageMetadata(nuspec, manualReview) {
     const getTag = name => nuspec.match(new RegExp("<" + name + "[^>]*>([\\s\\S]*?)</" + name + ">", "i"))?.[1]?.trim().replace(/&amp;/g, "&") ?? "";
     const licence = nuspec.match(/<license\s+[^>]*type=["']expression["'][^>]*>([\s\S]*?)<\/license>/i)?.[1]?.trim() ?? "";
-    const project = safeProjectReference(getTag("projectUrl") || getTag("repositoryUrl")) || getTag("authors");
-    return { licence: manualReview?.licence || licence, project };
+    const project = safeProjectReference(getTag("projectUrl") || getTag("repositoryUrl"));
+    return {
+        licence: manualReview?.licence || licence,
+        expression: licence,
+        project,
+        authors: getTag("authors"),
+        copyright: getTag("copyright")
+    };
 }
 
+function createFallbackLicenceFiles(metadata, id, version, manualReview, contentHash) {
+    if (manualReview?.kind === "microsoft") {
+        if (id !== "Microsoft.Data.SqlClient.SNI.runtime" || version !== "8.0.0"
+            || manualReview.publisher !== "Microsoft"
+            || manualReview.sourceUrl !== "https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt") {
+            throw new Error("Microsoft manual review has no matching vendored upstream notice.");
+        }
+        return [{
+            relativePath: "Microsoft.Data.SqlClient.NOTICE.txt",
+            contents: readRegularFile(
+                path.join(licenceTextDirectory, "Microsoft.Data.SqlClient.NOTICE.txt"),
+                maximumNoticeBytes,
+                "Vendored Microsoft SqlClient notice")
+        }];
+    }
+
+    if (manualReview?.kind === "third-party" && manualReview.contentHash !== contentHash) {
+        throw new Error("Third-party manual-review content hash does not match packages.lock.json.");
+    }
+    const expression = metadata.expression || (manualReview?.kind === "third-party" ? manualReview.licence : "");
+    if (!expression || !isApprovedSpdxExpression(expression)) {
+        throw new Error("No upstream notice file or approved SPDX licence expression is available.");
+    }
+
+    const identifiers = expression.match(/[A-Za-z0-9.+-]+/g) ?? [];
+    const operators = identifiers.filter(value => value === "AND" || value === "OR");
+    const licenceIds = [...new Set(identifiers.filter(value => value !== "AND" && value !== "OR"))];
+    if (identifiers.join(" ") !== expression || licenceIds.some(value => !["MIT", "Apache-2.0"].includes(value))
+        || operators.length !== identifiers.length - licenceIds.length) {
+        throw new Error("Approved SPDX expression has no complete vendored licence-text mapping.");
+    }
+
+    const files = licenceIds.map(licenceId => ({
+        relativePath: "LICENSE-" + licenceId + ".txt",
+        contents: readRegularFile(
+            path.join(licenceTextDirectory, licenceId + ".txt"),
+            maximumNoticeBytes,
+            "Vendored SPDX " + licenceId + " text")
+    }));
+    const attribution = [
+        "Package: " + id + " " + version,
+        "Declared/reviewed licence: " + expression,
+        "NuGet authors: " + (metadata.authors || "Not declared"),
+        "NuGet copyright: " + (metadata.copyright || "Not declared"),
+        "Upstream project: " + (metadata.project || "Not declared"),
+        "",
+        "The package did not contain a redistributable LICENSE/NOTICE/COPYING file. The canonical SPDX licence text is included above; this metadata records the package attribution supplied by its nuspec."
+    ].join("\n") + "\n";
+    files.push({ relativePath: "PACKAGE-ATTRIBUTION.txt", contents: Buffer.from(attribution, "utf8") });
+    return files;
+}
 function safeProjectReference(value) {
     try {
         const url = new URL(value);
