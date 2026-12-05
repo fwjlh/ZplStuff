@@ -2552,3 +2552,10 @@
 - Commits: verifier e80cb33f76664cd2f2015c98d8c0c3c23054fb42, regex correction 376f54dfd11677b5cc3d75e0c126147990306497, simplified XML matching e010ff0573e67383b5ad20541241d26244332656; tests 73f76e2988e30e73af2a8ca49a9c7826ec1b629c and a965c00336e3c3e8f5185c770154febef6d60cd3; runner wiring 542da95719712375804d9282d7b9823364fd0f5a and 60c54c2995f4257ff8c956aafbd22f912827bf6e; restore ordering fix 9b32399c7aca604d0bf79e134287125a0d7fd9b1 and e16daa0c4bc90db7654329e533490843c9dcaaad.
 - Tests have not been executed here. The newest committed run report still predates SqlClient 8.0.0; do not report the new verifier or .NET pipeline as passing until the Windows run commits fresh evidence.
 - Next: retrieve any newly pushed test-run folder before further changes. Once current lock files are regenerated, inspect the exact dependency graph and resolve any actual restore/audit/build/test failures.
+
+
+## 2026-12-05 — Wire SQL Server lock verifier regressions
+
+- Added the dedicated verify-sqlclient-locks.test.mjs suite to both scripts/verify.ps1 and scripts/verify.sh. The full verification now tests the lock verifier's pass, stale-version, forbidden-package and missing-lock cases before restore, then runs the verifier against freshly restored project lock files after restore.
+- Commits: Windows runner 73057145b83f82cc9cfbb57694716974a6d1ede7; Unix runner 30ccfc102bd4fae58a0e3cf75853461c18c296dc.
+- Node and .NET execution remains pending; no pass is claimed.
