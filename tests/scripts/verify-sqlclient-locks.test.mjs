@@ -83,10 +83,13 @@ test("broker and NativeInterop packages are rejected in either lock graph", () =
     ]).run();
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Microsoft\.Identity\.Client\.Broker is present/);
+    assert.match(result.stderr, /Microsoft\.Identity\.Client\.NativeInterop is present/);
+    assert.match(result.stderr, /Microsoft\.Data\.SqlClient\.Extensions\.Azure is present/);
 });
 
 test("missing required lock files fail closed", () => {
-    const fixture = createFixture();
+    const fixture = createFixture({}, [], "tests/ZplStuff.Web.Tests/packages.lock.json");
     const result = fixture.run();
-    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /required lock file is missing/);
 });
