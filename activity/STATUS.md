@@ -1,3 +1,12 @@
+## Latest Windows verification — printer tokenizer namespace compile error fixed; awaiting rerun — 2026-12-05
+
+- Run: `20261205-123907-729`, tested commit `0c7ee834b963e402818a4757c0bf03d5e37666f3`, .NET SDK 10.0.401, Node.js 22.11.0.
+- Browser checks passed (6 JavaScript modules); launcher checks passed (11 assertions). Node suites passed: package-path/security 30/30, licence audit 7/7, notice collection 7/7, SQL lock verifier 4/4, coverage-directory 1/1.
+- Restore succeeded. SQL Server pins matched both lock graphs; optional broker packages were absent. Strict licence/content-hash validation passed for all 64 package/version pairs. No ImageSharp or BinaryKits.Zpl.Label appeared in the audited graph. Runtime notices were collected for all 38 package/version pairs.
+- The previous template-renderer compiler error is resolved: Core and Core.Tests compiled. Web compilation then failed because `PrinterTestPrintSafety.cs` used `ZplTokenization` without importing `ZplStuff.Core` (CS0246).
+- Added `using ZplStuff.Core;` to the safety validator. Existing integration tests exercise this validator through confirmed test-print requests, including forbidden command rejection and command-like field payload handling. Source commit: `cd14a9d54896c30c8983bf35d6e91841625a558f`.
+- The fix has not yet been run. This run produced zero TRX and zero Cobertura reports; xUnit and coverage remain unverified. Next run should continue through Web build, xUnit and coverage. Do not repeat package/licence troubleshooting: these gates passed in this run and the preceding run.
+
 # Current status
 
 ## Latest Windows verification — notice collection passed; template renderer compile error — 2026-12-05
