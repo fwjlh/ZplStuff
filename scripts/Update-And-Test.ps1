@@ -34,8 +34,8 @@ function Protect-RunOutput {
     }
     return [System.Text.RegularExpressions.Regex]::Replace(
         $protected,
-        '(?i)(password|pwd|clientsecret|api[_-]?key|access[_-]?token)(\s*[=:]\s*)("[^"]*"|''[^'']*''|[^;\s,]+)',
-        '$1$2[REDACTED]'
+        '(?i)(["'']?)(password|pwd|clientsecret|api[_-]?key|access[_-]?token|authorization)\1(\s*[=:]\s*)("[^"]*"|''[^'']*''|[^;\s,}]+)',
+        '$1$2$1$3[REDACTED]'
     )
 }
 
