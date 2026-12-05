@@ -58,8 +58,17 @@ try {
     }
 
     $initialChanges = Get-GitText -GitArguments @("status", "--porcelain", "--untracked-files=all")
+    $pendingRunDirectories = @()
     if (-not [string]::IsNullOrWhiteSpace($initialChanges)) {
-        throw "Working tree is not clean. Commit or safely set aside existing work before running this script."
+        $changeLines = @($initialChanges -split '\r?\n' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+        foreach ($changeLine in $changeLines) {
+            if ($changeLine -match '^\?\? (activity/test-runs/\d{8}-\d{6}-\d{3})/') {
+                $pendingRunDirectories += $Matches[1]
+                continue
+            }
+            throw "Working tree contains changes outside an uncommitted verification evidence folder. Preserve or commit those changes before running verification. First unexpected entry: $changeLine"
+        }
+        $pendingRunDirectories = @($pendingRunDirectories | Sort-Object -Unique)
     }
 
     Invoke-Git -GitArguments @("fetch", "origin")
@@ -165,14 +174,27 @@ try {
     if ($coverageCount -eq 0) {
         $summary += @("## Warning", "", "No Cobertura coverage report was produced. Coverage was not verified.", "")
     }
-    Set-Content -Path $summaryPath -Value $summary -Encoding UTF8
+    $summaryText = ($summary -join [Environment]::NewLine)
+    $summaryText = [System.Text.RegularExpressions.Regex]::Replace($summaryText, '(?m)[ \\t]+$', '')
+    $summaryText = $summaryText.TrimEnd() + [Environment]::NewLine
+    [System.IO.File]::WriteAllText($summaryPath, $summaryText, (New-Object System.Text.UTF8Encoding($false)))
 
+    # Recover evidence left uncommitted by an earlier wrapper failure, but never stage unrelated work.
+    foreach ($pendingRunDirectory in $pendingRunDirectories) {
+        $pendingSummaryPath = Join-Path $repositoryRoot (Join-Path $pendingRunDirectory "summary.md")
+        if (Test-Path -LiteralPath $pendingSummaryPath -PathType Leaf) {
+            $pendingSummary = [System.IO.File]::ReadAllText($pendingSummaryPath)
+            $pendingSummary = [System.Text.RegularExpressions.Regex]::Replace($pendingSummary, '(?m)[ \\t]+$', '')
+            $pendingSummary = $pendingSummary.TrimEnd() + [Environment]::NewLine
+            [System.IO.File]::WriteAllText($pendingSummaryPath, $pendingSummary, (New-Object System.Text.UTF8Encoding($false)))
+        }
+        Invoke-Git -GitArguments @("add", "--", $pendingRunDirectory)
+    }
     Invoke-Git -GitArguments @("add", "--", $runRelativePath)
-    # Captured console/TRX evidence may legitimately contain trailing whitespace; validate the authored summary only.
-    Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", "$runRelativePath/summary.md")
+    Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", "activity/test-runs")
     $stagedFiles = Get-GitText -GitArguments @("diff", "--cached", "--name-only")
-    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "$runRelativePath/*" }).Count -gt 0) {
-        throw "Safety check failed: only this verification run may be staged."
+    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "activity/test-runs/*" }).Count -gt 0) {
+        throw "Safety check failed: only verification-run evidence may be staged."
     }
 
     Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
