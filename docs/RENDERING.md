@@ -75,8 +75,9 @@ These limits protect the local web process from accidental oversized requests. R
 
 ## References
 
-- [BinaryKits.Zpl source and examples](https://github.com/BinaryKits/BinaryKits.Zpl)
-- [BinaryKits.Zpl.Viewer NuGet package](https://www.nuget.org/packages/BinaryKits.Zpl.Viewer/1.3.1)
+- [Bitbeans.Zpl source, API and MIT licence](https://github.com/bitbeans/Bitbeans.Zpl)
+- [Bitbeans.Zpl.Viewer 1.1.0 NuGet package](https://www.nuget.org/packages/Bitbeans.Zpl.Viewer/1.1.0)
+- [Original BinaryKits.Zpl source lineage](https://github.com/BinaryKits/BinaryKits.Zpl)
 - [Zebra ZPL Programming Guide — ^B9 UPC-E](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-b9.html)
 - [Zebra ZPL Programming Guide — ^FH hexadecimal fields](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-fh.html)
 - [Zebra ZPL Programming Guide — ^CI international character sets and UTF-8](https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-ci.html)
@@ -96,7 +97,7 @@ The underlying ZPL tokenizer, analyzer and individual image-draw calls are synch
 
 The HTTP request-aborted token now reaches ZPL tokenization, structure and parameter analysis, template-variable inspection, template validation, local preview label counting and barcode comparison. Large field-data scans, binary `^GF` header searches and payload traversal check cancellation while iterating. The barcode proof-reader checks around image decoding and immediately before/after the synchronous ZXing multi-format decode, then checks each result while building the response.
 
-Some third-party operations remain synchronous and cannot be interrupted internally: the BinaryKits ZPL analyzer, individual image drawing, Skia codec/bitmap calls, ZXing's `DecodeMultiple`, a single regular-expression match, and the barcode-expectation extractor. The application checks immediately before/after those operations where a request token is available. Cancellation is therefore prompt between operations, not guaranteed during one third-party call.
+Some third-party operations remain synchronous and cannot be interrupted internally: the Bitbeans ZPL analyzer/drawer, individual image drawing, Skia codec/bitmap calls, ZXing's `DecodeMultiple`, a single regular-expression match, and the barcode-expectation extractor. The application checks immediately before/after those operations where a request token is available. Cancellation is therefore prompt between operations, not guaranteed during one third-party call.
 
 
 ## Barcode image input safety and compatibility
