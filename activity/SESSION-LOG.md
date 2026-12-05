@@ -2645,3 +2645,13 @@
 - Replaced the runtime string construction with a compile-time constant concatenation of two string literals. The resulting filename remains over the configured safe-name length, preserving the intended rejection case; no production validation was changed.
 - Test-source commit: `4e2c71404aecde7f5b005f6822c56c419d9180ad`.
 - This is a source correction only; it has not yet been compiled or executed. No xUnit or coverage pass is claimed. Next: pull current `main` and run the verification script once; continue into xUnit and coverage if compilation succeeds. Do not repeat the already-passing package/licence loop.
+
+
+## Latest Windows verification — Web.Tests compile fixes — 2026-12-05
+
+- Owner supplied the latest `scripts/verify.ps1` output. The run identifier and tested commit SHA were not included, so neither is inferred.
+- Browser/launcher/Node stages are not detailed in the supplied excerpt. Strict licence metadata and exact manual-review checks passed for 64 resolved package/version pairs; runtime package notices and SPDX texts were collected for 38 pairs. Core, Core.Tests and Web compiled. Web.Tests failed with three compile errors: a `using JsonElement` declaration, direct access to nonexistent `WebApplication.DataSources`, and missing `Microsoft.Data.SqlClient` namespace for `ApplicationIntent`.
+- Corrected those test compile errors. Also removed the reported xUnit2031 warning in `ZplFixtureTests` using the predicate overload of `Assert.Single`, and replaced the obsolete SkiaSharp bitmap draw overload in `BarcodeProofreaderTests` with the `SKSamplingOptions` overload.
+- Commits: `683a963627421a02500dbb887642fad38fa2088c` (JsonElement), `da8b345e508efd63ba0814d4f7e941b22caa344d` (route data source), `ca331067e407a634f9a076562c35f5cb1ee5f9e3` (SqlClient namespace), `fb5c7c5af340f741f7361a900b11c31a81569e5d` (xUnit analyzer), `ecc7457a0f8eaa361dd96a425a9e5a897f36ff2b` (SkiaSharp obsolete API).
+- No .NET build or xUnit execution was performed here. No test or coverage pass is claimed. Next: verify the current source once on Windows, then address actual test failures and coverage. The supplied output already proves the 64-package audit and 38-package notice collection pass; do not repeat licence investigation without new evidence.
+
