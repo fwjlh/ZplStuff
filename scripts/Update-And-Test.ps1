@@ -175,7 +175,7 @@ try {
         $summary += @("## Warning", "", "No Cobertura coverage report was produced. Coverage was not verified.", "")
     }
     $summaryText = ($summary -join [Environment]::NewLine)
-    $summaryText = [System.Text.RegularExpressions.Regex]::Replace($summaryText, '(?m)[ \t]+, '')
+    $summaryText = [System.Text.RegularExpressions.Regex]::Replace($summaryText, '(?m)[ \t]+$', '')
     $summaryText = $summaryText.TrimEnd() + [Environment]::NewLine
     [System.IO.File]::WriteAllText($summaryPath, $summaryText, (New-Object System.Text.UTF8Encoding($false)))
 
@@ -184,7 +184,7 @@ try {
         $pendingSummaryPath = Join-Path $repositoryRoot (Join-Path $pendingRunDirectory "summary.md")
         if (Test-Path -LiteralPath $pendingSummaryPath -PathType Leaf) {
             $pendingSummary = [System.IO.File]::ReadAllText($pendingSummaryPath)
-            $pendingSummary = [System.Text.RegularExpressions.Regex]::Replace($pendingSummary, '(?m)[ \\t]+$', '')
+            $pendingSummary = [System.Text.RegularExpressions.Regex]::Replace($pendingSummary, '(?m)[ \t]+$', '')
             $pendingSummary = $pendingSummary.TrimEnd() + [Environment]::NewLine
             [System.IO.File]::WriteAllText($pendingSummaryPath, $pendingSummary, (New-Object System.Text.UTF8Encoding($false)))
         }
@@ -239,7 +239,7 @@ finally {
         $pendingSummaryPath = Join-Path $repositoryRoot (Join-Path $pendingRunDirectory "summary.md")
         if (Test-Path -LiteralPath $pendingSummaryPath -PathType Leaf) {
             $pendingSummary = [System.IO.File]::ReadAllText($pendingSummaryPath)
-            $pendingSummary = [System.Text.RegularExpressions.Regex]::Replace($pendingSummary, '(?m)[ \t]+, '')
+            $pendingSummary = [System.Text.RegularExpressions.Regex]::Replace($pendingSummary, '(?m)[ \t]+$', '')
             $pendingSummary = $pendingSummary.TrimEnd() + [Environment]::NewLine
             [System.IO.File]::WriteAllText($pendingSummaryPath, $pendingSummary, (New-Object System.Text.UTF8Encoding($false)))
         }
