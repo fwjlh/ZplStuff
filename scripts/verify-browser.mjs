@@ -1,3 +1,8 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const webRoot = join(root, "src", "ZplStuff.Web", "wwwroot");
 const html = readFileSync(join(webRoot, "index.html"), "utf8");
