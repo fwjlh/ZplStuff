@@ -74,6 +74,7 @@ Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScrip
 Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/collect-licenses.test.mjs")) -FailureMessage "Licence notice collection regression tests failed."
 Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/verify-sqlclient-locks.test.mjs")) -FailureMessage "SQL Server lock verifier regression tests failed."
 Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/report-coverage.test.mjs")) -FailureMessage "Coverage result-directory regression tests failed."
+Invoke-NodeScript -Arguments @("--test", (Join-Path (Split-Path -Parent $PSScriptRoot) "tests/scripts/verify-test-orchestration.test.mjs")) -FailureMessage "Test orchestration regression tests failed."
 & dotnet restore $solution
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
 Invoke-NodeScript -Arguments @((Join-Path $PSScriptRoot "verify-sqlclient-locks.mjs")) -FailureMessage "SQL Server dependency lock verification failed."
