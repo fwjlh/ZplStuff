@@ -4,11 +4,13 @@ import { fileURLToPath } from "node:url";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const configuredResultsRoot = process.env.ZPLSTUFF_TEST_RESULTS_DIR;
-const testRoots = [
-    configuredResultsRoot ? resolve(configuredResultsRoot) : join(root, "TestResults"),
-    join(root, "tests", "ZplStuff.Core.Tests", "TestResults"),
-    join(root, "tests", "ZplStuff.Web.Tests", "TestResults")
-];
+const testRoots = configuredResultsRoot
+    ? [resolve(configuredResultsRoot)]
+    : [
+        join(root, "TestResults"),
+        join(root, "tests", "ZplStuff.Core.Tests", "TestResults"),
+        join(root, "tests", "ZplStuff.Web.Tests", "TestResults")
+    ];
 
 function findReports(directory) {
     if (!existsSync(directory)) return [];
