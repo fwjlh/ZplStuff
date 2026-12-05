@@ -14,7 +14,7 @@ public sealed class ZplCommandTokenizerTests
         Assert.Equal((1, 1), (result.Commands[0].Line, result.Commands[0].Column));
         Assert.Equal((2, 1), (result.Commands[1].Line, result.Commands[1].Column));
         Assert.Equal('~', result.Commands[2].Introducer);
-        Assert.Equal(0, result.Diagnostics.Count);
+        Assert.Empty(result.Diagnostics);
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public sealed class ZplCommandTokenizerTests
     {
         var result = ZplCommandTokenizer.Tokenize("^XA^FDfirst\nsecond^FS");
 
-        var terminator = Assert.Single(result.Commands.Where(command => command.Code == "FS"));
+        var terminator = Assert.Single(result.Commands, command => command.Code == "FS");
         Assert.Equal((2, 7), (terminator.Line, terminator.Column));
     }
 
