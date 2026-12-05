@@ -149,3 +149,14 @@
 - Support `Active Directory Default`, `Active Directory Managed Identity`, `Active Directory Workload Identity` and `Active Directory Service Principal`. The service-principal path reads client ID/secret from the encrypted connection profile and tenant from the authentication authority or `AZURE_TENANT_ID`.
 - Do not claim support for interactive, device-code or Entra integrated modes; those need additional user-facing flows/provider behavior. Windows integrated SQL authentication remains distinct and supported.
 - Microsoft documents that applications supplying their own `AccessTokenCallback` do not need the Azure extension, and provides the same Azure.Identity token callback pattern: https://learn.microsoft.com/en-us/sql/connect/ado-net/sql/azure-active-directory-authentication.
+
+
+## 2026-12-05 — Complete broker-free Entra token callback and secure authority selection
+
+- The core SqlClient 7.1.2 provider's `AccessTokenCallback` is now implemented with direct `Azure.Identity 1.21.0`; no `Microsoft.Data.SqlClient.Extensions.Azure`, `Azure.Identity.Broker`, `Microsoft.Identity.Client.Broker` or `Microsoft.Identity.Client.NativeInterop` package is referenced.
+- Supported non-interactive modes: DefaultAzureCredential chain, system/user-assigned managed identity, workload identity, and service principal with client secret. Interactive, device-code, and Entra integrated modes remain unsupported; Windows integrated SQL authentication is separate and remains supported.
+- The callback converts the requested SQL resource to the Azure `/.default` scope, passes the request cancellation token, returns the token expiry, and disposes the credential after token acquisition. SQL connection pooling remains disabled so the callback/credential does not outlive the query connection.
+- Authority host is selected only from the server's `AZURE_AUTHORITY_HOST` setting (or public cloud default), never from a profile connection string. The configured value must be an HTTPS root without user info, nonstandard port, path, query or fragment. Tenant selection for service principal comes from the authority path or `AZURE_TENANT_ID`.
+- Workload identity reads `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` (or the profile's User ID override), and `AZURE_FEDERATED_TOKEN_FILE`.
+- Tests cover callback installation, SQL login preservation, supported credential mappings, scope construction, unsupported modes, and authority-host validation. They are committed but await the Windows verification run.
+- Microsoft documentation confirms the core provider supports a custom AccessTokenCallback without the Azure extension: https://learn.microsoft.com/en-us/sql/connect/ado-net/sql/azure-active-directory-authentication.
