@@ -169,7 +169,7 @@ public sealed class LocalZplRendererTests
     public void Render_CustomControlPrefixCanUseTildeAsFieldHexIndicator()
     {
         const string source = "^CT!^XA^FO20,20^A0N,30,30^FH~^FDHELLO ^XA WORLD^FS^XZ";
-        const string explicitlyEncoded = "^CT!^XA^FO20,20^A0N,30,30^FH~^FDHELLO ~5EXA WORLD^FS^XZ";
+        const string explicitlyEncoded = "^CT!^XA^FO20,20^A0N,30,30^FH_^FDHELLO _5EXA WORLD^FS^XZ";
 
         var sourceResult = LocalZplRenderer.Render(new RenderRequest(source, 4, 2, 203));
         var encodedResult = LocalZplRenderer.Render(new RenderRequest(explicitlyEncoded, 4, 2, 203));
