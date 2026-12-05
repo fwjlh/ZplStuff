@@ -215,8 +215,10 @@ test("licence manifest metadata cannot inject additional Markdown table rows", (
     fs.writeFileSync(path.join(packageDirectory, "safe.package.nuspec"),
         '<package><metadata><license type="expression">MIT | injected</license><projectUrl>https://example.test/|Injected</projectUrl></metadata></package>');
     fs.writeFileSync(path.join(packageDirectory, "LICENSE"), "MIT");
+    const contentHash = Buffer.alloc(64, 7).toString("base64");
+    fs.writeFileSync(path.join(packageDirectory, "safe.package.1.2.3.nupkg.sha512"), contentHash);
     fs.writeFileSync(path.join(webDirectory, "packages.lock.json"), JSON.stringify({
-        dependencies: { "net10.0": { "Safe.Package": { type: "Direct", resolved: "1.2.3" } } }
+        dependencies: { "net10.0": { "Safe.Package": { type: "Direct", resolved: "1.2.3", contentHash } } }
     }));
     const script = fileURLToPath(new URL("../../scripts/collect-licenses.mjs", import.meta.url));
     const result = spawnSync(process.execPath, [script, root], {
