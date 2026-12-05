@@ -1,0 +1,128 @@
+using Azure.Core;
+using Azure.Identity;
+using Microsoft.Data.SqlClient;
+
+namespace ZplStuff.Web.Data;
+
+internal static class SqlServerEntraAuthentication
+{
+    private const string PublicAuthority = "https://login.microsoftonline.com";
+
+    internal static bool IsEntraAuthentication(string method) =>
+        method.StartsWith("ActiveDirectory", StringComparison.OrdinalIgnoreCase);
+
+    internal static bool Supports(string method) =>
+        method.Equals("ActiveDirectoryDefault", StringComparison.OrdinalIgnoreCase)
+        || method.Equals("ActiveDirectoryManagedIdentity", StringComparison.OrdinalIgnoreCase)
+        || method.Equals("ActiveDirectoryMSI", StringComparison.OrdinalIgnoreCase)
+        || method.Equals("ActiveDirectoryWorkloadIdentity", StringComparison.OrdinalIgnoreCase)
+        || method.Equals("ActiveDirectoryServicePrincipal", StringComparison.OrdinalIgnoreCase);
+
+    internal static Func<SqlAuthenticationParameters, CancellationToken, Task<SqlAuthenticationToken>> CreateCallback(
+        string authenticationMethod)
+    {
+        if (!Supports(authenticationMethod))
+            throw new NotSupportedException(
+                "This Microsoft Entra authentication mode requires the optional broker extension, which is not redistributed. Use Active Directory Default, Managed Identity, Workload Identity or Service Principal.");
+
+        return (parameters, cancellationToken) =>
+            AcquireTokenAsync(authenticationMethod, parameters, cancellationToken);
+    }
+
+    internal static TokenCredential CreateCredential(
+        string authenticationMethod,
+        string? userId,
+        string? password,
+        string? authority)
+    {
+        var authorityHost = GetAuthorityHost(authority);
+        return authenticationMethod.ToUpperInvariant() switch
+        {
+            "ACTIVEDIRECTORYDEFAULT" => new DefaultAzureCredential(
+                new DefaultAzureCredentialOptions { AuthorityHost = authorityHost }),
+            "ACTIVEDIRECTORYMANAGEDIDENTITY" or "ACTIVEDIRECTORYMSI" =>
+                CreateManagedIdentityCredential(userId),
+            "ACTIVEDIRECTORYWORKLOADIDENTITY" => new WorkloadIdentityCredential(),
+            "ACTIVEDIRECTORYSERVICEPRINCIPAL" =>
+                CreateServicePrincipalCredential(userId, password, authority, authorityHost),
+            _ => throw new NotSupportedException(
+                "This Microsoft Entra authentication mode requires the optional broker extension, which is not redistributed.")
+        };
+    }
+
+    internal static string CreateScope(string resource)
+    {
+        if (string.IsNullOrWhiteSpace(resource))
+            throw new InvalidOperationException("The SQL Server authentication resource is missing.");
+
+        var normalizedResource = resource.TrimEnd('/');
+        if (normalizedResource.EndsWith("/.default", StringComparison.OrdinalIgnoreCase))
+            return normalizedResource;
+
+        return normalizedResource + "/.default";
+    }
+
+    private static async Task<SqlAuthenticationToken> AcquireTokenAsync(
+        string authenticationMethod,
+        SqlAuthenticationParameters parameters,
+        CancellationToken cancellationToken)
+    {
+        using var credential = CreateCredential(
+            authenticationMethod,
+            parameters.UserId,
+            parameters.Password,
+            parameters.Authority);
+        var token = await credential.GetTokenAsync(
+            new TokenRequestContext(new[] { CreateScope(parameters.Resource) }),
+            cancellationToken);
+        return new SqlAuthenticationToken(token.Token, token.ExpiresOn);
+    }
+
+    private static TokenCredential CreateManagedIdentityCredential(string? userId) =>
+        string.IsNullOrWhiteSpace(userId)
+            ? new ManagedIdentityCredential()
+            : new ManagedIdentityCredential(userId);
+
+    private static TokenCredential CreateServicePrincipalCredential(
+        string? userId,
+        string? password,
+        string? authority,
+        Uri authorityHost)
+    {
+        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(password))
+            throw new InvalidOperationException(
+                "Active Directory Service Principal requires a client ID in User ID and a client secret in Password.");
+
+        var tenantId = GetTenantId(authority);
+        var options = new ClientSecretCredentialOptions { AuthorityHost = authorityHost };
+        return new ClientSecretCredential(tenantId, userId, password, options);
+    }
+
+    private static Uri GetAuthorityHost(string? authority)
+    {
+        if (!Uri.TryCreate(authority, UriKind.Absolute, out var authorityUri)
+            || authorityUri.Scheme != Uri.UriSchemeHttps)
+            return new Uri(PublicAuthority);
+
+        return new Uri(authorityUri.GetLeftPart(UriPartial.Authority));
+    }
+
+    private static string GetTenantId(string? authority)
+    {
+        if (Uri.TryCreate(authority, UriKind.Absolute, out var authorityUri))
+        {
+            var tenant = authorityUri.AbsolutePath
+                .Split('/', StringSplitOptions.RemoveEmptyEntries)
+                .FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(tenant))
+                return tenant;
+        }
+
+        var configuredTenant = Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
+        if (!string.IsNullOrWhiteSpace(configuredTenant))
+            return configuredTenant;
+
+        throw new InvalidOperationException(
+            "Active Directory Service Principal requires a tenant in the authentication authority or AZURE_TENANT_ID.");
+    }
+}
