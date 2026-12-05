@@ -1,4 +1,5 @@
-using System.Buffers.Binary;\nusing System.Net;
+using System.Buffers.Binary;
+using System.Net;
 using System.Net.Http.Headers;
 using Xunit;
 using ZplStuff.Web.Rendering;
