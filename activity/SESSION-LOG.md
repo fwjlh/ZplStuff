@@ -2451,3 +2451,14 @@
 - Corrected the third-party notices so the transitive SNI terms are no longer hidden by the parent's MIT label. Added a decision record retaining the fail-closed audit and requiring a commercially acceptable SQL Server provider path, plus explicit roadmap release gates. No packages were whitelisted and no application tests are claimed.
 - Commits: notice correction `195328055cddaf97d00b19e7e8df5750df4aaecb`; decision `55019023060641ba4b0ef4625fc0bae1e8994483`; roadmap `40bbb1cf93a2191d1e06af031d2881297bef91f5`.
 - Next: inspect the package-local NativeInterop notice and design/implement a SQL Server connectivity path that does not ship SNI/NativeInterop EULA-bound binaries. Preserve the existing parameterised read-only SQL, cancellation, bounded result and SQLite behavior. Then add a narrowly pinned xunit.abstractions licence record if the package's actual licence files confirm the upstream terms, and rerun on the Windows .NET 10 host.
+
+
+## 2026-12-05 — Correct SQL Server licensing decision
+
+- Owner clarified that Microsoft components are acceptable provided ZplStuff complies with Microsoft's applicable terms. The previous decision to replace SqlClient because SNI carries Microsoft's .NET Library License was therefore incorrect.
+- Rechecked the official SqlClient NOTICE: SNI runtime is distributable as object code as part of an application subject to Microsoft's stated requirements, including downstream terms at least as protective and indemnity. Keep `Microsoft.Data.SqlClient`; SQL Server connectivity remains a core feature. Do not switch to ODBC solely to avoid Microsoft's terms.
+- NuGet identifies Microsoft and AzureAD as owners of `Microsoft.Identity.Client.NativeInterop 0.20.6`. Treat it as a Microsoft component, preserve its package licence/notice, and record its exact version/hash in a Microsoft manual-review entry rather than removing it for absent SPDX metadata.
+- `xunit.abstractions 2.0.3` remains a separate test-only third-party metadata review.
+- Corrected `THIRD-PARTY-NOTICES.md`, `activity/DECISIONS.md`, `docs/ROADMAP.md` and this status/session record. These are documentation/policy corrections only; the licence audit code has not yet been changed and no tests were run in this documentation batch.
+- Latest verified Windows run remains `20261205-111321-230`: restore and Node/browser/launcher checks passed; audit stopped on three missing-SPDX entries; no .NET build or xUnit results were produced.
+- Next: add a strict version-and-content-hash-pinned manual-review path for the two Microsoft packages and the separately reviewed xUnit package, then rerun the full verification script on the Windows .NET 10 host.
