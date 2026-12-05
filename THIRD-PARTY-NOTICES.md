@@ -11,7 +11,7 @@ The tables below record known direct and renderer-related dependencies. The gene
 | Bitbeans.Zpl.Viewer | 1.1.0 | MIT | Local ZPL parsing and SkiaSharp rendering |
 | ZXing.Net.Bindings.SkiaSharp | 0.16.25 | Apache-2.0 | Barcode decoding from rendered images |
 | SkiaSharp.NativeAssets.Linux | 4.154.0 | MIT | Linux native renderer runtime |
-| Microsoft.Data.SqlClient | 6.1.8 | MIT | SQL Server connectivity |
+| Microsoft.Data.SqlClient | 7.1.2 | MIT | SQL Server connectivity |
 | Microsoft.Data.Sqlite | 10.0.15 | MIT | SQLite connectivity |
 | ExcelDataReader | 3.9.0 | MIT | XLS/XLSX workbook reading |
 
@@ -68,20 +68,30 @@ Labelary is an external verification service, not an embedded software dependenc
 Zebra, ZPL and related Zebra product names are trademarks of Zebra Technologies Corporation. ZplStuff is an independent product and is not affiliated with, endorsed by or sponsored by Zebra Technologies Corporation. Use of these names is solely to identify compatibility with the relevant printer language and devices.
 
 
-## Microsoft SQL Server driver licensing
+## Microsoft SQL Server driver components
 
-The top-level `Microsoft.Data.SqlClient` package is MIT-licensed. Its Windows .NET dependency `Microsoft.Data.SqlClient.SNI.runtime 6.0.3` is covered by the Microsoft .NET Library License reproduced in the official SqlClient NOTICE. ZplStuff accepts Microsoft's terms for Microsoft components; this is not a reason to remove or replace SQL Server connectivity.
+| Package | Version | Licence | Purpose |
+|---|---:|---|---|
+| Microsoft.Data.SqlClient.SNI.runtime | 7.1.2 | Microsoft .NET Library License | Native SQL Server network transport |
+| Microsoft.Data.SqlClient.Extensions.Abstractions | 7.1.2 | Microsoft | SqlClient extension contracts |
+| Microsoft.Data.SqlClient.Internal.Logging | 7.1.2 | Microsoft | SqlClient internal logging |
 
-The Microsoft terms permit object-code redistribution as part of an application, subject to their conditions. In particular, the component must not be distributed standalone; distributors and external end users must agree to terms that protect the component at least as much as Microsoft's terms; and the distributor must provide the stated indemnity to Microsoft. Preserve Microsoft's notices, do not imply Microsoft endorsement, and ensure the product's EULA/distribution process meets the applicable requirements. This is a compliance obligation, not an unresolved provider-selection blocker.
+The SNI runtime is distributed only as object code as part of the application and remains subject to the Microsoft .NET Library License in the official SqlClient NOTICE. ZplStuff accepts and complies with those Microsoft terms, including the required downstream terms, preservation of notices and indemnity. The package's upstream notice is collected into the published `third-party-licenses` directory.
 
-`Microsoft.Identity.Client.NativeInterop 0.20.6` is published under the Microsoft and AzureAD owners on NuGet and is part of Microsoft's authentication broker stack. Its nuspec has no SPDX expression. Treat it as a Microsoft component and retain the package's own licence/notice files and terms; do not infer that its terms are MIT from a parent package. The licence audit should support an exact-version/content-hash-pinned Microsoft manual review rather than rejecting it solely for missing SPDX metadata.
+Use the core SqlClient package only in the distributable build. Microsoft moved Entra authentication into the optional `Microsoft.Data.SqlClient.Extensions.Azure` package in SqlClient 7.0. That extension brings in the broker stack, including `Microsoft.Identity.Client.NativeInterop`; the NativeInterop package's own Microsoft Software License Terms prohibit sharing, publishing or distributing the software. Accepting Microsoft's terms means not redistributing that component. Do not include the optional extension or NativeInterop in the product bundle. SQL login and Windows integrated SQL Server connections remain available through the core provider. Entra token support can be implemented separately through a token callback and Azure Identity without shipping the broker component.
 
-The test-only `xunit.abstractions 2.0.3` is not a Microsoft component and also lacks an SPDX expression. NuGet's License Info points to the xUnit upstream licence text, which includes Apache-2.0 terms and a separately identified MIT-licensed imported-code section. Keep it on the non-Microsoft manual-review path, pinned to the exact version and lock content hash.
+## SQL Server authentication and Microsoft licence decisions
+
+The Microsoft.Data.SqlClient 7.1.2 core package is the supported SQL Server provider. It avoids the older 6.1.8 dependency graph's Microsoft.Identity.Client.Broker and Microsoft.Identity.Client.NativeInterop packages while retaining native SQL Server connectivity. Do not replace this provider with ODBC merely to avoid Microsoft's terms.
+
+Microsoft.Data.SqlClient 7.1.2 uses the Microsoft .NET Library License for its SNI runtime. This is accepted for application object-code redistribution under Microsoft's stated conditions. Preserve the official notices and comply with the downstream-terms and indemnity requirements. See [the official SqlClient NOTICE](https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt).
+
+The optional Microsoft.Data.SqlClient.Extensions.Azure package is not included. Its broker dependency includes Microsoft.Identity.Client.NativeInterop 0.20.6, whose [package-specific Microsoft Software License Terms](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License) prohibit sharing, publishing or distributing the software. Do not whitelist it as a distributable package.
+
+The test-only xunit.abstractions 2.0.3 package has no SPDX expression in its nuspec. NuGet's package License Info points to the xUnit upstream licence text, which covers the project under Apache-2.0 and separately identifies imported .NET Foundation code under MIT. Its exact NuGet package content hash is pinned in scripts/licence-manual-reviews.json; the audit also verifies the restored package's .nupkg.sha512 file.
 
 Official references:
 - [SqlClient NOTICE and Microsoft .NET Library License terms](https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt)
-- [Microsoft.Data.SqlClient MIT licence](https://github.com/dotnet/SqlClient/blob/main/LICENSE)
-- [Microsoft.Identity.Client.NativeInterop 0.20.6 publisher and package information](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6)
+- [Microsoft.Data.SqlClient 7.1.2 package](https://www.nuget.org/packages/Microsoft.Data.SqlClient/7.1.2)
+- [Microsoft.Identity.Client.NativeInterop 0.20.6 licence terms](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License)
 - [xunit.abstractions 2.0.3 package licence information](https://www.nuget.org/packages/xunit.abstractions/2.0.3)
-
-The SQL Server provider remains `Microsoft.Data.SqlClient`. Do not replace it with ODBC or another provider solely to avoid Microsoft's licence terms. The remaining audit work is to record the Microsoft package terms accurately and resolve the test-only xUnit metadata gap.
