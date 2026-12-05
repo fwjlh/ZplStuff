@@ -440,6 +440,11 @@ public sealed class EndpointIntegrationTests
             builder.Services.AddSingleton<PrinterService>();
             builder.Services.AddHttpClient("Labelary").ConfigurePrimaryHttpMessageHandler(() => new FakeLabelaryHandler(labelaryStatus, timeout));
             var app = builder.Build();
+            app.Use(async (context, next) =>
+            {
+                context.Connection.RemoteIpAddress = IPAddress.Loopback;
+                await next();
+            });
             app.UseMiddleware<LoopbackOnlyMiddleware>();
             app.MapTemplateEndpoints();
             app.MapDatabaseEndpoints();
