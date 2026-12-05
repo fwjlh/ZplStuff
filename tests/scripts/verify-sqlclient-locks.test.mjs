@@ -14,7 +14,7 @@ const packageVersions = {
     "Azure.Identity": "1.21.0"
 };
 
-function createFixture(overrides = {}, forbidden = []) {
+function createFixture(overrides = {}, forbidden = [], omittedLockPath = null) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-sql-locks-"));
     fixtureRoots.push(root);
     const scriptsDirectory = path.join(root, "scripts");
@@ -36,6 +36,7 @@ function createFixture(overrides = {}, forbidden = []) {
         "src/ZplStuff.Web/packages.lock.json",
         "tests/ZplStuff.Web.Tests/packages.lock.json"
     ]) {
+        if (relativePath === omittedLockPath) continue;
         const packages = {};
         for (const [id, version] of Object.entries(packageVersions)) {
             packages[id] = { type: "Direct", resolved: overrides[id] ?? version };
@@ -75,7 +76,11 @@ test("stale SqlClient lock versions fail against the central package pin", () =>
 });
 
 test("broker and NativeInterop packages are rejected in either lock graph", () => {
-    const result = createFixture({}, ["Microsoft.Identity.Client.Broker"]).run();
+    const result = createFixture({}, [
+        "Microsoft.Identity.Client.Broker",
+        "Microsoft.Identity.Client.NativeInterop",
+        "Microsoft.Data.SqlClient.Extensions.Azure"
+    ]).run();
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Microsoft\.Identity\.Client\.Broker is present/);
 });
