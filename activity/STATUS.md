@@ -1478,3 +1478,11 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - Updated `tests/scripts/nuget-package-paths.test.mjs` to create a deterministic 64-byte SHA-512 fixture, write the corresponding cache hash file, and include the same hash in `packages.lock.json`. The security checks remain enabled; no validation was weakened.
 - Fix commit: `aaf0db1158533fbdbd433b7239fb27f066641a43`. The source was read and updated through GitHub; Node execution is pending the next Windows verification run. No pass is claimed for the fix or for .NET restore/build/xUnit/coverage.
 - Next: inspect the next pushed verification evidence before any duplicate run. Confirm all Node suites pass, NuGet restore regenerates all four lock files, SqlClient 8.0.0 resolves without Broker/NativeInterop, strict licence audit and notice collection pass, then assess .NET build/xUnit/coverage and renderer/barcode results. Continue on `main` only; no workflows.
+
+
+## Latest Windows verification — stale SNI review fixture — 2026-12-05
+
+- Retrieved run `20261205-121643-566`, tested against commit `184835423e4f6ac167cde16d764ad829b54baeb5`. Browser checks passed (6 modules), launcher checks passed (11 assertions), and NuGet package-path tests passed 30/30. Licence audit regression tests stopped at 6/7; no restore, full licence audit, .NET build, xUnit or coverage ran. No TRX or Cobertura reports were produced.
+- The only failure was a stale test constant: the SNI manual-review fixture still targeted version 7.1.2 while the current exact review register and package pin target 8.0.0. The auditor correctly refused to apply a version-specific Microsoft review to a different version and therefore reported the nuspec's MIT expression. Production review matching was not weakened.
+- Updated the test fixture to target Microsoft.Data.SqlClient.SNI.runtime 8.0.0. Test commit: `e15c16bb9ecb2e70630906855b52e2724626c10d`. Node execution is pending the next Windows run; no pass is claimed.
+- Next: inspect the next committed run before requesting another. Confirm all Node suites pass, then verify restore refreshes all four lock files from SqlClient 8.0.0, the lock verifier excludes Broker/NativeInterop/Azure extension, the strict audit and notice collector pass, and then assess build/xUnit/coverage and renderer/barcode evidence. Continue on main only; no workflows.
