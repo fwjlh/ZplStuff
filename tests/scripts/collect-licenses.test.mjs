@@ -41,6 +41,7 @@ function createFixture(cacheHash = packageHash, existingNotice = false, reviews 
     fs.writeFileSync(path.join(packageDirectory, "sample.package.1.0.0.nuspec"),
         '<package><metadata><id>Sample.Package</id><version>1.0.0</version><license type="expression">MIT</license></metadata></package>');
     fs.writeFileSync(path.join(packageDirectory, "LICENSE.txt"), "Sample upstream licence");
+    fs.writeFileSync(path.join(packageDirectory, "sample.package.1.0.0.nupkg.sha512"), "B".repeat(86) + "==");
     fs.writeFileSync(path.join(packageDirectory, ".nupkg.metadata"), JSON.stringify({
         version: 2,
         contentHash: cacheHash
