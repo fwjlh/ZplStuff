@@ -4,6 +4,46 @@ $defaultResultsDirectory = Join-Path (Split-Path -Parent $PSScriptRoot) "TestRes
 $resultsDirectory = if ([string]::IsNullOrWhiteSpace($env:ZPLSTUFF_TEST_RESULTS_DIR)) { $defaultResultsDirectory } else { [System.IO.Path]::GetFullPath($env:ZPLSTUFF_TEST_RESULTS_DIR) }
 New-Item -ItemType Directory -Path $resultsDirectory -Force | Out-Null
 
+function Invoke-DotNetProcess {
+    param([string[]]$Arguments)
+
+    $dotnetPath = (Get-Command dotnet -ErrorAction Stop).Source
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = $dotnetPath
+    $startInfo.UseShellExecute = $false
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.Arguments = (($Arguments | ForEach-Object {
+        '"' + $_.Replace('"', '\\"') + '"'
+    }) -join ' ')
+
+    $process = [System.Diagnostics.Process]::new()
+    $process.StartInfo = $startInfo
+    try {
+        if (-not $process.Start()) {
+            throw "The .NET CLI process could not be started."
+        }
+
+        $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+        $stderrTask = $process.StandardError.ReadToEndAsync()
+        $process.WaitForExit()
+        $stdout = $stdoutTask.GetAwaiter().GetResult()
+        $stderr = $stderrTask.GetAwaiter().GetResult()
+
+        foreach ($line in ($stdout -split '\r?\n')) {
+            if (-not [string]::IsNullOrWhiteSpace($line)) { Write-Host $line }
+        }
+        foreach ($line in ($stderr -split '\r?\n')) {
+            if (-not [string]::IsNullOrWhiteSpace($line)) { Write-Host $line }
+        }
+
+        return [int]$process.ExitCode
+    }
+    finally {
+        $process.Dispose()
+    }
+}
+
 function Invoke-NodeScript {
     param(
         [string[]]$Arguments,
@@ -102,8 +142,27 @@ foreach ($testProject in $testProjects) {
     Write-Host ""
     Write-Host "Running complete test project: $($testProject.Name)"
 
-    & dotnet test $testProject.Path --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory $projectResultsDirectory --logger "console;verbosity=normal" --logger "trx;LogFileName=$($testProject.Name).trx"
-    $projectExitCode = $LASTEXITCODE
+    try {
+        $projectExitCode = Invoke-DotNetProcess -Arguments @(
+            "test",
+            $testProject.Path,
+            "--no-build",
+            "--no-restore",
+            "--collect:XPlat Code Coverage",
+            "--results-directory",
+            $projectResultsDirectory,
+            "--logger",
+            "console;verbosity=normal",
+            "--logger",
+            "trx;LogFileName=$($testProject.Name).trx"
+        )
+    }
+    catch {
+        $testFailures.Add("$($testProject.Name) could not complete: $($_.Exception.Message)")
+        Write-Host "CONTINUING: $($testProject.Name) could not complete; the remaining test projects will still run."
+        continue
+    }
+
     if ($projectExitCode -ne 0) {
         $testFailures.Add("$($testProject.Name) exited with code $projectExitCode.")
         Write-Host "CONTINUING: $($testProject.Name) failed; the remaining test projects will still run."
