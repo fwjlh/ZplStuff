@@ -156,6 +156,7 @@ public sealed class ZplTemplateRendererTests
             ZplTemplateRenderer.Render(template, values));
 
         Assert.Contains("active ZPL command or control prefix", exception.Message);
+        Assert.Equal("values", exception.ParamName);
     }
 
     [Fact]
