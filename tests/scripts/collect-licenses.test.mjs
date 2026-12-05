@@ -128,7 +128,9 @@ test("notice collection generates canonical MIT text when a package has only SPD
 
     assert.equal(result.status, 0, result.stderr + result.stdout);
     const directory = path.join(fixture.outputDirectory, "Sample.Package-1.0.0");
-    assert.match(fs.readFileSync(path.join(directory, "LICENSE-MIT.txt"), "utf8"), /Permission is hereby granted/);
+    const mitLicence = fs.readFileSync(path.join(directory, "LICENSE-MIT.txt"), "utf8");
+    assert.match(mitLicence, /Permission is hereby granted/);
+    assert.match(mitLicence, /Copyright 2026 Sample Authors/);
     assert.match(fs.readFileSync(path.join(directory, "PACKAGE-ATTRIBUTION.txt"), "utf8"), /Sample Authors/);
     assert.match(fs.readFileSync(path.join(fixture.outputDirectory, "README.md"), "utf8"), /LICENSE-MIT.txt/);
 });
