@@ -1,6 +1,6 @@
 # Commercial release and third-party licensing gate
 
-ZplStuff must be distributable as a paid product without mandatory third-party licence fees, recurring maintenance fees, royalties, revenue shares, licence keys, or restrictive commercial-use terms.
+ZplStuff must be distributable as a paid product. Microsoft components are accepted under Microsoft's applicable terms when every condition is met. Non-Microsoft dependencies must not introduce mandatory licence fees, recurring maintenance fees, royalties, revenue shares, licence keys, or restrictive commercial-use terms without an explicit product decision.
 
 ## ZplStuff's own source and product terms
 
@@ -18,8 +18,8 @@ The optional Microsoft.Data.SqlClient.Extensions.Azure broker extension is not r
 
 - Prefer MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, Unlicense, Zlib and clearly documented public-domain components.
 - Preserve every required copyright, attribution, NOTICE and licence text in redistributable builds.
-- Do not add copyleft or source-disclosure obligations without an explicit legal review and a deliberate product decision.
-- Do not add a package that requires payment, a commercial licence, a build key, an EULA fee or a revenue-based contribution for the intended commercial use.
+- For non-Microsoft dependencies, do not add copyleft or source-disclosure obligations without an explicit legal review and a deliberate product decision.
+- For non-Microsoft dependencies, do not add a package that requires payment, a commercial licence, a build key, an EULA fee or a revenue-based contribution for the intended commercial use.
 - Apply the policy to every transitive dependency, native runtime asset, embedded font, icon, sample file and generated binary—not just direct PackageReference entries.
 
 ## Automated controls
@@ -46,7 +46,7 @@ A commercial release is blocked until all of the following are true:
 
 - [ ] Restore has generated and committed every `packages.lock.json`.
 - [ ] `scripts/verify-licenses.mjs` passes on a clean machine with the restored dependency cache.
-- [ ] Every package flagged for manual review has an approved licence and no paid-use condition.
+- [ ] Every package flagged for manual review has an accepted licence, and all applicable payment, downstream-terms, indemnity and redistribution conditions are explicitly satisfied.
 - [ ] Every bundled font, native binary, icon, sample and other non-code asset has a documented redistribution right.
 - [ ] `dotnet list package --include-transitive --vulnerable` has been reviewed; no unresolved exploitable vulnerability is shipped and no advisory is hidden by suppression.
 - [ ] Release builds and tests pass on the supported Windows, Linux and macOS targets.
