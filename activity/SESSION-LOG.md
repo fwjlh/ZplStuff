@@ -2340,3 +2340,10 @@
 - Inspected the current editor implementation: edits invalidate outstanding render generations, disable stale output actions, and schedule a debounced render; the render response is discarded when its request generation is stale. Updated the browser verifier to assert these current safety invariants instead of the obsolete branch.
 - Verifier commits: `10cc6104c785f90759dd1552aea03fdc0c9a823c`, followed by multiline assertion correction `5e0cfe3fc7ffa542c669b70ec76b1547cb4d0e63`. Read-back confirms all four new safety assertions match the current app source.
 - The verifier has not yet been executed on the VS2026 machine. Next: pull `main` and rerun `scripts/Update-And-Test.ps1`; inspect the newly pushed evidence before claiming restore/build/xUnit/coverage results.
+
+## 2026-12-05 — Normalise Windows line endings in browser verifier
+
+- Retrieved run `20261205-102453-674`: browser preflight failed on a multiline `scheduleEditorRender` assertion; no TRX or Cobertura reports were generated and .NET stages did not start.
+- The function exists in `app.js`; the failure came from comparing CRLF source text from a Windows checkout against LF literals in `verify-browser.mjs`.
+- Added `readNormalizedText(path, encoding)` to the browser verifier and changed its source reads to normalise CRLF to LF before all checks. Commit pushed to `main`: `741400bae44758cc5509882a5f068083c651d789`.
+- No runtime pass is claimed. Next: update the Windows checkout and rerun `scripts/Update-And-Test.ps1`; read the pushed evidence before deciding the next fix.
