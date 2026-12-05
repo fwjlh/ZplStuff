@@ -119,10 +119,21 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
         };
     }
 
-    private static DbConnection CreateSqlServerConnection(string connectionString)
+    internal static SqlConnection CreateSqlServerConnection(string connectionString)
     {
         var builder = CreateSqlServerConnectionStringBuilder(connectionString);
-        return new SqlConnection(builder.ConnectionString);
+        var authenticationMethod = builder.Authentication.ToString();
+        if (!SqlServerEntraAuthentication.IsEntraAuthentication(authenticationMethod))
+            return new SqlConnection(builder.ConnectionString);
+        if (!SqlServerEntraAuthentication.Supports(authenticationMethod))
+            throw new NotSupportedException(
+                "This Microsoft Entra authentication mode requires the optional broker extension, which is not redistributed. Use Active Directory Default, Managed Identity, Workload Identity or Service Principal.");
+
+        builder.Remove("Authentication");
+        return new SqlConnection(builder.ConnectionString)
+        {
+            AccessTokenCallback = SqlServerEntraAuthentication.CreateCallback(authenticationMethod)
+        };
     }
 
     internal static SqlConnectionStringBuilder CreateSqlServerConnectionStringBuilder(string connectionString) =>
