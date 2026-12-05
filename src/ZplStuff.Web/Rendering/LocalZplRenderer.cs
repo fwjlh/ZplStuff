@@ -103,11 +103,15 @@ public static class LocalZplRenderer
         var copiedThrough = 0;
         var commandPrefix = '^';
         var controlPrefix = '~';
+        char? fieldHexIndicator = null;
 
         for (var index = 0; index < commands.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var command = commands[index];
+            if (command.IsCommandPrefix && command.Code == "FH")
+                fieldHexIndicator = ReadFieldHexIndicator(source, command.Offset + 3, commandPrefix, controlPrefix);
+
             if (command.IsCommandPrefix && command.Code == "GF"
                 && command.Offset + 3 < source.Length
                 && char.ToUpperInvariant(source[command.Offset + 3]) is 'B' or 'C')
@@ -127,14 +131,20 @@ public static class LocalZplRenderer
                     {
                         if (commandPrefix > byte.MaxValue || controlPrefix > byte.MaxValue)
                             throw new ArgumentException("The local renderer cannot safely preserve non-byte command/control prefixes in field data.");
-                        var indicator = SelectHexIndicator(commandPrefix, controlPrefix);
+                        var hasExistingIndicator = fieldHexIndicator.HasValue;
+                        var indicator = fieldHexIndicator ?? SelectHexIndicator(commandPrefix, controlPrefix);
+                        if (indicator == commandPrefix || indicator == controlPrefix)
+                            throw new ArgumentException("The local renderer cannot safely use a field-hex indicator that is also an active command/control prefix.");
                         output.Append(source, copiedThrough, command.Offset - copiedThrough);
-                        output.Append(commandPrefix).Append("FH").Append(indicator);
+                        if (!hasExistingIndicator)
+                            output.Append(commandPrefix).Append("FH").Append(indicator);
                         output.Append(source, command.Offset, dataStart - command.Offset);
-                        AppendEscapedFieldData(output, data, indicator, commandPrefix, controlPrefix, cancellationToken);
+                        AppendEscapedFieldData(
+                            output, data, indicator, commandPrefix, controlPrefix, hasExistingIndicator, cancellationToken);
                         copiedThrough = dataEnd;
                     }
                 }
+                fieldHexIndicator = null;
             }
             else if (command.IsCommandPrefix && command.Code == "FX")
             {
@@ -209,12 +219,32 @@ public static class LocalZplRenderer
     private static char SelectHexIndicator(char commandPrefix, char controlPrefix) =>
         HexIndicators.First(indicator => indicator != commandPrefix && indicator != controlPrefix);
 
+    private static char ReadFieldHexIndicator(
+        string source,
+        int parameterIndex,
+        char commandPrefix,
+        char controlPrefix)
+    {
+        if (parameterIndex >= source.Length)
+            return '_';
+
+        var candidate = source[parameterIndex];
+        if (candidate < ' ' || candidate >= '~'
+            || candidate is '^' or '~'
+            || candidate == commandPrefix
+            || candidate == controlPrefix)
+            return '_';
+
+        return candidate;
+    }
+
     private static void AppendEscapedFieldData(
         System.Text.StringBuilder output,
         ReadOnlySpan<char> data,
         char indicator,
         char commandPrefix,
         char controlPrefix,
+        bool preserveExistingEscapes,
         CancellationToken cancellationToken)
     {
         for (var index = 0; index < data.Length; index++)
@@ -223,12 +253,46 @@ public static class LocalZplRenderer
                 cancellationToken.ThrowIfCancellationRequested();
 
             var character = data[index];
+            if (preserveExistingEscapes && character == indicator
+                && index + 2 < data.Length
+                && IsHexDigit(data[index + 1])
+                && IsHexDigit(data[index + 2]))
+            {
+                if (IsActivePrefix(data[index + 1], commandPrefix, controlPrefix)
+                    || IsActivePrefix(data[index + 2], commandPrefix, controlPrefix))
+                    throw new ArgumentException("An existing ^FH escape contains an active command/control prefix and cannot be safely rendered.");
+                output.Append(character).Append(data[index + 1]).Append(data[index + 2]);
+                index += 2;
+                continue;
+            }
+
             if (character == indicator || character == commandPrefix || character == controlPrefix)
-                output.Append(indicator).Append(((int)character).ToString("X2", System.Globalization.CultureInfo.InvariantCulture));
+                AppendHexEscape(output, indicator, character, commandPrefix, controlPrefix);
             else
                 output.Append(character);
         }
     }
+
+    private static void AppendHexEscape(
+        System.Text.StringBuilder output,
+        char indicator,
+        char character,
+        char commandPrefix,
+        char controlPrefix)
+    {
+        var hexadecimal = ((int)character).ToString("X2", System.Globalization.CultureInfo.InvariantCulture);
+        if (hexadecimal.Any(value => IsActivePrefix(value, commandPrefix, controlPrefix)))
+            throw new ArgumentException("The active command/control prefix collides with a ^FH hexadecimal escape digit.");
+        output.Append(indicator).Append(hexadecimal);
+    }
+
+    private static bool IsHexDigit(char value) =>
+        value is >= '0' and <= '9'
+        or >= 'A' and <= 'F'
+        or >= 'a' and <= 'f';
+
+    private static bool IsActivePrefix(char value, char commandPrefix, char controlPrefix) =>
+        value == commandPrefix || value == controlPrefix;
 
     private static void ValidateRequest(RenderRequest request)
     {
