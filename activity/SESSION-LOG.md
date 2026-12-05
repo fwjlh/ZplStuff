@@ -2655,3 +2655,11 @@
 - Commits: `683a963627421a02500dbb887642fad38fa2088c` (JsonElement), `da8b345e508efd63ba0814d4f7e941b22caa344d` (route data source), `ca331067e407a634f9a076562c35f5cb1ee5f9e3` (SqlClient namespace), `fb5c7c5af340f741f7361a900b11c31a81569e5d` (xUnit analyzer), `ecc7457a0f8eaa361dd96a425a9e5a897f36ff2b` (SkiaSharp obsolete API).
 - No .NET build or xUnit execution was performed here. No test or coverage pass is claimed. Next: verify the current source once on Windows, then address actual test failures and coverage. The supplied output already proves the 64-package audit and 38-package notice collection pass; do not repeat licence investigation without new evidence.
 
+
+
+## 2026-12-05 — Fix stale warehouse fixture command expectations
+
+- Retrieved and inspected the latest harvested run `20261205-130104-595` (tested commit `2ee26aa8e99cb10c2b9517dc0a724e1b73f432e8`). Browser/launcher/Node checks, restore, lock verification, strict licence audit for 64 package/version pairs, notice collection for 38 runtime package/version pairs, and solution build all passed. Build: 0 warnings, 0 errors.
+- xUnit failed in the representative-fixture theory for `warehouse-shipping-label.zpl`. The fixture contains 20 commands, not 16: its final `ROCHDALE DC` field contributes `FO`, `A0`, `FD`, and `FS`. The command-sequence expectation also omitted those four tokens.
+- Corrected the expected command count and sequence. Test commit: `62763e21e0ac28cdf567dc4b7bc37f06e970ea0b`.
+- The wrapper harvested the failure but no TRX or Cobertura report was produced. No xUnit pass or coverage is claimed. Next: one full Windows verification against the corrected test, then continue with remaining test failures and coverage. All changes on main; no workflows. Do not repeat package/licence investigation without new evidence.
