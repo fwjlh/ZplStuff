@@ -2604,3 +2604,15 @@
 - Follow-up review of the new notice collector added failure handling for package notice files that change or become unreadable during bounded reads. The collector now verifies third-party manual-review content hashes and the exact Microsoft SNI package/version/publisher/source even when package-local notice files exist. Commits: `1c8483554711f2693f39ebbddd16ea6dee0e76b7`, `32e4602e9e8ee152d2b10c929b352e56ee4cd4c2`; regression: `4ee8013c185bcbd6a5a6ea0bf444653f1199d312`. These changes remain unexecuted pending the next Windows run.
 
 - The SPDX MIT fallback now replaces the canonical copyright placeholder with the exact nuspec `copyright` value when supplied; a regression asserts that attribution is present in the generated licence file. Commits: `dd03e1faf64f389d383eec101847b25a95c4c4b7` and `b8846877d5b726afe98bc5eaef0fe9af74ff1ec4`. Still awaiting Windows execution.
+
+
+## 2026-12-05 — Continue beyond package validation and fix template compile error
+
+- Read repository operating instructions, current status and session history. Retrieved the newest committed Windows run `20261205-123507-127`, tested commit `e675aa906e81ea2220fc09af022b03a36a7d923b`.
+- Browser source checks passed (6 modules); launcher checks passed (11 assertions). Node suites passed: package-path/security 30/30, licence audit 7/7, notice collection 7/7, SQL lock verifier 4/4 and coverage-directory 1/1.
+- Restore succeeded. SQL Server package pins matched both lock graphs; optional broker packages were absent. Strict licence/content-hash validation passed for 64 resolved package/version pairs. Neither ImageSharp nor BinaryKits.Zpl.Label appeared in the audited graph. Runtime notice collection completed for all 38 package/version pairs.
+- The run then stopped at the first .NET build with CS0103 in `ZplTemplateRenderer.cs`: the private `Substitute` method used `nameof(values)`, although only `availableValues` is in scope. The intended exception parameter is the public `Render` API's `values` argument.
+- Fixed the parameter name to the literal `"values"` and extended the existing custom-prefix-injection test to assert `ArgumentException.ParamName`. Implementation commit `c2b1a006b79ef668c49a34e3baa3f5bea6485f3a`; test commit `e357d8d9cc8e30734b02b0b61bf892866ce9867e`.
+- The source/test correction has not been run on Windows. The failed run produced zero TRX and zero Cobertura reports; no xUnit or coverage result is claimed.
+- Next: use the next Windows run to compile and run xUnit/coverage. Do not send the user through another package-validation loop; the preceding run proves the 64-package audit and 38-package notice collection succeeded. Keep actual dependency restrictions and lock consistency intact. Continue on `main`; no workflows.
+
