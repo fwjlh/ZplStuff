@@ -130,3 +130,13 @@
 - Keep non-Microsoft dependencies subject to the existing commercial suitability rule. In particular, review `xunit.abstractions 2.0.3` separately using its exact upstream licence and lock content hash.
 - The licence audit must distinguish accepted Microsoft terms from unresolved third-party licence metadata. A missing SPDX expression is a review trigger, not automatic evidence that a Microsoft component is unsuitable.
 - Evidence: https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt ; https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6 ; https://www.nuget.org/packages/xunit.abstractions/2.0.3.
+
+
+## 2026-12-05 — Keep native SQL Server connectivity without bundling non-redistributable broker assets
+
+- Keep Microsoft's native ADO.NET provider; do not switch to ODBC or require users to install a separate SQL Server driver.
+- Upgrade `Microsoft.Data.SqlClient` to 7.1.2. Microsoft documents 7.0+ as moving Entra authentication to the optional `Microsoft.Data.SqlClient.Extensions.Azure` package; the core package no longer depends on Azure.Identity/MSAL broker packages.
+- Do not include `Microsoft.Data.SqlClient.Extensions.Azure` in the distributable build until its broker dependency can be redistributed lawfully. The package-specific Microsoft Software License Terms for `Microsoft.Identity.Client.NativeInterop 0.20.6` prohibit sharing, publishing or distributing that software. Comply by not bundling it; do not override or ignore the terms.
+- SQL Server remains supported through the core SqlClient provider with SQL login and Windows integrated security. Document that Entra token authentication is not enabled in this build; a future token callback using Azure.Identity can add token-based support without shipping the broker component.
+- Accept Microsoft's .NET Library License for the SqlClient SNI runtime and comply with its application object-code redistribution conditions, including downstream terms and indemnity. Preserve Microsoft's upstream notices in published output.
+- Evidence: Microsoft SqlClient 7.1.2 release and migration notes (https://learn.microsoft.com/sql/connect/ado-net/microsoft-data-sql-client-release-notes); Microsoft SqlClient 7.1.2 package dependencies (https://www.nuget.org/packages/Microsoft.Data.SqlClient/7.1.2); NativeInterop package terms (https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License).
