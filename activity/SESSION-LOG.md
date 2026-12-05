@@ -2602,3 +2602,5 @@
 
 
 - Follow-up review of the new notice collector added failure handling for package notice files that change or become unreadable during bounded reads. The collector now verifies third-party manual-review content hashes and the exact Microsoft SNI package/version/publisher/source even when package-local notice files exist. Commits: `1c8483554711f2693f39ebbddd16ea6dee0e76b7`, `32e4602e9e8ee152d2b10c929b352e56ee4cd4c2`; regression: `4ee8013c185bcbd6a5a6ea0bf444653f1199d312`. These changes remain unexecuted pending the next Windows run.
+
+- The SPDX MIT fallback now replaces the canonical copyright placeholder with the exact nuspec `copyright` value when supplied; a regression asserts that attribution is present in the generated licence file. Commits: `dd03e1faf64f389d383eec101847b25a95c4c4b7` and `b8846877d5b726afe98bc5eaef0fe9af74ff1ec4`. Still awaiting Windows execution.
