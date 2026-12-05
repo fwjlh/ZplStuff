@@ -51,7 +51,7 @@ function collectIntoStagingDirectory(stagingDirectory) {
     manifest.push("", "This manifest is generated during verification. It is not a substitute for checking package EULAs, patent grants, asset-specific terms or notices outside the package cache.");
     fs.writeFileSync(path.join(stagingDirectory, "README.md"), manifest.join("\n") + "\n", "utf8");
     replacePublishedDirectory(stagingDirectory);
-    console.log(`Collected upstream licence/notice files for ${packages.size} runtime package/version pairs.`);
+    console.log(`Collected package notices and generated SPDX licence texts for ${packages.size} runtime package/version pairs.`);
 }
 
 function collectResolvedPackages(lock) {
@@ -299,7 +299,7 @@ function createManifestHeader() {
     return [
         "# Runtime third-party licence files",
         "",
-        "Generated from src/ZplStuff.Web/packages.lock.json. Each package's upstream licence/notice files are copied into its package subdirectory.",
+        "Generated from src/ZplStuff.Web/packages.lock.json. Package-supplied notices are preserved; when absent, approved SPDX text and NuGet attribution metadata are included.",
         "",
         "| Package | Version | Declared or reviewed licence | Upstream project | Included files |",
         "|---|---:|---|---|---|"
