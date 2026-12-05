@@ -14,6 +14,7 @@ The tables below record known direct and renderer-related dependencies. The gene
 | Microsoft.Data.SqlClient | 7.1.2 | MIT | SQL Server connectivity |
 | Microsoft.Data.Sqlite | 10.0.15 | MIT | SQLite connectivity |
 | ExcelDataReader | 3.9.0 | MIT | XLS/XLSX workbook reading |
+| Azure.Identity | 1.21.0 | MIT | Microsoft Entra token acquisition without the broker extension |
 
 ## Renderer dependency family
 
@@ -68,6 +69,15 @@ Labelary is an external verification service, not an embedded software dependenc
 Zebra, ZPL and related Zebra product names are trademarks of Zebra Technologies Corporation. ZplStuff is an independent product and is not affiliated with, endorsed by or sponsored by Zebra Technologies Corporation. Use of these names is solely to identify compatibility with the relevant printer language and devices.
 
 
+## Microsoft Entra token callback dependencies
+
+| Package | Version | Licence | Purpose |
+|---|---:|---|---|
+| Azure.Identity | 1.21.0 | MIT | Credential chain, managed identity, workload identity and service principal tokens |
+| Azure.Core | 1.53.0 | MIT | Azure token request and access-token abstractions |
+
+ZplStuff uses the core `Microsoft.Data.SqlClient` `AccessTokenCallback` API with Azure.Identity directly. The optional `Microsoft.Data.SqlClient.Extensions.Azure` package is not included, so the non-redistributable Microsoft broker/NativeInterop component is not shipped. This preserves the supported non-interactive Entra token modes documented in [DATABASES.md](docs/DATABASES.md).
+
 ## Microsoft SQL Server driver components
 
 | Package | Version | Licence | Purpose |
@@ -86,7 +96,7 @@ The Microsoft.Data.SqlClient 7.1.2 core package is the supported SQL Server prov
 
 Microsoft.Data.SqlClient 7.1.2 uses the Microsoft .NET Library License for its SNI runtime. This is accepted for application object-code redistribution under Microsoft's stated conditions. Preserve the official notices and comply with the downstream-terms and indemnity requirements. See [the official SqlClient NOTICE](https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt).
 
-The optional Microsoft.Data.SqlClient.Extensions.Azure package is not included. Its broker dependency includes Microsoft.Identity.Client.NativeInterop 0.20.6, whose [package-specific Microsoft Software License Terms](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License) prohibit sharing, publishing or distributing the software. Do not whitelist it as a distributable package.
+The optional Microsoft.Data.SqlClient.Extensions.Azure package is not included. Its broker dependency includes Microsoft.Identity.Client.NativeInterop 0.20.6, whose [package-specific Microsoft Software License Terms](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License) prohibit sharing, publishing or distributing the software. ZplStuff uses Azure.Identity with the core driver's AccessTokenCallback instead, preserving non-interactive Entra token modes without redistributing the broker.
 
 The test-only xunit.abstractions 2.0.3 package has no SPDX expression in its nuspec. NuGet's package License Info points to the xUnit upstream licence text, which covers the project under Apache-2.0 and separately identifies imported .NET Foundation code under MIT. Its exact NuGet package content hash is pinned in scripts/licence-manual-reviews.json; the audit also verifies the restored package's .nupkg.sha512 file.
 
