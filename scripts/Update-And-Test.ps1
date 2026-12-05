@@ -79,10 +79,20 @@ try {
     $ahead = [int]$divergence[0]
     $behind = [int]$divergence[1]
     if ($ahead -gt 0) {
-        throw "Local main contains $ahead unpushed commit(s). Push or reconcile them manually; this script will not push unrelated commits."
+        $localOnlyCommits = @(Get-GitText -GitArguments @("rev-list", "origin/main..HEAD") -split '\\r?\\n')
+        foreach ($localCommit in $localOnlyCommits) {
+            $changedPaths = @(Get-GitText -GitArguments @("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", $localCommit) -split '\\r?\\n' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+            if ($changedPaths.Count -eq 0 -or ($changedPaths | Where-Object { $_ -notlike "activity/test-runs/*" }).Count -gt 0) {
+                throw "Local main contains an unpushed commit with changes outside activity/test-runs. No commit was pushed or rewritten. Reconcile that user commit manually."
+            }
+        }
+        Write-Host "Found $ahead unpushed verification-evidence commit(s); these are safe to rebase and publish."
     }
-    if ($behind -gt 0) {
-        Invoke-Git -GitArguments @("pull", "--ff-only", "origin", "main")
+    if ($ahead -gt 0 -and $behind -gt 0) {
+        Invoke-Git -GitArguments @("rebase", "origin/main")
+    }
+    elseif ($behind -gt 0) {
+        Invoke-Git -GitArguments @("merge", "--ff-only", "origin/main")
     }
 
     $runId = [DateTime]::UtcNow.ToString("yyyyMMdd-HHmmss-fff")
