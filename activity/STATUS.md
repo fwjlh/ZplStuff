@@ -1,3 +1,13 @@
+## Latest Windows verification — coverage parser regression isolated — 2026-12-05
+
+- Retrieved run `20261205-134339-845`, tested commit `c5deb680c3999082815f85ea68f4ff5f4b735120` on `main`, .NET SDK 10.0.401 and Node.js 22.11.0.
+- Browser checks (6 modules), launcher checks (11 assertions), package path/security (30/30), strict licence checks (7/7), notice collection (7/7), and SQL lock checks (4/4) passed.
+- Verification stopped at the coverage reporter regression test before restore/build/xUnit. The fixture's self-closing Cobertura `<line .../>` element was consumed by the non-self-closing regex alternative. No TRX or Cobertura output was produced.
+- Corrected the parser to match self-closing line elements before paired line elements; the existing regression asserts all three source lines and cross-project branch union. Fix commit: `70994bd05dc50e43bcb22b93050ea58d44cb38cc`.
+- This correction has not yet been executed. Next: pull current `main` and run verification; inspect both TRX files and the unique-source coverage report. Do not reopen already-passing package/licence checks without new evidence.
+
+---
+
 ## Latest Windows verification — both test projects and coverage harvested — 2026-12-05
 
 - Retrieved run `20261205-132342-370`, tested commit `468acbb2287262b7f1e3350c80541f10202d2c0f`, .NET SDK 10.0.401 and Node.js 22.11.0.
