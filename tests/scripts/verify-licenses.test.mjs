@@ -79,7 +79,7 @@ const xunitReview = {
 };
 const sniReview = {
     packageId: "Microsoft.Data.SqlClient.SNI.runtime",
-    version: "7.1.2",
+    version: "8.0.0",
     kind: "microsoft",
     publisher: "Microsoft",
     licence: "Microsoft .NET Library License",
