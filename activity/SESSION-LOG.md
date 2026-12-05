@@ -2306,3 +2306,12 @@
 - Implementation commits: `e1a703b21d38e0da8f33af37aeb64d932216cdf3` (normalise/recover evidence), `e18ca6a0e2e4c27a9aafbc1713f99f1a5d2ec521` (keep raw evidence outside summary check), `bf25b0e87bcbfa731985217311ba14e365b9a7e4` (correct summary whitespace normalisation expression).
 - Read-back: the runner was fetched again from `main`; both summary normalisation expressions, pending-run detection and scoped staging are present. PowerShell/.NET are unavailable in this environment, so the updated script has not been executed here.
 - Next: pull `main` and run the same VS2026 command. The wrapper should recover `20261205-095404-186` and publish its summary/output together with the next run's evidence. Inspect the pushed summary before interpreting any test status.
+
+
+## 2026-12-05 — Stop local/remote evidence-commit loop
+
+- The developer's local `main` is now one commit ahead of its tracking remote while the remote also contains newer maintenance commits. The previous wrapper rejected every ahead commit, even though this workflow itself creates local verification-evidence commits before pushing. A preceding manual `git pull --ff-only` therefore failed and prevented the updated wrapper from being downloaded.
+- Changed the wrapper to inspect every local-only commit with `git diff-tree`. It will automatically rebase and publish local commits only when every changed path is under `activity/test-runs/`. If any local-only commit touches application/source/configuration or any other path, it stops without rewriting or pushing it. When the local branch is only behind, it uses a fast-forward-only merge from the freshly fetched `origin/main`.
+- PowerShell parsing was tightened by assigning Git output before splitting lines. Commits: `38db7e40313ddbac48197e3f1d2eafe26c9547a4`, `237e72699d81455ca81def2cab692e6717265339`.
+- Next invocation must not run a plain `git pull --ff-only` first. One-time recovery: fetch, inspect the local-only commit's changed paths, and rebase only if all are beneath `activity/test-runs/`; then the updated wrapper is available and handles the same case automatically on future runs. The previously untracked evidence run remains preserved by the pending-run recovery logic.
+- PowerShell/.NET execution cannot be run in this environment. No claim is made that the local commit is evidence-only until the developer-side path inspection confirms it.
