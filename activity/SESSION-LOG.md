@@ -2401,3 +2401,10 @@
 - Added a regression for an unterminated field containing `^XA` text; documented the fail-closed behavior.
 - Implementation commit: `26d73cd5144d9e926678118cd644d2489b92fcb5`. Regression commit: `445e26659f9ea919f5b4b8f225113bdeaac4c342`. Documentation/decision commits: `4836b2f19aa7a8ad122974647bf8ffcda0e5f756`, `b6f1157419b38ae616c719f51b6a19db5a825ff5`.
 - No .NET execution was available; the new regression remains unexecuted.
+
+## 2026-12-05 — Reset pending field-hex state at field separator
+
+- Confirmed the upstream analyzer clears its pending `^FH` indicator when it processes `^FS`. Updated the adapter's state tracking to reset at the same boundary, including when a comment or graphic command consumes the pending field context.
+- Added a regression where `^FH!` precedes a comment and its `^FS`; a later field containing literal command text must receive a fresh safe indicator rather than incorrectly reusing `!`.
+- Implementation commit: `9c439efb3fa423f74cbe83c954ea257c5eee2ba5`. Regression commit: `6d0017bfd530c9430990708bae8a8c7d559e96d7`.
+- No .NET tests were run in this environment; this regression is committed but unexecuted.
