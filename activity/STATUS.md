@@ -1,3 +1,9 @@
+## Latest Windows verification — Excel reader test attribute compile error fixed — 2026-12-05
+
+- Owner supplied `ExcelWorkbookReaderTests.cs(106,17)` CS0182: a `[InlineData]` argument used `new string('x', 250)`, which is not a compile-time constant.
+- Replaced it with a constant concatenation of string literals, retaining an overlong filename test case. Test-source commit: `4e2c71404aecde7f5b005f6822c56c419d9180ad`.
+- Source correction is not yet verified by a Windows build/xUnit run. No test or coverage pass is claimed. Next: pull current `main`, run verification once, then continue from any actual compiler/test failure. Package/licence validation already passed; do not loop back through it without evidence.
+
 ## Latest Windows verification — Web tests compile error and xUnit analyzer cleanup — 2026-12-05
 
 - Owner supplied the latest `scripts/verify.ps1` output. The run identifier and tested commit SHA were not included in the pasted output, so they are intentionally not inferred.
