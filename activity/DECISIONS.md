@@ -160,3 +160,11 @@
 - Workload identity reads `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` (or the profile's User ID override), and `AZURE_FEDERATED_TOKEN_FILE`.
 - Tests cover callback installation, SQL login preservation, supported credential mappings, scope construction, unsupported modes, and authority-host validation. They are committed but await the Windows verification run.
 - Microsoft documentation confirms the core provider supports a custom AccessTokenCallback without the Azure extension: https://learn.microsoft.com/en-us/sql/connect/ado-net/sql/azure-active-directory-authentication.
+
+
+## 2026-12-05 — Verify package integrity in audit and publish paths
+
+- Every resolved NuGet package must have a valid SHA-512 content hash in its lock file, and the global package cache's .nupkg.sha512 file must match it before the package's licence files are trusted.
+- Apply the same check in both the strict licence audit and the publish-time notice collector. The collector remains independently safe when invoked without the audit.
+- A third-party manual review's content hash must additionally match the lock file. Microsoft terms reviews remain exact package/version reviews, while package integrity is checked independently for all publishers.
+- Conflicting lock-file hashes for the same package/version are rejected. Do not weaken this check to accommodate a stale or partially restored cache; run NuGet restore to regenerate the cache/lock graph.
