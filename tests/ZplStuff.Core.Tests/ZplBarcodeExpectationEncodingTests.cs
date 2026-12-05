@@ -84,14 +84,14 @@ public sealed class ZplBarcodeExpectationEncodingTests
     }
 
     [Fact]
-    public void Extract_HexadecimalFieldEncoding_NonAsciiByteRemainsInconclusive()
+    public void Extract_HexadecimalFieldEncoding_DefaultCharacterSetDecodesCodePage850Bytes()
     {
         var result = ZplBarcodeExpectationExtractor.Extract(
             "^XA^BCN,100,Y,N,N^FH_^FDABC_E9123^FS^XZ");
 
         var expectation = Assert.Single(result);
-        Assert.Null(expectation.Value);
-        Assert.Contains("non-ASCII", expectation.Limitation ?? string.Empty);
+        Assert.Equal("ABCÚ123", expectation.Value);
+        Assert.Null(expectation.Limitation);
     }
 
     [Theory]
