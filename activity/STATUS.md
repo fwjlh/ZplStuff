@@ -2,8 +2,8 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `69a4877cc8649cc9b60668d224cd1b20ad4c8a5b`
-Latest regression-test commit: `dd448aa1f31e0ed8dd8264c683bea98c72dd15bb`
+Latest implementation commit: `2c623c319f358922a5fc8aa1b168561462c25320`
+Latest regression-test commit: `169e72880a6ef643188a101f8d95d0c6609b26da`
 Latest roadmap commit: `3cc5f6b16bf1728202b7d0e83c427a3d4edb0c58`
 Latest session-log commit: `5a64378e85b06262b25f4e4b56178f01caece88c`
 
@@ -1457,3 +1457,15 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - verify.sh now runs the same licence-audit regression suite as verify.ps1.
 - Commercial dependency policy now clearly distinguishes Microsoft terms (accepted and complied with) from non-Microsoft restrictive/paid-use restrictions. The SNI EULA/indemnity release gate remains open.
 - All current changes are pushed to main. The latest Windows run is still 20261205-112650-264 and predates this work; no current build/test result is available.
+
+
+## Current main state — SqlClient 8.0 and package integrity — 2026-12-05
+
+- Re-read _lookatMe.md, the full status/decision/session records and the latest committed run report before continuing. Work remains confined to fwjlh/ZplStuff, directly on main; no workflows have been added.
+- Current source pins Microsoft.Data.SqlClient 8.0.0 and Microsoft.Data.SqlClient.Extensions.Abstractions 8.0.0, with Azure.Identity 1.21.0. The custom AccessTokenCallback preserves SQL login and Windows integrated authentication and supports broker-free Entra Default, Managed Identity, Workload Identity and Service Principal modes.
+- The exact latest committed verification report currently present in the repository is still 20261205-112650-264, testing commit 72a90c96206eaf77e0bc155905c7cf96443f718c. It predates the SqlClient 8.0.0 upgrade. It passed browser checks, launcher checks, Node package/security tests (30/30), coverage-directory test (1/1) and restore, then failed the old licence audit on SNI 6.0.3, NativeInterop 0.20.6 and xunit.abstractions 2.0.3. It contains no TRX/Cobertura reports; it does not verify the current source.
+- Important discrepancy found on current main: Directory.Packages.props and the manual-review register target SqlClient/SNI 8.0.0, but both Web lock files still resolve SqlClient 6.1.8, SNI 6.0.3, Identity Broker and NativeInterop. The 8.0.0 package graph has not yet been committed or verified. Do not claim the broker is absent until fresh lock files prove it.
+- Strengthened the strict audit to verify every package's lock-file SHA-512 against the NuGet cache .nupkg.sha512, not only the manually reviewed xUnit package. The publish-time notice collector independently performs the same check and rejects conflicting package hashes. Added audit regressions for mismatched and missing hashes, plus collector regressions proving mismatch blocks publication and preserves the previous complete notice bundle.
+- Wired the new collector regression suite into both Windows PowerShell and Unix verification entry points. Relevant commits: audit 53d9499275511f89e0ca29731a0774223fa1e124; audit tests 69f1d37ed52a17f3f750e29699fe7a1c35f6d4f1; collector a043428687a9ea36bb61a30df655afaf9051f0c6 and follow-up 2c623c319f358922a5fc8aa1b168561462c25320; collector tests 169e72880a6ef643188a101f8d95d0c6609b26da; Windows runner fc4de04a779457b5da2c13e814fbcb95abba203e; Unix runner 80c18d0de25b7649629587ac846573a9e396f204.
+- Tests added but not executed in this environment: Node licence audit and notice collector regression suites; .NET restore/build/xUnit/coverage also not executed here. A container attempt to clone the public repository failed because outbound DNS/network access is unavailable. No test pass is claimed.
+- Next: inspect the next committed Windows verification evidence. It must regenerate all four lock files from the 8.0.0 pins, show Broker/NativeInterop absent from both runtime and test graphs, pass the package hash/licence audit and notice collector, then proceed to .NET build, xUnit, coverage and renderer/barcode checks. If the latest run output exists outside the committed activity tree, retrieve that evidence rather than asking for a rerun.
