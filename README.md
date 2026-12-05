@@ -43,7 +43,7 @@ See [commercial release licence gate](docs/COMMERCIAL-RELEASE.md), [ZPL lexical 
 
 ## Verification status
 
-The existing browser modules have previously passed static syntax/import checks. New browser export and proof-read interactions have not yet been run in a browser. Tests now include ZPL barcode extraction, check-digit normalization, pass/fail/inconclusive comparison, and end-to-end rendered Code 128 proof-read cases. These tests remain unexecuted until a .NET 10 environment is available. The C# solution and tests have **not yet been built or executed** in this environment because the .NET 10 SDK is unavailable here. Treat the suite as written but unverified until `dotnet restore`, `dotnet build` and `dotnet test` succeed on a .NET 10 machine.
+The most recent pushed developer verification run (`20261205-104129-298`, .NET SDK 10.0.401) passed the browser source checks for six JavaScript modules, all 30 NuGet-path security tests and the coverage-directory regression test. It then stopped in the old ImageSharp dependency licence audit before the .NET build/test stages; it produced zero TRX files and zero Cobertura reports. The ImageSharp-free renderer migration is now committed, but a fresh restore must regenerate the package lock files and prove that the resolved graph contains no ImageSharp. Browser interactions have not yet been exercised in a real browser. Do not claim a .NET build, xUnit or coverage pass until a new pushed verification run supplies that evidence.
 
 ## Roadmap
 
