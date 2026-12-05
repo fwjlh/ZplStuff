@@ -276,6 +276,7 @@ public sealed class LoopbackOnlyMiddlewareTests
     private static DefaultHttpContext CreateContext(string host, IPAddress? remoteAddress)
     {
         var context = new DefaultHttpContext();
+        context.Request.Method = HttpMethods.Get;
         context.Request.Host = new HostString(host);
         context.Connection.RemoteIpAddress = remoteAddress;
         return context;
