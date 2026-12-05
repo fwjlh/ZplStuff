@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "reviews": [
+    {
+      "packageId": "Microsoft.Data.SqlClient.SNI.runtime",
+      "version": "7.1.2",
+      "kind": "microsoft",
+      "publisher": "Microsoft",
+      "licence": "Microsoft .NET Library License",
+      "sourceUrl": "https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt",
+      "termsSummary": "Redistribute object code only as part of an application; preserve Microsoft's notices; require downstream terms at least as protective; provide the stated indemnity to Microsoft.",
+      "approvedForDistribution": true
+    },
+    {
+      "packageId": "xunit.abstractions",
+      "version": "2.0.3",
+      "kind": "third-party",
+      "contentHash": "pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
+      "licence": "Apache-2.0 AND MIT",
+      "sourceUrl": "https://raw.githubusercontent.com/xunit/xunit/master/license.txt",
+      "termsSummary": "The xUnit source is Apache-2.0; separately identified imported .NET Foundation code is MIT. This review is limited to this exact package version and NuGet content hash.",
+      "approvedForDistribution": true
+    }
+  ]
+}
