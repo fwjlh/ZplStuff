@@ -21,7 +21,7 @@ public sealed class EndpointRouteTests
         app.MapPrinterEndpoints();
         app.MapBarcodeProofreadEndpoints();
 
-        var routes = app.DataSources
+        var routes = ((IEndpointRouteBuilder)app).DataSources
             .SelectMany(source => source.Endpoints)
             .OfType<RouteEndpoint>()
             .Select(endpoint => endpoint.RoutePattern.RawText)
