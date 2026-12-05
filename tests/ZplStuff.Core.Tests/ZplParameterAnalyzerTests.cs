@@ -31,7 +31,7 @@ public sealed class ZplParameterAnalyzerTests
     {
         var result = ZplInspector.Inspect(source);
 
-        var diagnostic = Assert.Single(result.Diagnostics.Where(item => item.Code == "ZPL006"));
+        var diagnostic = Assert.Single(result.Diagnostics, item => item.Code == "ZPL006");
         Assert.Equal(3, diagnostic.Offset);
         Assert.Equal((1, 4), (diagnostic.Line, diagnostic.Column));
         Assert.Equal(ZplDiagnosticSeverity.Error, diagnostic.Severity);
