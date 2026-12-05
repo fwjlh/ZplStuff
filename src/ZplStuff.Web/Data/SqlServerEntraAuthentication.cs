@@ -129,9 +129,11 @@ internal static class SqlServerEntraAuthentication
         return new ClientSecretCredential(tenantId, userId, password, options);
     }
 
-    private static Uri GetAuthorityHost()
+    private static Uri GetAuthorityHost() =>
+        ParseAuthorityHost(Environment.GetEnvironmentVariable("AZURE_AUTHORITY_HOST"));
+
+    internal static Uri ParseAuthorityHost(string? configuredAuthority)
     {
-        var configuredAuthority = Environment.GetEnvironmentVariable("AZURE_AUTHORITY_HOST");
         if (string.IsNullOrWhiteSpace(configuredAuthority))
             return new Uri(PublicAuthority);
         if (!Uri.TryCreate(configuredAuthority, UriKind.Absolute, out var authorityUri)
