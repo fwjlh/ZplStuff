@@ -2,10 +2,25 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `e010ff0573e67383b5ad20541241d26244332656`
-Latest regression-test commit: `a965c00336e3c3e8f5185c770154febef6d60cd3`
+Latest implementation commit: `b8f1adc52985b41f8c12aae5556fd543f161d6b7`
+Latest regression-test commit: `6ca8b8482fcdd9985ea44316b442873dfee540e6`
 Latest roadmap commit: `46e1740e769eaaf08d6f9717ef16b1bab8f9b6c3`
 Latest session-log commit: `f0e61a8bea57e261281867103f9621b3bbeefeb8`
+
+## Latest Windows verification — NuGet hashes and licence collection
+
+- Latest developer run: `20261205-122148-913`, tested commit `eeff82e598d4cd242670f1b6574687f88a3fa284`, using .NET SDK 10.0.401 and Node.js 22.11.0.
+- Browser checks passed for six JavaScript modules; launcher checks passed for 11 assertions. Node suites passed: package-path/security 30/30, licence audit 7/7, notice collection 3/3, SQL lock verifier 4/4 and coverage-directory 1/1.
+- NuGet restore completed. SQL Server package pins matched both resolved lock graphs; the optional broker packages were absent. The strict licence audit passed for all 64 resolved package/version pairs. This run did not report ImageSharp or BinaryKits.Zpl.Label in the audited graph.
+- The notice collector then stopped because 19 packages declared approved licences but did not ship a package-local LICENSE/NOTICE/COPYING file. This is a notice-generation gap, not a package hash or SPDX validation failure.
+- No .NET build, xUnit run or Cobertura report was produced. Do not claim build, runtime tests or coverage passed.
+
+## Notice collection correction — awaiting verification
+
+- Vendored canonical SPDX MIT and Apache-2.0 text and the official SqlClient NOTICE containing the SNI Microsoft .NET Library License.
+- The collector continues to prefer and preserve package-supplied notice files. When none are present, it now generates the canonical text for approved MIT/Apache-2.0 expressions, records package authors/copyright/project metadata from the nuspec, and includes the exact vendored Microsoft SNI notice only for its reviewed package/version/publisher.
+- Added isolated regression tests for MIT fallback, combined Apache-2.0 AND MIT fallback, exact SNI notice selection, hash mismatch preservation and invalid Microsoft publisher rejection.
+- Source and test files are committed on main. Node tests have not yet been run against these changes; the next Windows run must verify the collector and proceed to .NET build/xUnit/coverage if it succeeds. If package validation itself becomes the blocker again, do not send another identical package-validation run; remove that redundant check from the following run while retaining the actual redistribution restrictions.
 
 ## Active repository
 
@@ -23,7 +38,7 @@ Latest session-log commit: `f0e61a8bea57e261281867103f9621b3bbeefeb8`
 - Reworked `LocalZplRenderer` to use the new analyzer/drawer API, explicitly create/dispose its font manager, and request opaque white PNGs. Existing source, image-size, label-count and output-size limits remain in place. It disables the upstream default hyphen-to-en-dash and underscore-to-en-space substitutions so field text remains literal.
 - Added an adapter that uses the existing ZPL tokenizer to protect literal active command/control-prefix characters in `^FD`/`^FV` data using field-local `^FH` encoding. Regression tests compare rendered PNGs byte-for-byte with explicitly encoded equivalents, including an existing custom `^FH` indicator and escapes. A custom `^CT` prefix with `~` as the valid field-hex indicator is also covered. Pending indicator state resets at `^FS`, including after comments. Non-byte active prefixes in field data are rejected because `^FH` cannot encode them safely. Active prefixes in `^FX` comments are neutralized, and raw-binary `^GF` B/C payloads are rejected before upstream parsing. Unterminated field/comment payloads containing active prefixes are rejected.
 - Updated the renderer, commercial-release and third-party-notice documentation. The upstream renderer documents binary `^GF` format B and downloaded font commands as unsupported; OS font availability affects text output.
-- **Not yet verified:** no restore has run against the new package references. The lock files still need regeneration and committing; the full resolved graph must be checked for ImageSharp and BinaryKits packages; .NET build, xUnit, coverage, golden images and barcode proof-reading must then run. Do not mark the renderer migration or commercial release gate complete until those checks pass.
+- **Partially verified:** the latest Windows run restored the new package graph and the strict licence audit passed for 64 resolved package/version pairs; no ImageSharp or BinaryKits.Zpl.Label package appeared in the audited graph. Notice collection then failed because 19 packages had no package-local notice file; the collector fallback is now implemented but untested. .NET build, xUnit, coverage, golden images and barcode proof-reading remain outstanding. Do not mark the renderer migration or commercial release gate complete until those checks pass.
 
 ## Verification wrapper repair — 2026-12-05
 
