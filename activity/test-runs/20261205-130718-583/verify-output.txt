@@ -1,0 +1,644 @@
+﻿Using .NET SDK 10.0.401
+Browser checks passed: 6 JavaScript modules, syntax, selectors, imports and file sizes.
+Launcher checks passed: 11 prerequisite, port and readiness assertions.
+TAP version 13
+# Subtest: package paths accept ordinary NuGet IDs and normalized versions
+ok 1 - package paths accept ordinary NuGet IDs and normalized versions
+  ---
+  duration_ms: 1.9218
+  ...
+# Subtest: package IDs cannot escape the package cache
+ok 2 - package IDs cannot escape the package cache
+  ---
+  duration_ms: 0.2494
+  ...
+# Subtest: package versions cannot introduce path segments
+ok 3 - package versions cannot introduce path segments
+  ---
+  duration_ms: 0.2002
+  ...
+# Subtest: package versions above the filesystem segment limit are rejected before path resolution
+ok 4 - package versions above the filesystem segment limit are rejected before path resolution
+  ---
+  duration_ms: 0.2245
+  ...
+# Subtest: package cache symlink components are rejected
+ok 5 - package cache symlink components are rejected
+  ---
+  duration_ms: 2.9828
+  ...
+# Subtest: licence traversal refuses a symbolic link instead of copying its target
+ok 6 - licence traversal refuses a symbolic link instead of copying its target
+  ---
+  duration_ms: 2.3319
+  ...
+# Subtest: licence traversal returns regular upstream notice files
+ok 7 - licence traversal returns regular upstream notice files
+  ---
+  duration_ms: 2.093
+  ...
+# Subtest: publish-time licence collection refuses a symlinked lock file
+ok 8 - publish-time licence collection refuses a symlinked lock file
+  ---
+  duration_ms: 74.6518
+  ...
+# Subtest: publish-time licence collection rejects traversal in lock package IDs
+ok 9 - publish-time licence collection rejects traversal in lock package IDs
+  ---
+  duration_ms: 73.8637
+  ...
+# Subtest: licence traversal rejects package trees deeper than the configured bound
+ok 10 - licence traversal rejects package trees deeper than the configured bound
+  ---
+  duration_ms: 37.0407
+  ...
+# Subtest: licence traversal rejects an oversized individual notice file
+ok 11 - licence traversal rejects an oversized individual notice file
+  ---
+  duration_ms: 2.3109
+  ...
+# Subtest: licence traversal rejects aggregate notice data above its bound
+ok 12 - licence traversal rejects aggregate notice data above its bound
+  ---
+  duration_ms: 12.444
+  ...
+# Subtest: bounded file reads reject symbolic links
+ok 13 - bounded file reads reject symbolic links
+  ---
+  duration_ms: 1.305
+  ...
+# Subtest: bounded file reads reject oversized metadata before allocation
+ok 14 - bounded file reads reject oversized metadata before allocation
+  ---
+  duration_ms: 1.0969
+  ...
+# Subtest: bounded file reads return the exact regular-file contents
+ok 15 - bounded file reads return the exact regular-file contents
+  ---
+  duration_ms: 0.8374
+  ...
+# Subtest: failed licence collection preserves the previous published notice bundle
+ok 16 - failed licence collection preserves the previous published notice bundle
+  ---
+  duration_ms: 73.4808
+  ...
+# Subtest: licence manifest metadata cannot inject additional Markdown table rows
+ok 17 - licence manifest metadata cannot inject additional Markdown table rows
+  ---
+  duration_ms: 82.1943
+  ...
+# Subtest: Node licence auditor rejects repository trees deeper than its traversal bound
+ok 18 - Node licence auditor rejects repository trees deeper than its traversal bound
+  ---
+  duration_ms: 96.8645
+  ...
+# Subtest: Node licence auditor does not follow linked repository directories
+ok 19 - Node licence auditor does not follow linked repository directories
+  ---
+  duration_ms: 67.5206
+  ...
+# Subtest: licence directory matching is scoped to the package, not its parent directories
+ok 20 - licence directory matching is scoped to the package, not its parent directories
+  ---
+  duration_ms: 1.9896
+  ...
+# Subtest: package cache ancestors are checked for symbolic links
+ok 21 - package cache ancestors are checked for symbolic links
+  ---
+  duration_ms: 1.2038
+  ...
+# Subtest: SPDX licence expressions accept only approved identifiers and valid operator grammar
+ok 22 - SPDX licence expressions accept only approved identifiers and valid operator grammar
+  ---
+  duration_ms: 0.4477
+  ...
+# Subtest: direct NuGet references are detected regardless of attribute order and package ID casing
+ok 23 - direct NuGet references are detected regardless of attribute order and package ID casing
+  ---
+  duration_ms: 0.4314
+  ...
+# Subtest: direct NuGet reference detection ignores package references without Include attributes
+ok 24 - direct NuGet reference detection ignores package references without Include attributes
+  ---
+  duration_ms: 0.0713
+  ...
+# Subtest: licence audit scans imported MSBuild props and targets as well as project files
+ok 25 - licence audit scans imported MSBuild props and targets as well as project files
+  ---
+  duration_ms: 0.2323
+  ...
+# Subtest: direct package references decode XML numeric entities before licence classification
+ok 26 - direct package references decode XML numeric entities before licence classification
+  ---
+  duration_ms: 0.2738
+  ...
+# Subtest: unresolved MSBuild package properties disable transitive-only licence exceptions
+ok 27 - unresolved MSBuild package properties disable transitive-only licence exceptions
+  ---
+  duration_ms: 0.1821
+  ...
+# Subtest: unknown or invalid XML entities fail closed during package reference inspection
+ok 28 - unknown or invalid XML entities fail closed during package reference inspection
+  ---
+  duration_ms: 0.431
+  ...
+# Subtest: direct package references are detected when earlier quoted conditions contain greater-than operators
+ok 29 - direct package references are detected when earlier quoted conditions contain greater-than operators
+  ---
+  duration_ms: 0.0874
+  ...
+# Subtest: MSBuild percent-escaped package IDs and expressions are decoded before classification
+ok 30 - MSBuild percent-escaped package IDs and expressions are decoded before classification
+  ---
+  duration_ms: 0.2289
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 635.0454
+TAP version 13
+# Subtest: manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package
+ok 1 - manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package
+  ---
+  duration_ms: 100.2905
+  ...
+# Subtest: third-party manual review rejects a different lock-file content hash
+ok 2 - third-party manual review rejects a different lock-file content hash
+  ---
+  duration_ms: 83.2342
+  ...
+# Subtest: third-party manual review rejects a mismatched NuGet package content hash
+ok 3 - third-party manual review rejects a mismatched NuGet package content hash
+  ---
+  duration_ms: 82.6961
+  ...
+# Subtest: Microsoft NativeInterop is rejected because its package terms prohibit redistribution
+ok 4 - Microsoft NativeInterop is rejected because its package terms prohibit redistribution
+  ---
+  duration_ms: 88.9487
+  ...
+# Subtest: unreviewed packages without SPDX metadata remain blocked
+ok 5 - unreviewed packages without SPDX metadata remain blocked
+  ---
+  duration_ms: 92.2542
+  ...
+# Subtest: all resolved packages require NuGet package metadata to match the lock file
+ok 6 - all resolved packages require NuGet package metadata to match the lock file
+  ---
+  duration_ms: 89.0339
+  ...
+# Subtest: all resolved packages require a lock-file content hash
+ok 7 - all resolved packages require a lock-file content hash
+  ---
+  duration_ms: 85.3703
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 732.5886
+TAP version 13
+# Subtest: notice collection publishes files only when lock and package metadata hashes match
+ok 1 - notice collection publishes files only when lock and package metadata hashes match
+  ---
+  duration_ms: 94.5866
+  ...
+# Subtest: package content hash mismatch blocks notice publication and preserves the previous bundle
+ok 2 - package content hash mismatch blocks notice publication and preserves the previous bundle
+  ---
+  duration_ms: 81.7449
+  ...
+# Subtest: publish collection rejects a Microsoft review with an unverified publisher
+ok 3 - publish collection rejects a Microsoft review with an unverified publisher
+  ---
+  duration_ms: 80.1163
+  ...
+# Subtest: notice collection generates canonical MIT text when a package has only SPDX metadata
+ok 4 - notice collection generates canonical MIT text when a package has only SPDX metadata
+  ---
+  duration_ms: 104.8422
+  ...
+# Subtest: notice collection generates every licence named by an approved SPDX expression
+ok 5 - notice collection generates every licence named by an approved SPDX expression
+  ---
+  duration_ms: 102.0583
+  ...
+# Subtest: notice collection includes the vendored Microsoft SNI notice for the exact reviewed package
+ok 6 - notice collection includes the vendored Microsoft SNI notice for the exact reviewed package
+  ---
+  duration_ms: 100.6556
+  ...
+# Subtest: notice collection checks third-party manual-review hashes even when package notices exist
+ok 7 - notice collection checks third-party manual-review hashes even when package notices exist
+  ---
+  duration_ms: 90.2055
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 794.7994
+TAP version 13
+# Subtest: matching central SQL Server pins and clean lock graphs pass
+ok 1 - matching central SQL Server pins and clean lock graphs pass
+  ---
+  duration_ms: 68.7979
+  ...
+# Subtest: stale SqlClient lock versions fail against the central package pin
+ok 2 - stale SqlClient lock versions fail against the central package pin
+  ---
+  duration_ms: 72.9488
+  ...
+# Subtest: broker and NativeInterop packages are rejected in either lock graph
+ok 3 - broker and NativeInterop packages are rejected in either lock graph
+  ---
+  duration_ms: 75.4114
+  ...
+# Subtest: missing required lock files fail closed
+ok 4 - missing required lock files fail closed
+  ---
+  duration_ms: 73.2593
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 383.8379
+TAP version 13
+# Subtest: coverage reporter reads the run-specific committed results directory
+ok 1 - coverage reporter reads the run-specific committed results directory
+  ---
+  duration_ms: 71.2752
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152.5941
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+SQL Server package pins match both resolved lock graphs; optional broker packages are absent.
+PASS Azure.Core 1.53.0 [MIT]
+PASS Azure.Identity 1.21.0 [MIT]
+PASS Bitbeans.Zpl 1.1.0 [MIT]
+PASS Bitbeans.Zpl.SkiaSharp 1.1.0 [MIT]
+PASS Bitbeans.Zpl.Viewer 1.1.0 [MIT]
+PASS coverlet.collector 10.1.1 [MIT]
+PASS ExcelDataReader 3.9.0 [MIT]
+PASS HarfBuzzSharp 14.2.1.400 [MIT]
+PASS HarfBuzzSharp.NativeAssets.Linux 14.2.1.400 [MIT]
+PASS HarfBuzzSharp.NativeAssets.macOS 14.2.1.400 [MIT]
+PASS HarfBuzzSharp.NativeAssets.Win32 14.2.1.400 [MIT]
+PASS Microsoft.AspNetCore.TestHost 10.0.15 [MIT]
+PASS Microsoft.Bcl.AsyncInterfaces 10.0.3 [MIT]
+PASS Microsoft.Bcl.Cryptography 10.0.15 [MIT]
+PASS Microsoft.CodeCoverage 18.12.0 [MIT]
+PASS Microsoft.Data.SqlClient 8.0.0 [MIT]
+PASS Microsoft.Data.SqlClient.Extensions.Abstractions 8.0.0 [MIT]
+PASS Microsoft.Data.SqlClient.Internal.Logging 8.0.0 [MIT]
+REVIEWED Microsoft.Data.SqlClient.SNI.runtime 8.0.0 [Microsoft .NET Library License; Microsoft terms]
+PASS Microsoft.Data.Sqlite 10.0.15 [MIT]
+PASS Microsoft.Data.Sqlite.Core 10.0.15 [MIT]
+PASS Microsoft.Extensions.Caching.Abstractions 10.0.15 [MIT]
+PASS Microsoft.Extensions.Caching.Memory 10.0.15 [MIT]
+PASS Microsoft.Extensions.Configuration.Abstractions 10.0.3 [MIT]
+PASS Microsoft.Extensions.DependencyInjection.Abstractions 10.0.15 [MIT]
+PASS Microsoft.Extensions.Diagnostics.Abstractions 10.0.3 [MIT]
+PASS Microsoft.Extensions.FileProviders.Abstractions 10.0.3 [MIT]
+PASS Microsoft.Extensions.Hosting.Abstractions 10.0.3 [MIT]
+PASS Microsoft.Extensions.Logging.Abstractions 10.0.15 [MIT]
+PASS Microsoft.Extensions.Options 10.0.15 [MIT]
+PASS Microsoft.Extensions.Primitives 10.0.15 [MIT]
+PASS Microsoft.Identity.Client 4.83.1 [MIT]
+PASS Microsoft.Identity.Client.Extensions.Msal 4.83.1 [MIT]
+PASS Microsoft.IdentityModel.Abstractions 8.14.0 [MIT]
+PASS Microsoft.NET.Test.Sdk 18.12.0 [MIT]
+PASS Microsoft.SqlServer.Server 1.0.0 [MIT]
+PASS Microsoft.TestPlatform.ObjectModel 18.12.0 [MIT]
+PASS Microsoft.TestPlatform.TestHost 18.12.0 [MIT]
+PASS SkiaSharp 4.154.0 [MIT]
+PASS SkiaSharp.HarfBuzz 4.154.0 [MIT]
+PASS SkiaSharp.NativeAssets.Linux 4.154.0 [MIT]
+PASS SkiaSharp.NativeAssets.macOS 4.154.0 [MIT]
+PASS SkiaSharp.NativeAssets.Win32 4.154.0 [MIT]
+PASS SQLitePCLRaw.bundle_e_sqlite3 2.1.13 [Apache-2.0]
+PASS SQLitePCLRaw.core 2.1.13 [Apache-2.0]
+PASS SQLitePCLRaw.lib.e_sqlite3 2.1.13 [Apache-2.0]
+PASS SQLitePCLRaw.provider.e_sqlite3 2.1.13 [Apache-2.0]
+PASS System.ClientModel 1.10.0 [MIT]
+PASS System.Configuration.ConfigurationManager 10.0.15 [MIT]
+PASS System.Diagnostics.EventLog 10.0.15 [MIT]
+PASS System.Memory.Data 10.0.3 [MIT]
+PASS System.Security.Cryptography.Pkcs 10.0.15 [MIT]
+PASS System.Security.Cryptography.ProtectedData 10.0.15 [MIT]
+PASS System.Threading.RateLimiting 10.0.15 [MIT]
+PASS xunit 2.9.3 [Apache-2.0]
+REVIEWED xunit.abstractions 2.0.3 [Apache-2.0 AND MIT; version-and-hash-pinned third-party review]
+PASS xunit.analyzers 1.18.0 [Apache-2.0]
+PASS xunit.assert 2.9.3 [Apache-2.0]
+PASS xunit.core 2.9.3 [Apache-2.0]
+PASS xunit.extensibility.core 2.9.3 [Apache-2.0]
+PASS xunit.extensibility.execution 2.9.3 [Apache-2.0]
+PASS xunit.runner.visualstudio 3.1.5 [Apache-2.0]
+PASS ZXing.Net 0.16.11 [Apache-2.0]
+PASS ZXing.Net.Bindings.SkiaSharp 0.16.25 [Apache-2.0]
+Licence metadata and exact manual-review checks passed for 64 resolved package/version pairs.
+Manual review of EULAs, notices, bundled assets, fonts, patents, trademarks and upstream usage restrictions remains required.
+Collected package notices and generated SPDX licence texts for 38 runtime package/version pairs.
+  ZplStuff.Core -> [REPOSITORY]\src\ZplStuff.Core\bin\Debug\net10.0\ZplStuff.Core.dll
+  ZplStuff.Core.Tests -> [REPOSITORY]\tests\ZplStuff.Core.Tests\bin\Debug\net10.0\ZplStuff.Core.Tests.dll
+  ZplStuff.Web -> [REPOSITORY]\src\ZplStuff.Web\bin\Debug\net10.0\ZplStuff.Web.dll
+  ZplStuff.Web.Tests -> [REPOSITORY]\tests\ZplStuff.Web.Tests\bin\Debug\net10.0\ZplStuff.Web.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.91
+Test run for [REPOSITORY]\tests\ZplStuff.Core.Tests\bin\Debug\net10.0\ZplStuff.Core.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for [REPOSITORY]\tests\ZplStuff.Web.Tests\bin\Debug\net10.0\ZplStuff.Web.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.A total of 1 test files matched the specified pattern.
+
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.08]   Discovering: ZplStuff.Core.Tests
+[xUnit.net 00:00:00.15]   Discovered:  ZplStuff.Core.Tests
+[xUnit.net 00:00:00.21]   Starting:    ZplStuff.Core.Tests
+  Passed ZplStuff.Core.Tests.ZplTemplateBatchRendererTests.Render_MoreThanFiveHundredRows_RejectsBatch [10 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_QuotedContentAndTrailingComments_AreAllowed(query: "SELECT 1; -- trailing comment") [10 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_InvalidIntroducer_IncludesPositionDiagnostic [12 ms]
+  Passed ZplStuff.Core.Tests.ZplStructureAnalyzerTests.Analyze_UnexpectedEnd_ReportsTheEndCommand [14 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure(fixtureName: "barcode-code128.zpl", expectedCommandCount: 6) [15 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsCustomCommandPrefixInjectionInFieldData [15 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_QuotedContentAndTrailingComments_AreAllowed(query: "SELECT [DROP] FROM Labels") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplStructureAnalyzerTests.Analyze_BalancedFormats_ReturnsNoDiagnostics [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_CustomCommandPrefix_RecognizesFormatBoundaries [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsZplCommandIntroducersInVariableValues(value: "~JA") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure(fixtureName: "printer-command-mix.zpl", expectedCommandCount: 23) [1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateBatchRendererTests.Render_PreCancelledRequest_StopsBeforeBatchValidation [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsZplCommandIntroducersInVariableValues(value: "safe text ^XA unsafe") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_QuotedContentAndTrailingComments_AreAllowed(query: "SELECT 1; /* trailing comment */") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsZplCommandIntroducersInVariableValues(value: "^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure(fixtureName: "graphic-box.zpl", expectedCommandCount: 5) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_QuotedContentAndTrailingComments_AreAllowed(query: "SELECT '; DROP TABLE Labels' AS Note") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure(fixtureName: "qr-code.zpl", expectedCommandCount: 6) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure(fixtureName: "multiple-labels.zpl", expectedCommandCount: 10) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateValidatorTests.Validate_AcceptsValidFormattingRules [19 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_ManyInvalidFieldOrigins_CapsDiagnosticsAndReportsSuppression [19 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure(fixtureName: "warehouse-shipping-label.zpl", expectedCommandCount: 20) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure(fixtureName: "custom-command-prefix.zpl", expectedCommandCount: 6) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT [xp_cmdshell]('whoami')") [1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsTemplatesOverOneMegabyte [1 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure(fixtureName: "basic-text.zpl", expectedCommandCount: 6) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "INSERT INTO Labels VALUES (1)") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT \"fn_trace_gettable\"('trace.trc', DEFAULT)") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT [load_extension]('extension.dll')") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_AppliesTextNumberAndDateFormattingUsingInvariantCulture [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT * INTO CopyOfLabels FROM Labels") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT * FROM OPENROWSET(BULK 'file.txt', SINGLE_C"┬╖┬╖┬╖) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT [xp_cmdshell   ]('whoami')") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT [sys].[fn_get_audit_file]('*.sqlaudit', DEF"┬╖┬╖┬╖) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT \"OPENQUERY\"(LinkedServer, 'SELECT 1')") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "WITH Changed AS (DELETE FROM Labels RETURNING Id) "┬╖┬╖┬╖) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_ValidFieldOrigin_DoesNotReportParameterDiagnostic(source: "^XA^FO10,20,1^FDText^FS^XZ") [1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT xp_cmdshell('whoami')") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "PRAGMA table_info(Labels)") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT sys.fn_xe_file_target_read_file('*.xel', NU"┬╖┬╖┬╖) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT \"xp_cmdshell\"('whoami')") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT [fn_dblog](NULL, NULL)") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT [OPENROWSET]('provider', 'connection', 'SEL"┬╖┬╖┬╖) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_ControlPrefixXa_DoesNotCountAsFormatStart [3 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT [fn_dump_dblog](NULL, NULL, DEFAULT, DEFAUL"┬╖┬╖┬╖) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Inspect_RepresentativeFixture_HasExpectedCommandsAndValidStructure(fixtureName: "graphic-field.zpl", expectedCommandCount: 4) [1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT [sys].[xp_cmdshell]('whoami')") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_ValidFieldOrigin_DoesNotReportParameterDiagnostic(source: "^XA^FO10,20,0^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "EXEC dbo.DoSomething") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_ValidFieldOrigin_DoesNotReportParameterDiagnostic(source: "^XA^FO10^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "DELETE FROM Labels") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_ValidFieldOrigin_DoesNotReportParameterDiagnostic(source: "^XA^FO^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_CompleteFormat_CountsCommandsAndHasNoWarnings [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_ValidFieldOrigin_DoesNotReportParameterDiagnostic(source: "^XA^FO,20^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT [OPENDATASOURCE]('provider', 'connection')."┬╖┬╖┬╖) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_ValidFieldOrigin_DoesNotReportParameterDiagnostic(source: "^XA^FO10,20^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT NEXT VALUE FOR dbo.LabelSequence") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_ValidFieldOrigin_DoesNotReportParameterDiagnostic(source: "^XA^FO10,^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "UPDATE Labels SET Name = 'x'") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_ValidFieldOrigin_DoesNotReportParameterDiagnostic(source: "^XA^FO10,20,2^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT `xp_cmdshell`('whoami')") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MutatingOrMultipleStatementQuery_Rejects(query: "SELECT 1; DROP TABLE Labels") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_InvalidIntroducer_ReportsPosition(source: "^X") [22 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Analyze_PreCancelledRequest_StopsBeforeWork [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_InvalidIntroducer_ReportsPosition(source: "^ X") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_InvalidIntroducer_ReportsPosition(source: "^") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_InvalidIntroducer_ReportsPosition(source: "~?A") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_CommandLookingTextInsideFieldData_IsNotValidatedAsACommand [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplStructureAnalyzerTests.Analyze_ManyNestedStarts_CapsDiagnosticsAndReportsSuppression [13 ms]
+  Passed ZplStuff.Core.Tests.ZplStructureAnalyzerTests.Analyze_NestedStart_ReportsTheSecondStart [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateBatchRendererTests.Render_MissingValues_ReportsTheAffectedRow [14 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_LeavesMissingPlaceholdersAndReportsThemOnce [12 ms]
+  Passed ZplStuff.Core.Tests.ZplStructureAnalyzerTests.Analyze_PreCancelledRequest_StopsBeforeWork [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_MultipleBarcodes_ReturnsEachExpectedValue [33 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateValidatorTests.Validate_ReportsMissingAndUnusedVariables [14 ms]
+  Passed ZplStuff.Core.Tests.ZplStructureAnalyzerTests.Analyze_MissingEnd_ReportsTheOpeningCommand [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_TransformsPlainAsciiFieldData [33 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateBatchRendererTests.Render_NullRow_IdentifiesTheInvalidRow [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 5, expected: "├£0├ë├ä├û├à├£├⌐├ñ├╢├Ñ├╝") [34 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_ReportsTypedFormattingRulesAndMixedUsage [34 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_InvalidFieldOrigin_ReportsStructuredDiagnostic(source: "^XA^FOx,20^FDText^FS^XZ") [11 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_ManyInvalidIntroducers_CapsDiagnosticsAndReportsSuppression [11 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_RejectsDuplicateDestinationBytes [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsDuplicateVariableNamesIgnoringCase [1 ms]
+  Passed ZplStuff.Core.Tests.ZplStructureAnalyzerTests.Analyze_NullCommands_Throws [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 2, expected: "┬ú0@[┬ó]^'{|}~") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_InvalidFieldOrigin_ReportsStructuredDiagnostic(source: "^XA^FO-1,20^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 9, expected: "┬ú0┬º[├º├⌐^'├╣├á├▓├¿") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_InvalidPairsRemainInconclusive(characterSetCommand: "^CI0,66,256") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplStructureAnalyzerTests.Analyze_ControlCommandsAndPayloadText_DoNotChangeFormatState [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_InvalidFieldOrigin_ReportsStructuredDiagnostic(source: "^XA^FO10,20,3^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 12, expected: "#0@[┬Ñ]^'{|}~") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_InvalidFieldOrigin_ReportsStructuredDiagnostic(source: "^XA^FO32001,20^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_InvalidFieldOrigin_ReportsStructuredDiagnostic(source: "^XA^FO10,20,1,4^FDText^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 6, expected: "#0┬º├ä├û├£^'├ñ├╢├╝├ƒ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateBatchRendererTests.Render_EmptyRows_RejectsBatch [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 11, expected: "┬ú0├ë├ä├û├£^'├ñ├½├»├╢") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_InvalidPairsRemainInconclusive(characterSetCommand: "^CI0,66,not-a-byte") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 0, expected: "#0@[┬ó]^'{|}~") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Tokenize_FixtureCorpus_PreservesExpectedCommandSequences [13 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_InvalidPairsRemainInconclusive(characterSetCommand: "^CI0,66") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 7, expected: "┬ú0├á[├º]^'├⌐|├╣├¿") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_InvalidPairsRemainInconclusive(characterSetCommand: "^CI0,256,65") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 4, expected: "#0@├å├ÿ├à^'├ª├╕├Ñ~") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_InvalidPairsRemainInconclusive(characterSetCommand: "^CI28,66,65") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 3, expected: "┬ú0┬º[┬ª]^'{┬ª}~") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_InvalidFieldOrigin_AfterNewline_ReportsExactSourceLocation [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsVariableUsedToDefineItsOwnCommandPrefix [1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 1, expected: "#0@┬╝┬ó┬╛^'┬╝┬╜┬╛~") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_ReturnsUniqueVariablesAndOccurrenceCounts [1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 8, expected: "#0├á├í├º├¬├«├┤├⌐├╣├¿├╣") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_TransformsLiteralAndHexadecimalBytes [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_UpcECommand_CompressesValidFullUpcAData(input: "1234500008", expected: "01234589") [2 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateBatchRendererTests.Render_MultipleRows_ProducesOneLabelPerRow [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci0ToCi12ApplyZebraNationalOverrides(characterSet: 10, expected: "#0┬º├¼├æ┬┐^'{├▒├º~") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_CustomCommandPrefix_ValidatesFieldOriginParameters [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_BinaryGraphicField_UsesDeclaredByteCountInsteadOfSearchingForFs(compression: "B", binaryPayload: "^FS~DG,B") [1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_ResetsWhenNextCharacterSetCommandOmitsPairs [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplFixtureTests.Inspect_MalformedFixture_ReportsFieldOriginDiagnostic [1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_DecodesAsciiBytes(fieldCommands: "^FH\\^FDABC\\2D123", expected: "ABC-123") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_UpcECommand_CompressesValidFullUpcAData(input: "1234000006", expected: "01234640") [6 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_BinaryGraphicField_UsesDeclaredByteCountInsteadOfSearchingForFs(compression: "C", binaryPayload: "^FS~DG,C") [6 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_UpcECommand_CompressesValidFullUpcAData(input: "1230000045", expected: "01234531") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_UpcECommand_CompressesValidFullUpcAData(input: "1200000123", expected: "01212309") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplParameterAnalyzerTests.Inspect_InvalidFieldOrigin_DoesNotHideStructureDiagnostics [6 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_DecodesAsciiBytes(fieldCommands: "^FH_^FDABC_2D123", expected: "ABC-123") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_DecodesAsciiBytes(fieldCommands: "^FH^FDABC_2D123", expected: "ABC-123") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_OverlongTemplate_RejectsRequest [7 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateValidatorTests.Validate_RejectsMoreThanFiveHundredSampleValues [9 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128SubsetAndSupportedInvocationCodes_NormalizesData(fieldData: "^FD>0ABC", expected: ">ABC") [3 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_IsCaseInsensitiveButPreservesFirstSpelling [3 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_RejectsCommandPrefixCollision(zpl: "^CT#^XA^BCN,100,Y,N,N^FH#^FDABC#2D123^FS^XZ") [3 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128SubsetAndSupportedInvocationCodes_NormalizesData(fieldData: "^FD>;123456", expected: "123456") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_BinaryGraphicField_WithMalformedCompressionHeader_FailsClosed(source: "^XA^GFB") [4 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_IgnoresInvalidPlaceholderSyntax(template: "{{.bad}}") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_RejectsCommandPrefixCollision(zpl: "^CC! !XA!BCN,100,Y,N,N!FH!!FDABC!2D123!FS!XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128SubsetAndSupportedInvocationCodes_NormalizesData(fieldData: "^FD>=ABC", expected: "~ABC") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128SubsetAndSupportedInvocationCodes_NormalizesData(fieldData: "^FD>8ABC", expected: "\x1dABC") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128SubsetAndSupportedInvocationCodes_NormalizesData(fieldData: "^FD>:ABC", expected: "ABC") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_BinaryGraphicField_WithMalformedCompressionHeader_FailsClosed(source: "^XA^GFB5,5,1,payload^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128SubsetAndSupportedInvocationCodes_NormalizesData(fieldData: "^FD>9ABC>51234>6XYZ>7GHI", expected: "ABC1234XYZGHI") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_BinaryGraphicField_WithMalformedCompressionHeader_FailsClosed(source: "^XA^GFCpayload^FS^XZ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_IgnoresInvalidPlaceholderSyntax(template: "{{}}") [3 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateValidatorTests.Validate_RejectsOverlongTemplateBeforeAnalysis [7 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_UpcECommand_RejectsSixDigitCompressedInputAsInconclusive [3 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_IgnoresInvalidPlaceholderSyntax(template: "{{bad name}}") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_EmptySource_ReturnsNoCommandsOrDiagnostics [3 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128UnsupportedInvocationOrMode_RemainsInconclusive(field: "^BCN,100,Y,N,N,A^FD123456^FS") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_AcceptsTheDocumented256PairLimit [15 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128UnsupportedInvocationOrMode_RemainsInconclusive(field: "^BCN,100,Y,N,N^FD>1ABC^FS") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateValidatorTests.Validate_RejectsSampleNamesThatDifferOnlyByCase [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_GraphicFieldData_DoesNotInterpretBinaryLikePayload [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128UnsupportedInvocationOrMode_RemainsInconclusive(field: "^BCN,100,Y,N,N,U^FD123456^FS") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128UnsupportedInvocationOrMode_RemainsInconclusive(field: "^BCN,100,Y,N,N^FDABC>;123456^FS") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128UnsupportedInvocationOrMode_RemainsInconclusive(field: "^BCN,100,Y,N,N,D^FD123456^FS") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_QrField_RemovesQrErrorCorrectionPrefix [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsSubstitutedOutputAboveFiveMegabytes [16 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_UpcECommand_RejectsInvalidZeroSuppressionPayloadAsInconclusive [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_RejectsMoreThan256Pairs [1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateValidatorTests.Validate_RejectsSampleDataAboveAggregateLimitBeforeAnalysis [1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_MultipleLabels_SelectsOnlyRequestedLabel [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsCustomControlPrefixInjectionInFieldData [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeCharacterRemappingTests.Extract_CustomRemapping_AppliesEveryDeclaredPair [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_MoreThanFiveHundredUniqueVariables_RejectsTemplate [2 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_InvalidUtf16RemainsInconclusive(characterSet: 30, encoded: "410000D8") [6 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsValuesThatDoNotMatchTheirDeclaredType(template: "{{ShipDate|date:yyyy-MM-dd}}", value: "not-a-date") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_NegativeLabelIndex_RejectsRequest [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_PreCancelledRequest_StopsBeforeWork [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_InvalidUtf16RemainsInconclusive(characterSet: 29, encoded: "004100") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_UnsupportedBarcodeCommand_ReportsInconclusive [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsValuesThatDoNotMatchTheirDeclaredType(template: "{{Total|number:N2}}", value: "not-a-number") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_InvalidUtf16RemainsInconclusive(characterSet: 29, encoded: "D800") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_OverlongVariableName_IgnoresPlaceholder [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_GtinWithoutCheckDigit_AddsCalculatedCheckDigit(command: "BU", input: "12345678901", expected: "123456789012") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_EmptyTemplate_ReturnsNoVariables [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateValidatorTests.Validate_ReportsMalformedFormattingRuleWithExactPosition [1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_GtinWithoutCheckDigit_AddsCalculatedCheckDigit(command: "B8", input: "1234567", expected: "12345670") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_GtinWithoutCheckDigit_AddsCalculatedCheckDigit(command: "BE", input: "123456789012", expected: "1234567890128") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_PlainAndTypedUseOfSameVariable_IsMarkedMixed [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_UpcECommand_MatchesGs1ZeroSuppressionExample [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsInvalidNumberFormat [1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci31DecodesSupportedWindows1250Bytes [1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateVariableInspectorTests.Inspect_SameVariableWithDifferentTypes_IsMarkedMixed [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_BarcodeWithoutData_ReportsLimitation [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_NullVariableValue_IsReportedAsMissing [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_CustomCiRemappingMapsDestinationByteToSourceGlyph [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128Field_ReturnsExpectedValue [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_CiNationalSetsRetainCodePage850ExtendedBytes [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsInvalidVariableIdentifiers [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_FieldWithoutHexIndicator_DoesNotDecodeUnderscoreText [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_CustomCommandPrefixDeclaredBeforeLabel_ExtractsBarcodeValue [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_MoreThanTwentyThousandTokens_RejectsQuery [35 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_InvalidCi28Utf8RemainsInconclusive [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_ReadOnlySelect_AllowsQuery(query: "SELECT `UPDATE` FROM `Order`") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_ControlPrefixedFs_DoesNotHideEarlierHexIndicator [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_ReadOnlySelect_AllowsQuery(query: "SELECT * FROM Labels") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_ReadOnlySelect_AllowsQuery(query: "SELECT 1 -- DELETE is only a comment") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_ReadOnlySelect_AllowsQuery(query: "/* safe query */ SELECT 'DELETE' AS Note") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_ControlPrefixedFieldCommands_DoNotBecomeBarcodeDataOrTerminators [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_ReadOnlySelect_AllowsQuery(query: "SELECT [Update] FROM [Order]") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_ReadOnlySelect_AllowsQuery(query: "WITH Recent AS (SELECT Id FROM Labels) SELECT Id F"┬╖┬╖┬╖) [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_ReadOnlySelect_AllowsQuery(query: " select Id from dbo.Labels; ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_NonSelectOrIncompleteQuery_Rejects(query: "-- comment only") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_Code128IncompleteInvocation_RemainsInconclusive [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsVariableDataAboveOneMegabyte [1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci29AndCi30DecodeUtf16(characterSet: 30, encoded: "4100420043002D00310032003300", expected: "ABC-123") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_CustomCommandPrefix_IsUsedAfterCc [6 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_NormalizesDateOffsetsToUtcForDeterministicOutput [< 1 ms]
+  Passed ZplStuff.Core.Tests.ReadOnlySqlValidatorTests.Validate_NonSelectOrIncompleteQuery_Rejects(query: "   ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_NoBarcodeCommands_ReturnsEmpty [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci29AndCi30DecodeUtf16(characterSet: 29, encoded: "004100420043002D003100320033", expected: "ABC-123") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_AllowsFormerCustomPrefixAfterCommandPrefixIsRestored [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_AggregateDiagnostics_AreCappedAcrossAllAnalyzers [37 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_BinaryGraphicField_WithIncompleteHeader_ReportsUnsafeSource [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_ControlPrefixedCt_DoesNotChangeHexIndicatorPrefixValidation [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_IndicatorBeforeBarcodeAppliesToField [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateBatchRendererTests.Render_OutputAboveFiveMegabytes_RejectsBatch [23 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_MissingEnd_ReportsEndWarning [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationExtractorTests.Extract_VariableFieldData_ReportsLimitation [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci31AndCi33ToCi36DecodeDocumentedCodePages(characterSet: 31, encodedByte: "A5", expected: "─ä") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci31AndCi33ToCi36DecodeDocumentedCodePages(characterSet: 36, encodedByte: "E0", expected: "╫É") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_FieldVariablesAndComments_SkipPayloadCommands(source: "^FXcomment ^XA and ~DG^FS") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_RejectsMoreThanFiveHundredVariables [1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci31AndCi33ToCi36DecodeDocumentedCodePages(characterSet: 34, encodedByte: "C1", expected: "╬æ") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci31AndCi33ToCi36DecodeDocumentedCodePages(characterSet: 33, encodedByte: "C0", expected: "╨É") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci31AndCi33ToCi36DecodeDocumentedCodePages(characterSet: 35, encodedByte: "D0", expected: "─₧") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_FieldVariablesAndComments_SkipPayloadCommands(source: "^FVvalue ^FO10,10^FS") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_LeavesMissingFormattedPlaceholdersAndReportsVariable [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_NullInput_ReturnsEmptyWarning [1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci27DecodesWindows1252 [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_ReportsUnusedVariables [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci13DecodesCodePage850 [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_MatchesVariableNamesWithoutCaseSensitivity [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_PreCancelledRequest_StopsBeforeWork [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_MalformedEscapesRemainInconclusive(fieldValue: "ABC_GZ123", expectedLimitation: "malformed hexadecimal escape") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_CrlfAndSupplementaryCharacters_UsesUtf16OffsetsAndLineColumns [1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_ReplacesVariables_WithoutChangingOtherZpl [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_UnclosedFormat_ReturnsStructuredDiagnostic [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_MalformedEscapesRemainInconclusive(fieldValue: "ABC_2", expectedLimitation: "incomplete hexadecimal escape") [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_LowercaseCommands_AreRecognized [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_AllowsOrdinarySpecialCharactersInVariableValues [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_LeavesInvalidPlaceholderSyntaxUntouched [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_MissingStart_ReportsStartWarning [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_SourceAboveOneMegabyte_ReturnsBoundedDiagnostic [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_MultipleCompleteFormats_AreValid [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_OverlongSource_RejectsBeforeTokenizing [1 ms]
+  Passed ZplStuff.Core.Tests.ZplTemplateRendererTests.Render_PreCancelledRequest_StopsBeforeTemplateValidation [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_UndefinedWindows1252ByteRemainsInconclusive [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_UnexpectedFormatEnd_ReturnsStructuredDiagnostic [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_BinaryGraphicField_WithCustomPrefix_SkipsPayloadByByteCount [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_Ci28DecodesUtf8Bytes [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplInspectorTests.Inspect_NestedFormatStart_ReturnsStructuredDiagnostic [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_UsesControlPrefixDeclaredBeforeLabel [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_AsciiGraphicField_StillUsesFieldTerminator [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_ControlPrefixCc_DoesNotChangeCommandPrefix [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_BinaryGraphicField_ReportsTruncatedPayload [< 1 ms]
+  Passed ZplStuff.Core.Tests.ZplCommandTokenizerTests.Tokenize_Commands_ReturnsCodesAndSourcePositions [< 1 ms]
+VERIFICATION FAILED: [xUnit.net 00:00:00.46]     ZplStuff.Core.Tests.ZplBarcodeExpectationEncodingTests.Extract_HexadecimalFieldEncoding_NonAsciiByteRemainsInconclusive [FAIL]
