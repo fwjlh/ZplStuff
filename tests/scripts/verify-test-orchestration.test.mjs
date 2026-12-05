@@ -14,6 +14,9 @@ test("verification runs both test projects and collects coverage after failures"
     assert.match(source, /ZplStuff\.Web\.Tests\.csproj/);
     assert.match(source, /foreach \(\$testProject in \$testProjects\)/);
     assert.match(source, /CONTINUING: \$\(\$testProject\.Name\) failed/);
+    assert.match(source, /function Invoke-DotNetProcess/);
+    assert.match(source, /Invoke-DotNetProcess -Arguments/);
+    assert.match(source, /CONTINUING: \\$\\(\\$testProject\\.Name\\) could not complete/);
     assert.match(source, /report-coverage\.mjs/);
     assert.match(source, /All test projects and coverage reporting have been attempted/);
     assert.doesNotMatch(source, /& dotnet test \$solution/);
