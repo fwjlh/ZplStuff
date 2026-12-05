@@ -107,3 +107,5 @@
 - Comment compatibility: active command/control-prefix characters in `^FX` comment payloads are replaced with spaces before upstream analysis. Comments are not rendered, and this prevents comment text from being misread as executable label/field commands.
 - Linux native rendering requires `SkiaSharp.NativeAssets.Linux`, system fontconfig and usable fonts. Document these host prerequisites.
 - Verification gate: the migration is source-complete but not runtime-verified. The next Windows run must regenerate and commit all package lock files, confirm ImageSharp and BinaryKits.Zpl.Label are absent from the full graph, pass the strict licence audit, compile, run all tests/coverage and exercise representative golden images and barcode proof-reading. Do not declare commercial clearance before these gates pass.
+
+- Text fidelity: the upstream `DrawerOptions` defaults to replacing hyphens with en dashes. ZplStuff explicitly disables both hyphen-to-en-dash and underscore-to-en-space substitutions so literal field text is not rewritten during local preview.
