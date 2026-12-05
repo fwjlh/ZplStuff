@@ -166,6 +166,20 @@ public sealed class LocalZplRendererTests
     }
 
     [Fact]
+    public void Render_CustomControlPrefixCanUseTildeAsFieldHexIndicator()
+    {
+        const string source = "^CT!^XA^FO20,20^A0N,30,30^FH~^FDHELLO ^XA WORLD^FS^XZ";
+        const string explicitlyEncoded = "^CT!^XA^FO20,20^A0N,30,30^FH~^FDHELLO ~5EXA WORLD^FS^XZ";
+
+        var sourceResult = LocalZplRenderer.Render(new RenderRequest(source, 4, 2, 203));
+        var encodedResult = LocalZplRenderer.Render(new RenderRequest(explicitlyEncoded, 4, 2, 203));
+
+        Assert.Equal(
+            Convert.FromBase64String(Assert.Single(encodedResult.ImagesBase64)),
+            Convert.FromBase64String(Assert.Single(sourceResult.ImagesBase64)));
+    }
+
+    [Fact]
     public void Render_FieldHexIndicatorDoesNotLeakAcrossCommentSeparator()
     {
         const string source = "^XA^FH!^FXcomment^FS^FO20,20^A0N,30,30^FDHELLO ^XA WORLD^FS^XZ";
