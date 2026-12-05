@@ -2616,3 +2616,13 @@
 - The source/test correction has not been run on Windows. The failed run produced zero TRX and zero Cobertura reports; no xUnit or coverage result is claimed.
 - Next: use the next Windows run to compile and run xUnit/coverage. Do not send the user through another package-validation loop; the preceding run proves the 64-package audit and 38-package notice collection succeeded. Keep actual dependency restrictions and lock consistency intact. Continue on `main`; no workflows.
 
+
+
+## 2026-12-05 — Fix printer test-print tokenizer namespace compile error
+
+- Retrieved the latest committed Windows run `20261205-123907-729`, which tested commit `0c7ee834b963e402818a4757c0bf03d5e37666f3`.
+- Browser checks (6 modules), launcher checks (11 assertions), and Node suites all passed: package-path/security 30/30, licence audit 7/7, notice collection 7/7, SQL lock verifier 4/4, coverage-directory 1/1. NuGet restore, strict checks for 64 package/version pairs, and notice collection for 38 runtime package/version pairs succeeded. No ImageSharp or BinaryKits.Zpl.Label package was present in the audited graph.
+- The previous `ZplTemplateRenderer` compiler error is gone. Core and Core.Tests both compiled. Web compilation then failed because `PrinterTestPrintSafety.cs` referenced the public `ZplTokenization` type without importing its `ZplStuff.Core` namespace.
+- Added the missing `using ZplStuff.Core;` directive. The existing Web integration tests exercise the safety validator through confirmed test-print requests, including rejection of printer-control/persistent commands and allowing command-like text inside field payloads. Source commit: `cd14a9d54896c30c8983bf35d6e91841625a558f`.
+- The namespace correction is source-reviewed but not yet executed. The run produced zero TRX and zero Cobertura reports; xUnit and coverage remain unverified. Package/licence validation has now passed on two successive runs; do not loop back through those checks as the focus. Continue from the Web build, then xUnit and coverage.
+- Next: owner pulls the new source commit and runs the verification script once. Inspect the committed output and fix the next genuine compiler/test failure. Continue on `main`; no workflows.
