@@ -1,9 +1,20 @@
 # Current status
 
+## Latest Windows verification — notice collection passed; template renderer compile error — 2026-12-05
+
+- Run: `20261205-123507-127`, tested commit `e675aa906e81ea2220fc09af022b03a36a7d923b`, .NET SDK 10.0.401, Node.js 22.11.0.
+- Browser checks passed (6 JavaScript modules); launcher checks passed (11 assertions). Node suites passed: package-path/security 30/30, licence audit 7/7, notice collection 7/7, SQL lock verifier 4/4, coverage-directory 1/1.
+- NuGet restore completed. SQL Server package pins matched both lock graphs and optional broker packages were absent. Strict licence metadata/content-hash checks passed for all 64 package/version pairs. No ImageSharp or BinaryKits.Zpl.Label packages appeared in the audited graph.
+- Runtime notice collection completed successfully for all 38 runtime package/version pairs.
+- .NET build then failed at `src/ZplStuff.Core/ZplTemplateRenderer.cs(102,112)`: `nameof(values)` referenced a name outside the private `Substitute` method's scope. This is a straightforward compile-time parameter-name bug, not a package or licence failure.
+- Corrected the exception's parameter name to the public API argument name `"values"`; added an assertion to the existing custom-prefix injection test. Commits: implementation `c2b1a006b79ef668c49a34e3baa3f5bea6485f3a`, regression `e357d8d9cc8e30734b02b0b61bf892866ce9867e`.
+- The correction is source-reviewed but not yet executed. The run produced zero TRX and zero Cobertura reports; xUnit and coverage remain unverified. Next run must continue with build/tests/coverage. Package audit and notice collection are already proven for the preceding commit; if the script still spends time there, streamline those repeated checks rather than changing their validation rules.
+
+
 Updated: 2026-12-05
 
-Latest implementation commit: `dd03e1faf64f389d383eec101847b25a95c4c4b7`
-Latest regression-test commit: `b8846877d5b726afe98bc5eaef0fe9af74ff1ec4`
+Latest implementation commit: `c2b1a006b79ef668c49a34e3baa3f5bea6485f3a`
+Latest regression-test commit: `e357d8d9cc8e30734b02b0b61bf892866ce9867e`
 Latest roadmap commit: `6bbc2e0e32ebc754f12ca7c407cc80d89d2570ee`
 Latest session-log commit: `30d8ff788905129a1e52b5d0c251ef480c4ffa63`
 
