@@ -179,6 +179,17 @@ public sealed class LocalZplRendererTests
     }
 
     [Fact]
+    public void Render_UnterminatedFieldWithCommandPrefix_RejectsUnsafePayload()
+    {
+        const string zpl = "^XA^FO20,20^A0N,30,30^FDHELLO ^XA WORLD^XZ";
+
+        var exception = Assert.Throws<ArgumentException>(() =>
+            LocalZplRenderer.Render(new RenderRequest(zpl, 4, 2, 203)));
+
+        Assert.Contains("unterminated field/comment", exception.Message);
+    }
+
+    [Fact]
     public void Render_NonByteCommandPrefixInsideFieldData_RejectsUnsafeEncoding()
     {
         var zpl = "^CC\u0100\u0100XA\u0100FO20,20\u0100A0N,30,30\u0100FD\u0100XA\u0100FS\u0100XZ";
