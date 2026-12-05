@@ -1,3 +1,12 @@
+## Latest Windows verification — Web tests compile error and xUnit analyzer cleanup — 2026-12-05
+
+- Owner supplied the latest `scripts/verify.ps1` output. The run identifier and tested commit SHA were not included in the pasted output, so they are intentionally not inferred.
+- Core and Core.Tests compiled. Web compiled successfully. Web.Tests failed at the first line of `LabelaryVerifierTests.cs`: the source contained the literal two-character sequence `\\n` after the first using directive rather than an actual newline, producing CS1056 and subsequent using-order errors.
+- Corrected the first line break. Commit: `de9f7292dee088ff7d61e3adaa93a6a663d3e796`.
+- Cleaned the reported xUnit analyzer warnings in the affected Core tests: replaced `Where(...)` followed by `Assert.Single` with the predicate overload (xUnit2031), and replaced collection-count equality against zero with `Assert.Empty` (xUnit2013). Commits: `60766bdbb2a09a3b97447c98402a5c3a23d888e4`, `27e2e44e686c66791979d46b522f2143cc37c8d8`, `dc0d2178187dc6aea994938a420440367113d28b`.
+- GitHub readback confirms the Labelary test now has separate valid using lines and the reported analyzer patterns are removed from both affected Core test files. This is source inspection only; no .NET tests were run in this environment. No xUnit pass or coverage result is claimed.
+- Next: one fresh Windows verification is justified because test source changed. Continue from Web.Tests compilation into xUnit and coverage. Do not repeat the already-passing package/licence validation loop. Keep all work on `main`; no workflows.
+
 ## Latest Windows verification — printer tokenizer namespace compile error fixed; awaiting rerun — 2026-12-05
 
 - Run: `20261205-123907-729`, tested commit `0c7ee834b963e402818a4757c0bf03d5e37666f3`, .NET SDK 10.0.401, Node.js 22.11.0.
