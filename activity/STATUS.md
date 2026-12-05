@@ -1375,3 +1375,10 @@ The wrapper previously refused all local-only commits, including its own evidenc
 - Updated `scripts/verify-browser.mjs` to read source files through `readNormalizedText`, converting CRLF to LF before static assertions. This applies consistently to every source file read by the browser verifier.
 - Commit: `741400bae44758cc5509882a5f068083c651d789`. This is a source-level correction only; it has not yet been executed on the Windows machine.
 - Next: pull `main` and rerun `scripts/Update-And-Test.ps1`. Inspect the next pushed evidence for browser checks, restore, license audit, build, tests and coverage. Do not treat this fix as verified until the run reports those stages.
+
+
+## Latest verification harness correction — 2026-12-05
+
+- Developer run `20261205-110827-304` stopped before Node checks/restore because `ProcessStartInfo.ArgumentList` is unavailable in Windows PowerShell 5.1 (.NET Framework), leaving the property null. No application tests ran; zero TRX/Cobertura files were produced.
+- Updated `scripts/verify.ps1` to use quoted `ProcessStartInfo.Arguments`, retaining separate-process execution and concurrent stdout/stderr capture. Fix: `d78a2982f781833ce96db2eb7f512ba402db758b`; activity record: `002fe09647b7b06d7e5a732189faec7d6e84aceb`.
+- Source reviewed; PowerShell runtime is unavailable here, so the fix is not yet runtime-verified. Next gate is one Windows rerun and inspection of its newly pushed evidence. Do not infer restore/build/test success from this harness correction.
