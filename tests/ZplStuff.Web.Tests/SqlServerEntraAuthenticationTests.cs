@@ -115,10 +115,17 @@ public sealed class SqlServerEntraAuthenticationTests
             SqlServerEntraAuthentication.ParseAuthorityHost("https://login.microsoftonline.us/"));
     }
 
+    [Fact]
+    public void ParseAuthorityHost_AcceptsOperatorConfiguredPrivateCloudRoot()
+    {
+        Assert.Equal(
+            new Uri("https://login.customcloud.example"),
+            SqlServerEntraAuthentication.ParseAuthorityHost("https://login.customcloud.example/"));
+    }
+
     [Theory]
     [InlineData("http://login.microsoftonline.com")]
     [InlineData("https://login.microsoftonline.com/tenant")]
-    [InlineData("https://attacker.example/")]
     [InlineData("https://user@login.microsoftonline.com/")]
     [InlineData("https://login.microsoftonline.com/?redirect=1")]
     public void ParseAuthorityHost_RejectsNonRootOrUnsafeAuthority(string authority)
