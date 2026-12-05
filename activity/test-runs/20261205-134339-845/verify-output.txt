@@ -1,0 +1,372 @@
+﻿Using .NET SDK 10.0.401
+Browser checks passed: 6 JavaScript modules, syntax, selectors, imports and file sizes.
+Launcher checks passed: 11 prerequisite, port and readiness assertions.
+TAP version 13
+# Subtest: package paths accept ordinary NuGet IDs and normalized versions
+ok 1 - package paths accept ordinary NuGet IDs and normalized versions
+  ---
+  duration_ms: 2.7015
+  ...
+# Subtest: package IDs cannot escape the package cache
+ok 2 - package IDs cannot escape the package cache
+  ---
+  duration_ms: 0.3347
+  ...
+# Subtest: package versions cannot introduce path segments
+ok 3 - package versions cannot introduce path segments
+  ---
+  duration_ms: 0.2406
+  ...
+# Subtest: package versions above the filesystem segment limit are rejected before path resolution
+ok 4 - package versions above the filesystem segment limit are rejected before path resolution
+  ---
+  duration_ms: 0.275
+  ...
+# Subtest: package cache symlink components are rejected
+ok 5 - package cache symlink components are rejected
+  ---
+  duration_ms: 3.0076
+  ...
+# Subtest: licence traversal refuses a symbolic link instead of copying its target
+ok 6 - licence traversal refuses a symbolic link instead of copying its target
+  ---
+  duration_ms: 2.375
+  ...
+# Subtest: licence traversal returns regular upstream notice files
+ok 7 - licence traversal returns regular upstream notice files
+  ---
+  duration_ms: 3.2294
+  ...
+# Subtest: publish-time licence collection refuses a symlinked lock file
+ok 8 - publish-time licence collection refuses a symlinked lock file
+  ---
+  duration_ms: 83.7754
+  ...
+# Subtest: publish-time licence collection rejects traversal in lock package IDs
+ok 9 - publish-time licence collection rejects traversal in lock package IDs
+  ---
+  duration_ms: 82.4169
+  ...
+# Subtest: licence traversal rejects package trees deeper than the configured bound
+ok 10 - licence traversal rejects package trees deeper than the configured bound
+  ---
+  duration_ms: 44.3517
+  ...
+# Subtest: licence traversal rejects an oversized individual notice file
+ok 11 - licence traversal rejects an oversized individual notice file
+  ---
+  duration_ms: 2.0055
+  ...
+# Subtest: licence traversal rejects aggregate notice data above its bound
+ok 12 - licence traversal rejects aggregate notice data above its bound
+  ---
+  duration_ms: 12.3689
+  ...
+# Subtest: bounded file reads reject symbolic links
+ok 13 - bounded file reads reject symbolic links
+  ---
+  duration_ms: 1.0349
+  ...
+# Subtest: bounded file reads reject oversized metadata before allocation
+ok 14 - bounded file reads reject oversized metadata before allocation
+  ---
+  duration_ms: 1.2293
+  ...
+# Subtest: bounded file reads return the exact regular-file contents
+ok 15 - bounded file reads return the exact regular-file contents
+  ---
+  duration_ms: 1.2393
+  ...
+# Subtest: failed licence collection preserves the previous published notice bundle
+ok 16 - failed licence collection preserves the previous published notice bundle
+  ---
+  duration_ms: 83.4146
+  ...
+# Subtest: licence manifest metadata cannot inject additional Markdown table rows
+ok 17 - licence manifest metadata cannot inject additional Markdown table rows
+  ---
+  duration_ms: 91.2482
+  ...
+# Subtest: Node licence auditor rejects repository trees deeper than its traversal bound
+ok 18 - Node licence auditor rejects repository trees deeper than its traversal bound
+  ---
+  duration_ms: 112.9632
+  ...
+# Subtest: Node licence auditor does not follow linked repository directories
+ok 19 - Node licence auditor does not follow linked repository directories
+  ---
+  duration_ms: 77.5089
+  ...
+# Subtest: licence directory matching is scoped to the package, not its parent directories
+ok 20 - licence directory matching is scoped to the package, not its parent directories
+  ---
+  duration_ms: 2.6304
+  ...
+# Subtest: package cache ancestors are checked for symbolic links
+ok 21 - package cache ancestors are checked for symbolic links
+  ---
+  duration_ms: 1.4478
+  ...
+# Subtest: SPDX licence expressions accept only approved identifiers and valid operator grammar
+ok 22 - SPDX licence expressions accept only approved identifiers and valid operator grammar
+  ---
+  duration_ms: 0.5819
+  ...
+# Subtest: direct NuGet references are detected regardless of attribute order and package ID casing
+ok 23 - direct NuGet references are detected regardless of attribute order and package ID casing
+  ---
+  duration_ms: 0.5613
+  ...
+# Subtest: direct NuGet reference detection ignores package references without Include attributes
+ok 24 - direct NuGet reference detection ignores package references without Include attributes
+  ---
+  duration_ms: 0.1921
+  ...
+# Subtest: licence audit scans imported MSBuild props and targets as well as project files
+ok 25 - licence audit scans imported MSBuild props and targets as well as project files
+  ---
+  duration_ms: 0.2334
+  ...
+# Subtest: direct package references decode XML numeric entities before licence classification
+ok 26 - direct package references decode XML numeric entities before licence classification
+  ---
+  duration_ms: 0.1896
+  ...
+# Subtest: unresolved MSBuild package properties disable transitive-only licence exceptions
+ok 27 - unresolved MSBuild package properties disable transitive-only licence exceptions
+  ---
+  duration_ms: 0.183
+  ...
+# Subtest: unknown or invalid XML entities fail closed during package reference inspection
+ok 28 - unknown or invalid XML entities fail closed during package reference inspection
+  ---
+  duration_ms: 0.1047
+  ...
+# Subtest: direct package references are detected when earlier quoted conditions contain greater-than operators
+ok 29 - direct package references are detected when earlier quoted conditions contain greater-than operators
+  ---
+  duration_ms: 0.0898
+  ...
+# Subtest: MSBuild percent-escaped package IDs and expressions are decoded before classification
+ok 30 - MSBuild percent-escaped package IDs and expressions are decoded before classification
+  ---
+  duration_ms: 0.8416
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 726.333
+TAP version 13
+# Subtest: manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package
+ok 1 - manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package
+  ---
+  duration_ms: 107.2978
+  ...
+# Subtest: third-party manual review rejects a different lock-file content hash
+ok 2 - third-party manual review rejects a different lock-file content hash
+  ---
+  duration_ms: 85.0611
+  ...
+# Subtest: third-party manual review rejects a mismatched NuGet package content hash
+ok 3 - third-party manual review rejects a mismatched NuGet package content hash
+  ---
+  duration_ms: 79.9159
+  ...
+# Subtest: Microsoft NativeInterop is rejected because its package terms prohibit redistribution
+ok 4 - Microsoft NativeInterop is rejected because its package terms prohibit redistribution
+  ---
+  duration_ms: 80.1213
+  ...
+# Subtest: unreviewed packages without SPDX metadata remain blocked
+ok 5 - unreviewed packages without SPDX metadata remain blocked
+  ---
+  duration_ms: 80.7297
+  ...
+# Subtest: all resolved packages require NuGet package metadata to match the lock file
+ok 6 - all resolved packages require NuGet package metadata to match the lock file
+  ---
+  duration_ms: 79.5002
+  ...
+# Subtest: all resolved packages require a lock-file content hash
+ok 7 - all resolved packages require a lock-file content hash
+  ---
+  duration_ms: 79.7029
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 713.1297
+TAP version 13
+# Subtest: notice collection publishes files only when lock and package metadata hashes match
+ok 1 - notice collection publishes files only when lock and package metadata hashes match
+  ---
+  duration_ms: 100.5714
+  ...
+# Subtest: package content hash mismatch blocks notice publication and preserves the previous bundle
+ok 2 - package content hash mismatch blocks notice publication and preserves the previous bundle
+  ---
+  duration_ms: 108.0753
+  ...
+# Subtest: publish collection rejects a Microsoft review with an unverified publisher
+ok 3 - publish collection rejects a Microsoft review with an unverified publisher
+  ---
+  duration_ms: 84.0604
+  ...
+# Subtest: notice collection generates canonical MIT text when a package has only SPDX metadata
+ok 4 - notice collection generates canonical MIT text when a package has only SPDX metadata
+  ---
+  duration_ms: 94.6016
+  ...
+# Subtest: notice collection generates every licence named by an approved SPDX expression
+ok 5 - notice collection generates every licence named by an approved SPDX expression
+  ---
+  duration_ms: 95.3248
+  ...
+# Subtest: notice collection includes the vendored Microsoft SNI notice for the exact reviewed package
+ok 6 - notice collection includes the vendored Microsoft SNI notice for the exact reviewed package
+  ---
+  duration_ms: 95.1458
+  ...
+# Subtest: notice collection checks third-party manual-review hashes even when package notices exist
+ok 7 - notice collection checks third-party manual-review hashes even when package notices exist
+  ---
+  duration_ms: 91.7661
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 796.5225
+TAP version 13
+# Subtest: matching central SQL Server pins and clean lock graphs pass
+ok 1 - matching central SQL Server pins and clean lock graphs pass
+  ---
+  duration_ms: 88.6961
+  ...
+# Subtest: stale SqlClient lock versions fail against the central package pin
+ok 2 - stale SqlClient lock versions fail against the central package pin
+  ---
+  duration_ms: 82.5658
+  ...
+# Subtest: broker and NativeInterop packages are rejected in either lock graph
+ok 3 - broker and NativeInterop packages are rejected in either lock graph
+  ---
+  duration_ms: 80.7237
+  ...
+# Subtest: missing required lock files fail closed
+ok 4 - missing required lock files fail closed
+  ---
+  duration_ms: 73.3477
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 426.5394
+TAP version 13
+# Subtest: coverage reporter merges source lines and branches across test projects without counting mirrored reports twice
+not ok 1 - coverage reporter merges source lines and branches across test projects without counting mirrored reports twice
+  ---
+  duration_ms: 78.2179
+  location: 'C:\\WEBSITEDEVELOPMENT\\ZplStuff\\tests\\scripts\\report-coverage.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Line coverage: 3\/3 \(100\.00%\)/. Input:
+    'Coverage reports: 2\n' +
+      'Line coverage: 2/2 (100.00%)\n' +
+      'Branch coverage: 2/2 (100.00%)\n' +
+      'Uncovered source lines: 0\n' +
+      'Partially covered branch lines: 0\n' +
+      'Coverage is reported without excluding uncovered application code; the engineering target remains 100% line and branch coverage.\n'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Coverage reports: 2
+    Line coverage: 2/2 (100.00%)
+    Branch coverage: 2/2 (100.00%)
+    Uncovered source lines: 0
+    Partially covered branch lines: 0
+    Coverage is reported without excluding uncovered application code; the engineering target remains 100% line and branch coverage.
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> ([LOCAL-FILE])
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.start (node:internal/test_runner/test:833:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163.1451
+VERIFICATION FAILED: Coverage result-directory regression tests failed. Node.js exit code: 1.
+TAP version 13
+# Subtest: coverage reporter merges source lines and branches across test projects without counting mirrored reports twice
+not ok 1 - coverage reporter merges source lines and branches across test projects without counting mirrored reports twice
+  ---
+  duration_ms: 78.2179
+  location: 'C:\\WEBSITEDEVELOPMENT\\ZplStuff\\tests\\scripts\\report-coverage.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Line coverage: 3\/3 \(100\.00%\)/. Input:
+    
+    'Coverage reports: 2\n' +
+      'Line coverage: 2/2 (100.00%)\n' +
+      'Branch coverage: 2/2 (100.00%)\n' +
+      'Uncovered source lines: 0\n' +
+      'Partially covered branch lines: 0\n' +
+      'Coverage is reported without excluding uncovered application code; the engineering target remains 100% line and branch coverage.\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    Coverage reports: 2
+    Line coverage: 2/2 (100.00%)
+    Branch coverage: 2/2 (100.00%)
+    Uncovered source lines: 0
+    Partially covered branch lines: 0
+    Coverage is reported without excluding uncovered application code; the engineering target remains 100% line and branch coverage.
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> ([LOCAL-FILE])
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.start (node:internal/test_runner/test:833:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163.1451
+
