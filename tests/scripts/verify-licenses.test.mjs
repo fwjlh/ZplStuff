@@ -32,6 +32,8 @@ function createAuditFixture(packages, reviews) {
             item.nuspec ?? "<package><metadata><id>" + item.id + "</id><version>" + item.version + "</version></metadata></package>");
         fs.writeFileSync(path.join(packageDirectory, "LICENSE.txt"), "Reviewed upstream licence notice");
         const contentHash = item.hash ?? ("A".repeat(86) + "==");
+        fs.writeFileSync(path.join(packageDirectory, item.id.toLowerCase() + "." + item.version + ".nupkg.sha512"),
+            item.archiveHash ?? ("B".repeat(86) + "=="));
         fs.writeFileSync(path.join(packageDirectory, ".nupkg.metadata"), JSON.stringify({
             version: 2,
             contentHash: item.cacheHash ?? contentHash
