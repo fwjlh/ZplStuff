@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
+using System.Xml;
 using ExcelDataReader;
 
 namespace ZplStuff.Web.Excel;
@@ -27,6 +28,18 @@ public sealed class ExcelWorkbookReader
     private const int MaximumResultCharacters = 5_000_000;
 
     public ExcelImportResult Read(Stream workbook, string fileName, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return ReadCore(workbook, fileName, cancellationToken);
+        }
+        catch (XmlException exception)
+        {
+            throw new ArgumentException("The Excel workbook contains malformed worksheet XML.", nameof(workbook), exception);
+        }
+    }
+
+    private static ExcelImportResult ReadCore(Stream workbook, string fileName, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(workbook);
