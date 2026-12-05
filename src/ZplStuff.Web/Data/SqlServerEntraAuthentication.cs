@@ -115,7 +115,9 @@ internal static class SqlServerEntraAuthentication
                 .Split('/', StringSplitOptions.RemoveEmptyEntries)
                 .FirstOrDefault();
             if (!string.IsNullOrWhiteSpace(tenant)
-                && tenant is not "common" and not "organizations" and not "consumers")
+                && !tenant.Equals("common", StringComparison.OrdinalIgnoreCase)
+                && !tenant.Equals("organizations", StringComparison.OrdinalIgnoreCase)
+                && !tenant.Equals("consumers", StringComparison.OrdinalIgnoreCase))
                 return tenant;
         }
 
