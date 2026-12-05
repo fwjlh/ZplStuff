@@ -2394,3 +2394,10 @@
 - Added a regression comparing a field containing both an existing custom `^FH` escape and a raw literal command prefix with the explicitly encoded equivalent.
 - Implementation commit: `374d7f60e01779c9366df390d570aa5851cc38e1`. Regression commit: `fc5bc91a92ed90047f362508e657c27ad2991aef`. Documentation/decision commits: `5b37b1f6e1397687413bb6414683017fb8205e12`, `364896b54b6d39e6a5035d4284db64a01be544e0`.
 - No .NET tests were run in this environment; these changes remain unverified until the user's Windows verification run.
+
+## 2026-12-05 — Reject unterminated command-like field/comment payloads
+
+- Added a final boundary for malformed `^FD`/`^FV` and `^FX` payloads: if no terminating `^FS` exists and the remaining payload contains an active command/control prefix, local rendering is rejected before the upstream analyzer can reinterpret it as a command.
+- Added a regression for an unterminated field containing `^XA` text; documented the fail-closed behavior.
+- Implementation commit: `26d73cd5144d9e926678118cd644d2489b92fcb5`. Regression commit: `445e26659f9ea919f5b4b8f225113bdeaac4c342`. Documentation/decision commits: `4836b2f19aa7a8ad122974647bf8ffcda0e5f756`, `b6f1157419b38ae616c719f51b6a19db5a825ff5`.
+- No .NET execution was available; the new regression remains unexecuted.
