@@ -2680,3 +2680,13 @@
 - Updated the test to assert `ABCÚ123` and a null limitation. Commit: `f01177458d26f9f9e3c31f27f970cbf83968194b`.
 - No TRX or Cobertura report was produced; xUnit and coverage remain unverified. Next: inspect the next harvested Windows run and continue from the next actual failure or coverage result. Do not repeat the already-passing package/licence/notice investigations without new evidence.
 
+
+## 2026-12-05 — Continue all test projects after failures
+
+- Retrieved run `20261205-130718-583`, tested commit `18bf5f3876c96593c8a2f75acafde2d34cee4cef`. Browser/launcher/Node checks, restore, SQL lock verification, strict licence audit (64 package/version pairs), notice collection (38 runtime pairs), and full solution build passed; build had zero warnings and errors.
+- The CI31 test correction passed. The next xUnit failure was an outdated default-`^CI0` test expectation: the implemented Zebra default character set uses Code Page 850 and byte `E9` maps to `Ú`. Corrected the expected value to `ABCÚ123` (commit `f01177458d26f9f9e3c31f27f970cbf83968194b`).
+- The captured run stopped before producing TRX/Cobertura evidence. The solution-level test invocation did not give dependable evidence from both test projects after the first project failed.
+- Updated `scripts/verify.ps1` to run Core.Tests and Web.Tests separately and sequentially, save distinct TRX/Coverlet results, continue after a failed project, run coverage reporting, then return an aggregate failure. Added a Node regression test for this orchestration and wired it into preflight.
+- Commits: `c245787370ca576817fbc56243486b132c498afe`, `b52dde0d65c1986d1e78d5ee91f6e80c2ca540f3`, `7d08de2a9380f3694a4f53fc534bcd11767e9c51`.
+- Next: run updated PowerShell verifier on Windows; use complete per-project TRX and coverage results to fix all remaining issues without stopping at the first failing suite. No PowerShell/.NET execution is claimed here. Package/licence/notice gates already passed; do not repeat them without new evidence.
+
