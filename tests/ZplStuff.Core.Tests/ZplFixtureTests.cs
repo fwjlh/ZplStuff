@@ -36,7 +36,7 @@ public sealed class ZplFixtureTests
         var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "invalid-field-origin.zpl");
         var result = ZplInspector.Inspect(File.ReadAllText(path));
 
-        var diagnostic = Assert.Single(result.Diagnostics.Where(item => item.Code == "ZPL006"));
+        var diagnostic = Assert.Single(result.Diagnostics, item => item.Code == "ZPL006");
         Assert.Equal((3, 1, 4), (diagnostic.Offset, diagnostic.Line, diagnostic.Column));
     }
 
