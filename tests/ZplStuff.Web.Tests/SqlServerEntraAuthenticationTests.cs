@@ -33,6 +33,13 @@ public sealed class SqlServerEntraAuthenticationTests
     }
 
     [Fact]
+    public void CreateSqlServerConnection_RejectsEntraWithIntegratedSecurity()
+    {
+        Assert.Throws<InvalidOperationException>(() => DatabaseQueryService.CreateSqlServerConnection(
+            "Server=localhost;Database=Labels;Authentication=Active Directory Default;Integrated Security=True"));
+    }
+
+    [Fact]
     public void CreateSqlServerConnection_RejectsInteractiveBrokerAuthentication()
     {
         Assert.Throws<NotSupportedException>(() => DatabaseQueryService.CreateSqlServerConnection(
