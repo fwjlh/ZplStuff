@@ -1,6 +1,6 @@
 # Third-party notices
 
-ZplStuff is intended for commercial redistribution. No dependency may be introduced if it requires a paid licence, recurring maintenance fee, royalty, licence key, revenue share, or restrictive EULA for the intended use.
+ZplStuff is intended for commercial redistribution. Microsoft components may be used under Microsoft's applicable licence terms; those terms must be preserved and complied with. Non-Microsoft dependencies must not introduce a paid licence, recurring maintenance fee, royalty, licence key, revenue share or restrictive EULA for the intended use without an explicit product decision.
 
 The tables below record known direct and renderer-related dependencies. The generated NuGet lock files and the automated licence audit are authoritative for the complete resolved graph. Preserve every upstream copyright and licence notice in published output.
 
@@ -68,12 +68,20 @@ Labelary is an external verification service, not an embedded software dependenc
 Zebra, ZPL and related Zebra product names are trademarks of Zebra Technologies Corporation. ZplStuff is an independent product and is not affiliated with, endorsed by or sponsored by Zebra Technologies Corporation. Use of these names is solely to identify compatibility with the relevant printer language and devices.
 
 
-## Transitive SQL Server driver licensing — release blocker
+## Microsoft SQL Server driver licensing
 
-The MIT licence for the top-level `Microsoft.Data.SqlClient` package does not cover every package it resolves. The current .NET 10 lock graph also contains `Microsoft.Data.SqlClient.SNI.runtime 6.0.3`. The official `dotnet/SqlClient` NOTICE identifies the SNI runtime's terms as the Microsoft .NET Library License, not MIT. Those terms permit object-code redistribution only subject to conditions including use as part of an application, end-user/distributor terms at least as protective, and an indemnity in favour of Microsoft. This conflicts with ZplStuff's stated no-restrictive-EULA release policy; do not treat the top-level SqlClient MIT declaration as sufficient commercial clearance.
+The top-level `Microsoft.Data.SqlClient` package is MIT-licensed. Its Windows .NET dependency `Microsoft.Data.SqlClient.SNI.runtime 6.0.3` is covered by the Microsoft .NET Library License reproduced in the official SqlClient NOTICE. ZplStuff accepts Microsoft's terms for Microsoft components; this is not a reason to remove or replace SQL Server connectivity.
 
-The same resolved graph includes `Microsoft.Identity.Client.NativeInterop 0.20.6`, brought in through `Microsoft.Identity.Client.Broker`. Its package nuspec has no SPDX expression, so it remains blocked pending package-local licence/notice verification. Do not infer MIT from the parent MSAL package.
+The Microsoft terms permit object-code redistribution as part of an application, subject to their conditions. In particular, the component must not be distributed standalone; distributors and external end users must agree to terms that protect the component at least as much as Microsoft's terms; and the distributor must provide the stated indemnity to Microsoft. Preserve Microsoft's notices, do not imply Microsoft endorsement, and ensure the product's EULA/distribution process meets the applicable requirements. This is a compliance obligation, not an unresolved provider-selection blocker.
 
-The test-only `xunit.abstractions 2.0.3` also lacks an SPDX expression. NuGet's package License Info points to the xUnit upstream licence text, which includes Apache-2.0 terms and a separately identified MIT-licensed imported-code section. It is not part of the runtime package graph; retain the strict audit failure until a version-and-content-hash-pinned manual review record is added.
+`Microsoft.Identity.Client.NativeInterop 0.20.6` is published under the Microsoft and AzureAD owners on NuGet and is part of Microsoft's authentication broker stack. Its nuspec has no SPDX expression. Treat it as a Microsoft component and retain the package's own licence/notice files and terms; do not infer that its terms are MIT from a parent package. The licence audit should support an exact-version/content-hash-pinned Microsoft manual review rather than rejecting it solely for missing SPDX metadata.
 
-The SQL Server provider must be replaced or isolated behind a commercially acceptable, redistributable implementation before release. No licence exception has been added to the audit. See the architecture decision in `activity/DECISIONS.md` and the release gate in `docs/ROADMAP.md`.
+The test-only `xunit.abstractions 2.0.3` is not a Microsoft component and also lacks an SPDX expression. NuGet's License Info points to the xUnit upstream licence text, which includes Apache-2.0 terms and a separately identified MIT-licensed imported-code section. Keep it on the non-Microsoft manual-review path, pinned to the exact version and lock content hash.
+
+Official references:
+- [SqlClient NOTICE and Microsoft .NET Library License terms](https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt)
+- [Microsoft.Data.SqlClient MIT licence](https://github.com/dotnet/SqlClient/blob/main/LICENSE)
+- [Microsoft.Identity.Client.NativeInterop 0.20.6 publisher and package information](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6)
+- [xunit.abstractions 2.0.3 package licence information](https://www.nuget.org/packages/xunit.abstractions/2.0.3)
+
+The SQL Server provider remains `Microsoft.Data.SqlClient`. Do not replace it with ODBC or another provider solely to avoid Microsoft's licence terms. The remaining audit work is to record the Microsoft package terms accurately and resolve the test-only xUnit metadata gap.
