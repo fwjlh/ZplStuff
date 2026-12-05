@@ -73,8 +73,8 @@ Zebra, ZPL and related Zebra product names are trademarks of Zebra Technologies 
 | Package | Version | Licence | Purpose |
 |---|---:|---|---|
 | Microsoft.Data.SqlClient.SNI.runtime | 7.1.2 | Microsoft .NET Library License | Native SQL Server network transport |
-| Microsoft.Data.SqlClient.Extensions.Abstractions | 7.1.2 | Microsoft | SqlClient extension contracts |
-| Microsoft.Data.SqlClient.Internal.Logging | 7.1.2 | Microsoft | SqlClient internal logging |
+| Microsoft.Data.SqlClient.Extensions.Abstractions | 7.1.2 | MIT | SqlClient extension contracts |
+| Microsoft.Data.SqlClient.Internal.Logging | 7.1.2 | MIT | SqlClient internal logging |
 
 The SNI runtime is distributed only as object code as part of the application and remains subject to the Microsoft .NET Library License in the official SqlClient NOTICE. ZplStuff accepts and complies with those Microsoft terms, including the required downstream terms, preservation of notices and indemnity. The package's upstream notice is collected into the published `third-party-licenses` directory.
 
