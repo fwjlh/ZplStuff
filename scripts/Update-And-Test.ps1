@@ -203,16 +203,49 @@ try {
         Invoke-Git -GitArguments @("add", "--", $pendingRunDirectory)
     }
     Invoke-Git -GitArguments @("add", "--", $runRelativePath)
+    Invoke-Git -GitArguments @("add", "-u", "--", ":(glob)**/packages.lock.json")
     foreach ($pendingRunDirectory in $pendingRunDirectories) {
         $pendingSummaryRelativePath = "$pendingRunDirectory/summary.md"
         if (Test-Path -LiteralPath (Join-Path $repositoryRoot $pendingSummaryRelativePath) -PathType Leaf) {
             Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", $pendingSummaryRelativePath)
         }
     }
-    Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", "$runRelativePath/summary.md")
+    Invoke-Git -GitArguments @("diff", "--cached", "--check")
     $stagedFiles = Get-GitText -GitArguments @("diff", "--cached", "--name-only")
-    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "activity/test-runs/*" }).Count -gt 0) {
-        throw "Safety check failed: only verification-run evidence may be staged."
+    $unexpectedStagedFiles = @($stagedFiles -split '\r?\n' | Where-Object {
+        -not [string]::IsNullOrWhiteSpace($_) -and $_ -notlike "activity/test-runs/*" -and $_ -notmatch '(^|/)packages\.lock\.json
+
+    Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
+    $resultCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
+    Invoke-Git -GitArguments @("push", "origin", "main")
+    Invoke-Git -GitArguments @("fetch", "origin")
+    $remoteHead = Get-GitText -GitArguments @("rev-parse", "origin/main")
+    if ($remoteHead -ne $resultCommit) {
+        throw "Push verification failed: origin/main does not point to the recorded test-results commit."
+    }
+    $remainingChanges = Get-GitText -GitArguments @("status", "--porcelain", "--untracked-files=all")
+    if (-not [string]::IsNullOrWhiteSpace($remainingChanges)) {
+        Write-Warning "Other generated or modified files remain in the working tree; they were not staged or pushed."
+    }
+
+    Write-Host ""
+    Write-Host "Verification: $resultText"
+    Write-Host "Results committed and pushed: $resultCommit"
+    Write-Host "Results directory: $runRelativePath"
+    Write-Host "Console output: $runRelativePath/verify-output.txt"
+    Write-Host "TRX files: $trxCount; Cobertura files: $coverageCount"
+
+    if (-not $verificationPassed) {
+        exit 1
+    }
+}
+finally {
+    Pop-Location
+}
+
+    })
+    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or $unexpectedStagedFiles.Count -gt 0) {
+        throw "Safety check failed: only verification-run evidence and regenerated NuGet lock files may be staged."
     }
 
     Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
