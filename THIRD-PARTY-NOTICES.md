@@ -2,7 +2,7 @@
 
 ZplStuff is intended for commercial redistribution. Microsoft components may be used under Microsoft's applicable licence terms; those terms must be preserved and complied with. Non-Microsoft dependencies must not introduce a paid licence, recurring maintenance fee, royalty, licence key, revenue share or restrictive EULA for the intended use without an explicit product decision.
 
-The tables below record known direct and renderer-related dependencies. The generated NuGet lock files and the automated licence audit are authoritative for the complete resolved graph. Preserve every upstream copyright and licence notice in published output.
+The tables below record known direct and renderer-related dependencies. The generated NuGet lock files and the automated licence audit are authoritative for the complete resolved graph. Preserve every upstream copyright and licence notice in published output. The runtime notice collector copies package-supplied files; where a package contains only an approved SPDX expression, it bundles the canonical SPDX text plus the package's NuGet attribution metadata. The vendored texts and their upstream provenance are recorded under `scripts/licences/`.
 
 ## Runtime direct dependencies
 
@@ -85,7 +85,7 @@ ZplStuff uses the core `Microsoft.Data.SqlClient` `AccessTokenCallback` API with
 | Microsoft.Data.SqlClient.Extensions.Abstractions | 8.0.0 | MIT | SqlClient extension contracts |
 | Microsoft.Data.SqlClient.Internal.Logging | 8.0.0 | MIT | SqlClient internal logging |
 
-The SNI runtime is distributed only as object code as part of the application and remains subject to the Microsoft .NET Library License in the official SqlClient NOTICE. ZplStuff accepts those Microsoft terms. Commercial release remains blocked until the product EULA includes the required downstream protections and the stated indemnity is in place; preserve Microsoft's notices. Preserve any SNI licence/notice files supplied by the NuGet package in the published `third-party-licenses` directory; this file also links to the full upstream SqlClient NOTICE.
+The SNI runtime is distributed only as object code as part of the application and remains subject to the Microsoft .NET Library License in the official SqlClient NOTICE. ZplStuff accepts those Microsoft terms. Commercial release remains blocked until the product EULA includes the required downstream protections and the stated indemnity is in place; preserve Microsoft's notices. Preserve the full upstream SqlClient NOTICE in the published `third-party-licenses` directory. The verified copy is vendored at `scripts/licences/Microsoft.Data.SqlClient.NOTICE.txt` and is selected only for the exact SNI package review.
 
 Use the core SqlClient package only in the distributable build. Microsoft moved Entra authentication into the optional `Microsoft.Data.SqlClient.Extensions.Azure` package in SqlClient 7.0. That extension brings in the broker stack, including `Microsoft.Identity.Client.NativeInterop`; the NativeInterop package's own Microsoft Software License Terms prohibit sharing, publishing or distributing the software. Accepting Microsoft's terms means not redistributing that component. Do not include the optional extension or NativeInterop in the product bundle. SQL login and Windows integrated SQL Server connections remain available through the core provider. ZplStuff also implements non-interactive Entra token support through Azure.Identity and the core provider's AccessTokenCallback without shipping the broker component.
 
