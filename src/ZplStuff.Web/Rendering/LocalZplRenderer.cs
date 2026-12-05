@@ -144,6 +144,11 @@ public static class LocalZplRenderer
                         copiedThrough = dataEnd;
                     }
                 }
+                else
+                {
+                    RejectUnterminatedPayloadWithActivePrefix(
+                        source, command.Offset + 3, commandPrefix, controlPrefix, cancellationToken);
+                }
                 fieldHexIndicator = null;
             }
             else if (command.IsCommandPrefix && command.Code == "FX")
@@ -162,6 +167,11 @@ public static class LocalZplRenderer
                         copiedThrough = dataEnd;
                     }
                 }
+                else
+                {
+                    RejectUnterminatedPayloadWithActivePrefix(
+                        source, command.Offset + 3, commandPrefix, controlPrefix, cancellationToken);
+                }
             }
 
             if (command.IsCommandPrefix && command.Code == "CC" && command.Offset + 3 < source.Length)
@@ -172,6 +182,17 @@ public static class LocalZplRenderer
 
         output.Append(source, copiedThrough, source.Length - copiedThrough);
         return copiedThrough == 0 ? source : output.ToString();
+    }
+
+    private static void RejectUnterminatedPayloadWithActivePrefix(
+        string source,
+        int dataStart,
+        char commandPrefix,
+        char controlPrefix,
+        CancellationToken cancellationToken)
+    {
+        if (ContainsActivePrefix(source.AsSpan(dataStart), commandPrefix, controlPrefix, cancellationToken))
+            throw new ArgumentException("The local renderer cannot safely process an unterminated field/comment containing command/control prefixes.");
     }
 
     private static int FindFieldSeparator(IReadOnlyList<ZplCommandToken> commands, int start)
