@@ -113,7 +113,7 @@ public sealed class EndpointIntegrationTests
 
         using var listResponse = await host.Client.GetAsync("/api/templates");
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
-        using var listJson = await listResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var listJson = await listResponse.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Contains(listJson.EnumerateArray(), item => item.GetProperty("id").GetString() == saved.Id);
 
         using var versionsResponse = await host.Client.GetAsync($"/api/templates/{saved.Id}/versions");
