@@ -2276,3 +2276,12 @@
 - Verification: Node.js 22.16.0 `node --check` passed for the coverage reporter and its regression test; the new regression test passed 1/1 in an isolated reconstruction from committed source. PowerShell execution/syntax validation, .NET restore/build/xUnit and the complete repository verification script were not run here because PowerShell and the .NET SDK are unavailable. No developer-machine test outcome is claimed.
 - Read-back: all four modified files were fetched from `main`; sizes are below 20 KB. The evidence folder is named `TestEvidence` so the existing `TestResults/` ignore rule cannot silently exclude committed results. No workflows were added.
 - Next action for the developer: pull this commit in the existing VS2026 checkout and run `scripts/Update-And-Test.ps1` from its PowerShell terminal. The wrapper itself then pulls the latest `main`, runs the full verification sequence and pushes a timestamped evidence commit even when tests fail (provided Git commit/push succeeds).
+
+### Verification-wrapper review corrections — 2026-12-05
+
+- Corrected both remote refreshes to use `git fetch origin`, ensuring the configured `origin/main` tracking ref is refreshed before divergence checks and after push verification. An explicit branch-only fetch may update FETCH_HEAD without refreshing the remote-tracking ref.
+- The evidence directory is `TestEvidence/`, not `TestResults/`, because the repository's existing ignore rule matches directories named `TestResults` at any depth. The committed evidence directory therefore cannot be silently omitted by that rule.
+- Coverage reporting now uses only the configured run-specific evidence directory when `ZPLSTUFF_TEST_RESULTS_DIR` is set; it no longer combines stale project-level reports with the current run.
+- Redaction covers quoted JSON keys, connection-string assignments, authorization values, TRX content and the failure summary, while preserving XML/JSON delimiters.
+- Follow-up implementation commits: `f03cb112445209d98b8aecb201bd4829d2814a8d` (tracking-ref refresh), `bd1667518c3456b7f62ad014319ca46d3e3f61ab` (JSON/authorization redaction), `0ba9e6197b3874ffe83c60606895ad0ab490d3ad` (failure-summary redaction).
+- Re-read-back confirmed the runner contains both full remote fetches, remote-head verification and scoped staging. PowerShell remains unavailable on this host, so these defensive PowerShell branches are source-reviewed but not executed.
