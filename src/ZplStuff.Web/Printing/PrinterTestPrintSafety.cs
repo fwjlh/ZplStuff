@@ -1,3 +1,5 @@
+using ZplStuff.Core;
+
 namespace ZplStuff.Web.Printing;
 
 internal static class PrinterTestPrintSafety
