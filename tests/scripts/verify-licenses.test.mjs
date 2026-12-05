@@ -31,13 +31,14 @@ function createAuditFixture(packages, reviews) {
         fs.writeFileSync(path.join(packageDirectory, item.id.toLowerCase() + "." + item.version + ".nuspec"),
             item.nuspec ?? "<package><metadata><id>" + item.id + "</id><version>" + item.version + "</version></metadata></package>");
         fs.writeFileSync(path.join(packageDirectory, "LICENSE.txt"), "Reviewed upstream licence notice");
-        if (item.cacheHash) {
-            fs.writeFileSync(path.join(packageDirectory, item.id.toLowerCase() + "." + item.version + ".nupkg.sha512"), item.cacheHash);
-        }
+        const contentHash = item.hash ?? ("A".repeat(86) + "==");
+        fs.writeFileSync(
+            path.join(packageDirectory, item.id.toLowerCase() + "." + item.version + ".nupkg.sha512"),
+            item.cacheHash ?? contentHash);
         lockPackages[item.id] = {
             type: "Transitive",
             resolved: item.version,
-            contentHash: item.hash ?? ("A".repeat(86) + "==")
+            contentHash
         };
     }
     fs.writeFileSync(path.join(projectDirectory, "packages.lock.json"), JSON.stringify({
@@ -132,4 +133,34 @@ test("unreviewed packages without SPDX metadata remain blocked", () => {
     const result = fixture.run();
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /exact manual review required/);
+});
+
+
+test("all resolved packages require the NuGet cache hash to match the lock file", () => {
+    const fixture = createAuditFixture([
+        {
+            id: "Permissive.Package",
+            version: "1.2.3",
+            nuspec: '<package><metadata><license type="expression">MIT</license></metadata></package>',
+            hash: "A".repeat(86) + "==",
+            cacheHash: "B".repeat(86) + "=="
+        }
+    ], []);
+    const result = fixture.run();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /NuGet cache SHA-512 does not match packages\.lock\.json/);
+});
+
+test("all resolved packages require a lock-file content hash", () => {
+    const fixture = createAuditFixture([
+        {
+            id: "Permissive.Package",
+            version: "1.2.3",
+            nuspec: '<package><metadata><license type="expression">MIT</license></metadata></package>',
+            hash: ""
+        }
+    ], []);
+    const result = fixture.run();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /no valid NuGet SHA-512 content hash/);
 });
