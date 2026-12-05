@@ -41,8 +41,9 @@ internal static class SqlServerEntraAuthentication
             "ACTIVEDIRECTORYDEFAULT" => new DefaultAzureCredential(
                 new DefaultAzureCredentialOptions { AuthorityHost = authorityHost }),
             "ACTIVEDIRECTORYMANAGEDIDENTITY" or "ACTIVEDIRECTORYMSI" =>
-                CreateManagedIdentityCredential(userId),
-            "ACTIVEDIRECTORYWORKLOADIDENTITY" => new WorkloadIdentityCredential(),
+                CreateManagedIdentityCredential(userId, authorityHost),
+            "ACTIVEDIRECTORYWORKLOADIDENTITY" => new WorkloadIdentityCredential(
+                new WorkloadIdentityCredentialOptions { AuthorityHost = authorityHost }),
             "ACTIVEDIRECTORYSERVICEPRINCIPAL" =>
                 CreateServicePrincipalCredential(userId, password, authority, authorityHost),
             _ => throw new NotSupportedException(
@@ -78,10 +79,17 @@ internal static class SqlServerEntraAuthentication
         return new SqlAuthenticationToken(token.Token, token.ExpiresOn);
     }
 
-    private static TokenCredential CreateManagedIdentityCredential(string? userId) =>
-        string.IsNullOrWhiteSpace(userId)
-            ? new ManagedIdentityCredential()
-            : new ManagedIdentityCredential(userId);
+    private static TokenCredential CreateManagedIdentityCredential(string? userId, Uri authorityHost)
+    {
+        var identity = string.IsNullOrWhiteSpace(userId)
+            ? ManagedIdentityId.SystemAssigned
+            : ManagedIdentityId.FromUserAssignedClientId(userId);
+        var options = new ManagedIdentityCredentialOptions(identity)
+        {
+            AuthorityHost = authorityHost
+        };
+        return new ManagedIdentityCredential(options);
+    }
 
     private static TokenCredential CreateServicePrincipalCredential(
         string? userId,
