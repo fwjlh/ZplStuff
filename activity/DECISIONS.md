@@ -96,3 +96,13 @@
 
 
 - Treat NuGet nuspec SPDX expressions as untrusted compliance input: parse the complete expression with strict AND/OR precedence and balanced parentheses, allow only explicitly reviewed identifiers, and fail closed on unsupported WITH exceptions. Bound expression length and nesting to prevent parser abuse.
+
+## 2026-12-05 — Replace ImageSharp-bearing local renderer
+
+- Decision: replace the direct `BinaryKits.Zpl.Viewer` dependency with `Bitbeans.Zpl.Viewer` 1.1.0, an MIT-licensed SkiaSharp/HarfBuzz renderer whose published package dependency list contains no SixLabors.ImageSharp. Keep Labelary as a separate, explicitly selected remote-verification path.
+- Remove the ImageSharp central transitive pin and remove the special-case ImageSharp licence grant from both licence-audit scripts. The audit must now fail closed if ImageSharp appears in any restored package graph.
+- Adapt the local rendering boundary to the new `ZplAnalyzer`/`ZplElementDrawer` API. Preserve the existing request limits, PNG output contract, white background, and explicit native font-manager lifetime.
+- Compatibility decision: the new upstream analyzer splits command streams before parsing field data. Before handing it ZPL, the adapter uses the existing tokenizer's field boundaries and active `^CC`/`^CT` prefixes to add a field-local `^FH` encoding for literal command/control-prefix characters in `^FD` and `^FV`. The indicator itself is escaped. This preserves the original field text and is covered by byte-for-byte comparison against explicit `^FH` input.
+- Known limitations are explicit: the upstream renderer documents binary `^GF` format B as unsupported and does not implement downloaded font commands; font appearance depends on installed typefaces. Do not claim full ZPL II emulation or printer-identical output.
+- Linux native rendering requires `SkiaSharp.NativeAssets.Linux`, system fontconfig and usable fonts. Document these host prerequisites.
+- Verification gate: the migration is source-complete but not runtime-verified. The next Windows run must regenerate and commit all package lock files, confirm ImageSharp and BinaryKits.Zpl.Label are absent from the full graph, pass the strict licence audit, compile, run all tests/coverage and exercise representative golden images and barcode proof-reading. Do not declare commercial clearance before these gates pass.
