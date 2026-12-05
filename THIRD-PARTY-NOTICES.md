@@ -66,3 +66,14 @@ Labelary is an external verification service, not an embedded software dependenc
 ## Trademarks
 
 Zebra, ZPL and related Zebra product names are trademarks of Zebra Technologies Corporation. ZplStuff is an independent product and is not affiliated with, endorsed by or sponsored by Zebra Technologies Corporation. Use of these names is solely to identify compatibility with the relevant printer language and devices.
+
+
+## Transitive SQL Server driver licensing — release blocker
+
+The MIT licence for the top-level `Microsoft.Data.SqlClient` package does not cover every package it resolves. The current .NET 10 lock graph also contains `Microsoft.Data.SqlClient.SNI.runtime 6.0.3`. The official `dotnet/SqlClient` NOTICE identifies the SNI runtime's terms as the Microsoft .NET Library License, not MIT. Those terms permit object-code redistribution only subject to conditions including use as part of an application, end-user/distributor terms at least as protective, and an indemnity in favour of Microsoft. This conflicts with ZplStuff's stated no-restrictive-EULA release policy; do not treat the top-level SqlClient MIT declaration as sufficient commercial clearance.
+
+The same resolved graph includes `Microsoft.Identity.Client.NativeInterop 0.20.6`, brought in through `Microsoft.Identity.Client.Broker`. Its package nuspec has no SPDX expression, so it remains blocked pending package-local licence/notice verification. Do not infer MIT from the parent MSAL package.
+
+The test-only `xunit.abstractions 2.0.3` also lacks an SPDX expression. NuGet's package License Info points to the xUnit upstream licence text, which includes Apache-2.0 terms and a separately identified MIT-licensed imported-code section. It is not part of the runtime package graph; retain the strict audit failure until a version-and-content-hash-pinned manual review record is added.
+
+The SQL Server provider must be replaced or isolated behind a commercially acceptable, redistributable implementation before release. No licence exception has been added to the audit. See the architecture decision in `activity/DECISIONS.md` and the release gate in `docs/ROADMAP.md`.
