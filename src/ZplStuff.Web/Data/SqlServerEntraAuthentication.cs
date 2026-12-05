@@ -35,7 +35,7 @@ internal static class SqlServerEntraAuthentication
         string? password,
         string? authority)
     {
-        var authorityHost = GetAuthorityHost(authority);
+        var authorityHost = GetAuthorityHost();
         return authenticationMethod.ToUpperInvariant() switch
         {
             "ACTIVEDIRECTORYDEFAULT" => new DefaultAzureCredential(
@@ -106,11 +106,16 @@ internal static class SqlServerEntraAuthentication
         return new ClientSecretCredential(tenantId, userId, password, options);
     }
 
-    private static Uri GetAuthorityHost(string? authority)
+    private static Uri GetAuthorityHost()
     {
-        if (!Uri.TryCreate(authority, UriKind.Absolute, out var authorityUri)
-            || authorityUri.Scheme != Uri.UriSchemeHttps)
+        var configuredAuthority = Environment.GetEnvironmentVariable("AZURE_AUTHORITY_HOST");
+        if (string.IsNullOrWhiteSpace(configuredAuthority))
             return new Uri(PublicAuthority);
+        if (!Uri.TryCreate(configuredAuthority, UriKind.Absolute, out var authorityUri)
+            || authorityUri.Scheme != Uri.UriSchemeHttps
+            || !string.IsNullOrEmpty(authorityUri.UserInfo)
+            || authorityUri.Port != 443)
+            throw new InvalidOperationException("AZURE_AUTHORITY_HOST must be a trusted HTTPS Microsoft Entra authority host.");
 
         return new Uri(authorityUri.GetLeftPart(UriPartial.Authority));
     }
