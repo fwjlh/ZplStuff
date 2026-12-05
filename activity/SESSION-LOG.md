@@ -2505,3 +2505,15 @@
 - Updated database docs, third-party notices, commercial-release obligations, roadmap and decisions. The commercial release checklist now explicitly requires the Microsoft SNI downstream terms and indemnity in the product EULA.
 - Commits: Azure.Identity package pin 0223aba8ebb04e75dd104ee301a3058f267c03dd; web package reference be6b17c9f3383fccb6104fdd017a3127db61d4aa; callback implementation 45637916d29c3ffe86d0c303e01261308ea6f1b8, then service wiring e8241d45d36d59960efdafd970eb378d85f441a5; Entra tests fa9fd733ae35b47b9a9def387c5a85a0e08bca1f; managed identity constructor fix 667a2223e364de893eba91ba918dc581f8cf1e61; authority validation da35d62d76a4e25613d2850cb7397e0830c7f996; workload identity environment mapping 0264feddf82371fa672dfc9f77bde6de8cc7378; authority parser tests 63d562e099f9c891200586662999992852377ed5; final parser/test refinements 6ace49b6a271820bcbbc919825dde13f8993e25e and b3f65f7e11cacc262561b62e181cf10b9e2ffe78.
 - No Node or .NET tests have been executed in this environment. The latest Windows run predates these changes; restore must regenerate lock files, then the full audit/build/test/coverage/render/barcode suite must run. No pass is claimed.
+
+
+## 2026-12-05 — Final Entra callback hardening
+
+- Verified Azure.Identity API shape against Microsoft documentation and corrected credential disposal to dispose concrete credentials only when they implement IDisposable; TokenCredential itself is not assumed to implement IDisposable.
+- Corrected managed identity construction to use ManagedIdentityId and ManagedIdentityCredentialOptions, and supplied all required workload identity options explicitly from AZURE_TENANT_ID, AZURE_CLIENT_ID/Azure profile User ID, and AZURE_FEDERATED_TOKEN_FILE.
+- Normalized authority host URIs with a trailing slash and restricted server-level AZURE_AUTHORITY_HOST to an HTTPS authority root with no user info, nonstandard port, path, query or fragment. Connection-profile authority values only select a tenant; they cannot redirect token requests.
+- Added early rejection for the invalid combination of Entra callback authentication and Integrated Security, plus a regression test.
+- Added test fixture cleanup and a Microsoft manual-review case with an unapproved SPDX expression to prove that only the exact Microsoft review can accept its documented terms.
+- Added the explicit Microsoft SNI downstream-EULA/indemnity release gate and clarified that the audit's accepted Microsoft review does not prove the product EULA is already complete.
+- Follow-up commits: credential disposal 9c8a8e2d; test disposal 8e1d1e; fixture cleanup and valid test hashes 727b059; documentation refinements adb63c7; integrated-security guard fcb6d4c; regression test 505e3b1; authority wording 69a4877.
+- No local Node or .NET execution has been claimed. The Windows run is still required to validate compilation and behavior.
