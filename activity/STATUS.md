@@ -2,10 +2,10 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `bf25b0e87bcbfa731985217311ba14e365b9a7e4`
+Latest implementation commit: `237e72699d81455ca81def2cab692e6717265339`
 Latest regression-test commit: `a1f4f714f462f21cf8504ef989c3535d00729bf8`
 Latest roadmap commit: `e74a82b6421dabfda7ff24243a1fc4e773f8c225`
-Latest session-log commit: `0cddd616700c3d4bb624ef8034927d1980bd76b0`
+Latest session-log commit: `547217d0e7aaf19be7425a5687d5c2da1eda5627`
 
 ## Active repository
 
@@ -1327,3 +1327,8 @@ The first developer-machine run recorded .NET SDK 10.0.401 and Node.js v22.11.0 
 ## VS2026 evidence summary recovery — 2026-12-05
 
 The second developer-machine invocation stopped at the staged summary whitespace check for `activity/test-runs/20261205-095404-186/summary.md`. This was caused by a trailing blank line from the PowerShell summary writer. The run's local summary/output were not pushed, so its actual verification result is unknown; no .NET test pass is claimed. The wrapper now trims trailing spaces/tabs on each summary line, removes trailing blank lines and writes UTF-8 without BOM with one final newline. It also safely recovers untracked run folders matching the generated UTC evidence naming scheme, while continuing to reject any unrelated dirty-tree changes. Raw console/TRX evidence is preserved and excluded from the summary-only whitespace check. Commits: `e1a703b21d38e0da8f33af37aeb64d932216cdf3`, `e18ca6a0e2e4c27a9aafbc1713f99f1a5d2ec521`, `bf25b0e87bcbfa731985217311ba14e365b9a7e4`. PowerShell and .NET execution remain dependent on the VS2026 machine. Next: pull `main` and rerun; the wrapper should publish the prior pending run's evidence along with the next run.
+
+
+## Local/remote evidence commit reconciliation — 2026-12-05
+
+The wrapper previously refused all local-only commits, including its own evidence commits, causing a local-ahead/remote-ahead loop. It now inspects every local-only commit and automatically rebases only when all changed paths are under `activity/test-runs/`; unrelated commits remain protected and are never automatically pushed. Behind-only branches are updated via fast-forward-only merge after fetch. Do not run a plain `git pull --ff-only` before the updated wrapper is obtained. A one-time guarded fetch/path-inspection/rebase is required if the developer checkout currently has one local-only commit. Changes: `38db7e40313ddbac48197e3f1d2eafe26c9547a4`, `237e72699d81455ca81def2cab692e6717265339`. PowerShell/.NET runtime verification remains pending on VS2026.
