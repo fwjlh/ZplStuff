@@ -485,7 +485,7 @@ public sealed class DatabaseQueryServiceTests
 
     private static async Task CreateDatabaseAsync(string databasePath)
     {
-        await using var connection = new SqliteConnection("Data Source=" + databasePath);
+        await using var connection = new SqliteConnection("Data Source=" + databasePath + ";Pooling=False");
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = "CREATE TABLE Labels (Id INTEGER PRIMARY KEY, Name TEXT NOT NULL); INSERT INTO Labels VALUES (1, 'First'), (2, 'Second');";
