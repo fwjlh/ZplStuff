@@ -1,4 +1,5 @@
 import { renderBarcodeLocationOverlays } from "./barcode-overlays.js";
+import { exportProofreadCsv, exportProofreadJson } from "./proofread-exports.js";
 export const editor=document.querySelector("#zpl-editor");
 export const preview=document.querySelector("#label-preview");
 export const widthInput=document.querySelector("#label-width");
@@ -436,57 +437,6 @@ function renderProofreadReport(report,imageDescription){
   proofreadResults.append(item);
  }
 }
-function exportProofreadJson(){
- if(!latestProofreadReport)return;
- const payload={
-  schemaVersion:1,
-  generatedAt:new Date().toISOString(),
-  scope:latestProofreadDescription,
-  verdict:latestProofreadReport.verdict,
-  expectedCount:latestProofreadReport.expectedCount,
-  matchedCount:latestProofreadReport.matchedCount,
-  missingCount:latestProofreadReport.missingCount,
-  unexpectedCount:latestProofreadReport.unexpectedCount,
-  inconclusiveCount:latestProofreadReport.inconclusiveCount,
-  findings:latestProofreadReport.findings
- };
- downloadReport(JSON.stringify(payload,null,2),"barcode-proofread-report.json","application/json");
-}
-function exportProofreadCsv(){
- if(!latestProofreadReport)return;
- const columns=["recordType","scope","verdict","expectedCount","matchedCount","missingCount","unexpectedCount","inconclusiveCount","status","format","value","message"];
- const summary={
-  recordType:"summary",
-  scope:latestProofreadDescription,
-  verdict:latestProofreadReport.verdict,
-  expectedCount:latestProofreadReport.expectedCount,
-  matchedCount:latestProofreadReport.matchedCount,
-  missingCount:latestProofreadReport.missingCount,
-  unexpectedCount:latestProofreadReport.unexpectedCount,
-  inconclusiveCount:latestProofreadReport.inconclusiveCount
- };
- const rows=[summary,...latestProofreadReport.findings.map(finding=>({
-  recordType:"finding",
-  scope:latestProofreadDescription,
-  ...finding
- }))].map(record=>columns.map(column=>csvCell(record[column]??"")).join(","));
- const csv=[columns.join(","),...rows].join("\r\n");
- downloadReport("\uFEFF"+csv,"barcode-proofread-report.csv","text/csv;charset=utf-8");
-}
-function csvCell(value){
- let text=String(value);
- const firstNonWhitespace=text.trimStart()[0];
- if(["=","+","@","-"].includes(firstNonWhitespace)||["\t","\r","\n"].includes(text[0]))text="'"+text;
- return '"'+text.replaceAll('"','""')+'"';
-}
-function downloadReport(content,fileName,contentType){
- const url=URL.createObjectURL(new Blob([content],{type:contentType}));
- const link=document.createElement("a");
- link.href=url;
- link.download=fileName;
- link.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
 function save(){
  downloadTextFile(editor.value,"label.zpl");
  document.querySelector("#save-state").textContent="Saved locally";
@@ -635,8 +585,8 @@ proofreadButton.addEventListener("click",()=>{
  if(renderModeInput.value==="labelary")void proofreadAllLabelary();
  else void proofreadAllLabels();
 });
-exportProofreadJsonButton.addEventListener("click",exportProofreadJson);
-exportProofreadCsvButton.addEventListener("click",exportProofreadCsv);
+exportProofreadJsonButton.addEventListener("click",()=>exportProofreadJson(latestProofreadReport,latestProofreadDescription));
+exportProofreadCsvButton.addEventListener("click",()=>exportProofreadCsv(latestProofreadReport,latestProofreadDescription));
 document.querySelector("#previous-label").addEventListener("click",()=>changeLabel(-1));
 document.querySelector("#next-label").addEventListener("click",()=>changeLabel(1));
 renderModeInput.addEventListener("change",()=>{labelaryLabelIndex=0;const pending=render();verifyButton.disabled=renderModeInput.value==="labelary";void pending;});
