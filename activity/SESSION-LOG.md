@@ -2285,3 +2285,13 @@
 - Redaction covers quoted JSON keys, connection-string assignments, authorization values, TRX content and the failure summary, while preserving XML/JSON delimiters.
 - Follow-up implementation commits: `f03cb112445209d98b8aecb201bd4829d2814a8d` (tracking-ref refresh), `bd1667518c3456b7f62ad014319ca46d3e3f61ab` (JSON/authorization redaction), `0ba9e6197b3874ffe83c60606895ad0ab490d3ad` (failure-summary redaction).
 - Re-read-back confirmed the runner contains both full remote fetches, remote-head verification and scoped staging. PowerShell remains unavailable on this host, so these defensive PowerShell branches are source-reviewed but not executed.
+
+
+## 2026-12-05 — Repair VS2026 verification run
+
+- Reviewed the developer's pushed commits and the first evidence run under `activity/test-runs/20261205-094835-223/`. The developer machine reports .NET SDK 10.0.401 and Node.js v22.11.0.
+- The run stopped in the browser-source preflight before restore/build/xUnit: `scripts/verify-browser.mjs` referenced Node built-ins (`resolve`, `dirname`, `fileURLToPath`, `join`, `readFileSync`, `readdirSync`, `statSync`, `spawnSync`) without importing them. No TRX or Cobertura files were produced; no .NET test result is claimed.
+- Corrected the browser verifier with explicit `node:fs`, `node:path`, `node:url` and `node:child_process` imports. Commit: `3c886fc895590ba13310932e811807c4108833c5`.
+- Hardened the VS PowerShell wrapper: the whitespace check now validates the authored Markdown summary only, not captured console/TRX evidence where trailing whitespace may be legitimate; local `file:///` paths are redacted from published failure evidence. Commit: `bed64996217408091a624bf664a6a5aff6646dc1`.
+- The developer also pushed the four generated NuGet lock files in `9aa7493a26d86b873fa26f90fe68a91cb8d01c45` and the first failed-run summary/output in `4b5c1e5427512cb28f5bbf8fb2334e289c093c42`. These commits were preserved; no reset or force-push was used.
+- Read-back confirmed both fixes are present on `main`. The corrected PowerShell and browser checks have not yet been executed on the developer machine. Next action: pull `main` and rerun `scripts/Update-And-Test.ps1`; inspect the newly pushed evidence before addressing any .NET failures.
