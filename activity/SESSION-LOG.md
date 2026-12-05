@@ -2690,3 +2690,6 @@
 - Commits: `c245787370ca576817fbc56243486b132c498afe`, `b52dde0d65c1986d1e78d5ee91f6e80c2ca540f3`, `7d08de2a9380f3694a4f53fc534bcd11767e9c51`.
 - Next: run updated PowerShell verifier on Windows; use complete per-project TRX and coverage results to fix all remaining issues without stopping at the first failing suite. No PowerShell/.NET execution is claimed here. Package/licence/notice gates already passed; do not repeat them without new evidence.
 
+
+- Follow-up PowerShell compatibility review parenthesized both `Join-Path` expressions used as hashtable values in the new test-project list. Commit: `11f3eb7e290e08b61d550a78812b2b52f2a8b943`. Native PowerShell parsing still awaits the Windows verification run.
+
