@@ -7,7 +7,7 @@ The application also uses ZXing.Net with its SkiaSharp binding for barcode proof
 ## Renderer dependency and platform notes
 
 - The renderer parses ZPL with `ZplAnalyzer` and draws each parsed label with `ZplElementDrawer`.
-- The application requests PNG output on an opaque white background. The font manager is owned and disposed by the render operation.
+- The application requests PNG output on an opaque white background. The font manager is owned and disposed by the render operation. Renderer defaults that replace hyphens with en dashes or underscores with spaces are explicitly disabled so field text remains literal.
 - The package supports text, field blocks, common 1D/2D barcodes, graphic shapes, graphic fields, downloaded graphics/images and stored formats. See the [upstream supported-command matrix](https://github.com/bitbeans/Bitbeans.Zpl/blob/main/docs/viewer-support.md); it is not a complete ZPL II emulator.
 - The renderer's documented `^GF` support covers ASCII hexadecimal, supported compressed ASCII forms and ACS data. The upstream renderer explicitly rejects format B; the adapter also rejects B/C raw-binary variants because ZplStuff's tokenizer identifies both as length-delimited binary payloads while the renderer's documented decoder expects ASCII/ACS data. Use ASCII format A or Labelary for those labels. The tokenizer still bounds/skips binary payloads for analysis; that does not mean those binary graphics are rendered.
 - Downloaded font commands are not supported. Font mapping depends on installed/registered typefaces, so Windows, Linux and macOS can render text differently. A successful local preview is not proof of printer-identical output.
