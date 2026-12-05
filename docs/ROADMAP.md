@@ -1,10 +1,13 @@
 # Roadmap
 
 ## Commercial dependency licensing
-- [ ] Add exact-version/content-hash-pinned Microsoft manual-review records for Microsoft.Data.SqlClient.SNI.runtime and Microsoft.Identity.Client.NativeInterop; preserve their Microsoft licence/notice files and document the required downstream terms and redistribution conditions.
-- [ ] Add a version-and-content-hash-pinned manual review record for test-only xunit.abstractions 2.0.3, based on its exact NuGet package licence file; keep unresolved non-Microsoft metadata fail-closed.
-- [ ] Run the complete licence audit against restored runtime and test dependency graphs; confirm no ImageSharp, BinaryKits.Zpl.Label or unsuitable non-Microsoft EULA packages remain.
-- [x] Retain Microsoft.Data.SqlClient for SQL Server connectivity and accept Microsoft's applicable terms; do not replace it with ODBC solely to avoid those terms.
+- [x] Keep Microsoft's native Microsoft.Data.SqlClient provider; do not require a separate ODBC driver for SQL Server access.
+- [x] Upgrade to Microsoft.Data.SqlClient 7.1.2 core so the distributable dependency graph does not include the non-redistributable Microsoft Identity broker/NativeInterop component.
+- [x] Add a version-specific Microsoft SNI runtime terms review; preserve Microsoft's NOTICE and comply with its application redistribution conditions.
+- [x] Add a content-hash-pinned manual review for test-only xunit.abstractions 2.0.3 and verify the NuGet cache hash.
+- [ ] Restore and verify the new SqlClient 7.1.2 lock graph; confirm Microsoft.Identity.Client.Broker and Microsoft.Identity.Client.NativeInterop are absent.
+- [ ] Run the full strict licence audit, .NET build, xUnit, coverage, renderer golden-image and barcode proof-reading checks.
+- [ ] If Entra token authentication is required, implement it through Azure.Identity and SqlConnection.AccessTokenCallback without bundling the broker component.
 
 ## Interface quality
 - [x] Responsive studio shell with dedicated source and preview workspaces, refined label setup controls, keyboard guidance and accessible focus states.
