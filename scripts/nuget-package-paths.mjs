@@ -35,6 +35,23 @@ export function resolveNuGetPackageDirectory(packagesRoot, packageId, version) {
     return packageDirectory;
 }
 
+export function readNuGetPackageContentHash(packageDirectory) {
+    const metadataPath = path.join(packageDirectory, ".nupkg.metadata");
+    const metadata = JSON.parse(readRegularFile(
+        metadataPath,
+        16 * 1024,
+        "NuGet package metadata"
+    ).toString("utf8"));
+
+    if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)
+        || metadata.version !== 2
+        || typeof metadata.contentHash !== "string"
+        || !/^[A-Za-z0-9+/]{86}==$/.test(metadata.contentHash)) {
+        throw new Error("NuGet package metadata has no valid content hash.");
+    }
+    return metadata.contentHash;
+}
+
 export function readRegularFile(filePath, maximumBytes, description) {
     if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 0) {
         throw new Error("File size limit must be a non-negative safe integer.");
