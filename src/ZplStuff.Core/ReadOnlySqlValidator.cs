@@ -30,7 +30,6 @@ public static class ReadOnlySqlValidator
         if (tokens.Count == 0 || (!tokens[0].Equals("SELECT", StringComparison.OrdinalIgnoreCase)
             && !tokens[0].Equals("WITH", StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("Only a single SELECT query is permitted.", nameof(query));
-        var hasSelect = false;
         foreach (var token in tokens)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -39,10 +38,36 @@ public static class ReadOnlySqlValidator
                 || token.StartsWith("XP_", StringComparison.OrdinalIgnoreCase)
                 || token.StartsWith("SP_", StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("The query contains a command that is not permitted in read-only mode.", nameof(query));
-            hasSelect |= token.Equals("SELECT", StringComparison.OrdinalIgnoreCase);
         }
-        if (tokens[0].Equals("WITH", StringComparison.OrdinalIgnoreCase) && !hasSelect)
+        if (tokens[0].Equals("WITH", StringComparison.OrdinalIgnoreCase) && !HasOuterSelect(tokens))
             throw new ArgumentException("A common table expression must finish with a SELECT query.", nameof(query));
+    }
+
+    private static bool HasOuterSelect(IReadOnlyList<string> tokens)
+    {
+        var depth = 0;
+        var cteBodyClosed = false;
+
+        for (var index = 1; index < tokens.Count; index++)
+        {
+            var token = tokens[index];
+            if (token == "(")
+            {
+                depth++;
+                continue;
+            }
+            if (token == ")")
+            {
+                depth--;
+                cteBodyClosed |= depth == 0;
+                continue;
+            }
+            if (depth == 0 && cteBodyClosed
+                && token.Equals("SELECT", StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 
     private static List<string> ReadTokens(string query, CancellationToken cancellationToken)
@@ -103,6 +128,13 @@ public static class ReadOnlySqlValidator
                 if (HasSqlAfter(query, index + 1, cancellationToken))
                     throw new ArgumentException("Multiple SQL statements are not permitted.", nameof(query));
                 break;
+            }
+
+            if (current is '(' or ')')
+            {
+                AddToken(tokens, current.ToString());
+                index++;
+                continue;
             }
 
             if (char.IsLetter(current) || current == '_')
