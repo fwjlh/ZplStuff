@@ -1,3 +1,15 @@
+## Latest Windows verification — Web.Tests compiler errors corrected — 2026-12-05
+
+- Owner's latest verification output confirms the strict licence audit passed for 64 resolved package/version pairs and runtime notices were collected for 38 pairs. Core, Core.Tests and Web compiled; Web.Tests stopped on three compile errors. The run identifier and tested commit were not supplied and are not inferred.
+- Fixed the test-only issues:
+  - Removed `using` from a `JsonElement` local; `JsonElement` is a value type and does not implement `IDisposable`.
+  - Read route data through the `IEndpointRouteBuilder.DataSources` interface instead of a nonexistent `WebApplication.DataSources` member.
+  - Imported `Microsoft.Data.SqlClient` for the `ApplicationIntent.ReadOnly` assertion.
+  - Cleaned the reported xUnit2031 warning in `ZplFixtureTests` with the predicate overload of `Assert.Single`.
+  - Replaced the obsolete SkiaSharp bitmap draw overload in the barcode rotation test with `SKSamplingOptions`.
+- Commits: `683a963627421a02500dbb887642fad38fa2088c`, `da8b345e508efd63ba0814d4f7e941b22caa344d`, `ca331067e407a634f9a076562c35f5cb1ee5f9e3`, `fb5c7c5af340f741f7361a900b11c31a81569e5d`, `ecc7457a0f8eaa361dd96a425a9e5a897f36ff2b`.
+- These are source-reviewed test fixes only; no .NET build or xUnit run has been executed here. No pass is claimed. Next: one fresh Windows run to verify Web.Tests compilation and proceed into xUnit/coverage. The 64-package licence audit and 38-package notice collection passed in the supplied output; do not reopen those gates without new evidence.
+
 ## Latest Windows verification — Excel reader test attribute compile error fixed — 2026-12-05
 
 - Owner supplied `ExcelWorkbookReaderTests.cs(106,17)` CS0182: a `[InlineData]` argument used `new string('x', 250)`, which is not a compile-time constant.
