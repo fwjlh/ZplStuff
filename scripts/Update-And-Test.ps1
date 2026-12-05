@@ -90,6 +90,7 @@ try {
             if ($changedPaths.Count -eq 0 -or $unexpectedPaths.Count -gt 0) {
                 throw "Local main contains an unpushed commit with changes outside verification evidence and regenerated NuGet lock files. No commit was pushed or rewritten. Reconcile that user commit manually."
             }
+        }
         Write-Host "Found $ahead unpushed verification-evidence commit(s); these are safe to rebase and publish."
     }
     if ($ahead -gt 0 -and $behind -gt 0) {
