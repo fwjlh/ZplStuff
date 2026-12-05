@@ -23,7 +23,7 @@ internal static class SqlServerEntraAuthentication
     {
         if (!Supports(authenticationMethod))
             throw new NotSupportedException(
-                "This Microsoft Entra authentication mode requires the optional broker extension, which is not redistributed. Use Active Directory Default, Managed Identity, Workload Identity or Service Principal.");
+                "This Microsoft Entra authentication mode is not implemented by the broker-free token callback. Use Active Directory Default, Managed Identity, Workload Identity or Service Principal.");
 
         return (parameters, cancellationToken) =>
             AcquireTokenAsync(authenticationMethod, parameters, cancellationToken);
@@ -47,7 +47,7 @@ internal static class SqlServerEntraAuthentication
             "ACTIVEDIRECTORYSERVICEPRINCIPAL" =>
                 CreateServicePrincipalCredential(userId, password, authority, authorityHost),
             _ => throw new NotSupportedException(
-                "This Microsoft Entra authentication mode requires the optional broker extension, which is not redistributed.")
+                "This Microsoft Entra authentication mode is not implemented by the broker-free token callback.")
         };
     }
 
