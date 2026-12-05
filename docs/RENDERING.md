@@ -20,7 +20,7 @@ The application no longer references BinaryKits.Zpl.Viewer or SixLabors.ImageSha
 
 The upstream analyzer splits ZPL command streams before interpreting field data. To preserve active command/control-prefix characters that the ZplStuff tokenizer has already identified as literal `^FD`/`^FV` content, the adapter inserts a field-local `^FH` indicator and hex-escapes those characters before analysis. The chosen indicator and any occurrences of it in the field data are escaped as well. This preserves literal command-like text without allowing it to become a new renderer command. A regression test compares the resulting PNG byte-for-byte with an explicitly `^FH`-encoded equivalent.
 
-The adapter tracks active `^CC` and `^CT` prefixes when applying this compatibility encoding. Field data still ends at its actual `^FS` token; the adapter does not reinterpret malformed or unterminated fields.
+The adapter tracks active `^CC` and `^CT` prefixes when applying this compatibility encoding. Because `^FH` is byte-based, a non-byte command/control prefix used literally inside field data is rejected rather than being mis-encoded. Field data still ends at its actual `^FS` token; the adapter does not reinterpret malformed or unterminated fields.
 
 ## Request flow
 
