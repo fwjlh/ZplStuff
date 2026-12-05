@@ -25,12 +25,24 @@
 - [x] Discard stale database query, first-row preview and batch results when the query, profile or label source changes.
 - [x] Ignore stale database and printer profile-list responses after overlapping save, delete, unlock or refresh operations.
 - [x] Health and local render endpoints with empty/null-source validation handled as client errors.
-- [x] BinaryKits.Zpl.Viewer local renderer integration.
+- [x] Initial BinaryKits.Zpl.Viewer renderer integration (superseded by the ImageSharp-free renderer migration).
 - [x] Initial renderer validation and PNG smoke tests written.
 - [x] Add direct structural-analyzer regressions and endpoint-route registration coverage alongside service-level unit tests.
 - [x] Add HTTP integration coverage for health, render, template lifecycle and processing, Labelary success/failure/timeout, database profile workflows and validation, printer profiles, Excel rejection and printer test-print validation.
 - [x] Generate a Cobertura line/branch coverage summary after the full test run and list uncovered lines/partial branches without excluding application code.
 - [ ] Run restore, build and all tests on .NET 10; measure line/branch coverage, close remaining uncovered paths and verify golden images, including the new barcode decoder.
+
+## ImageSharp-free renderer migration
+
+- [x] Replace the BinaryKits.Zpl.Viewer package reference with MIT-licensed Bitbeans.Zpl.Viewer 1.1.0.
+- [x] Remove the central SixLabors.ImageSharp transitive pin and remove the ImageSharp-specific licence exception from both licence auditors.
+- [x] Adapt local rendering to the SkiaSharp analyzer/drawer API, with an opaque white PNG background and explicit native font-manager disposal.
+- [x] Preserve literal active command/control-prefix characters in `^FD`/`^FV` field data by adding a field-local `^FH` escape layer; add a byte-for-byte renderer regression test.
+- [x] Add the Linux SkiaSharp native asset package and document fontconfig/font prerequisites.
+- [ ] Regenerate and commit every NuGet lock file; verify that the complete restored graph contains no SixLabors.ImageSharp or BinaryKits.Zpl.Label package.
+- [ ] Run the complete .NET 10 restore/build/xUnit/coverage suite and resolve all API, native-runtime and dependency-audit failures.
+- [ ] Add representative golden-image tests for text, downloaded graphics, graphic fields, Code 128, QR, Data Matrix, multi-label jobs and barcode proof-reading at 203/300/600 DPI.
+- [ ] Review renderer support gaps, especially binary `^GF` format B, font downloads and printer-specific output differences; do not claim full ZPL II emulation.
 
 ## Core parser and batch resource boundaries
 - [x] Cap tokenizer, structural and parameter diagnostics, including the final combined inspection report, at 2,000 entries with one source-positioned suppression diagnostic.
