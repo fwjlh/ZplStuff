@@ -126,11 +126,6 @@ for (const { id, version } of [...packages.values()].sort((a, b) => a.id.localeC
     failures.push(`${id} ${version}: ${error.message}`);
     continue;
   }
-  if (id.toLowerCase() === "sixlabors.imagesharp" && version === "3.2.1"
-      && !direct.has(id.toLowerCase()) && !hasUnresolvedDirectReferences) {
-    console.log("PASS SixLabors.ImageSharp 3.2.1 [Split License: Apache-2.0 grant for transitive dependency]");
-    continue;
-  }
   const match = nuspec.match(/<license\s+[^>]*type=["']expression["'][^>]*>([\s\S]*?)<\/license>/i);
   if (!match) {
     failures.push(`${id} ${version}: no SPDX licence expression in nuspec; manual review required.`);
