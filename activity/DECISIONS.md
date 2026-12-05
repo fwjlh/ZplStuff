@@ -120,3 +120,13 @@
 - Decision: retain the fail-closed audit. Do not whitelist the Microsoft packages or downgrade the EULA to MIT. Replace the SQL Server provider dependency path with a commercially acceptable implementation before release, while preserving parameterised read-only queries and bounded result handling. Evaluate the provider/driver distribution boundary before selecting ODBC or another implementation.
 - Evidence: official SqlClient notice at https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt; official SqlClient MIT licence at https://github.com/dotnet/SqlClient/blob/main/LICENSE; NuGet xunit.abstractions 2.0.3 License Info at https://www.nuget.org/packages/xunit.abstractions/2.0.3.
 - Documentation commit: `195328055cddaf97d00b19e7e8df5750df4aaecb`. No licence exception or .NET test pass is claimed.
+
+
+## 2026-12-05 — Accept Microsoft's component licence terms
+
+- Owner rule: Microsoft components are acceptable for ZplStuff under Microsoft's applicable licence terms. The project must comply with those terms; it must not reject a Microsoft component merely because its terms are not MIT/Apache or because NuGet omits an SPDX expression.
+- Keep `Microsoft.Data.SqlClient` as the SQL Server provider. Its `Microsoft.Data.SqlClient.SNI.runtime 6.0.3` dependency is covered by the Microsoft .NET Library License in the official SqlClient NOTICE. Accept the object-code application redistribution route and satisfy the conditions, including downstream terms at least as protective, preservation of notices, and the stated indemnity. Do not switch to ODBC or reduce SQL Server availability to avoid these terms.
+- Treat `Microsoft.Identity.Client.NativeInterop 0.20.6` as a Microsoft component (NuGet owners: Microsoft and AzureAD). Retain its own package licence/notice and terms. Record the exact package version and lock content hash in the licence audit's Microsoft manual-review mechanism; do not infer its terms from the parent package.
+- Keep non-Microsoft dependencies subject to the existing commercial suitability rule. In particular, review `xunit.abstractions 2.0.3` separately using its exact upstream licence and lock content hash.
+- The licence audit must distinguish accepted Microsoft terms from unresolved third-party licence metadata. A missing SPDX expression is a review trigger, not automatic evidence that a Microsoft component is unsuitable.
+- Evidence: https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt ; https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6 ; https://www.nuget.org/packages/xunit.abstractions/2.0.3.
