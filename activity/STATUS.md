@@ -2,10 +2,10 @@
 
 Updated: 2026-12-05
 
-Latest implementation commit: `b8f1adc52985b41f8c12aae5556fd543f161d6b7`
+Latest implementation commit: `9fe425b7bfb4caf7d30bb8dd6cf93aa69a30e938`
 Latest regression-test commit: `6ca8b8482fcdd9985ea44316b442873dfee540e6`
-Latest roadmap commit: `46e1740e769eaaf08d6f9717ef16b1bab8f9b6c3`
-Latest session-log commit: `f0e61a8bea57e261281867103f9621b3bbeefeb8`
+Latest roadmap commit: `2fc7755a438317a2d973a2b378ab132166bfe9ab`
+Latest session-log commit: `9219b53b70c2dd77e3c71c85052760470706ac4e`
 
 ## Latest Windows verification — NuGet hashes and licence collection
 
@@ -45,7 +45,7 @@ Latest session-log commit: `f0e61a8bea57e261281867103f9621b3bbeefeb8`
 - Rebuilt `scripts/Update-And-Test.ps1` from the last known clean version after a previous edit left duplicated commit/publish blocks and a truncated PowerShell regex. Repair commit: `c7d41a915d54e65427b6e449547002d7037e1ee7`.
 - The wrapper safely permits/stages only verification-run evidence and regenerated `packages.lock.json` files. Unrelated source or user changes still stop the process.
 - Full script readback: 255 lines; lexical delimiter/string validation passed. PowerShell itself is not installed in the assistant environment, so native parsing/execution remains unverified.
-- All four tracked NuGet lock files were inspected. Neither `SixLabors.ImageSharp` nor `BinaryKits.Zpl.Label` appears in any resolved graph; Web and Web.Tests resolve `Bitbeans.Zpl.Viewer`. The strict licence audit and .NET build/tests are still outstanding.
+- All four tracked NuGet lock files were inspected. Neither `SixLabors.ImageSharp` nor `BinaryKits.Zpl.Label` appears in the latest restored graph; Web and Web.Tests resolve `Bitbeans.Zpl.Viewer`. The strict licence audit passed for all 64 resolved package/version pairs in run `20261205-122148-913`; notice collection then failed and has since been corrected in source. .NET build/tests remain outstanding.
 
 ## Current feature: label image export and automatic barcode proof-reading
 
