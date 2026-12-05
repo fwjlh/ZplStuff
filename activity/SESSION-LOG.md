@@ -2432,3 +2432,12 @@
 - Read the complete 255-line script back from `main`. A lexical delimiter/string scan found no unmatched braces, parentheses, brackets or unterminated quotes; there is one outer try/finally, one push operation, one result commit operation and one lock-file staging operation. No PowerShell runtime is installed in this environment, so a native PowerShell parser run has not been possible and is not claimed.
 - Also inspected every tracked NuGet lock file on `main`: the Web and Web.Tests graphs now resolve `Bitbeans.Zpl.Viewer`; none of the four lock files contains `SixLabors.ImageSharp` or `BinaryKits.Zpl.Label`. This is lock-file evidence only; the strict licence audit and .NET build/tests still need to run.
 - Next step: run the repaired wrapper on Windows after pulling the latest `main`; inspect the newly published verification evidence before any further renderer changes.
+
+
+## 2026-12-05 — Windows PowerShell compatibility in verification runner
+
+- Retrieved the developer's latest pushed verification run `20261205-110827-304`. It tested commit `113f01725b2fb93d4d0f1135cf4d9ab904633196`, detected .NET SDK 10.0.401 and Node.js v22.11.0, then stopped immediately after printing the SDK version. No TRX or Cobertura files were produced; restore, licence audit, build and xUnit did not start.
+- Traced the null-valued method call to `scripts/verify.ps1`: `ProcessStartInfo.ArgumentList` is not available in Windows PowerShell 5.1 on .NET Framework, so `$startInfo.ArgumentList` is null and calling `.Add()` fails. The prior implementation only worked on PowerShell runtimes exposing ArgumentList.
+- Replaced ArgumentList usage with quoted `ProcessStartInfo.Arguments`, which is available in both Windows PowerShell 5.1 and PowerShell 7. The verifier still launches Node as a separate process and captures stdout/stderr concurrently, preserving full failure output without shell interpolation.
+- Fix commit: `d78a2982f781833ce96db2eb7f512ba402db758b`.
+- Runtime PowerShell execution is not available in this environment, so this compatibility fix is source-reviewed but not claimed runtime-verified. Next: user pulls the fix and runs the wrapper once; inspect the resulting evidence. If it progresses, address the actual next failing verification stage rather than repeating the same preflight.
