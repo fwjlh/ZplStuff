@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   findRedistributableLicenceFiles,
   readRegularFile,
+  readNuGetPackageContentHash,
   resolveNuGetPackageDirectory
 } from "./nuget-package-paths.mjs";
 import { isApprovedSpdxExpression } from "./spdx-license-expression.mjs";
@@ -145,11 +146,10 @@ function verifyPackageContentHash(packageDirectory, contentHash, id, version) {
     return false;
   }
 
-  const hashFile = path.join(packageDirectory, id.toLowerCase() + "." + version + ".nupkg.sha512");
   try {
-    const cachedHash = readRegularFile(hashFile, 256, "NuGet package SHA-512 file").toString("utf8").trim();
+    const cachedHash = readNuGetPackageContentHash(packageDirectory);
     if (cachedHash !== contentHash) {
-      failures.push(id + " " + version + ": NuGet cache SHA-512 does not match packages.lock.json.");
+      failures.push(id + " " + version + ": NuGet package content hash does not match packages.lock.json.");
       return false;
     }
   } catch (error) {
