@@ -1,0 +1,304 @@
+﻿Using .NET SDK 10.0.401
+Browser checks passed: 6 JavaScript modules, syntax, selectors, imports and file sizes.
+Launcher checks passed: 11 prerequisite, port and readiness assertions.
+TAP version 13
+# Subtest: package paths accept ordinary NuGet IDs and normalized versions
+ok 1 - package paths accept ordinary NuGet IDs and normalized versions
+  ---
+  duration_ms: 3.1652
+  ...
+# Subtest: package IDs cannot escape the package cache
+ok 2 - package IDs cannot escape the package cache
+  ---
+  duration_ms: 0.3408
+  ...
+# Subtest: package versions cannot introduce path segments
+ok 3 - package versions cannot introduce path segments
+  ---
+  duration_ms: 0.253
+  ...
+# Subtest: package versions above the filesystem segment limit are rejected before path resolution
+ok 4 - package versions above the filesystem segment limit are rejected before path resolution
+  ---
+  duration_ms: 0.309
+  ...
+# Subtest: package cache symlink components are rejected
+ok 5 - package cache symlink components are rejected
+  ---
+  duration_ms: 2.2879
+  ...
+# Subtest: licence traversal refuses a symbolic link instead of copying its target
+ok 6 - licence traversal refuses a symbolic link instead of copying its target
+  ---
+  duration_ms: 2.7901
+  ...
+# Subtest: licence traversal returns regular upstream notice files
+ok 7 - licence traversal returns regular upstream notice files
+  ---
+  duration_ms: 2.581
+  ...
+# Subtest: publish-time licence collection refuses a symlinked lock file
+ok 8 - publish-time licence collection refuses a symlinked lock file
+  ---
+  duration_ms: 89.5506
+  ...
+# Subtest: publish-time licence collection rejects traversal in lock package IDs
+ok 9 - publish-time licence collection rejects traversal in lock package IDs
+  ---
+  duration_ms: 93.6021
+  ...
+# Subtest: licence traversal rejects package trees deeper than the configured bound
+ok 10 - licence traversal rejects package trees deeper than the configured bound
+  ---
+  duration_ms: 48.498
+  ...
+# Subtest: licence traversal rejects an oversized individual notice file
+ok 11 - licence traversal rejects an oversized individual notice file
+  ---
+  duration_ms: 2.16
+  ...
+# Subtest: licence traversal rejects aggregate notice data above its bound
+ok 12 - licence traversal rejects aggregate notice data above its bound
+  ---
+  duration_ms: 12.8565
+  ...
+# Subtest: bounded file reads reject symbolic links
+ok 13 - bounded file reads reject symbolic links
+  ---
+  duration_ms: 1.5076
+  ...
+# Subtest: bounded file reads reject oversized metadata before allocation
+ok 14 - bounded file reads reject oversized metadata before allocation
+  ---
+  duration_ms: 1.8394
+  ...
+# Subtest: bounded file reads return the exact regular-file contents
+ok 15 - bounded file reads return the exact regular-file contents
+  ---
+  duration_ms: 1.1603
+  ...
+# Subtest: failed licence collection preserves the previous published notice bundle
+ok 16 - failed licence collection preserves the previous published notice bundle
+  ---
+  duration_ms: 98.7045
+  ...
+# Subtest: licence manifest metadata cannot inject additional Markdown table rows
+ok 17 - licence manifest metadata cannot inject additional Markdown table rows
+  ---
+  duration_ms: 93.7563
+  ...
+# Subtest: Node licence auditor rejects repository trees deeper than its traversal bound
+ok 18 - Node licence auditor rejects repository trees deeper than its traversal bound
+  ---
+  duration_ms: 127.8423
+  ...
+# Subtest: Node licence auditor does not follow linked repository directories
+ok 19 - Node licence auditor does not follow linked repository directories
+  ---
+  duration_ms: 85.1523
+  ...
+# Subtest: licence directory matching is scoped to the package, not its parent directories
+ok 20 - licence directory matching is scoped to the package, not its parent directories
+  ---
+  duration_ms: 2.5592
+  ...
+# Subtest: package cache ancestors are checked for symbolic links
+ok 21 - package cache ancestors are checked for symbolic links
+  ---
+  duration_ms: 1.3794
+  ...
+# Subtest: SPDX licence expressions accept only approved identifiers and valid operator grammar
+ok 22 - SPDX licence expressions accept only approved identifiers and valid operator grammar
+  ---
+  duration_ms: 0.4896
+  ...
+# Subtest: direct NuGet references are detected regardless of attribute order and package ID casing
+ok 23 - direct NuGet references are detected regardless of attribute order and package ID casing
+  ---
+  duration_ms: 0.5423
+  ...
+# Subtest: direct NuGet reference detection ignores package references without Include attributes
+ok 24 - direct NuGet reference detection ignores package references without Include attributes
+  ---
+  duration_ms: 0.0928
+  ...
+# Subtest: licence audit scans imported MSBuild props and targets as well as project files
+ok 25 - licence audit scans imported MSBuild props and targets as well as project files
+  ---
+  duration_ms: 0.1977
+  ...
+# Subtest: direct package references decode XML numeric entities before licence classification
+ok 26 - direct package references decode XML numeric entities before licence classification
+  ---
+  duration_ms: 0.1624
+  ...
+# Subtest: unresolved MSBuild package properties disable transitive-only licence exceptions
+ok 27 - unresolved MSBuild package properties disable transitive-only licence exceptions
+  ---
+  duration_ms: 0.1572
+  ...
+# Subtest: unknown or invalid XML entities fail closed during package reference inspection
+ok 28 - unknown or invalid XML entities fail closed during package reference inspection
+  ---
+  duration_ms: 0.4466
+  ...
+# Subtest: direct package references are detected when earlier quoted conditions contain greater-than operators
+ok 29 - direct package references are detected when earlier quoted conditions contain greater-than operators
+  ---
+  duration_ms: 0.1183
+  ...
+# Subtest: MSBuild percent-escaped package IDs and expressions are decoded before classification
+ok 30 - MSBuild percent-escaped package IDs and expressions are decoded before classification
+  ---
+  duration_ms: 0.2916
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 798.4904
+TAP version 13
+# Subtest: manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package
+not ok 1 - manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package
+  ---
+  duration_ms: 123.5892
+  location: 'C:\\WEBSITEDEVELOPMENT\\ZplStuff\\tests\\scripts\\verify-licenses.test.mjs:91:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Microsoft \.NET Library License/. Input:
+    'PASS Microsoft.Data.SqlClient.SNI.runtime 8.0.0 [MIT]\n' +
+      'REVIEWED xunit.abstractions 2.0.3 [Apache-2.0 AND MIT; version-and-hash-pinned third-party review]\n' +
+      'Licence metadata and exact manual-review checks passed for 2 resolved package/version pairs.\n' +
+      'Manual review of EULAs, notices, bundled assets, fonts, patents, trademarks and upstream usage restrictions remains required.\n'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    PASS Microsoft.Data.SqlClient.SNI.runtime 8.0.0 [MIT]
+    REVIEWED xunit.abstractions 2.0.3 [Apache-2.0 AND MIT; version-and-hash-pinned third-party review]
+    Licence metadata and exact manual-review checks passed for 2 resolved package/version pairs.
+    Manual review of EULAs, notices, bundled assets, fonts, patents, trademarks and upstream usage restrictions remains required.
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> ([LOCAL-FILE])
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.start (node:internal/test_runner/test:833:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: third-party manual review rejects a different lock-file content hash
+ok 2 - third-party manual review rejects a different lock-file content hash
+  ---
+  duration_ms: 106.173
+  ...
+# Subtest: third-party manual review rejects a mismatched NuGet cache hash
+ok 3 - third-party manual review rejects a mismatched NuGet cache hash
+  ---
+  duration_ms: 97.1133
+  ...
+# Subtest: Microsoft NativeInterop is rejected because its package terms prohibit redistribution
+ok 4 - Microsoft NativeInterop is rejected because its package terms prohibit redistribution
+  ---
+  duration_ms: 100.0402
+  ...
+# Subtest: unreviewed packages without SPDX metadata remain blocked
+ok 5 - unreviewed packages without SPDX metadata remain blocked
+  ---
+  duration_ms: 98.6898
+  ...
+# Subtest: all resolved packages require the NuGet cache hash to match the lock file
+ok 6 - all resolved packages require the NuGet cache hash to match the lock file
+  ---
+  duration_ms: 89.306
+  ...
+# Subtest: all resolved packages require a lock-file content hash
+ok 7 - all resolved packages require a lock-file content hash
+  ---
+  duration_ms: 83.6511
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 6
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 825.5654
+VERIFICATION FAILED: Licence audit regression tests failed. Node.js exit code: 1.
+TAP version 13
+# Subtest: manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package
+not ok 1 - manual review accepts the exact Microsoft SNI terms and hash-pinned xUnit package
+  ---
+  duration_ms: 123.5892
+  location: 'C:\\WEBSITEDEVELOPMENT\\ZplStuff\\tests\\scripts\\verify-licenses.test.mjs:91:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Microsoft \.NET Library License/. Input:
+    
+    'PASS Microsoft.Data.SqlClient.SNI.runtime 8.0.0 [MIT]\n' +
+      'REVIEWED xunit.abstractions 2.0.3 [Apache-2.0 AND MIT; version-and-hash-pinned third-party review]\n' +
+      'Licence metadata and exact manual-review checks passed for 2 resolved package/version pairs.\n' +
+      'Manual review of EULAs, notices, bundled assets, fonts, patents, trademarks and upstream usage restrictions remains required.\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    PASS Microsoft.Data.SqlClient.SNI.runtime 8.0.0 [MIT]
+    REVIEWED xunit.abstractions 2.0.3 [Apache-2.0 AND MIT; version-and-hash-pinned third-party review]
+    Licence metadata and exact manual-review checks passed for 2 resolved package/version pairs.
+    Manual review of EULAs, notices, bundled assets, fonts, patents, trademarks and upstream usage restrictions remains required.
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> ([LOCAL-FILE])
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.start (node:internal/test_runner/test:833:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: third-party manual review rejects a different lock-file content hash
+ok 2 - third-party manual review rejects a different lock-file content hash
+  ---
+  duration_ms: 106.173
+  ...
+# Subtest: third-party manual review rejects a mismatched NuGet cache hash
+ok 3 - third-party manual review rejects a mismatched NuGet cache hash
+  ---
+  duration_ms: 97.1133
+  ...
+# Subtest: Microsoft NativeInterop is rejected because its package terms prohibit redistribution
+ok 4 - Microsoft NativeInterop is rejected because its package terms prohibit redistribution
+  ---
+  duration_ms: 100.0402
+  ...
+# Subtest: unreviewed packages without SPDX metadata remain blocked
+ok 5 - unreviewed packages without SPDX metadata remain blocked
+  ---
+  duration_ms: 98.6898
+  ...
+# Subtest: all resolved packages require the NuGet cache hash to match the lock file
+ok 6 - all resolved packages require the NuGet cache hash to match the lock file
+  ---
+  duration_ms: 89.306
+  ...
+# Subtest: all resolved packages require a lock-file content hash
+ok 7 - all resolved packages require a lock-file content hash
+  ---
+  duration_ms: 83.6511
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 6
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 825.5654
+
