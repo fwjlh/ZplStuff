@@ -10,12 +10,12 @@ const repositoryScripts = path.resolve(path.dirname(fileURLToPath(import.meta.ur
 const fixtures = [];
 const packageHash = "A".repeat(86) + "==";
 
-function createFixture(cacheHash = packageHash, existingNotice = false, reviews = []) {
+function createFixture(cacheHash = packageHash, existingNotice = false, reviews = [], includeNotice = true, expression = "MIT", packageId = "Sample.Package", version = "1.0.0") {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "zpl-notice-collection-"));
     fixtures.push(root);
     const project = path.join(root, "src", "ZplStuff.Web");
     const scripts = path.join(root, "scripts");
-    const packageDirectory = path.join(root, "nuget", "sample.package", "1.0.0");
+    const packageDirectory = path.join(root, "nuget", packageId.toLowerCase(), version);
     fs.mkdirSync(project, { recursive: true });
     fs.mkdirSync(scripts, { recursive: true });
     fs.mkdirSync(packageDirectory, { recursive: true });
@@ -32,15 +32,17 @@ function createFixture(cacheHash = packageHash, existingNotice = false, reviews 
             "net10.0": {
                 "Sample.Package": {
                     type: "Direct",
-                    resolved: "1.0.0",
+                    resolved: version,
                     contentHash: packageHash
                 }
             }
         }
     }));
-    fs.writeFileSync(path.join(packageDirectory, "sample.package.1.0.0.nuspec"),
-        '<package><metadata><id>Sample.Package</id><version>1.0.0</version><license type="expression">MIT</license></metadata></package>');
-    fs.writeFileSync(path.join(packageDirectory, "LICENSE.txt"), "Sample upstream licence");
+    fs.writeFileSync(path.join(packageDirectory, packageId.toLowerCase() + "." + version + ".nuspec"),
+        '<package><metadata><id>' + packageId + '</id><version>' + version + '</version><authors>Sample Authors</authors><copyright>Copyright 2026 Sample Authors</copyright><license type="expression">' + expression + '</license></metadata></package>');
+    if (includeNotice) {
+        fs.writeFileSync(path.join(packageDirectory, "LICENSE.txt"), "Sample upstream licence");
+    }
     fs.writeFileSync(path.join(packageDirectory, "sample.package.1.0.0.nupkg.sha512"), "B".repeat(86) + "==");
     fs.writeFileSync(path.join(packageDirectory, ".nupkg.metadata"), JSON.stringify({
         version: 2,
@@ -113,4 +115,45 @@ test("publish collection rejects a Microsoft review with an unverified publisher
 
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Microsoft manual reviews must identify Microsoft as the publisher/);
+});
+
+
+test("notice collection generates canonical MIT text when a package has only SPDX metadata", () => {
+    const fixture = createFixture(packageHash, false, [], false);
+    const result = fixture.run();
+
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    const directory = path.join(fixture.outputDirectory, "Sample.Package-1.0.0");
+    assert.match(fs.readFileSync(path.join(directory, "LICENSE-MIT.txt"), "utf8"), /Permission is hereby granted/);
+    assert.match(fs.readFileSync(path.join(directory, "PACKAGE-ATTRIBUTION.txt"), "utf8"), /Sample Authors/);
+    assert.match(fs.readFileSync(path.join(fixture.outputDirectory, "README.md"), "utf8"), /LICENSE-MIT.txt/);
+});
+
+test("notice collection generates every licence named by an approved SPDX expression", () => {
+    const fixture = createFixture(packageHash, false, [], false, "Apache-2.0 AND MIT");
+    const result = fixture.run();
+
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    const directory = path.join(fixture.outputDirectory, "Sample.Package-1.0.0");
+    assert.match(fs.readFileSync(path.join(directory, "LICENSE-Apache-2.0.txt"), "utf8"), /Apache License/);
+    assert.match(fs.readFileSync(path.join(directory, "LICENSE-MIT.txt"), "utf8"), /MIT License/);
+});
+
+test("notice collection includes the vendored Microsoft SNI notice for the exact reviewed package", () => {
+    const fixture = createFixture(packageHash, false, [{
+        packageId: "Microsoft.Data.SqlClient.SNI.runtime",
+        version: "8.0.0",
+        kind: "microsoft",
+        publisher: "Microsoft",
+        licence: "Microsoft .NET Library License",
+        sourceUrl: "https://github.com/dotnet/SqlClient/blob/main/NOTICE.txt",
+        termsSummary: "Object-code application redistribution only.",
+        approvedForDistribution: true
+    }], false, "", "Microsoft.Data.SqlClient.SNI.runtime", "8.0.0");
+    const result = fixture.run();
+
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.match(
+        fs.readFileSync(path.join(fixture.outputDirectory, "Microsoft.Data.SqlClient.SNI.runtime-8.0.0", "Microsoft.Data.SqlClient.NOTICE.txt"), "utf8"),
+        /MICROSOFT SOFTWARE LICENSE TERMS/);
 });
