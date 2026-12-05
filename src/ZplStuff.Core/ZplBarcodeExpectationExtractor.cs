@@ -18,6 +18,12 @@ public static class ZplBarcodeExpectationExtractor
         [36] = 1255
     };
 
+    private static readonly IReadOnlyDictionary<int, HashSet<byte>> UndefinedWindowsCodePageBytes =
+        new Dictionary<int, HashSet<byte>>
+        {
+            [33] = [0x98]
+        };
+
     private static readonly HashSet<string> BarcodeCommands = new(StringComparer.Ordinal)
     {
         "B1", "B2", "B3", "B7", "B8", "B9", "BA", "BC", "BD", "BE",
@@ -366,6 +372,10 @@ public static class ZplBarcodeExpectationExtractor
 
         if (ZebraWindowsCodePages.TryGetValue(characterSet, out var codePage))
         {
+            if (UndefinedWindowsCodePageBytes.TryGetValue(characterSet, out var undefinedBytes)
+                && payload.Any(undefinedBytes.Contains))
+                return new FieldValueResult(null, "^FH contains an undefined or invalid byte for Zebra ^CI" + characterSet + ".");
+
             try
             {
                 var encoding = System.Text.CodePagesEncodingProvider.Instance.GetEncoding(
