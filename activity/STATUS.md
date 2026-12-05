@@ -1,3 +1,11 @@
+## Latest Windows verification — default CI0 extended-byte expectation corrected — 2026-12-05
+
+- Retrieved harvested run `20261205-130718-583`, tested commit `18bf5f3876c96593c8a2f75acafde2d34cee4cef`.
+- Browser/launcher checks, Node regression suites, restore, SQL Server lock checks, strict licence validation and runtime notice collection passed. The full solution build completed with 0 warnings and 0 errors.
+- xUnit progressed beyond the preceding CI31 test; the corrected CI31 test passed. It then stopped at `Extract_HexadecimalFieldEncoding_NonAsciiByteRemainsInconclusive`.
+- The failing test used the default `^CI0` character set but still expected non-ASCII bytes to be inconclusive. The implementation supports the Zebra default set's Code Page 850 extended bytes; byte `E9` decodes to `Ú`. Updated the test to assert `ABCÚ123` and no limitation. Test commit: `f01177458d26f9f9e3c31f27f970cbf83968194b`.
+- No TRX or Cobertura report was produced; xUnit and coverage remain unverified. Next: inspect the next committed Windows run and continue through xUnit/coverage. Package/licence/notice gates passed again; do not reopen them without new evidence.
+
 ## Latest Windows verification — CI31 barcode expectation corrected — 2026-12-05
 
 - Retrieved harvested run `20261205-130459-624`, which tested `e8838ee6cfb38498a0469fb6fe88c1a8dd0258c3` on `main` with .NET SDK 10.0.401 and Node.js 22.11.0.
