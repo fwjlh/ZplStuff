@@ -124,6 +124,20 @@ public sealed class LocalZplRendererTests
     }
 
     [Fact]
+    public void Render_FieldDataContainingCommandPrefix_PreservesLiteralText()
+    {
+        const string literalPrefix = "^XA^FO20,20^A0N,30,30^FDHELLO ^XA WORLD^FS^XZ";
+        const string explicitlyHexEncoded = "^XA^FO20,20^A0N,30,30^FH_^FDHELLO _5EXA WORLD^FS^XZ";
+
+        var literalResult = LocalZplRenderer.Render(new RenderRequest(literalPrefix, 4, 2, 203));
+        var encodedResult = LocalZplRenderer.Render(new RenderRequest(explicitlyHexEncoded, 4, 2, 203));
+
+        Assert.Equal(
+            Convert.FromBase64String(Assert.Single(encodedResult.ImagesBase64)),
+            Convert.FromBase64String(Assert.Single(literalResult.ImagesBase64)));
+    }
+
+    [Fact]
     public void Render_ValidTextLabel_ReturnsPngImage()
     {
         var request = new RenderRequest("^XA^FO20,20^A0N,30,30^FDTEST^FS^XZ", 4, 2, 203);
