@@ -16,7 +16,7 @@ $env:DatabaseProviders__Warehouse = "SqlServer"
 dotnet run --project src/ZplStuff.Web
 ```
 
-The application forces `ApplicationIntent=ReadOnly`, disables connection pooling and disables connection-string security-info persistence for SQL Server connections. Disabling pooling means disposing a query connection closes its physical session instead of retaining a pooled session after the encrypted vault is locked. Read-only application intent is a routing hint, not an authorization boundary. The database identity must still be granted only the reads it needs. Avoid sysadmin, db_owner or write permissions.
+ZplStuff uses Microsoft's `Microsoft.Data.SqlClient` 7.1.2 core provider directly; no ODBC driver installation is required. SQL Server authentication through SQL logins and Windows integrated security remains supported. The optional Microsoft Entra authentication extension is not included in the distributable build: it pulls in the Microsoft broker/NativeInterop component whose own licence terms prohibit redistribution. Entra token-based authentication can be added through a separately implemented token callback without bundling that broker. The application forces `ApplicationIntent=ReadOnly`, disables connection pooling and disables connection-string security-info persistence for SQL Server connections. Disabling pooling means disposing a query connection closes its physical session instead of retaining a pooled session after the encrypted vault is locked. Read-only application intent is a routing hint, not an authorization boundary. The database identity must still be granted only the reads it needs. Avoid sysadmin, db_owner or write permissions.
 
 ### SQLite (PowerShell)
 
