@@ -127,7 +127,7 @@ public sealed class DatabaseQueryService(IConfiguration configuration, DatabaseP
             return new SqlConnection(builder.ConnectionString);
         if (!SqlServerEntraAuthentication.Supports(authenticationMethod))
             throw new NotSupportedException(
-                "This Microsoft Entra authentication mode requires the optional broker extension, which is not redistributed. Use Active Directory Default, Managed Identity, Workload Identity or Service Principal.");
+                "This Microsoft Entra authentication mode is not implemented by the broker-free token callback. Use Active Directory Default, Managed Identity, Workload Identity or Service Principal.");
 
         builder.Remove("Authentication");
         return new SqlConnection(builder.ConnectionString)
