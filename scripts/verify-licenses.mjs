@@ -199,7 +199,7 @@ function auditPackage(id, version, contentHash, reviews) {
     return;
   }
 
-  const match = nuspec.match(/<license\\s+[^>]*type=["']expression["'][^>]*>([\\s\\S]*?)<\\/license>/i);
+  const match = nuspec.match(/<license\s+[^>]*type=["']expression["'][^>]*>([\s\S]*?)<\/license>/i);
   const expression = match?.[1]?.trim().replaceAll("&amp;", "&") ?? "";
   if (expression && isApprovedSpdxExpression(expression)) {
     console.log("PASS " + id + " " + version + " [" + expression + "]");
