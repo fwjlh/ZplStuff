@@ -2415,3 +2415,10 @@
 - Explicitly disabled hyphen-to-en-dash and underscore-to-en-space transformations; added a regression comparing the rendered output of a hyphen and an en dash.
 - Implementation commit: `d0b72d3422fe967ce72d7b99db6dc137b9c979e5`. Regression commit: `7d0978b9c4c353854f8385f9b6de5fba3efa88b8`. Documentation/decision commits: `ea43e39a48ac620509e4f946e501343f66d00ed3`, `2da3b57661763239ebb71ee6a997dfba677c67ce`.
 - No .NET tests were executed; the new regression is committed but unverified.
+
+## 2026-12-05 — Respect custom control-prefix field-hex indicators
+
+- Aligned the adapter's `^FH` indicator parsing with the upstream analyzer: `~` remains a valid indicator when `^CT` has changed the active control prefix away from tilde; it is treated as the control prefix only while tilde is active.
+- Added a regression with `^CT!` and `^FH~`, comparing raw literal command text with the explicitly hex-encoded equivalent.
+- Implementation commit: `0c8552692eea32ffbf258510c3fe24098afe94e5`. Regression commit: `28450782259d77768d5b7599821879a2e5158074`.
+- No .NET tests were run in this environment; the regression is committed but unexecuted.
