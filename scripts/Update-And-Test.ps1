@@ -175,7 +175,7 @@ try {
         $summary += @("## Warning", "", "No Cobertura coverage report was produced. Coverage was not verified.", "")
     }
     $summaryText = ($summary -join [Environment]::NewLine)
-    $summaryText = [System.Text.RegularExpressions.Regex]::Replace($summaryText, '(?m)[ \\t]+$', '')
+    $summaryText = [System.Text.RegularExpressions.Regex]::Replace($summaryText, '(?m)[ \t]+, '')
     $summaryText = $summaryText.TrimEnd() + [Environment]::NewLine
     [System.IO.File]::WriteAllText($summaryPath, $summaryText, (New-Object System.Text.UTF8Encoding($false)))
 
@@ -185,6 +185,101 @@ try {
         if (Test-Path -LiteralPath $pendingSummaryPath -PathType Leaf) {
             $pendingSummary = [System.IO.File]::ReadAllText($pendingSummaryPath)
             $pendingSummary = [System.Text.RegularExpressions.Regex]::Replace($pendingSummary, '(?m)[ \\t]+$', '')
+            $pendingSummary = $pendingSummary.TrimEnd() + [Environment]::NewLine
+            [System.IO.File]::WriteAllText($pendingSummaryPath, $pendingSummary, (New-Object System.Text.UTF8Encoding($false)))
+        }
+        Invoke-Git -GitArguments @("add", "--", $pendingRunDirectory)
+    }
+    Invoke-Git -GitArguments @("add", "--", $runRelativePath)
+    foreach ($pendingRunDirectory in $pendingRunDirectories) {
+        $pendingSummaryRelativePath = "$pendingRunDirectory/summary.md"
+        if (Test-Path -LiteralPath (Join-Path $repositoryRoot $pendingSummaryRelativePath) -PathType Leaf) {
+            Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", $pendingSummaryRelativePath)
+        }
+    }
+    Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", "$runRelativePath/summary.md")
+    $stagedFiles = Get-GitText -GitArguments @("diff", "--cached", "--name-only")
+    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "activity/test-runs/*" }).Count -gt 0) {
+        throw "Safety check failed: only verification-run evidence may be staged."
+    }
+
+    Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
+    $resultCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
+    Invoke-Git -GitArguments @("push", "origin", "main")
+    Invoke-Git -GitArguments @("fetch", "origin")
+    $remoteHead = Get-GitText -GitArguments @("rev-parse", "origin/main")
+    if ($remoteHead -ne $resultCommit) {
+        throw "Push verification failed: origin/main does not point to the recorded test-results commit."
+    }
+    $remainingChanges = Get-GitText -GitArguments @("status", "--porcelain", "--untracked-files=all")
+    if (-not [string]::IsNullOrWhiteSpace($remainingChanges)) {
+        Write-Warning "Other generated or modified files remain in the working tree; they were not staged or pushed."
+    }
+
+    Write-Host ""
+    Write-Host "Verification: $resultText"
+    Write-Host "Results committed and pushed: $resultCommit"
+    Write-Host "Results directory: $runRelativePath"
+    Write-Host "Console output: $runRelativePath/verify-output.txt"
+    Write-Host "TRX files: $trxCount; Cobertura files: $coverageCount"
+
+    if (-not $verificationPassed) {
+        exit 1
+    }
+}
+finally {
+    Pop-Location
+}
+, '')
+    $summaryText = $summaryText.TrimEnd() + [Environment]::NewLine
+    [System.IO.File]::WriteAllText($summaryPath, $summaryText, (New-Object System.Text.UTF8Encoding($false)))
+
+    # Recover evidence left uncommitted by an earlier wrapper failure, but never stage unrelated work.
+    foreach ($pendingRunDirectory in $pendingRunDirectories) {
+        $pendingSummaryPath = Join-Path $repositoryRoot (Join-Path $pendingRunDirectory "summary.md")
+        if (Test-Path -LiteralPath $pendingSummaryPath -PathType Leaf) {
+            $pendingSummary = [System.IO.File]::ReadAllText($pendingSummaryPath)
+            $pendingSummary = [System.Text.RegularExpressions.Regex]::Replace($pendingSummary, '(?m)[ \t]+, '')
+            $pendingSummary = $pendingSummary.TrimEnd() + [Environment]::NewLine
+            [System.IO.File]::WriteAllText($pendingSummaryPath, $pendingSummary, (New-Object System.Text.UTF8Encoding($false)))
+        }
+        Invoke-Git -GitArguments @("add", "--", $pendingRunDirectory)
+    }
+    Invoke-Git -GitArguments @("add", "--", $runRelativePath)
+    Invoke-Git -GitArguments @("diff", "--cached", "--check", "--", "activity/test-runs")
+    $stagedFiles = Get-GitText -GitArguments @("diff", "--cached", "--name-only")
+    if ([string]::IsNullOrWhiteSpace($stagedFiles) -or ($stagedFiles -split '\r?\n' | Where-Object { $_ -notlike "activity/test-runs/*" }).Count -gt 0) {
+        throw "Safety check failed: only verification-run evidence may be staged."
+    }
+
+    Invoke-Git -GitArguments @("commit", "-m", "test: record local verification run $runId")
+    $resultCommit = Get-GitText -GitArguments @("rev-parse", "HEAD")
+    Invoke-Git -GitArguments @("push", "origin", "main")
+    Invoke-Git -GitArguments @("fetch", "origin")
+    $remoteHead = Get-GitText -GitArguments @("rev-parse", "origin/main")
+    if ($remoteHead -ne $resultCommit) {
+        throw "Push verification failed: origin/main does not point to the recorded test-results commit."
+    }
+    $remainingChanges = Get-GitText -GitArguments @("status", "--porcelain", "--untracked-files=all")
+    if (-not [string]::IsNullOrWhiteSpace($remainingChanges)) {
+        Write-Warning "Other generated or modified files remain in the working tree; they were not staged or pushed."
+    }
+
+    Write-Host ""
+    Write-Host "Verification: $resultText"
+    Write-Host "Results committed and pushed: $resultCommit"
+    Write-Host "Results directory: $runRelativePath"
+    Write-Host "Console output: $runRelativePath/verify-output.txt"
+    Write-Host "TRX files: $trxCount; Cobertura files: $coverageCount"
+
+    if (-not $verificationPassed) {
+        exit 1
+    }
+}
+finally {
+    Pop-Location
+}
+, '')
             $pendingSummary = $pendingSummary.TrimEnd() + [Environment]::NewLine
             [System.IO.File]::WriteAllText($pendingSummaryPath, $pendingSummary, (New-Object System.Text.UTF8Encoding($false)))
         }
